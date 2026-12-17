@@ -1,0 +1,85 @@
+{
+  "packId": "main-lv1",
+  "track": "main",
+  "level": 1,
+  "title": "Proof Foundations",
+  "theorems": [
+    {
+      "id": "main-lv1-01",
+      "track": "main",
+      "level": 1,
+      "order": 1,
+      "title": "Sum of Two Even Integers",
+      "tags": ["direct-proof", "parity", "integers"],
+      "prerequisites": [],
+      "statement": "Let $a, b \\in \\mathbb{Z}$ be even integers. Prove that $a + b$ is even.",
+      "definitions": [
+        {
+          "term": "Even Integer",
+          "body": "An integer $n \\in \\mathbb{Z}$ is even if there exists an integer $k \\in \\mathbb{Z}$ such that $n = 2k$."
+        },
+        {
+          "term": "Integer Closure under Addition",
+          "body": "For any $k, m \\in \\mathbb{Z}$, the sum $k + m$ is also an integer in $\\mathbb{Z}$."
+        }
+      ],
+      "hints": [
+        "Use a direct proof: unpack the definition of an even integer for both $a$ and $b$.",
+        "Write $a = 2k$ and $b = 2m$ for integers $k, m \\in \\mathbb{Z}$, then factor $2$ from $a + b$.",
+        "Compute $a + b = 2k + 2m = 2(k + m)$ and note that $k + m \\in \\mathbb{Z}$ witnesses that $a + b$ is even."
+      ],
+      "proof": "Assume $a$ and $b$ are even integers. By definition, there exist integers $k, m \\in \\mathbb{Z}$ such that $a = 2k$ and $b = 2m$. Adding these equalities gives\n$$a + b = 2k + 2m = 2(k + m).$$\nSince $\\mathbb{Z}$ is closed under addition, $j := k + m \\in \\mathbb{Z}$. Thus $a + b = 2j$ for some $j \\in \\mathbb{Z}$, so $a + b$ is even.",
+      "takeaway": "Direct proof begins by translating definitions into algebraic witnesses and factoring out the target structure."
+    },
+    {
+      "id": "main-lv1-02",
+      "track": "main",
+      "level": 1,
+      "order": 2,
+      "title": "Even Square Implies Even Base",
+      "tags": ["contrapositive", "parity", "integers"],
+      "prerequisites": ["main-lv1-01"],
+      "statement": "Let $n \\in \\mathbb{Z}$. Prove that if $n^2$ is even, then $n$ is even.",
+      "definitions": [
+        {
+          "term": "Odd Integer",
+          "body": "An integer $n \\in \\mathbb{Z}$ is odd if there exists $k \\in \\mathbb{Z}$ such that $n = 2k + 1$. Every integer is either even or odd, and not both."
+        },
+        {
+          "term": "Contrapositive",
+          "body": "The contrapositive of an implication $P \\implies Q$ is $\\neg Q \\implies \\neg P$, which is logically equivalent to $P \\implies Q$."
+        }
+      ],
+      "hints": [
+        "Solving directly for $n$ from $n^2 = 2k$ introduces square roots. Try proving the contrapositive instead.",
+        "The contrapositive states: if $n$ is odd, then $n^2$ is odd.",
+        "Write $n = 2k + 1$ for $k \\in \\mathbb{Z}$, expand $n^2 = (2k + 1)^2$, and group terms as $2(2k^2 + 2k) + 1$."
+      ],
+      "proof": "We prove the logically equivalent contrapositive: if $n \\in \\mathbb{Z}$ is odd, then $n^2$ is odd. Suppose $n$ is odd, so $n = 2k + 1$ for some $k \\in \\mathbb{Z}$. Squaring both sides yields\n$$n^2 = (2k + 1)^2 = 4k^2 + 4k + 1 = 2(2k^2 + 2k) + 1.$$\nBecause $m := 2k^2 + 2k \\in \\mathbb{Z}$, we have $n^2 = 2m + 1$, so $n^2$ is odd. By contraposition, if $n^2$ is even, then $n$ is even.",
+      "takeaway": "When the hypothesis is harder to unpack than the conclusion (e.g., $n^2$ versus $n$), switch to the contrapositive."
+    },
+    {
+      "id": "main-lv1-03",
+      "track": "main",
+      "level": 1,
+      "order": 3,
+      "title": "Irrationality of $\\sqrt{2}$",
+      "tags": ["contradiction", "parity", "rational-numbers"],
+      "prerequisites": ["main-lv1-02"],
+      "statement": "Prove that $\\sqrt{2}$ is irrational; that is, there do not exist integers $p, q \\in \\mathbb{Z}$ with $q \\neq 0$ such that $\\sqrt{2} = \\frac{p}{q}$.",
+      "definitions": [
+        {
+          "term": "Rational Number in Lowest Terms",
+          "body": "Every rational number $r \\in \\mathbb{Q}$ can be written as $r = \\frac{p}{q}$ with $p, q \\in \\mathbb{Z}$, $q > 0$, and $\\gcd(p, q) = 1$ (equivalently, $p$ and $q$ share no common factor $> 1$)."
+        }
+      ],
+      "hints": [
+        "Assume for contradiction that $\\sqrt{2}$ is rational and choose a fraction representation in lowest terms.",
+        "Square $\\sqrt{2} = \\frac{p}{q}$ to obtain $p^2 = 2q^2$, then deduce that $p$ must be even.",
+        "Substitute $p = 2k$ back into $p^2 = 2q^2$ to show $q$ is also even, contradicting $\\gcd(p, q) = 1$."
+      ],
+      "proof": "Suppose for contradiction that $\\sqrt{2}$ is rational. Then we may write $\\sqrt{2} = \\frac{p}{q}$ in lowest terms, where $p, q \\in \\mathbb{Z}$, $q > 0$, and $\\gcd(p, q) = 1$. Squaring both sides and clearing the denominator gives\n$$p^2 = 2q^2.$$\nSince $q^2 \\in \\mathbb{Z}$, $p^2$ is even. By the previous theorem, $p$ must also be even, so $p = 2k$ for some $k \\in \\mathbb{Z}$. Substituting this into $p^2 = 2q^2$ yields\n$$4k^2 = 2q^2 \\implies q^2 = 2k^2.$$\nThus $q^2$ is even, and applying the previous theorem again shows that $q$ is even. Hence $2$ divides both $p$ and $q$, contradicting $\\gcd(p, q) = 1$. Therefore, $\\sqrt{2}$ is irrational.",
+      "takeaway": "Proof by contradiction pairs naturally with an extremal or reduced representation such as lowest terms."
+    }
+  ]
+}

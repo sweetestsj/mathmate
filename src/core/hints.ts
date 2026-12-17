@@ -1,0 +1,71 @@
+import type { HintTier } from './types';
+
+export const HINT_TIERS: readonly HintTier[] = [0, 1, 2, 3, 4] as const;
+export const MAX_HINT_TIER: HintTier = 4;
+
+const HINT_LABELS: Record<HintTier, string> = {
+  0: 'No Hints',
+  1: 'Hint I · Direction',
+  2: 'Hint II · Key Idea',
+  3: 'Hint III · Proof Outline',
+  4: 'Full Proof & Takeaway',
+};
+
+const HINT_REVEAL_ACTION_LABELS: Record<HintTier, string> = {
+  0: 'Reveal Hint I · Direction',
+  1: 'Reveal Hint II · Key Idea',
+  2: 'Reveal Hint III · Proof Outline',
+  3: 'Reveal Full Proof & Takeaway',
+  4: 'Full Proof Revealed',
+};
+
+/**
+ * Normalizes untrusted hint tier values into a valid HintTier (0..4).
+ * Fails closed to 0 on non-number, NaN, non-integer, or negative inputs;
+ * clamps finite integers > 4 down to 4.
+ */
+export function normalizeHintTier(tier: unknown): HintTier {
+  if (typeof tier !== 'number' || !Number.isInteger(tier)) {
+    return 0;
+  }
+  if (tier <= 0) return 0;
+  if (tier >= 4) return 4;
+  return tier as HintTier;
+}
+
+/**
+ * Advances the progressive hint ladder by exactly one step:
+ * 0 -> 1 -> 2 -> 3 -> 4 -> 4 (clamped cleanly at tier 4).
+ */
+export function revealNextHint(currentTier: HintTier): HintTier {
+  const normalized = normalizeHintTier(currentTier);
+  if (normalized >= MAX_HINT_TIER) {
+    return MAX_HINT_TIER;
+  }
+  return (normalized + 1) as HintTier;
+}
+
+/**
+ * Computes the monotonic maximum hint depth reached for a theorem.
+ */
+export function computeMaxHintTier(existing: HintTier, revealed: HintTier): HintTier {
+  const left = normalizeHintTier(existing);
+  const right = normalizeHintTier(revealed);
+  return (left >= right ? left : right) as HintTier;
+}
+
+export function getHintLabel(tier: HintTier): string {
+  return HINT_LABELS[normalizeHintTier(tier)];
+}
+
+export function getRevealHintActionLabel(currentTier: HintTier): string {
+  return HINT_REVEAL_ACTION_LABELS[normalizeHintTier(currentTier)];
+}
+
+export function canRevealMoreHints(currentTier: HintTier): boolean {
+  return normalizeHintTier(currentTier) < MAX_HINT_TIER;
+}
+
+export function isHintTierVisible(currentTier: HintTier, targetTier: 1 | 2 | 3 | 4): boolean {
+  return normalizeHintTier(currentTier) >= targetTier;
+}
