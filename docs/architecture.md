@@ -43,8 +43,8 @@ Modules under `src/core/` contain **zero** DOM (`window`, `document`), storage (
 - **8 Main Spine Levels (`track: "main"`, `level: 1..8`)**:
   1. Proof Foundations (35 theorems, `packs/main-lv1.json`)
   2. Inequalities & Combinatorics (35 theorems, `packs/main-lv2.json`)
-  3. Calculus I (target 40)
-  4. Calculus II (target 45)
+  3. Calculus I (40 theorems, `packs/main-lv3.json`)
+  4. Calculus II (45 theorems, `packs/main-lv4.json`)
   5. Infinite Series & Taylor (target 35)
   6. Undergrad Real Analysis (target 45)
   7. Multivariable & Metric Spaces (target 35)

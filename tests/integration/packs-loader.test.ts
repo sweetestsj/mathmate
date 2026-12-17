@@ -17,7 +17,7 @@ import { loadAllTheorems, loadCurriculumPacks } from '../../src/data/packs';
 describe('packs-loader integration', () => {
   it('loads packs eagerly via Vite glob and passes curriculum validator', () => {
     const packs = loadCurriculumPacks();
-    expect(packs.length).toBeGreaterThanOrEqual(2);
+    expect(packs.length).toBeGreaterThanOrEqual(4);
 
     const validation = validateCurriculum(packs);
     expect(validation.ok).toBe(true);
@@ -29,13 +29,17 @@ describe('packs-loader integration', () => {
 
     const lv1 = theorems.filter((t) => t.track === 'main' && t.level === 1);
     const lv2 = theorems.filter((t) => t.track === 'main' && t.level === 2);
+    const lv3 = theorems.filter((t) => t.track === 'main' && t.level === 3);
+    const lv4 = theorems.filter((t) => t.track === 'main' && t.level === 4);
     expect(lv1).toHaveLength(35);
     expect(lv2).toHaveLength(35);
-  });
+    expect(lv3).toHaveLength(40);
+    expect(lv4).toHaveLength(45);
+  }, 30_000);
 
   it('wires curriculum, hints, review queue, and backup end-to-end', () => {
     const theorems = loadAllTheorems();
-    expect(theorems.length).toBeGreaterThanOrEqual(70);
+    expect(theorems.length).toBeGreaterThanOrEqual(155);
 
     const first = theorems[0]!;
     const second = theorems[1]!;

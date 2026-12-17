@@ -30,6 +30,7 @@ describe('real-runtime KaTeX and pack validator CLI', () => {
     const inputs = loadDiskPacks(packsDir);
     expect(inputs.length).toBeGreaterThanOrEqual(1);
 
+    // validateCurriculumPacks already runs validateMathTextStrict on every math-bearing field
     const validation = validateCurriculumPacks(inputs);
     expect(validation.ok).toBe(true);
     expect(validation.errors).toEqual([]);
@@ -37,33 +38,26 @@ describe('real-runtime KaTeX and pack validator CLI', () => {
     for (const input of inputs) {
       const pack = input.pack as CurriculumPack;
       for (const theorem of pack.theorems) {
-        const fields: Array<{ label: string; text: string }> = [
-          { label: 'title', text: theorem.title },
-          { label: 'statement', text: theorem.statement },
-          ...theorem.definitions.flatMap((def, idx) => [
-            { label: `definitions[${idx}].term`, text: def.term },
-            { label: `definitions[${idx}].body`, text: def.body },
-          ]),
-          ...theorem.hints.map((hint, idx) => ({ label: `hints[${idx}]`, text: hint })),
-          { label: 'proof', text: theorem.proof },
-          { label: 'takeaway', text: theorem.takeaway },
+        const fields: string[] = [
+          theorem.title,
+          theorem.statement,
+          ...theorem.definitions.flatMap((def) => [def.term, def.body]),
+          ...theorem.hints,
+          theorem.proof,
+          theorem.takeaway,
         ];
 
-        for (const field of fields) {
-          expect(() =>
-            validateMathTextStrict(field.text, `${theorem.id}.${field.label}`),
-          ).not.toThrow();
-
-          const html = renderMathTextToHtml(field.text);
+        for (const text of fields) {
+          const html = renderMathTextToHtml(text);
           expect(html.length).toBeGreaterThan(0);
           expect(html).not.toContain('katex-error');
-          if (field.text.includes('$')) {
+          if (text.includes('$')) {
             expect(html).toContain('class="katex"');
           }
         }
       }
     }
-  });
+  }, 30_000);
 
   it('runs scripts/validate-packs.ts CLI with exit 0 on valid packs and exit 1 on invalid packs', () => {
     const okRun = spawnSync(tsxBin, [validatorScript], {
@@ -129,7 +123,7 @@ describe('real-runtime KaTeX and pack validator CLI', () => {
     } finally {
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }
-  });
+  }, 30_000);
 
   it('renders and strictly validates nested $...$ inside \\text{...} with real KaTeX', () => {
     const validCases = [

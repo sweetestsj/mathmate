@@ -1,0 +1,928 @@
+{
+  "packId": "main-lv3",
+  "track": "main",
+  "level": 3,
+  "title": "Calculus I: Sequences, Limits & Continuity",
+  "theorems": [
+    {
+      "id": "main-lv3-01",
+      "track": "main",
+      "level": 3,
+      "order": 1,
+      "title": "Uniqueness of Sequence Limits",
+      "tags": ["sequences", "limits", "epsilon-n"],
+      "prerequisites": ["main-lv2-02"],
+      "statement": "Let $(a_n)_{n=1}^\\infty$ be a real sequence. Prove that if $\\lim_{n \\to \\infty} a_n = L_1$ and $\\lim_{n \\to \\infty} a_n = L_2$, then $L_1 = L_2$.",
+      "definitions": [
+        {
+          "term": "Limit of a Sequence",
+          "body": "We write $\\lim_{n \\to \\infty} a_n = L$ (or $a_n \\to L$) if for every $\\varepsilon > 0$ there exists $N \\in \\mathbb{N}$ such that $|a_n - L| < \\varepsilon$ for all $n \\ge N$."
+        }
+      ],
+      "hints": [
+        "Assume for contradiction that $L_1 \\neq L_2$, so $|L_1 - L_2| > 0$.",
+        "Choose $\\varepsilon = \\frac{|L_1 - L_2|}{2} > 0$ in the definition of convergence for both $L_1$ and $L_2$.",
+        "Take $n \\ge \\max(N_1, N_2)$ and apply the Triangle Inequality to $|L_1 - L_2| = |(L_1 - a_n) + (a_n - L_2)|$."
+      ],
+      "proof": "Suppose for contradiction that $L_1 \\neq L_2$, and set $\\varepsilon = \\frac{|L_1 - L_2|}{2} > 0$. Because $a_n \\to L_1$, there exists $N_1 \\in \\mathbb{N}$ such that $|a_n - L_1| < \\varepsilon$ for all $n \\ge N_1$. Because $a_n \\to L_2$, there exists $N_2 \\in \\mathbb{N}$ such that $|a_n - L_2| < \\varepsilon$ for all $n \\ge N_2$.\n\nLet $N = \\max(N_1, N_2)$. For $n = N$, the Triangle Inequality (Theorem 2.2) gives\n$$|L_1 - L_2| = |(L_1 - a_N) + (a_N - L_2)| \\le |a_N - L_1| + |a_N - L_2| < \\varepsilon + \\varepsilon = |L_1 - L_2|,$$\na contradiction. Therefore $L_1 = L_2$.",
+      "takeaway": "To prove two limits are equal, separate them with $\\varepsilon = |L_1 - L_2|/2$ and bridge across $a_N$ via the Triangle Inequality."
+    },
+    {
+      "id": "main-lv3-02",
+      "track": "main",
+      "level": 3,
+      "order": 2,
+      "title": "Convergent Sequences Are Bounded",
+      "tags": ["sequences", "boundedness", "epsilon-n"],
+      "prerequisites": ["main-lv3-01", "main-lv2-02"],
+      "statement": "Prove that every convergent real sequence $(a_n)_{n=1}^\\infty$ is bounded: there exists $M > 0$ such that $|a_n| \\le M$ for all $n \\ge 1$.",
+      "definitions": [
+        {
+          "term": "Bounded Sequence",
+          "body": "A sequence $(a_n)$ is bounded if there exists $M \\in \\mathbb{R}$ such that $|a_n| \\le M$ for all $n \\in \\mathbb{N}$."
+        }
+      ],
+      "hints": [
+        "Apply convergence with a concrete choice of $\\varepsilon$, such as $\\varepsilon = 1$.",
+        "Use the Triangle Inequality to bound $|a_n| \\le |L| + 1$ for all tail indices $n \\ge N$.",
+        "Take the maximum over $|L| + 1$ and the finitely many initial terms $|a_1|, \\dots, |a_{N-1}|$."
+      ],
+      "proof": "Let $L = \\lim_{n \\to \\infty} a_n$. Applying the definition of convergence with $\\varepsilon = 1$, there exists $N \\in \\mathbb{N}$ such that $|a_n - L| < 1$ for all $n \\ge N$. For every $n \\ge N$, the Triangle Inequality yields\n$$|a_n| = |(a_n - L) + L| \\le |a_n - L| + |L| < |L| + 1.$$\nNow set\n$$M = \\max\\bigl(|a_1|, |a_2|, \\dots, |a_{N-1}|, |L| + 1\\bigr).$$\n(If $N = 1$, simply take $M = |L| + 1$.) Then $|a_n| \\le M$ for all $n \\ge 1$, so $(a_n)$ is bounded.",
+      "takeaway": "Setting $\\varepsilon = 1$ bounds the infinite tail of a convergent sequence, while $\\max$ absorbs the finitely many remaining terms."
+    },
+    {
+      "id": "main-lv3-03",
+      "track": "main",
+      "level": 3,
+      "order": 3,
+      "title": "Tail Shift and Finite Modification Invariance",
+      "tags": ["sequences", "limits", "tails"],
+      "prerequisites": ["main-lv3-01"],
+      "statement": "Let $(a_n)_{n=1}^\\infty$ be a sequence and $L \\in \\mathbb{R}$. Prove that:\n1. For any fixed integer $k \\ge 1$, $\\lim_{n \\to \\infty} a_n = L \\iff \\lim_{n \\to \\infty} a_{n+k} = L$.\n2. If $(b_n)$ differs from $(a_n)$ in only finitely many indices, then $(a_n)$ converges to $L$ iff $(b_n)$ converges to $L$.",
+      "definitions": [
+        {
+          "term": "Eventual Equality",
+          "body": "Two sequences $(a_n)$ and $(b_n)$ agree eventually if there exists $K \\in \\mathbb{N}$ such that $a_n = b_n$ for all $n \\ge K$."
+        }
+      ],
+      "hints": [
+        "For (1), shift the threshold $N$ by $\\pm k$ (making sure the shifted threshold stays $\\ge 1$).",
+        "For (2), let $K$ be larger than every index where $a_n \\neq b_n$.",
+        "Replace any threshold $N$ by $\\max(N, K)$ so the tail inequality holds identically for $(b_n)$."
+      ],
+      "proof": "1. ($\\implies$) Assume $a_n \\to L$. Given $\\varepsilon > 0$, choose $N \\in \\mathbb{N}$ with $|a_m - L| < \\varepsilon$ for all $m \\ge N$. Then for all $n \\ge N$, we have $n + k \\ge N$, so $|a_{n+k} - L| < \\varepsilon$. Hence $a_{n+k} \\to L$.\n($\\Longleftarrow$) Assume $a_{n+k} \\to L$. Given $\\varepsilon > 0$, choose $N_0 \\in \\mathbb{N}$ with $|a_{n+k} - L| < \\varepsilon$ for all $n \\ge N_0$. Set $N = N_0 + k$. For any $m \\ge N$, writing $m = (m - k) + k$ with $m - k \\ge N_0$ gives $|a_m - L| < \\varepsilon$. Thus $a_m \\to L$.\n\n2. If $a_n$ and $b_n$ agree for all $n \\ge K$, and $a_n \\to L$, then for any $\\varepsilon > 0$ choose $N_1$ for $(a_n)$ and set $N = \\max(N_1, K)$. For all $n \\ge N$, $|b_n - L| = |a_n - L| < \\varepsilon$, so $b_n \\to L$. The converse is identical by symmetry.",
+      "takeaway": "Convergence depends strictly on the asymptotic tail of a sequence; finitely many initial terms can never change a limit."
+    },
+    {
+      "id": "main-lv3-04",
+      "track": "main",
+      "level": 3,
+      "order": 4,
+      "title": "Constant and Reciprocal Sequence Limits",
+      "tags": ["sequences", "limits", "archimedean"],
+      "prerequisites": ["main-lv3-01"],
+      "statement": "Prove directly from the $\\varepsilon$-$N$ definition that:\n1. For any constant $c \\in \\mathbb{R}$, $\\lim_{n \\to \\infty} c = c$.\n2. $\\lim_{n \\to \\infty} \\frac{1}{n} = 0$.",
+      "definitions": [
+        {
+          "term": "Archimedean Property of $\\mathbb{R}$",
+          "body": "For every real number $x > 0$, there exists a positive integer $N \\in \\mathbb{N}$ such that $N > x$ (equivalently, $\\frac{1}{N} < \\frac{1}{x}$)."
+        }
+      ],
+      "hints": [
+        "For (1), $|c - c| = 0 < \\varepsilon$ holds for every $N \\ge 1$.",
+        "For (2), given $\\varepsilon > 0$, use the Archimedean Property on $x = \\frac{1}{\\varepsilon}$.",
+        "Verify that for all $n \\ge N > \\frac{1}{\\varepsilon}$, $\\left|\\frac{1}{n} - 0\\right| = \\frac{1}{n} \\le \\frac{1}{N} < \\varepsilon$."
+      ],
+      "proof": "1. Given any $\\varepsilon > 0$, take $N = 1$. For all $n \\ge 1$, $|c - c| = 0 < \\varepsilon$, so $\\lim_{n \\to \\infty} c = c$.\n\n2. Let $\\varepsilon > 0$ be given. By the Archimedean Property applied to $\\frac{1}{\\varepsilon} > 0$, there exists $N \\in \\mathbb{N}$ such that $N > \\frac{1}{\\varepsilon}$. For every integer $n \\ge N$, we have $n \\ge N > \\frac{1}{\\varepsilon} > 0$, and therefore\n$$\\left|\\frac{1}{n} - 0\\right| = \\frac{1}{n} \\le \\frac{1}{N} < \\varepsilon.$$\nHence $\\lim_{n \\to \\infty} \\frac{1}{n} = 0$.",
+      "takeaway": "The Archimedean Property is the exact bridge converting any $\\varepsilon > 0$ into a finite integer threshold $N > 1/\\varepsilon$."
+    },
+    {
+      "id": "main-lv3-05",
+      "track": "main",
+      "level": 3,
+      "order": 5,
+      "title": "Sum and Scalar Multiple Laws for Sequences",
+      "tags": ["sequences", "limit-laws", "epsilon-n"],
+      "prerequisites": ["main-lv3-01", "main-lv2-02"],
+      "statement": "Suppose $\\lim_{n \\to \\infty} a_n = L$ and $\\lim_{n \\to \\infty} b_n = M$, and let $c \\in \\mathbb{R}$. Prove that:\n1. $\\lim_{n \\to \\infty} (a_n + b_n) = L + M$.\n2. $\\lim_{n \\to \\infty} (c a_n) = cL$.",
+      "definitions": [
+        {
+          "term": "$\\varepsilon / 2$ Splitting",
+          "body": "To bound a sum of two error terms below $\\varepsilon$, make each error term strictly less than $\\varepsilon / 2$."
+        }
+      ],
+      "hints": [
+        "For (1), bound $|(a_n + b_n) - (L + M)| \\le |a_n - L| + |b_n - M|$ and make each term $< \\varepsilon / 2$.",
+        "For (2), handle $c = 0$ separately first!",
+        "When $c \\neq 0$, pick $N$ so that $|a_n - L| < \\frac{\\varepsilon}{|c|}$."
+      ],
+      "proof": "1. Let $\\varepsilon > 0$. Since $a_n \\to L$ and $b_n \\to M$, there exist $N_1, N_2 \\in \\mathbb{N}$ such that $|a_n - L| < \\frac{\\varepsilon}{2}$ for all $n \\ge N_1$ and $|b_n - M| < \\frac{\\varepsilon}{2}$ for all $n \\ge N_2$. Setting $N = \\max(N_1, N_2)$, for all $n \\ge N$ the Triangle Inequality yields\n$$|(a_n + b_n) - (L + M)| \\le |a_n - L| + |b_n - M| < \\frac{\\varepsilon}{2} + \\frac{\\varepsilon}{2} = \\varepsilon.$$\nThus $a_n + b_n \\to L + M$.\n\n2. If $c = 0$, then $c a_n = 0$ for all $n$ and $cL = 0$, so $c a_n \\to cL$ trivially. Now assume $c \\neq 0$. Given $\\varepsilon > 0$, choose $N \\in \\mathbb{N}$ such that $|a_n - L| < \\frac{\\varepsilon}{|c|}$ for all $n \\ge N$. Then for all $n \\ge N$,\n$$|c a_n - cL| = |c| |a_n - L| < |c| \\cdot \\frac{\\varepsilon}{|c|} = \\varepsilon.$$\nHence $c a_n \\to cL$.",
+      "takeaway": "Always isolate $c = 0$ before dividing by $|c|$ in $\\varepsilon$-$N$ scalar proofs."
+    },
+    {
+      "id": "main-lv3-06",
+      "track": "main",
+      "level": 3,
+      "order": 6,
+      "title": "Product Law for Sequence Limits",
+      "tags": ["sequences", "limit-laws", "epsilon-n"],
+      "prerequisites": ["main-lv3-02", "main-lv3-05"],
+      "statement": "Suppose $\\lim_{n \\to \\infty} a_n = L$ and $\\lim_{n \\to \\infty} b_n = M$. Prove that\n$$\\lim_{n \\to \\infty} (a_n b_n) = LM.$$",
+      "definitions": [
+        {
+          "term": "Telescoping Error Decomposition",
+          "body": "Adding and subtracting $a_n M$ gives $a_n b_n - LM = a_n(b_n - M) + M(a_n - L)$."
+        }
+      ],
+      "hints": [
+        "Insert $\\pm a_n M$ (or $\\pm L b_n$) and apply the Triangle Inequality: $|a_n b_n - LM| \\le |a_n||b_n - M| + |M||a_n - L|$.",
+        "Use Theorem 3.2 to bound $|a_n| \\le B$ for some constant $B > 0$ independent of $n$.",
+        "Make $|b_n - M| < \\frac{\\varepsilon}{2B}$ and $|a_n - L| < \\frac{\\varepsilon}{2(|M| + 1)}$."
+      ],
+      "proof": "By Theorem 3.2, the convergent sequence $(a_n)$ is bounded, so there exists $B > 0$ with $|a_n| \\le B$ for all $n \\ge 1$.\n\nGiven $\\varepsilon > 0$, choose $N_1 \\in \\mathbb{N}$ such that $|b_n - M| < \\frac{\\varepsilon}{2B}$ for all $n \\ge N_1$, and choose $N_2 \\in \\mathbb{N}$ such that $|a_n - L| < \\frac{\\varepsilon}{2(|M| + 1)}$ for all $n \\ge N_2$ (note $|M| + 1 > 0$ even if $M = 0$). Let $N = \\max(N_1, N_2)$. For all $n \\ge N$,\n$$\\begin{aligned}\n|a_n b_n - LM| &= |a_n(b_n - M) + (a_n - L)M| \\\\\n&\\le |a_n||b_n - M| + |M||a_n - L| \\\\\n&< B \\cdot \\frac{\\varepsilon}{2B} + (|M| + 1) \\cdot \\frac{\\varepsilon}{2(|M| + 1)} = \\varepsilon.\n\\end{aligned}$$\nTherefore $\\lim_{n \\to \\infty} (a_n b_n) = LM$.",
+      "takeaway": "Adding $+1$ to $|M|$ in denominators like $\\varepsilon / 2(|M| + 1)$ avoids special-casing $M = 0$."
+    },
+    {
+      "id": "main-lv3-07",
+      "track": "main",
+      "level": 3,
+      "order": 7,
+      "title": "Reciprocal and Quotient Laws for Sequences",
+      "tags": ["sequences", "limit-laws", "epsilon-n"],
+      "prerequisites": ["main-lv3-06", "main-lv2-03"],
+      "statement": "Suppose $\\lim_{n \\to \\infty} a_n = L$ and $\\lim_{n \\to \\infty} b_n = M$ with $M \\neq 0$. Prove that $b_n \\neq 0$ eventually, $\\lim_{n \\to \\infty} \\frac{1}{b_n} = \\frac{1}{M}$, and $\\lim_{n \\to \\infty} \\frac{a_n}{b_n} = \\frac{L}{M}$.",
+      "definitions": [
+        {
+          "term": "Boundedness Away from Zero",
+          "body": "A sequence $(b_n)$ is bounded away from $0$ eventually if there exist $c > 0$ and $N_0 \\in \\mathbb{N}$ such that $|b_n| \\ge c$ for all $n \\ge N_0$."
+        }
+      ],
+      "hints": [
+        "First pick $N_1$ using $\\varepsilon_1 = \\frac{|M|}{2} > 0$ so $|b_n - M| < \\frac{|M|}{2}$ for all $n \\ge N_1$.",
+        "Use the Reverse Triangle Inequality (Theorem 2.3) to conclude $|b_n| > \\frac{|M|}{2} > 0$ for $n \\ge N_1$.",
+        "Bound $\\left|\\frac{1}{b_n} - \\frac{1}{M}\\right| = \\frac{|M - b_n|}{|b_n||M|} < \\frac{2}{|M|^2}|b_n - M|$, then apply Theorem 3.6 to $a_n \\cdot \\frac{1}{b_n}$."
+      ],
+      "proof": "Because $M \\neq 0$, $|M| > 0$. Taking $\\varepsilon_1 = \\frac{|M|}{2}$ in $b_n \\to M$ gives $N_1 \\in \\mathbb{N}$ such that $|b_n - M| < \\frac{|M|}{2}$ for all $n \\ge N_1$. By the Reverse Triangle Inequality (Theorem 2.3), for all $n \\ge N_1$,\n$$|M| - |b_n| \\le |M - b_n| < \\frac{|M|}{2} \\implies |b_n| > \\frac{|M|}{2} > 0,$$\nso $b_n \\neq 0$ for all $n \\ge N_1$.\n\nNow let $\\varepsilon > 0$ be given, and choose $N_2 \\in \\mathbb{N}$ such that $|b_n - M| < \\frac{|M|^2}{2}\\varepsilon$ for all $n \\ge N_2$. For $n \\ge N := \\max(N_1, N_2)$,\n$$\\left|\\frac{1}{b_n} - \\frac{1}{M}\\right| = \\frac{|M - b_n|}{|b_n||M|} < \\frac{|b_n - M|}{(|M|/2)|M|} = \\frac{2}{|M|^2}|b_n - M| < \\varepsilon.$$\nHence $\\lim_{n \\to \\infty} \\frac{1}{b_n} = \\frac{1}{M}$. Finally, applying the Product Law (Theorem 3.6) to $(a_n)$ and $(1/b_n)_{n \\ge N_1}$ (using tail invariance Theorem 3.3) gives $\\lim_{n \\to \\infty} \\frac{a_n}{b_n} = L \\cdot \\frac{1}{M} = \\frac{L}{M}$.",
+      "takeaway": "To control a denominator $b_n \\to M \\neq 0$, first force $|b_n| > |M|/2$ using $\\varepsilon = |M|/2$ so the denominator stays safely bounded away from zero."
+    },
+    {
+      "id": "main-lv3-08",
+      "track": "main",
+      "level": 3,
+      "order": 8,
+      "title": "Order Limit Theorem for Sequences",
+      "tags": ["sequences", "order", "epsilon-n"],
+      "prerequisites": ["main-lv3-05"],
+      "statement": "Let $(a_n)$ and $(b_n)$ be convergent sequences with $\\lim_{n \\to \\infty} a_n = L$ and $\\lim_{n \\to \\infty} b_n = M$. Prove that if $a_n \\le b_n$ for all sufficiently large $n$, then $L \\le M$.",
+      "definitions": [
+        {
+          "term": "Non-strict Inequality Preservation",
+          "body": "Weak inequalities ($\\le$) survive limits; strict inequalities ($<$) need not (for instance, $0 < \\frac{1}{n}$ for all $n$, yet $0 = \\lim \\frac{1}{n}$)."
+        }
+      ],
+      "hints": [
+        "Set $c_n = b_n - a_n \\to M - L$ by Theorem 3.5; it suffices to prove $c_n \\ge 0$ eventually implies $\\lim c_n \\ge 0$.",
+        "Assume for contradiction that $L > M$, so $\\varepsilon = \\frac{L - M}{2} > 0$.",
+        "Find $n$ large enough that $a_n \\le b_n$, $a_n > L - \\varepsilon$, and $b_n < M + \\varepsilon$, and derive $b_n < a_n$."
+      ],
+      "proof": "Suppose for contradiction that $L > M$, and define $\\varepsilon = \\frac{L - M}{2} > 0$. Since $a_n \\to L$, $b_n \\to M$, and $a_n \\le b_n$ eventually, there exist thresholds $N_1, N_2, N_3 \\in \\mathbb{N}$ such that:\n- $|a_n - L| < \\varepsilon$ for $n \\ge N_1$,\n- $|b_n - M| < \\varepsilon$ for $n \\ge N_2$,\n- $a_n \\le b_n$ for $n \\ge N_3$.\n\nTake $n = \\max(N_1, N_2, N_3)$. Then\n$$b_n < M + \\varepsilon = M + \\frac{L - M}{2} = \\frac{L + M}{2} = L - \\frac{L - M}{2} = L - \\varepsilon < a_n,$$\ncontradicting $a_n \\le b_n$. Therefore $L \\le M$.",
+      "takeaway": "To prove $L \\le M$ from $a_n \\le b_n$, assume $L > M$ and separate their limits by $\\varepsilon = (L - M)/2$."
+    },
+    {
+      "id": "main-lv3-09",
+      "track": "main",
+      "level": 3,
+      "order": 9,
+      "title": "Absolute Value of a Convergent Sequence",
+      "tags": ["sequences", "absolute-value", "epsilon-n"],
+      "prerequisites": ["main-lv3-01", "main-lv2-03"],
+      "statement": "Let $(a_n)$ be a real sequence and $L \\in \\mathbb{R}$. Prove that:\n1. If $\\lim_{n \\to \\infty} a_n = L$, then $\\lim_{n \\to \\infty} |a_n| = |L|$.\n2. $\\lim_{n \\to \\infty} a_n = 0 \\iff \\lim_{n \\to \\infty} |a_n| = 0$.",
+      "definitions": [
+        {
+          "term": "Absolute Value Limit",
+          "body": "For $L \\neq 0$, $|a_n| \\to |L|$ does NOT imply $a_n \\to L$ (e.g. $a_n = (-1)^n$ satisfies $|a_n| \\to 1$ while $(a_n)$ diverges)."
+        }
+      ],
+      "hints": [
+        "For (1), apply the Reverse Triangle Inequality (Theorem 2.3): $\\bigl||a_n| - |L|\\bigr| \\le |a_n - L|$.",
+        "Use the exact same $N$ that makes $|a_n - L| < \\varepsilon$.",
+        "For (2), note that $|a_n - 0| = ||a_n| - 0| = |a_n|$ identically."
+      ],
+      "proof": "1. Assume $a_n \\to L$. Given $\\varepsilon > 0$, choose $N \\in \\mathbb{N}$ such that $|a_n - L| < \\varepsilon$ for all $n \\ge N$. By the Reverse Triangle Inequality (Theorem 2.3), for all $n \\ge N$,\n$$\\bigl||a_n| - |L|\\bigr| \\le |a_n - L| < \\varepsilon.$$\nHence $\\lim_{n \\to \\infty} |a_n| = |L|$.\n\n2. Since $\\bigl||a_n| - 0\\bigr| = |a_n| = |a_n - 0|$ for every $n$, the $\\varepsilon$-$N$ conditions for $a_n \\to 0$ and $|a_n| \\to 0$ are identical.",
+      "takeaway": "Reverse Triangle Inequality makes $|a_n| \\to |L|$ immediate, and for $L = 0$ convergence of $a_n$ and $|a_n|$ are equivalent."
+    },
+    {
+      "id": "main-lv3-10",
+      "track": "main",
+      "level": 3,
+      "order": 10,
+      "title": "Squeeze Theorem for Sequences",
+      "tags": ["sequences", "squeeze-theorem", "epsilon-n"],
+      "prerequisites": ["main-lv3-01"],
+      "statement": "Let $(a_n)$, $(b_n)$, and $(c_n)$ be real sequences. Suppose that $a_n \\le c_n \\le b_n$ for all sufficiently large $n$, and that $\\lim_{n \\to \\infty} a_n = \\lim_{n \\to \\infty} b_n = L$. Prove that $\\lim_{n \\to \\infty} c_n = L$.",
+      "definitions": [
+        {
+          "term": "Interval Characterization of $|x - L| < \\varepsilon$",
+          "body": "For any $x, L \\in \\mathbb{R}$ and $\\varepsilon > 0$, $|x - L| < \\varepsilon \\iff L - \\varepsilon < x < L + \\varepsilon$."
+        }
+      ],
+      "hints": [
+        "Given $\\varepsilon > 0$, find thresholds where $L - \\varepsilon < a_n$, $b_n < L + \\varepsilon$, and $a_n \\le c_n \\le b_n$.",
+        "Take $N = \\max(N_1, N_2, N_3)$.",
+        "Chain the inequalities $L - \\varepsilon < a_n \\le c_n \\le b_n < L + \\varepsilon$."
+      ],
+      "proof": "Let $\\varepsilon > 0$ be given. Since $a_n \\to L$, there exists $N_1 \\in \\mathbb{N}$ such that $|a_n - L| < \\varepsilon$ (in particular, $a_n > L - \\varepsilon$) for all $n \\ge N_1$. Since $b_n \\to L$, there exists $N_2 \\in \\mathbb{N}$ such that $|b_n - L| < \\varepsilon$ (in particular, $b_n < L + \\varepsilon$) for all $n \\ge N_2$. Also, by hypothesis, there exists $N_3 \\in \\mathbb{N}$ such that $a_n \\le c_n \\le b_n$ for all $n \\ge N_3$.\n\nSet $N = \\max(N_1, N_2, N_3)$. For every $n \\ge N$,\n$$L - \\varepsilon < a_n \\le c_n \\le b_n < L + \\varepsilon,$$\nwhich is equivalent to $|c_n - L| < \\varepsilon$. Therefore $\\lim_{n \\to \\infty} c_n = L$.",
+      "takeaway": "Sandwiching $c_n$ between two sequences converging to $L$ traps $c_n$ in $(L - \\varepsilon, L + \\varepsilon)$ without proving $c_n$ converges beforehand."
+    },
+    {
+      "id": "main-lv3-11",
+      "track": "main",
+      "level": 3,
+      "order": 11,
+      "title": "Limit of Geometric Sequences ($r^n \\to 0$)",
+      "tags": ["sequences", "geometric", "bernoulli"],
+      "prerequisites": ["main-lv3-04", "main-lv3-09", "main-lv3-10", "main-lv1-33"],
+      "statement": "Prove that for every real number $r \\in \\mathbb{R}$ with $|r| < 1$,\n$$\\lim_{n \\to \\infty} r^n = 0.$$",
+      "definitions": [
+        {
+          "term": "Bernoulli Bound Setup",
+          "body": "If $0 < |r| < 1$, write $|r| = \\frac{1}{1 + x}$ with $x = \\frac{1}{|r|} - 1 > 0$."
+        }
+      ],
+      "hints": [
+        "If $r = 0$, the sequence is identically $0$. Assume $0 < |r| < 1$.",
+        "Write $\\frac{1}{|r|} = 1 + x$ with $x > 0$ and apply Bernoulli's Inequality (Theorem 1.33) to $(1 + x)^n \\ge 1 + nx$.",
+        "Invert to obtain $0 \\le |r^n| \\le \\frac{1}{1 + nx} < \\frac{1}{nx}$ and apply the Squeeze Theorem."
+      ],
+      "proof": "If $r = 0$, then $r^n = 0$ for all $n \\ge 1$, so $r^n \\to 0$ trivially. Now suppose $0 < |r| < 1$, and define $x := \\frac{1}{|r|} - 1 > 0$ so that $|r| = \\frac{1}{1 + x}$. By Bernoulli's Inequality (Theorem 1.33(1)), for every $n \\ge 1$,\n$$(1 + x)^n \\ge 1 + nx > nx > 0.$$\nTaking reciprocals yields\n$$0 < |r^n| = |r|^n = \\frac{1}{(1 + x)^n} < \\frac{1}{nx} = \\frac{1}{x} \\cdot \\frac{1}{n}.$$\nBy Theorem 3.4(2) and Theorem 3.5(2), $\\lim_{n \\to \\infty} \\frac{1}{x} \\cdot \\frac{1}{n} = 0$. By the Squeeze Theorem (Theorem 3.10), $\\lim_{n \\to \\infty} |r^n| = 0$, and hence by Theorem 3.9(2), $\\lim_{n \\to \\infty} r^n = 0$.",
+      "takeaway": "Bernoulli's inequality turns exponential decay $|r|^n$ into $1/(nx)$, giving an elementary $\\varepsilon$-$N$ proof of $r^n \\to 0$."
+    },
+    {
+      "id": "main-lv3-12",
+      "track": "main",
+      "level": 3,
+      "order": 12,
+      "title": "Limit of $n^{1/n} \\to 1$",
+      "tags": ["sequences", "roots", "binomial-theorem"],
+      "prerequisites": ["main-lv3-04", "main-lv3-10", "main-lv2-26"],
+      "statement": "Prove that\n$$\\lim_{n \\to \\infty} n^{1/n} = 1.$$",
+      "definitions": [
+        {
+          "term": "Excess Parameter $x_n$",
+          "body": "For $n \\ge 1$, since $n \\ge 1$, we have $n^{1/n} \\ge 1$, so we may write $n^{1/n} = 1 + x_n$ with $x_n \\ge 0$."
+        }
+      ],
+      "hints": [
+        "Write $n^{1/n} = 1 + x_n$ where $x_n \\ge 0$ for all $n \\ge 1$.",
+        "Raise to the $n$-th power and keep only the $k = 2$ term of the Binomial Theorem (Theorem 2.26): for $n \\ge 2$, $n = (1 + x_n)^n \\ge \\binom{n}{2} x_n^2 = \\frac{n(n - 1)}{2} x_n^2$.",
+        "Solve for $0 \\le x_n \\le \\sqrt{\\frac{2}{n - 1}}$ (or $x_n^2 \\le \\frac{2}{n - 1}$) and squeeze $x_n \\to 0$."
+      ],
+      "proof": "For $n \\ge 2$, since $n > 1$, we have $n^{1/n} > 1$, so write $n^{1/n} = 1 + x_n$ with $x_n > 0$. By the Binomial Theorem (Theorem 2.26), since every binomial term $\\binom{n}{k} x_n^k$ is nonnegative, keeping only the $k = 2$ term gives\n$$n = (1 + x_n)^n = \\sum_{k=0}^n \\binom{n}{k} x_n^k \\ge \\binom{n}{2} x_n^2 = \\frac{n(n - 1)}{2} x_n^2.$$\nDividing by $n > 0$ yields $1 \\ge \\frac{n - 1}{2} x_n^2$, so\n$$0 < x_n \\le \\sqrt{\\frac{2}{n - 1}} \\quad \\text{for all } n \\ge 2.$$\nGiven $\\varepsilon > 0$, choose $N \\in \\mathbb{N}$ with $N > \\frac{2}{\\varepsilon^2} + 1$; then for all $n \\ge N$, $0 < x_n \\le \\sqrt{\\frac{2}{n - 1}} < \\varepsilon$, so $\\lim_{n \\to \\infty} x_n = 0$. Therefore $\\lim_{n \\to \\infty} n^{1/n} = \\lim_{n \\to \\infty} (1 + x_n) = 1$.",
+      "takeaway": "Writing $n^{1/n} = 1 + x_n$ and retaining just the quadratic binomial term $\\binom{n}{2} x_n^2$ bounds $x_n = O(n^{-1/2})$."
+    },
+    {
+      "id": "main-lv3-13",
+      "track": "main",
+      "level": 3,
+      "order": 13,
+      "title": "Limit of $a^{1/n} \\to 1$ for $a > 0$",
+      "tags": ["sequences", "roots", "squeeze-theorem"],
+      "prerequisites": ["main-lv3-07", "main-lv3-12"],
+      "statement": "Let $a > 0$ be any positive real number. Prove that\n$$\\lim_{n \\to \\infty} a^{1/n} = 1.$$",
+      "definitions": [
+        {
+          "term": "Monotonicity of Positive Powers",
+          "body": "For $0 < x \\le y$ and $n \\in \\mathbb{N}$, $x^{1/n} \\le y^{1/n}$."
+        }
+      ],
+      "hints": [
+        "Split into three cases: $a = 1$, $a > 1$, and $0 < a < 1$.",
+        "When $a > 1$, observe that for all $n \\ge a$, $1 \\le a \\le n$, so $1 \\le a^{1/n} \\le n^{1/n}$, and squeeze using Theorem 3.12!",
+        "When $0 < a < 1$, apply the $a > 1$ case to $\\frac{1}{a} > 1$ and use the Reciprocal Law (Theorem 3.7)."
+      ],
+      "proof": "Case 1 ($a = 1$): $a^{1/n} = 1$ for all $n \\ge 1$, so $\\lim_{n \\to \\infty} 1^{1/n} = 1$.\n\nCase 2 ($a > 1$): Choose $N \\in \\mathbb{N}$ such that $N \\ge a$. For all $n \\ge N$, we have $1 < a \\le n$, and taking $n$-th roots preserves order:\n$$1 \\le a^{1/n} \\le n^{1/n}.$$\nSince $\\lim_{n \\to \\infty} 1 = 1$ and $\\lim_{n \\to \\infty} n^{1/n} = 1$ (Theorem 3.12), the Squeeze Theorem (Theorem 3.10) implies $\\lim_{n \\to \\infty} a^{1/n} = 1$.\n\nCase 3 ($0 < a < 1$): Let $b = \\frac{1}{a} > 1$. By Case 2, $\\lim_{n \\to \\infty} b^{1/n} = 1$. Since $a^{1/n} = \\frac{1}{b^{1/n}}$, the Reciprocal Law (Theorem 3.7) yields\n$$\\lim_{n \\to \\infty} a^{1/n} = \\frac{1}{1} = 1.$$",
+      "takeaway": "Once $n^{1/n} \\to 1$ is known, any constant $a > 1$ is dominated by $n$ eventually ($n \\ge a$), squeezing $a^{1/n}$ to $1$."
+    },
+    {
+      "id": "main-lv3-14",
+      "track": "main",
+      "level": 3,
+      "order": 14,
+      "title": "Ratio Test for Sequences",
+      "tags": ["sequences", "ratio-test", "geometric"],
+      "prerequisites": ["main-lv3-10", "main-lv3-11"],
+      "statement": "Let $(a_n)_{n=1}^\\infty$ be a sequence of nonzero real numbers such that\n$$\\lim_{n \\to \\infty} \\frac{|a_{n+1}|}{|a_n|} = L.$$\nProve that if $L < 1$, then $\\lim_{n \\to \\infty} a_n = 0$.",
+      "definitions": [
+        {
+          "term": "Auxiliary Ratio $r$",
+          "body": "When $0 \\le L < 1$, choosing $r = \\frac{L + 1}{2}$ places $r$ strictly between $L$ and $1$: $L < r < 1$."
+        }
+      ],
+      "hints": [
+        "Choose $r = \\frac{L + 1}{2}$, so $0 < r < 1$ and $r - L > 0$.",
+        "Use convergence of $|a_{n+1}| / |a_n| \\to L$ with $\\varepsilon = r - L$ to find $N$ such that $|a_{n+1}| < r |a_n|$ for all $n \\ge N$.",
+        "Iterate $|a_{N+k}| < r^k |a_N|$ and squeeze using $r^k \\to 0$ (Theorem 3.11)."
+      ],
+      "proof": "Since $0 \\le L < 1$, define $r = \\frac{L + 1}{2}$, so $0 \\le L < r < 1$ and $\\varepsilon := r - L > 0$. By convergence of $\\frac{|a_{n+1}|}{|a_n|} \\to L$, there exists $N \\in \\mathbb{N}$ such that for all $n \\ge N$,\n$$\\frac{|a_{n+1}|}{|a_n|} < L + \\varepsilon = r \\implies |a_{n+1}| < r |a_n|.$$\nBy induction on $k \\ge 0$, for every $k \\ge 0$ we obtain\n$$0 \\le |a_{N+k}| \\le r^k |a_N| = \\frac{|a_N|}{r^N} r^{N+k}.$$\nSetting $C := \\frac{|a_N|}{r^N} > 0$, we have $0 \\le |a_n| \\le C r^n$ for all $n \\ge N$. Because $0 < r < 1$, Theorem 3.11 gives $r^n \\to 0$, so $C r^n \\to 0$. By the Squeeze Theorem (Theorem 3.10) and Theorem 3.9(2), $\\lim_{n \\to \\infty} a_n = 0$.",
+      "takeaway": "When a ratio limit $L < 1$ is strict, insert a buffer $r = (L+1)/2 < 1$ to trap the tail inside a convergent geometric sequence."
+    },
+    {
+      "id": "main-lv3-15",
+      "track": "main",
+      "level": 3,
+      "order": 15,
+      "title": "Subsequences of a Convergent Sequence",
+      "tags": ["sequences", "subsequences", "induction"],
+      "prerequisites": ["main-lv3-01", "main-lv1-29"],
+      "statement": "Let $(a_n)_{n=1}^\\infty$ converge to $L \\in \\mathbb{R}$, and let $(a_{n_k})_{k=1}^\\infty$ be any subsequence of $(a_n)$. Prove that\n$$\\lim_{k \\to \\infty} a_{n_k} = L.$$",
+      "definitions": [
+        {
+          "term": "Subsequence",
+          "body": "A subsequence of $(a_n)_{n=1}^\\infty$ is $(a_{n_k})_{k=1}^\\infty$ where $n_1 < n_2 < n_3 < \\cdots$ is a strictly increasing sequence of positive integers."
+        }
+      ],
+      "hints": [
+        "First prove by induction on $k \\ge 1$ that $n_k \\ge k$ for every strictly increasing sequence of positive integers.",
+        "Given $\\varepsilon > 0$, pick $N$ so that $|a_m - L| < \\varepsilon$ for all $m \\ge N$.",
+        "Note that for every $k \\ge N$, $n_k \\ge k \\ge N$, so $|a_{n_k} - L| < \\varepsilon$."
+      ],
+      "proof": "First we show by induction on $k \\ge 1$ that $n_k \\ge k$. For $k = 1$, $n_1 \\in \\mathbb{N}$ implies $n_1 \\ge 1$. Assuming $n_k \\ge k$, strict monotonicity gives $n_{k+1} > n_k \\ge k$, and since both are integers, $n_{k+1} \\ge k + 1$.\n\nNow let $\\varepsilon > 0$ be given. Because $a_n \\to L$, there exists $N \\in \\mathbb{N}$ such that $|a_m - L| < \\varepsilon$ for all $m \\ge N$. Then for every $k \\ge N$, we have $n_k \\ge k \\ge N$, which implies $|a_{n_k} - L| < \\varepsilon$. Therefore $\\lim_{k \\to \\infty} a_{n_k} = L$.",
+      "takeaway": "The elementary bound $n_k \\ge k$ ensures every subsequence inherits convergence to the exact same limit."
+    },
+    {
+      "id": "main-lv3-16",
+      "track": "main",
+      "level": 3,
+      "order": 16,
+      "title": "Divergence Criteria via Subsequences and Boundedness",
+      "tags": ["sequences", "divergence", "subsequences"],
+      "prerequisites": ["main-lv3-02", "main-lv3-15"],
+      "statement": "Let $(a_n)_{n=1}^\\infty$ be a real sequence. Prove that $(a_n)$ diverges if either:\n1. $(a_n)$ is unbounded, or\n2. $(a_n)$ has two subsequences $(a_{n_k})$ and $(a_{m_k})$ converging to distinct limits $L_1 \\neq L_2$.",
+      "definitions": [
+        {
+          "term": "Divergent Sequence",
+          "body": "A sequence diverges if there is no $L \\in \\mathbb{R}$ such that $\\lim_{n \\to \\infty} a_n = L$."
+        }
+      ],
+      "hints": [
+        "Use contradiction (or contrapositive of Theorems 3.2 and 3.15).",
+        "For (1), Theorem 3.2 states every convergent sequence is bounded.",
+        "For (2), if $a_n \\to L$, then Theorem 3.15 forces $L_1 = L$ and $L_2 = L$, contradicting $L_1 \\neq L_2$."
+      ],
+      "proof": "1. Suppose $(a_n)$ is unbounded. If $(a_n)$ converged, Theorem 3.2 would guarantee it is bounded, a contradiction. Hence $(a_n)$ diverges.\n\n2. Suppose $(a_{n_k}) \\to L_1$ and $(a_{m_k}) \\to L_2$ with $L_1 \\neq L_2$. Assume for contradiction that $(a_n)$ converges to some $L \\in \\mathbb{R}$. By Theorem 3.15, every subsequence of $(a_n)$ must also converge to $L$. By uniqueness of limits (Theorem 3.1), $L_1 = L = L_2$, contradicting $L_1 \\neq L_2$. Thus $(a_n)$ diverges.",
+      "takeaway": "Exhibiting two subsequences with different limits (such as even and odd indices of $(-1)^n$) is the fastest proof of divergence."
+    },
+    {
+      "id": "main-lv3-17",
+      "track": "main",
+      "level": 3,
+      "order": 17,
+      "title": "Monotone Convergence Theorem for Sequences",
+      "tags": ["sequences", "completeness", "monotone"],
+      "prerequisites": ["main-lv3-01"],
+      "statement": "Prove the Monotone Convergence Theorem: every bounded monotone sequence of real numbers converges. Specifically, if $(a_n)_{n=1}^\\infty$ is nondecreasing ($a_1 \\le a_2 \\le \\cdots$) and bounded above, then $(a_n)$ converges to $L = \\sup\\{a_n : n \\ge 1\\}$.",
+      "definitions": [
+        {
+          "term": "Completeness Axiom (Least Upper Bound Property)",
+          "body": "Every nonempty subset $S \\subseteq \\mathbb{R}$ that is bounded above has a least upper bound (supremum) $L = \\sup S \\in \\mathbb{R}$: $s \\le L$ for all $s \\in S$, and for every $\\varepsilon > 0$ there exists $s \\in S$ with $s > L - \\varepsilon$."
+        }
+      ],
+      "hints": [
+        "Set $S = \\{a_n : n \\ge 1\\}$, which is nonempty and bounded above, so $L = \\sup S$ exists by completeness.",
+        "Given $\\varepsilon > 0$, since $L - \\varepsilon < L$ is not an upper bound of $S$, pick $N$ with $L - \\varepsilon < a_N \\le L$.",
+        "Use monotonicity ($a_N \\le a_n \\le L$ for all $n \\ge N$) to trap $a_n$ inside $(L - \\varepsilon, L + \\varepsilon)$."
+      ],
+      "proof": "Assume $(a_n)$ is nondecreasing and bounded above. The set $S = \\{a_n : n \\ge 1\\}$ is nonempty and bounded above, so by the Completeness Axiom, $L := \\sup S$ exists in $\\mathbb{R}$.\n\nLet $\\varepsilon > 0$ be given. Since $L - \\varepsilon < L = \\sup S$, $L - \\varepsilon$ is not an upper bound for $S$. Hence there exists an index $N \\in \\mathbb{N}$ such that $a_N > L - \\varepsilon$. For every $n \\ge N$, monotonicity and the fact that $L$ is an upper bound give\n$$L - \\varepsilon < a_N \\le a_n \\le L < L + \\varepsilon,$$\nso $|a_n - L| < \\varepsilon$. Thus $\\lim_{n \\to \\infty} a_n = L = \\sup S$.\n\n(If instead $(a_n)$ is nonincreasing and bounded below, applying this result to $(-a_n)$ proves $\\lim_{n \\to \\infty} a_n = \\inf S$.)",
+      "takeaway": "Completeness supplies $L = \\sup S$, and monotonicity locks the entire tail $n \\ge N$ between $a_N$ and $L$."
+    },
+    {
+      "id": "main-lv3-18",
+      "track": "main",
+      "level": 3,
+      "order": 18,
+      "title": "Cesàro Mean Theorem",
+      "tags": ["sequences", "averages", "epsilon-n"],
+      "prerequisites": ["main-lv3-02", "main-lv3-04", "main-lv2-02"],
+      "statement": "Suppose $(a_n)_{n=1}^\\infty$ converges to $L \\in \\mathbb{R}$, and define the Cesàro means\n$$\\sigma_n = \\frac{a_1 + a_2 + \\cdots + a_n}{n}.$$\nProve that $\\lim_{n \\to \\infty} \\sigma_n = L$.",
+      "definitions": [
+        {
+          "term": "Cesàro Mean",
+          "body": "$\\sigma_n - L = \\frac{1}{n}\\sum_{k=1}^n (a_k - L)$ splits cleanly into a fixed finite prefix $k \\le N_1$ and a small tail $k > N_1$."
+        }
+      ],
+      "hints": [
+        "Write $|\\sigma_n - L| \\le \\frac{1}{n}\\sum_{k=1}^{N_1} |a_k - L| + \\frac{1}{n}\\sum_{k=N_1+1}^n |a_k - L|$.",
+        "First choose $N_1$ so that $|a_k - L| < \\frac{\\varepsilon}{2}$ for all $k > N_1$; this makes the tail average strictly less than $\\frac{\\varepsilon}{2}$.",
+        "Hold $N_1$ fixed! Then the prefix sum $C = \\sum_{k=1}^{N_1} |a_k - L|$ is a fixed constant, so $\\frac{C}{n} < \\frac{\\varepsilon}{2}$ for large $n$."
+      ],
+      "proof": "Let $\\varepsilon > 0$ be given. Since $a_k \\to L$, there exists $N_1 \\in \\mathbb{N}$ such that $|a_k - L| < \\frac{\\varepsilon}{2}$ for all $k > N_1$. Fixing $N_1$, define the nonnegative constant\n$$C := \\sum_{k=1}^{N_1} |a_k - L|.$$\nChoose $N_2 \\in \\mathbb{N}$ such that $\\frac{C}{N_2} < \\frac{\\varepsilon}{2}$ (e.g. $N_2 > \\frac{2C}{\\varepsilon}$), and set $N = \\max(N_1 + 1, N_2)$.\n\nFor every $n \\ge N$, writing $L = \\frac{1}{n}\\sum_{k=1}^n L$ and applying the Triangle Inequality gives\n$$\\begin{aligned}\n|\\sigma_n - L| &= \\left|\\frac{1}{n}\\sum_{k=1}^n (a_k - L)\\right| \\\\\n&\\le \\frac{1}{n}\\sum_{k=1}^{N_1} |a_k - L| + \\frac{1}{n}\\sum_{k=N_1+1}^{n} |a_k - L| \\\\\n&< \\frac{C}{n} + \\frac{n - N_1}{n} \\cdot \\frac{\\varepsilon}{2} \\\\\n&< \\frac{\\varepsilon}{2} + \\frac{\\varepsilon}{2} = \\varepsilon.\n\\end{aligned}$$\nHence $\\lim_{n \\to \\infty} \\sigma_n = L$.",
+      "takeaway": "Split an average into a fixed-length prefix (shrunk by $1/n$) and an asymptotically small tail ($< \\varepsilon / 2$)."
+    },
+    {
+      "id": "main-lv3-19",
+      "track": "main",
+      "level": 3,
+      "order": 19,
+      "title": "Uniqueness of Function Limits",
+      "tags": ["functions", "limits", "epsilon-delta"],
+      "prerequisites": ["main-lv2-02"],
+      "statement": "Let $f$ be defined on a punctured neighborhood of $c \\in \\mathbb{R}$. Prove that if $\\lim_{x \\to c} f(x) = L_1$ and $\\lim_{x \\to c} f(x) = L_2$, then $L_1 = L_2$.",
+      "definitions": [
+        {
+          "term": "$\\varepsilon$-$\\delta$ Function Limit",
+          "body": "$\\lim_{x \\to c} f(x) = L$ means: for every $\\varepsilon > 0$ there exists $\\delta > 0$ such that $0 < |x - c| < \\delta \\implies |f(x) - L| < \\varepsilon$."
+        }
+      ],
+      "hints": [
+        "Assume $L_1 \\neq L_2$ and take $\\varepsilon = \\frac{|L_1 - L_2|}{2} > 0$.",
+        "Obtain $\\delta_1, \\delta_2 > 0$ and set $\\delta = \\min(\\delta_1, \\delta_2) > 0$.",
+        "Evaluate at a point $x_0 = c + \\frac{\\delta}{2}$ (which satisfies $0 < |x_0 - c| < \\delta$) and apply the Triangle Inequality."
+      ],
+      "proof": "Suppose for contradiction that $L_1 \\neq L_2$, and set $\\varepsilon = \\frac{|L_1 - L_2|}{2} > 0$. By definition of the two limits, there exist $\\delta_1, \\delta_2 > 0$ such that $0 < |x - c| < \\delta_1 \\implies |f(x) - L_1| < \\varepsilon$ and $0 < |x - c| < \\delta_2 \\implies |f(x) - L_2| < \\varepsilon$ (with $f$ defined on a punctured neighborhood $(c - r, c + r) \\setminus \\{c\\}$ for some $r > 0$).\n\nLet $\\delta = \\min(\\delta_1, \\delta_2, r) > 0$ and pick $x_0 = c + \\frac{\\delta}{2}$, so $0 < |x_0 - c| < \\delta$. By the Triangle Inequality,\n$$|L_1 - L_2| \\le |L_1 - f(x_0)| + |f(x_0) - L_2| < \\varepsilon + \\varepsilon = |L_1 - L_2|,$$\na contradiction. Hence $L_1 = L_2$.",
+      "takeaway": "Take $\\delta = \\min(\\delta_1, \\delta_2)$ and evaluate at one concrete point $x_0$ inside the punctured ball to compare function limits."
+    },
+    {
+      "id": "main-lv3-20",
+      "track": "main",
+      "level": 3,
+      "order": 20,
+      "title": "Local Boundedness Near a Function Limit",
+      "tags": ["functions", "limits", "boundedness"],
+      "prerequisites": ["main-lv3-19", "main-lv2-02"],
+      "statement": "Suppose $\\lim_{x \\to c} f(x) = L$. Prove that there exist $\\delta > 0$ and $M > 0$ such that $|f(x)| \\le M$ for all $x$ satisfying $0 < |x - c| < \\delta$.",
+      "definitions": [
+        {
+          "term": "Local Boundedness",
+          "body": "A function $f$ is locally bounded around $c$ (excluding $c$) if it is bounded on some punctured interval $(c - \\delta, c + \\delta) \\setminus \\{c\\}$."
+        }
+      ],
+      "hints": [
+        "Apply the $\\varepsilon$-$\\delta$ limit definition with $\\varepsilon = 1$.",
+        "Get $\\delta > 0$ such that $|f(x) - L| < 1$ whenever $0 < |x - c| < \\delta$.",
+        "Use the Triangle Inequality to get $|f(x)| \\le |L| + 1$."
+      ],
+      "proof": "Applying the $\\varepsilon$-$\\delta$ definition of $\\lim_{x \\to c} f(x) = L$ with $\\varepsilon = 1$, there exists $\\delta > 0$ such that $f$ is defined on $0 < |x - c| < \\delta$ and satisfies $|f(x) - L| < 1$ there. By the Triangle Inequality,\n$$|f(x)| = |(f(x) - L) + L| \\le |f(x) - L| + |L| < |L| + 1$$\nfor all $x$ with $0 < |x - c| < \\delta$. Setting $M = |L| + 1 > 0$ proves local boundedness.",
+      "takeaway": "Just like sequences, choosing $\\varepsilon = 1$ immediately traps $f(x)$ inside $|f(x)| < |L| + 1$ near $c$."
+    },
+    {
+      "id": "main-lv3-21",
+      "track": "main",
+      "level": 3,
+      "order": 21,
+      "title": "One-Sided Limits Criterion",
+      "tags": ["functions", "limits", "one-sided"],
+      "prerequisites": ["main-lv3-19"],
+      "statement": "Let $f$ be defined on a punctured neighborhood of $c$. Prove that\n$$\\lim_{x \\to c} f(x) = L \\iff \\lim_{x \\to c^-} f(x) = L \\text{ and } \\lim_{x \\to c^+} f(x) = L.$$",
+      "definitions": [
+        {
+          "term": "Right-Hand and Left-Hand Limits",
+          "body": "$\\lim_{x \\to c^+} f(x) = L$ requires $0 < x - c < \\delta \\implies |f(x) - L| < \\varepsilon$, and $\\lim_{x \\to c^-} f(x) = L$ requires $0 < c - x < \\delta \\implies |f(x) - L| < \\varepsilon$."
+        }
+      ],
+      "hints": [
+        "For ($\\implies$), observe that both $0 < x - c < \\delta$ and $0 < c - x < \\delta$ imply $0 < |x - c| < \\delta$.",
+        "For ($\\Longleftarrow$), obtain $\\delta_+ > 0$ from the right-hand limit and $\\delta_- > 0$ from the left-hand limit.",
+        "Take $\\delta = \\min(\\delta_-, \\delta_+) > 0$ and split $0 < |x - c| < \\delta$ into $x < c$ and $x > c$."
+      ],
+      "proof": "($\\implies$) Assume $\\lim_{x \\to c} f(x) = L$. Given $\\varepsilon > 0$, choose $\\delta > 0$ so that $0 < |x - c| < \\delta \\implies |f(x) - L| < \\varepsilon$. Whenever $c < x < c + \\delta$ (so $0 < x - c < \\delta$) or $c - \\delta < x < c$ (so $0 < c - x < \\delta$), we have $0 < |x - c| < \\delta$, and thus $|f(x) - L| < \\varepsilon$. Hence both one-sided limits equal $L$.\n\n($\\Longleftarrow$) Conversely, suppose both one-sided limits equal $L$. Given $\\varepsilon > 0$, there exist $\\delta_- > 0$ and $\\delta_+ > 0$ such that $c - \\delta_- < x < c \\implies |f(x) - L| < \\varepsilon$ and $c < x < c + \\delta_+ \\implies |f(x) - L| < \\varepsilon$. Set $\\delta = \\min(\\delta_-, \\delta_+) > 0$. If $0 < |x - c| < \\delta$, then either $c - \\delta_- < c - \\delta < x < c$ or $c < x < c + \\delta \\le c + \\delta_+$, so in either case $|f(x) - L| < \\varepsilon$. Thus $\\lim_{x \\to c} f(x) = L$.",
+      "takeaway": "Two-sided existence is equivalent to matching one-sided limits with $\\delta = \\min(\\delta_-, \\delta_+)$."
+    },
+    {
+      "id": "main-lv3-22",
+      "track": "main",
+      "level": 3,
+      "order": 22,
+      "title": "Algebraic Limit Laws for Functions",
+      "tags": ["functions", "limit-laws", "epsilon-delta"],
+      "prerequisites": ["main-lv3-20", "main-lv2-03"],
+      "statement": "Suppose $\\lim_{x \\to c} f(x) = L$ and $\\lim_{x \\to c} g(x) = M$. Prove that:\n1. $\\lim_{x \\to c} \\bigl(f(x) + g(x)\\bigr) = L + M$.\n2. $\\lim_{x \\to c} \\bigl(f(x) g(x)\\bigr) = LM$.\n3. If $M \\neq 0$, then $\\lim_{x \\to c} \\frac{f(x)}{g(x)} = \\frac{L}{M}$.",
+      "definitions": [
+        {
+          "term": "Shared $\\delta$ Neighborhood",
+          "body": "When intersecting finitely many punctured neighborhoods of $c$ with radii $\\delta_1, \\dots, \\delta_k > 0$, setting $\\delta = \\min(\\delta_1, \\dots, \\delta_k) > 0$ ensures all conditions hold simultaneously."
+        }
+      ],
+      "hints": [
+        "Each proof mirrors the sequence limit laws, using $\\delta = \\min(\\delta_1, \\delta_2, \\dots)$ instead of $N = \\max(N_1, N_2, \\dots)$.",
+        "For (2), use local boundedness (Theorem 3.20): $|f(x)| \\le B$ for $0 < |x - c| < \\delta_0$, and expand $f(x)g(x) - LM = f(x)(g(x) - M) + M(f(x) - L)$.",
+        "For (3), first prove $\\lim_{x \\to c} \\frac{1}{g(x)} = \\frac{1}{M}$ by forcing $|g(x)| > \\frac{|M|}{2}$ on $0 < |x - c| < \\delta_1$, then apply (2)."
+      ],
+      "proof": "1. Given $\\varepsilon > 0$, pick $\\delta_1, \\delta_2 > 0$ so $|f(x) - L| < \\varepsilon/2$ on $0 < |x - c| < \\delta_1$ and $|g(x) - M| < \\varepsilon/2$ on $0 < |x - c| < \\delta_2$. For $0 < |x - c| < \\delta := \\min(\\delta_1, \\delta_2)$, $|(f(x) + g(x)) - (L + M)| \\le |f(x) - L| + |g(x) - M| < \\varepsilon$.\n\n2. By Theorem 3.20, choose $\\delta_0 > 0$ and $B > 0$ so $|f(x)| \\le B$ for $0 < |x - c| < \\delta_0$. Given $\\varepsilon > 0$, pick $\\delta_1 > 0$ for $|g(x) - M| < \\frac{\\varepsilon}{2B}$ and $\\delta_2 > 0$ for $|f(x) - L| < \\frac{\\varepsilon}{2(|M| + 1)}$. For $0 < |x - c| < \\delta := \\min(\\delta_0, \\delta_1, \\delta_2)$,\n$$|f(x)g(x) - LM| \\le |f(x)||g(x) - M| + |M||f(x) - L| < B\\frac{\\varepsilon}{2B} + (|M|+1)\\frac{\\varepsilon}{2(|M|+1)} = \\varepsilon.$$\n\n3. Suppose $M \\neq 0$. Choose $\\delta_1 > 0$ so $|g(x) - M| < \\frac{|M|}{2}$ on $0 < |x - c| < \\delta_1$; by the Reverse Triangle Inequality, $|g(x)| > \\frac{|M|}{2} > 0$ there. Given $\\varepsilon > 0$, choose $\\delta_2 > 0$ so $|g(x) - M| < \\frac{|M|^2}{2}\\varepsilon$ on $0 < |x - c| < \\delta_2$. On $0 < |x - c| < \\min(\\delta_1, \\delta_2)$, $\\left|\\frac{1}{g(x)} - \\frac{1}{M}\\right| = \\frac{|M - g(x)|}{|g(x)||M|} < \\varepsilon$, so $\\frac{1}{g(x)} \\to \\frac{1}{M}$. Applying part (2) to $f(x) \\cdot \\frac{1}{g(x)}$ yields $\\lim_{x \\to c} \\frac{f(x)}{g(x)} = \\frac{L}{M}$.",
+      "takeaway": "Function limit laws mirror sequence limit laws identically, replacing $N = \\max(N_i)$ with $\\delta = \\min(\\delta_i)$."
+    },
+    {
+      "id": "main-lv3-23",
+      "track": "main",
+      "level": 3,
+      "order": 23,
+      "title": "Order and Sign Preservation Near a Function Limit",
+      "tags": ["functions", "limits", "order"],
+      "prerequisites": ["main-lv3-19"],
+      "statement": "Suppose $\\lim_{x \\to c} f(x) = L$ and $\\lim_{x \\to c} g(x) = M$. Prove that:\n1. If $L > 0$, there exists $\\delta > 0$ such that $f(x) > \\frac{L}{2} > 0$ for all $0 < |x - c| < \\delta$.\n2. If $f(x) \\le g(x)$ on some punctured neighborhood of $c$, then $L \\le M$.",
+      "definitions": [
+        {
+          "term": "Strict Positive Margin",
+          "body": "Choosing $\\varepsilon = L/2 > 0$ puts every value $f(x)$ within $L/2$ of $L$, keeping it strictly above $L/2$."
+        }
+      ],
+      "hints": [
+        "For (1), take $\\varepsilon = \\frac{L}{2} > 0$ in the $\\varepsilon$-$\\delta$ definition of $\\lim_{x \\to c} f(x) = L$.",
+        "For (2), argue by contradiction: if $L > M$, take $\\varepsilon = \\frac{L - M}{2} > 0$.",
+        "Evaluate $f(x_0)$ and $g(x_0)$ at $x_0 = c + \\delta / 2$ to contradict $f(x_0) \\le g(x_0)$."
+      ],
+      "proof": "1. Since $L > 0$, choose $\\varepsilon = \\frac{L}{2} > 0$. There exists $\\delta > 0$ such that $|f(x) - L| < \\frac{L}{2}$ for all $0 < |x - c| < \\delta$. In particular, $f(x) > L - \\frac{L}{2} = \\frac{L}{2} > 0$ on $0 < |x - c| < \\delta$.\n\n2. Suppose $f(x) \\le g(x)$ on $0 < |x - c| < r$ ($r > 0$), and assume for contradiction that $L > M$. Set $\\varepsilon = \\frac{L - M}{2} > 0$. Choose $\\delta_1, \\delta_2 > 0$ so $|f(x) - L| < \\varepsilon$ on $0 < |x - c| < \\delta_1$ and $|g(x) - M| < \\varepsilon$ on $0 < |x - c| < \\delta_2$. Set $\\delta = \\min(r, \\delta_1, \\delta_2) > 0$ and pick $x_0 = c + \\frac{\\delta}{2}$. Then\n$$g(x_0) < M + \\frac{L - M}{2} = \\frac{L + M}{2} = L - \\frac{L - M}{2} < f(x_0),$$\ncontradicting $f(x_0) \\le g(x_0)$. Thus $L \\le M$.",
+      "takeaway": "Nonzero limits persist with the same sign on an entire punctured neighborhood around the limit point."
+    },
+    {
+      "id": "main-lv3-24",
+      "track": "main",
+      "level": 3,
+      "order": 24,
+      "title": "Squeeze Theorem for Functions",
+      "tags": ["functions", "squeeze-theorem", "epsilon-delta"],
+      "prerequisites": ["main-lv3-19"],
+      "statement": "Suppose there exists $r > 0$ such that $g(x) \\le f(x) \\le h(x)$ for all $x$ satisfying $0 < |x - c| < r$. If $\\lim_{x \\to c} g(x) = \\lim_{x \\to c} h(x) = L$, prove that $\\lim_{x \\to c} f(x) = L$.",
+      "definitions": [
+        {
+          "term": "Punctured Neighborhood",
+          "body": "The set $\\{x \\in \\mathbb{R} : 0 < |x - c| < r\\} = (c - r, c + r) \\setminus \\{c\\}$."
+        }
+      ],
+      "hints": [
+        "Given $\\varepsilon > 0$, obtain $\\delta_1 > 0$ for $g$ and $\\delta_2 > 0$ for $h$.",
+        "Take $\\delta = \\min(r, \\delta_1, \\delta_2) > 0$.",
+        "Chain $L - \\varepsilon < g(x) \\le f(x) \\le h(x) < L + \\varepsilon$."
+      ],
+      "proof": "Let $\\varepsilon > 0$ be given. Since $g(x) \\to L$ and $h(x) \\to L$ as $x \\to c$, there exist $\\delta_1, \\delta_2 > 0$ such that $0 < |x - c| < \\delta_1 \\implies L - \\varepsilon < g(x) < L + \\varepsilon$ and $0 < |x - c| < \\delta_2 \\implies L - \\varepsilon < h(x) < L + \\varepsilon$.\n\nSet $\\delta = \\min(r, \\delta_1, \\delta_2) > 0$. For every $x$ with $0 < |x - c| < \\delta$, all three conditions hold simultaneously, giving\n$$L - \\varepsilon < g(x) \\le f(x) \\le h(x) < L + \\varepsilon,$$\nso $|f(x) - L| < \\varepsilon$. Therefore $\\lim_{x \\to c} f(x) = L$.",
+      "takeaway": "Taking $\\delta = \\min(r, \\delta_1, \\delta_2)$ locks $f(x)$ between $L - \\varepsilon$ and $L + \\varepsilon$ everywhere near $c$."
+    },
+    {
+      "id": "main-lv3-25",
+      "track": "main",
+      "level": 3,
+      "order": 25,
+      "title": "Composition Law for Function Limits",
+      "tags": ["functions", "limits", "composition"],
+      "prerequisites": ["main-lv3-19"],
+      "statement": "Suppose $\\lim_{x \\to c} g(x) = L$ and $\\lim_{u \\to L} f(u) = M$. Prove that $\\lim_{x \\to c} f(g(x)) = M$ provided either:\n1. $f$ is continuous at $L$ (meaning $f(L) = M$), OR\n2. $g(x) \\neq L$ for all $x$ in some punctured neighborhood of $c$.\n(Give a brief counterexample showing why neither condition can be dropped.)",
+      "definitions": [
+        {
+          "term": "Continuity at a Point",
+          "body": "A function $f$ is continuous at $L$ if $\\lim_{u \\to L} f(u) = f(L)$ (so $|u - L| < \\eta \\implies |f(u) - f(L)| < \\varepsilon$ even when $u = L$)."
+        }
+      ],
+      "hints": [
+        "Given $\\varepsilon > 0$, obtain $\\eta > 0$ from $\\lim_{u \\to L} f(u) = M$: $0 < |u - L| < \\eta \\implies |f(u) - M| < \\varepsilon$.",
+        "Notice if $f$ is continuous at $L$, $|f(u) - M| < \\varepsilon$ holds for $u = L$ as well (i.e. $|u - L| < \\eta$ without $0 <$).",
+        "Pick $\\delta > 0$ so $0 < |x - c| < \\delta \\implies |g(x) - L| < \\eta$ (intersecting with $g(x) \\neq L$ in case (2))."
+      ],
+      "proof": "Let $\\varepsilon > 0$ be given. Since $\\lim_{u \\to L} f(u) = M$, there exists $\\eta > 0$ such that $0 < |u - L| < \\eta \\implies |f(u) - M| < \\varepsilon$.\n\nIn case (1), since $f(L) = M$, $|f(L) - M| = 0 < \\varepsilon$ holds automatically, so $|u - L| < \\eta \\implies |f(u) - M| < \\varepsilon$. Choose $\\delta > 0$ from $\\lim_{x \\to c} g(x) = L$ so that $0 < |x - c| < \\delta \\implies |g(x) - L| < \\eta$. Then $|f(g(x)) - M| < \\varepsilon$ for all $0 < |x - c| < \\delta$.\n\nIn case (2), assume $g(x) \\neq L$ on $0 < |x - c| < r$ ($r > 0$). Choose $\\delta_1 > 0$ so $0 < |x - c| < \\delta_1 \\implies |g(x) - L| < \\eta$, and set $\\delta = \\min(r, \\delta_1) > 0$. Then for $0 < |x - c| < \\delta$, we have $0 < |g(x) - L| < \\eta$, hence $|f(g(x)) - M| < \\varepsilon$.\n\nCounterexample when both conditions fail: let $g(x) = 0$ identically and $f(u) = 1$ for $u \\neq 0$, $f(0) = 0$. Then $\\lim_{x \\to 0} g(x) = 0$ and $\\lim_{u \\to 0} f(u) = 1$, yet $f(g(x)) = f(0) = 0$ everywhere, so $\\lim_{x \\to 0} f(g(x)) = 0 \\neq 1$.",
+      "takeaway": "Outer limit substitution $\\lim f(g(x)) = M$ is valid only when $f$ is continuous at $L$ or $g(x)$ avoids $L$ near $c$."
+    },
+    {
+      "id": "main-lv3-26",
+      "track": "main",
+      "level": 3,
+      "order": 26,
+      "title": "Fundamental Trigonometric Limit $\\lim_{x \\to 0} \\frac{\\sin x}{x} = 1$",
+      "tags": ["trigonometry", "limits", "squeeze-theorem"],
+      "prerequisites": ["main-lv3-21", "main-lv3-24"],
+      "statement": "Using the unit-circle area bounds $\\sin x \\le x \\le \\tan x$ for $x \\in (0, \\frac{\\pi}{2})$, prove that\n$$\\lim_{x \\to 0} \\frac{\\sin x}{x} = 1.$$",
+      "definitions": [
+        {
+          "term": "Unit-Circle Radian Bounds",
+          "body": "For $x \\in (0, \\frac{\\pi}{2})$, comparing the inscribed triangle, circular sector, and tangent triangle on the unit circle gives $\\frac{1}{2}\\sin x \\le \\frac{1}{2}x \\le \\frac{1}{2}\\tan x$, with $\\sin x > 0$ and $\\cos x > 0$."
+        }
+      ],
+      "hints": [
+        "For $x \\in (0, \\frac{\\pi}{2})$, divide $\\sin x \\le x \\le \\frac{\\sin x}{\\cos x}$ by $\\sin x > 0$ and take reciprocals.",
+        "Obtain $\\cos x \\le \\frac{\\sin x}{x} \\le 1$ for $0 < x < \\frac{\\pi}{2}$, and check by oddness $\\sin(-x) = -\\sin x$ that it holds for $-\\frac{\\pi}{2} < x < 0$ too.",
+        "Show $\\lim_{x \\to 0} \\cos x = 1$ via $\\cos x = \\sqrt{1 - \\sin^2 x}$ and $|\\sin x| \\le |x|$, then apply the Squeeze Theorem (Theorem 3.24)."
+      ],
+      "proof": "First, for $x \\in (0, \\frac{\\pi}{2})$, $\\sin x > 0$ and $\\cos x > 0$. Dividing the geometric inequality $\\sin x \\le x \\le \\frac{\\sin x}{\\cos x}$ by $\\sin x > 0$ gives\n$$1 \\le \\frac{x}{\\sin x} \\le \\frac{1}{\\cos x}.$$\nTaking reciprocals of these positive quantities reverses the inequalities to yield\n$$\\cos x \\le \\frac{\\sin x}{x} \\le 1 \\quad \\text{for } x \\in \\left(0, \\frac{\\pi}{2}\\right).$$\nBecause $\\cos(-x) = \\cos x$ and $\\frac{\\sin(-x)}{-x} = \\frac{-\\sin x}{-x} = \\frac{\\sin x}{x}$, the exact same bound holds for $x \\in (-\\frac{\\pi}{2}, 0)$.\n\nNext, for $0 < |x| < \\frac{\\pi}{2}$, $0 < |\\sin x| \\le |x|$, so $\\lim_{x \\to 0} \\sin x = 0$ by the Squeeze Theorem. Hence\n$$\\lim_{x \\to 0} \\cos x = \\lim_{x \\to 0} \\sqrt{1 - \\sin^2 x} = 1$$\n(since $1 - \\sin^2 x \\le \\cos x \\le 1$ on $(-\\frac{\\pi}{2}, \\frac{\\pi}{2})$). Applying the Squeeze Theorem (Theorem 3.24) to $\\cos x \\le \\frac{\\sin x}{x} \\le 1$ yields $\\lim_{x \\to 0} \\frac{\\sin x}{x} = 1$.",
+      "takeaway": "Geometric area comparison traps $\\frac{\\sin x}{x}$ between $\\cos x$ and $1$, and symmetry handles negative $x$ automatically."
+    },
+    {
+      "id": "main-lv3-27",
+      "track": "main",
+      "level": 3,
+      "order": 27,
+      "title": "Cosine Limit $\\lim_{x \\to 0} \\frac{1 - \\cos x}{x^2} = \\frac{1}{2}$",
+      "tags": ["trigonometry", "limits", "algebra"],
+      "prerequisites": ["main-lv3-22", "main-lv3-26"],
+      "statement": "Prove that\n$$\\lim_{x \\to 0} \\frac{1 - \\cos x}{x} = 0 \\quad \\text{and} \\quad \\lim_{x \\to 0} \\frac{1 - \\cos x}{x^2} = \\frac{1}{2}.$$",
+      "definitions": [
+        {
+          "term": "Half-Angle / Conjugate Identity",
+          "body": "For all $x \\in \\mathbb{R}$, $(1 - \\cos x)(1 + \\cos x) = 1 - \\cos^2 x = \\sin^2 x$, or $1 - \\cos x = 2\\sin^2(x/2)$."
+        }
+      ],
+      "hints": [
+        "Multiply numerator and denominator by $1 + \\cos x$ (noting $\\lim_{x \\to 0} (1 + \\cos x) = 2 \\neq 0$).",
+        "Factor $\\frac{\\sin^2 x}{x^2(1 + \\cos x)} = \\left(\\frac{\\sin x}{x}\\right)^2 \\cdot \\frac{1}{1 + \\cos x}$.",
+        "Apply the Algebraic Limit Laws (Theorem 3.22) and Theorem 3.26."
+      ],
+      "proof": "For $0 < |x| < \\frac{\\pi}{2}$, we have $1 + \\cos x > 1 > 0$. Multiplying numerator and denominator by $1 + \\cos x$ gives\n$$\\frac{1 - \\cos x}{x^2} = \\frac{1 - \\cos^2 x}{x^2(1 + \\cos x)} = \\left(\\frac{\\sin x}{x}\\right)^2 \\cdot \\frac{1}{1 + \\cos x}.$$\nAs $x \\to 0$, Theorem 3.26 gives $\\frac{\\sin x}{x} \\to 1$ and $\\cos x \\to 1$ (since $1 - \\sin^2 x \\le \\cos x \\le 1$ near $0$). By the Product and Quotient Limit Laws (Theorem 3.22),\n$$\\lim_{x \\to 0} \\frac{1 - \\cos x}{x^2} = 1^2 \\cdot \\frac{1}{1 + 1} = \\frac{1}{2}.$$\nMultiplying by $x \\to 0$ via the Product Law gives\n$$\\lim_{x \\to 0} \\frac{1 - \\cos x}{x} = \\lim_{x \\to 0} \\left(x \\cdot \\frac{1 - \\cos x}{x^2}\\right) = 0 \\cdot \\frac{1}{2} = 0.$$",
+      "takeaway": "Multiplying $1 - \\cos x$ by its conjugate $1 + \\cos x$ converts cosine differences into $(\\sin x / x)^2$."
+    },
+    {
+      "id": "main-lv3-28",
+      "track": "main",
+      "level": 3,
+      "order": 28,
+      "title": "Sequential Characterization of Function Limits",
+      "tags": ["functions", "sequences", "equivalence"],
+      "prerequisites": ["main-lv3-15", "main-lv3-19"],
+      "statement": "Let $f$ be defined on a punctured neighborhood $D = (c - r, c + r) \\setminus \\{c\\}$ ($r > 0$). Prove that $\\lim_{x \\to c} f(x) = L$ if and only if for every sequence $(x_n)_{n=1}^\\infty$ in $D$ satisfying $\\lim_{n \\to \\infty} x_n = c$, we have $\\lim_{n \\to \\infty} f(x_n) = L$.",
+      "definitions": [
+        {
+          "term": "Sequential Limit Criterion",
+          "body": "Equivalence between continuous $\\varepsilon$-$\\delta$ limits and discrete $\\varepsilon$-$N$ sequence limits."
+        }
+      ],
+      "hints": [
+        "($\\implies$) Given $\\varepsilon > 0$, get $\\delta > 0$ from $\\lim_{x \\to c} f(x) = L$, then get $N$ so $0 < |x_n - c| < \\delta$ for $n \\ge N$.",
+        "($\\Longleftarrow$) Argue by contrapositive: suppose $\\lim_{x \\to c} f(x) = L$ fails.",
+        "Negate the $\\varepsilon$-$\\delta$ definition to find a bad $\\varepsilon_0 > 0$, and for each $n \\ge 1$ take $\\delta = 1/n$ to pick $x_n \\in D$ with $0 < |x_n - c| < 1/n$ yet $|f(x_n) - L| \\ge \\varepsilon_0$."
+      ],
+      "proof": "($\\implies$) Assume $\\lim_{x \\to c} f(x) = L$, and let $(x_n)$ be any sequence in $D$ with $x_n \\to c$. Given $\\varepsilon > 0$, choose $\\delta > 0$ such that $0 < |x - c| < \\delta \\implies |f(x) - L| < \\varepsilon$. Because $x_n \\to c$ and $x_n \\neq c$, there exists $N \\in \\mathbb{N}$ such that $0 < |x_n - c| < \\delta$ for all $n \\ge N$, whence $|f(x_n) - L| < \\varepsilon$. Thus $f(x_n) \\to L$.\n\n($\\Longleftarrow$) We prove the contrapositive: suppose $\\lim_{x \\to c} f(x) = L$ does not hold. Then there exists $\\varepsilon_0 > 0$ such that for every $\\delta > 0$, there is some $x \\in D$ with $0 < |x - c| < \\delta$ and $|f(x) - L| \\ge \\varepsilon_0$.\n\nFor each integer $n \\ge 1$, choose $\\delta = \\min(r, 1/n) > 0$ to obtain a point $x_n \\in D$ satisfying\n$$0 < |x_n - c| < \\frac{1}{n} \\quad \\text{and} \\quad |f(x_n) - L| \\ge \\varepsilon_0.$$\nBy the Squeeze Theorem, $x_n \\to c$ in $D$, yet $|f(x_n) - L| \\ge \\varepsilon_0$ for every $n$ prevents $f(x_n) \\to L$.",
+      "takeaway": "Setting $\\delta = 1/n$ turns the failure of an $\\varepsilon$-$\\delta$ statement into a concrete sequential counterexample."
+    },
+    {
+      "id": "main-lv3-29",
+      "track": "main",
+      "level": 3,
+      "order": 29,
+      "title": "Equivalence of $\\varepsilon$-$\\delta$ and Sequential Continuity",
+      "tags": ["continuity", "sequences", "epsilon-delta"],
+      "prerequisites": ["main-lv3-28"],
+      "statement": "Let $f: I \\to \\mathbb{R}$ be defined on an open interval $I$ containing $c$. Prove that the following are equivalent:\n1. ($\\varepsilon$-$\\delta$ continuity) For every $\\varepsilon > 0$ there exists $\\delta > 0$ such that $|x - c| < \\delta \\implies |f(x) - f(c)| < \\varepsilon$ (for $x \\in I$).\n2. (Limit continuity) $\\lim_{x \\to c} f(x) = f(c)$.\n3. (Sequential continuity) For every sequence $(x_n)$ in $I$ converging to $c$, $\\lim_{n \\to \\infty} f(x_n) = f(c)$.",
+      "definitions": [
+        {
+          "term": "Continuity at $c$",
+          "body": "Notice that in condition (1), $x = c$ trivially satisfies $|f(c) - f(c)| = 0 < \\varepsilon$, bridging $0 < |x - c| < \\delta$ and $|x - c| < \\delta$."
+        }
+      ],
+      "hints": [
+        "(1) $\\iff$ (2) holds because $|f(c) - f(c)| = 0 < \\varepsilon$ is automatic at $x = c$.",
+        "For (2) $\\implies$ (3), allow sequences $(x_n)$ where some terms may equal $c$ (handle indices with $x_n = c$ trivially and apply Theorem 3.28 or direct $\\varepsilon$-$\\delta$!).",
+        "For (3) $\\implies$ (2), restrict to sequences in $I \\setminus \\{c\\}$ and invoke Theorem 3.28."
+      ],
+      "proof": "(1) $\\iff$ (2): Since $|f(c) - f(c)| = 0 < \\varepsilon$ always holds, the condition \"$0 < |x - c| < \\delta \\implies |f(x) - f(c)| < \\varepsilon$\" is equivalent to \"$|x - c| < \\delta \\implies |f(x) - f(c)| < \\varepsilon$\" (for $x \\in I$).\n\n(1) $\\implies$ (3): Suppose (1) holds and $x_n \\to c$ in $I$. Given $\\varepsilon > 0$, pick $\\delta > 0$ from (1), and choose $N$ so $|x_n - c| < \\delta$ for all $n \\ge N$. Then $|f(x_n) - f(c)| < \\varepsilon$ for all $n \\ge N$, so $f(x_n) \\to f(c)$.\n\n(3) $\\implies$ (2): If (3) holds for all sequences in $I$ converging to $c$, it holds in particular for every sequence in $I \\setminus \\{c\\}$ converging to $c$. By Theorem 3.28, $\\lim_{x \\to c} f(x) = f(c)$.",
+      "takeaway": "$\\varepsilon$-$\\delta$ continuity, limit equality $\\lim_{x \\to c} f(x) = f(c)$, and sequential continuity are completely interchangeable."
+    },
+    {
+      "id": "main-lv3-30",
+      "track": "main",
+      "level": 3,
+      "order": 30,
+      "title": "Algebraic Combinations of Continuous Functions",
+      "tags": ["continuity", "algebra", "limit-laws"],
+      "prerequisites": ["main-lv3-22", "main-lv3-29"],
+      "statement": "Let $f, g: D \\to \\mathbb{R}$ be continuous at $c \\in D$, and let $\\alpha \\in \\mathbb{R}$. Prove that $f + g$, $\\alpha f$, and $fg$ are continuous at $c$. Moreover, if $g(c) \\neq 0$, then $f / g$ is continuous at $c$ (on the domain where $g(x) \\neq 0$).",
+      "definitions": [
+        {
+          "term": "Domain Continuity",
+          "body": "On any subset $D \\subseteq \\mathbb{R}$, $h: D \\to \\mathbb{R}$ is continuous at $c \\in D$ iff for every sequence $(x_n)$ in $D$ with $x_n \\to c$, $h(x_n) \\to h(c)$."
+        }
+      ],
+      "hints": [
+        "Use sequential continuity (Theorem 3.29) together with the sequence limit laws (Theorems 3.5, 3.6, and 3.7).",
+        "Take any sequence $(x_n)$ in $D$ with $x_n \\to c$; then $f(x_n) \\to f(c)$ and $g(x_n) \\to g(c)$.",
+        "When $g(c) \\neq 0$, note that $g(x_n) \\neq 0$ eventually because $g(x_n) \\to g(c) \\neq 0$."
+      ],
+      "proof": "Let $(x_n)$ be any sequence in $D$ converging to $c$. Since $f$ and $g$ are continuous at $c$, Theorem 3.29 gives $\\lim_{n \\to \\infty} f(x_n) = f(c)$ and $\\lim_{n \\to \\infty} g(x_n) = g(c)$.\n\nBy the sequence limit laws (Theorems 3.5 and 3.6):\n- $(f + g)(x_n) = f(x_n) + g(x_n) \\to f(c) + g(c) = (f + g)(c)$,\n- $(\\alpha f)(x_n) = \\alpha f(x_n) \\to \\alpha f(c) = (\\alpha f)(c)$,\n- $(fg)(x_n) = f(x_n) g(x_n) \\to f(c) g(c) = (fg)(c)$.\n\nIf $g(c) \\neq 0$ and $(x_n)$ lies in $\\{x \\in D : g(x) \\neq 0\\}$ with $x_n \\to c$, then Theorem 3.7 gives $\\frac{f(x_n)}{g(x_n)} \\to \\frac{f(c)}{g(c)}$. By sequential continuity, $f + g$, $\\alpha f$, $fg$, and $f / g$ are continuous at $c$.",
+      "takeaway": "Sequential continuity translates all sequence arithmetic limit laws directly into continuity of sums, products, and quotients."
+    },
+    {
+      "id": "main-lv3-31",
+      "track": "main",
+      "level": 3,
+      "order": 31,
+      "title": "Continuity of Polynomials and Rational Functions",
+      "tags": ["continuity", "polynomials", "rational-functions"],
+      "prerequisites": ["main-lv3-30", "main-lv1-29"],
+      "statement": "Prove that:\n1. Every polynomial $P(x) = \\sum_{k=0}^d a_k x^k$ is continuous on all of $\\mathbb{R}$.\n2. Every rational function $R(x) = \\frac{P(x)}{Q(x)}$ (with polynomials $P, Q$) is continuous at every $c \\in \\mathbb{R}$ where $Q(c) \\neq 0$.",
+      "definitions": [
+        {
+          "term": "Identity and Constant Functions",
+          "body": "The functions $f(x) = 1$ and $g(x) = x$ satisfy $|1 - 1| = 0 < \\varepsilon$ and $|x - c| < \\delta = \\varepsilon$, so both are continuous everywhere."
+        }
+      ],
+      "hints": [
+        "Verify directly that constant functions and the identity $x \\mapsto x$ are continuous everywhere on $\\mathbb{R}$.",
+        "Show $x^k$ is continuous for every integer $k \\ge 0$ by induction on $k$ using Theorem 3.30 (Product).",
+        "Conclude $P(x)$ is a finite linear combination of continuous monomials, and apply the Quotient rule of Theorem 3.30 for $R(x)$."
+      ],
+      "proof": "1. First, any constant function $x \\mapsto a$ is continuous on $\\mathbb{R}$ (any $\\delta > 0$ gives $|a - a| = 0 < \\varepsilon$), and the identity function $x \\mapsto x$ is continuous on $\\mathbb{R}$ (choosing $\\delta = \\varepsilon$ gives $|x - c| < \\varepsilon$).\n\nBy induction on $k \\ge 0$, $x \\mapsto x^k$ is continuous on $\\mathbb{R}$: the base case $k = 0$ ($x^0 = 1$) is constant, and if $x^k$ is continuous, then $x^{k+1} = x^k \\cdot x$ is continuous as a product of two continuous functions (Theorem 3.30). Hence each term $a_k x^k$ is continuous, and by induction on the number of terms via Theorem 3.30, $P(x) = \\sum_{k=0}^d a_k x^k$ is continuous on $\\mathbb{R}$.\n\n2. Since both $P$ and $Q$ are continuous on $\\mathbb{R}$, Theorem 3.30 ensures $R(x) = \\frac{P(x)}{Q(x)}$ is continuous at every point $c$ where $Q(c) \\neq 0$.",
+      "takeaway": "Continuity of constants and $x$, closed under sums, products, and nonzero quotients, establishes continuity of all polynomials and rational functions."
+    },
+    {
+      "id": "main-lv3-32",
+      "track": "main",
+      "level": 3,
+      "order": 32,
+      "title": "Composition of Continuous Functions",
+      "tags": ["continuity", "composition", "epsilon-delta"],
+      "prerequisites": ["main-lv3-29"],
+      "statement": "Let $g: A \\to \\mathbb{R}$ be continuous at $c \\in A$, and let $f: B \\to \\mathbb{R}$ satisfy $g(A) \\subseteq B$ and be continuous at $g(c) \\in B$. Prove that the composition $f \\circ g: A \\to \\mathbb{R}$ is continuous at $c$.",
+      "definitions": [
+        {
+          "term": "Composite Map",
+          "body": "$(f \\circ g)(x) = f(g(x))$ for every $x \\in A$."
+        }
+      ],
+      "hints": [
+        "Given $\\varepsilon > 0$, use continuity of $f$ at $g(c)$ to get $\\eta > 0$ such that $|y - g(c)| < \\eta \\implies |f(y) - f(g(c))| < \\varepsilon$.",
+        "Next, use continuity of $g$ at $c$ with tolerance $\\eta$ in place of $\\varepsilon$ to find $\\delta > 0$.",
+        "Chain $|x - c| < \\delta \\implies |g(x) - g(c)| < \\eta \\implies |f(g(x)) - f(g(c))| < \\varepsilon$."
+      ],
+      "proof": "Let $\\varepsilon > 0$ be given. Since $f$ is continuous at $g(c)$, there exists $\\eta > 0$ such that for all $y \\in B$,\n$$|y - g(c)| < \\eta \\implies |f(y) - f(g(c))| < \\varepsilon.$$\nSince $g$ is continuous at $c$ and $\\eta > 0$, there exists $\\delta > 0$ such that for all $x \\in A$,\n$$|x - c| < \\delta \\implies |g(x) - g(c)| < \\eta.$$\nConsequently, for every $x \\in A$ with $|x - c| < \\delta$, we have $g(x) \\in B$ and $|g(x) - g(c)| < \\eta$, whence\n$$|(f \\circ g)(x) - (f \\circ g)(c)| = |f(g(x)) - f(g(c))| < \\varepsilon.$$\nTherefore $f \\circ g$ is continuous at $c$.",
+      "takeaway": "Composition continuity works backward cleanly: pick $\\eta$ for $f$ first, then pick $\\delta$ for $g$ so $g(x)$ stays within $\\eta$ of $g(c)$."
+    },
+    {
+      "id": "main-lv3-33",
+      "track": "main",
+      "level": 3,
+      "order": 33,
+      "title": "Sign-Preserving Neighborhood Theorem",
+      "tags": ["continuity", "sign-preservation", "epsilon-delta"],
+      "prerequisites": ["main-lv3-23", "main-lv3-29"],
+      "statement": "Let $f: I \\to \\mathbb{R}$ be continuous at $c \\in I$, where $I$ is an open interval. Prove that if $f(c) > 0$, then there exists $\\delta > 0$ such that $f(x) > \\frac{f(c)}{2} > 0$ for all $x \\in (c - \\delta, c + \\delta) \\subseteq I$. (Similarly, if $f(c) < 0$, then $f(x) < \\frac{f(c)}{2} < 0$ on some open neighborhood of $c$.)",
+      "definitions": [
+        {
+          "term": "Open Neighborhood",
+          "body": "An open interval centered at $c$ of the form $(c - \\delta, c + \\delta)$ with $\\delta > 0$."
+        }
+      ],
+      "hints": [
+        "Set $\\varepsilon = \\frac{f(c)}{2} > 0$ in the definition of continuity of $f$ at $c$.",
+        "Intersect $(c - \\delta_0, c + \\delta_0)$ with an interval $(c - r, c + r) \\subseteq I$ so $f$ is defined on the whole neighborhood.",
+        "Note that $|f(x) - f(c)| < \\frac{f(c)}{2}$ implies $f(x) > \\frac{f(c)}{2} > 0$."
+      ],
+      "proof": "Since $I$ is open and $c \\in I$, choose $r > 0$ with $(c - r, c + r) \\subseteq I$. Since $f(c) > 0$, let $\\varepsilon = \\frac{f(c)}{2} > 0$. By continuity of $f$ at $c$, there exists $\\delta_0 > 0$ such that for all $x \\in I$,\n$$|x - c| < \\delta_0 \\implies |f(x) - f(c)| < \\frac{f(c)}{2}.$$\nSetting $\\delta = \\min(r, \\delta_0) > 0$, every $x \\in (c - \\delta, c + \\delta)$ lies in $I$ and satisfies\n$$f(x) > f(c) - \\frac{f(c)}{2} = \\frac{f(c)}{2} > 0.$$\nIf instead $f(c) < 0$, applying this to $-f$ gives $f(x) < \\frac{f(c)}{2} < 0$ on $(c - \\delta, c + \\delta)$.",
+      "takeaway": "Continuity turns pointwise strict inequality $f(c) > 0$ into a positive lower bound on a whole open interval around $c$."
+    },
+    {
+      "id": "main-lv3-34",
+      "track": "main",
+      "level": 3,
+      "order": 34,
+      "title": "Continuity of $|f|$, $\\max(f, g)$, and $\\min(f, g)$",
+      "tags": ["continuity", "absolute-value", "max-min"],
+      "prerequisites": ["main-lv3-30", "main-lv2-03"],
+      "statement": "Let $f, g: D \\to \\mathbb{R}$ be continuous at $c \\in D$. Prove that $|f|$, $\\max(f, g)$, and $\\min(f, g)$ are continuous at $c$.",
+      "definitions": [
+        {
+          "term": "Max and Min Formulas",
+          "body": "For any $u, v \\in \\mathbb{R}$, $\\max(u, v) = \\frac{u + v + |u - v|}{2}$ and $\\min(u, v) = \\frac{u + v - |u - v|}{2}$."
+        }
+      ],
+      "hints": [
+        "For $|f|$, use the Reverse Triangle Inequality (Theorem 2.3): $\\bigl||f(x)| - |f(c)|\\bigr| \\le |f(x) - f(c)|$.",
+        "Express $\\max(f, g) = \\frac{f + g + |f - g|}{2}$ and $\\min(f, g) = \\frac{f + g - |f - g|}{2}$.",
+        "Combine continuity of $|\\cdot|$ with Theorem 3.30 (sums, differences, and scalar multiples)."
+      ],
+      "proof": "First, given $\\varepsilon > 0$, choose $\\delta > 0$ such that $x \\in D$ and $|x - c| < \\delta \\implies |f(x) - f(c)| < \\varepsilon$. By the Reverse Triangle Inequality (Theorem 2.3),\n$$\\bigl||f|(x) - |f|(c)\\bigr| = \\bigl||f(x)| - |f(c)|\\bigr| \\le |f(x) - f(c)| < \\varepsilon,$$\nso $|f|$ is continuous at $c$.\n\nNext, since $f$ and $g$ are continuous at $c$, Theorem 3.30 implies $f - g$ is continuous at $c$, and by the result just proved, $|f - g|$ is continuous at $c$. Using the identities\n$$\\max(f, g) = \\frac{f + g + |f - g|}{2} \\quad \\text{and} \\quad \\min(f, g) = \\frac{f + g - |f - g|}{2},$$\nTheorem 3.30 immediately yields that both $\\max(f, g)$ and $\\min(f, g)$ are continuous at $c$.",
+      "takeaway": "Writing $\\max(f, g) = \\frac{1}{2}(f + g + |f - g|)$ reduces lattice operations to linear combinations and $|\\cdot|$."
+    },
+    {
+      "id": "main-lv3-35",
+      "track": "main",
+      "level": 3,
+      "order": 35,
+      "title": "Removable and Jump Discontinuities",
+      "tags": ["continuity", "discontinuities", "one-sided"],
+      "prerequisites": ["main-lv3-21", "main-lv3-29"],
+      "statement": "Let $f$ be defined on an open interval $I$ containing $c$, and suppose $f$ is not continuous at $c$. Show that:\n1. If $\\lim_{x \\to c} f(x) = L$ exists finitely (so $L \\neq f(c)$), then redefining $\\tilde{f}(c) = L$ and $\\tilde{f}(x) = f(x)$ for $x \\neq c$ yields a function $\\tilde{f}$ continuous at $c$ (removable discontinuity).\n2. If $\\lim_{x \\to c^-} f(x) = L_-$ and $\\lim_{x \\to c^+} f(x) = L_+$ both exist finitely with $L_- \\neq L_+$ (jump discontinuity), then no redefinition of $f(c)$ alone can make $f$ continuous at $c$.",
+      "definitions": [
+        {
+          "term": "Classification of Discontinuities",
+          "body": "A discontinuity at $c$ is removable if $\\lim_{x \\to c} f(x)$ exists finitely, and a jump discontinuity if finite one-sided limits exist and disagree."
+        }
+      ],
+      "hints": [
+        "For (1), verify $\\lim_{x \\to c} \\tilde{f}(x) = \\lim_{x \\to c} f(x) = L = \\tilde{f}(c)$, since limits ignore the value at $c$ itself.",
+        "For (2), if some function $\\hat{f}$ agreeing with $f$ on $I \\setminus \\{c\\}$ were continuous at $c$, then $\\lim_{x \\to c} \\hat{f}(x)$ would exist.",
+        "Apply Theorem 3.21 to show $\\lim_{x \\to c^-} f(x) = \\lim_{x \\to c^+} f(x)$, contradicting $L_- \\neq L_+$."
+      ],
+      "proof": "1. Because $\\tilde{f}(x) = f(x)$ for all $x \\in I \\setminus \\{c\\}$, the punctured-neighborhood limit is unchanged:\n$$\\lim_{x \\to c} \\tilde{f}(x) = \\lim_{x \\to c} f(x) = L = \\tilde{f}(c).$$\nBy Theorem 3.29, $\\tilde{f}$ is continuous at $c$.\n\n2. Suppose for contradiction that some $\\hat{f}$ with $\\hat{f}(x) = f(x)$ for $x \\neq c$ is continuous at $c$. Then $\\lim_{x \\to c} \\hat{f}(x) = \\hat{f}(c)$ exists. By Theorem 3.21, the left-hand and right-hand limits of $\\hat{f}$ at $c$ must both equal $\\hat{f}(c)$. However, since $\\hat{f} = f$ away from $c$,\n$$L_- = \\lim_{x \\to c^-} f(x) = \\lim_{x \\to c^-} \\hat{f}(x) = \\hat{f}(c) = \\lim_{x \\to c^+} \\hat{f}(x) = \\lim_{x \\to c^+} f(x) = L_+,$$\ncontradicting $L_- \\neq L_+$.",
+      "takeaway": "A point value $f(c)$ can repair a limit mismatch (removable), but cannot bridge unequal one-sided limits (jump)."
+    },
+    {
+      "id": "main-lv3-36",
+      "track": "main",
+      "level": 3,
+      "order": 36,
+      "title": "Nowhere Continuity of the Dirichlet Function",
+      "tags": ["continuity", "density", "dirichlet"],
+      "prerequisites": ["main-lv3-29", "main-lv1-20"],
+      "statement": "Define the Dirichlet function $D: \\mathbb{R} \\to \\mathbb{R}$ by\n$$D(x) = \\begin{cases} 1, & x \\in \\mathbb{Q}, \\\\ 0, & x \\notin \\mathbb{Q}. \\end{cases}$$\nProve that $D$ is discontinuous at every real number $c \\in \\mathbb{R}$.",
+      "definitions": [
+        {
+          "term": "Density of $\\mathbb{Q}$ and $\\mathbb{R} \\setminus \\mathbb{Q}$",
+          "body": "Every nonempty open interval $(a, b)$ contains both at least one rational number and at least one irrational number."
+        }
+      ],
+      "hints": [
+        "Use sequential continuity (Theorem 3.29) and consider two cases: $c \\in \\mathbb{Q}$ and $c \\notin \\mathbb{Q}$.",
+        "If $c \\in \\mathbb{Q}$ (so $D(c) = 1$), construct irrationals $x_n \\to c$, e.g. $x_n = c + \\frac{\\sqrt{2}}{n}$ (irrational by Theorem 1.20!).",
+        "If $c \\notin \\mathbb{Q}$ (so $D(c) = 0$), pick rationals $q_n \\in (c - 1/n, c + 1/n)$ by density of $\\mathbb{Q}$."
+      ],
+      "proof": "Let $c \\in \\mathbb{R}$ be arbitrary.\n\nCase 1: $c \\in \\mathbb{Q}$, so $D(c) = 1$. For each $n \\ge 1$, set $x_n = c + \\frac{\\sqrt{2}}{n}$. Since $\\sqrt{2}$ is irrational and $1/n \\neq 0$ is rational, Theorem 1.20 guarantees $x_n \\notin \\mathbb{Q}$, so $D(x_n) = 0$ for all $n$. Yet $\\lim_{n \\to \\infty} x_n = c$, while $\\lim_{n \\to \\infty} D(x_n) = 0 \\neq 1 = D(c)$. By Theorem 3.29, $D$ is not continuous at $c$.\n\nCase 2: $c \\notin \\mathbb{Q}$, so $D(c) = 0$. By density of $\\mathbb{Q}$ in $\\mathbb{R}$, for each $n \\ge 1$ choose a rational number $q_n \\in (c - 1/n, c + 1/n)$. By the Squeeze Theorem, $q_n \\to c$, yet $D(q_n) = 1$ for every $n$, so $\\lim_{n \\to \\infty} D(q_n) = 1 \\neq 0 = D(c)$. Again by Theorem 3.29, $D$ is not continuous at $c$.",
+      "takeaway": "Density of both $\\mathbb{Q}$ and $\\mathbb{R} \\setminus \\mathbb{Q}$ lets us approach any point $c$ from the opposite set to break continuity."
+    },
+    {
+      "id": "main-lv3-37",
+      "track": "main",
+      "level": 3,
+      "order": 37,
+      "title": "Thomae's Function: Continuity at Irrationals Only",
+      "tags": ["continuity", "rationals", "epsilon-delta"],
+      "prerequisites": ["main-lv3-29", "main-lv3-36"],
+      "statement": "Define Thomae's function $T: \\mathbb{R} \\to \\mathbb{R}$ by\n$$T(x) = \\begin{cases} \\frac{1}{q}, & x = \\frac{p}{q} \\in \\mathbb{Q} \\text{ in lowest terms with } q > 0 \\text{ (and } T(0) = 1\\text{)}, \\\\ 0, & x \\notin \\mathbb{Q}. \\end{cases}$$\nProve that $T$ is discontinuous at every $c \\in \\mathbb{Q}$ and continuous at every $c \\in \\mathbb{R} \\setminus \\mathbb{Q}$.",
+      "definitions": [
+        {
+          "term": "Finitely Many Small-Denominator Rationals",
+          "body": "Inside any bounded interval $[c - 1, c + 1]$ and for any fixed integer $Q \\ge 1$, there are only finitely many rationals $\\frac{p}{q}$ with $1 \\le q \\le Q$."
+        }
+      ],
+      "hints": [
+        "At $c \\in \\mathbb{Q}$ ($T(c) = 1/q > 0$), pick irrationals $x_n \\to c$ where $T(x_n) = 0$.",
+        "At $c \\notin \\mathbb{Q}$ ($T(c) = 0$), given $\\varepsilon > 0$, choose $Q \\in \\mathbb{N}$ with $\\frac{1}{Q} < \\varepsilon$.",
+        "Notice the set $F = \\{r \\in (c - 1, c + 1) \\cap \\mathbb{Q} : r = p/q \\text{ with } 1 \\le q < Q\\}$ is finite and does not contain $c$! Set $\\delta = \\min\\bigl(1, \\min_{r \\in F} |c - r|\\bigr)$."
+      ],
+      "proof": "Discontinuity at rationals: Let $c \\in \\mathbb{Q}$, so $T(c) = \\frac{1}{q} > 0$. Taking the irrational sequence $x_n = c + \\frac{\\sqrt{2}}{n} \\to c$, we have $T(x_n) = 0$ for all $n$, so $\\lim_{n \\to \\infty} T(x_n) = 0 \\neq T(c)$. Thus $T$ is discontinuous at $c$.\n\nContinuity at irrationals: Let $c \\in \\mathbb{R} \\setminus \\mathbb{Q}$, so $T(c) = 0$, and let $\\varepsilon > 0$ be given. By the Archimedean Property, choose an integer $Q \\ge 1$ such that $\\frac{1}{Q} < \\varepsilon$. Consider the set\n$$F = \\left\\{\\frac{p}{q} \\in (c - 1, c + 1) : p \\in \\mathbb{Z},\\ 1 \\le q \\le Q,\\ \\gcd(p, q) = 1\\right\\}.$$\nFor each of the finitely many denominators $q \\in \\{1, \\dots, Q\\}$, there are only finitely many integers $p$ with $q(c - 1) < p < q(c + 1)$, so $F$ is finite. Moreover, since $c \\notin \\mathbb{Q}$, $c \\notin F$. Hence\n$$\\delta := \\min\\bigl(\\{1\\} \\cup \\{|c - r| : r \\in F\\}\\bigr) > 0.$$\nNow let $x \\in (c - \\delta, c + \\delta)$. If $x \\notin \\mathbb{Q}$, then $|T(x) - T(c)| = 0 < \\varepsilon$. If $x = \\frac{p}{q} \\in \\mathbb{Q}$ in lowest terms ($q > 0$), then $x \\in (c - 1, c + 1) \\setminus F$, so we must have $q > Q$. Therefore\n$$|T(x) - T(c)| = \\frac{1}{q} < \\frac{1}{Q} < \\varepsilon.$$\nThus $T$ is continuous at every irrational number.",
+      "takeaway": "Only finitely many rationals in a bounded interval have denominator $\\le Q$, allowing a positive $\\delta$ around any irrational $c$ to exclude them all."
+    },
+    {
+      "id": "main-lv3-38",
+      "track": "main",
+      "level": 3,
+      "order": 38,
+      "title": "Lipschitz Functions Are Continuous",
+      "tags": ["continuity", "lipschitz", "uniform-continuity"],
+      "prerequisites": ["main-lv3-29"],
+      "statement": "Let $f: D \\to \\mathbb{R}$ be $K$-Lipschitz on $D \\subseteq \\mathbb{R}$; that is, there exists a constant $K \\ge 0$ such that\n$$|f(x) - f(y)| \\le K|x - y| \\quad \\text{for all } x, y \\in D.$$\nProve that $f$ is continuous at every point $c \\in D$ (indeed uniformly continuous on $D$).",
+      "definitions": [
+        {
+          "term": "Lipschitz Condition",
+          "body": "A global bound on difference quotients: $|f(x) - f(y)| \\le K|x - y|$ for a fixed constant $K \\ge 0$ independent of $x$ and $y$."
+        }
+      ],
+      "hints": [
+        "Given $\\varepsilon > 0$, choose $\\delta = \\frac{\\varepsilon}{K + 1} > 0$ (adding $+1$ avoids dividing by $K = 0$).",
+        "Check that $|x - y| < \\delta$ implies $|f(x) - f(y)| \\le K \\frac{\\varepsilon}{K + 1} < \\varepsilon$.",
+        "Notice $\\delta$ depends only on $\\varepsilon$ and $K$, not on $c$."
+      ],
+      "proof": "Let $\\varepsilon > 0$ be given, and set\n$$\\delta = \\frac{\\varepsilon}{K + 1} > 0.$$\nFor any $x, y \\in D$ satisfying $|x - y| < \\delta$, the Lipschitz condition gives\n$$|f(x) - f(y)| \\le K|x - y| \\le K \\cdot \\frac{\\varepsilon}{K + 1} < \\varepsilon$$\n(if $K = 0$, $|f(x) - f(y)| = 0 < \\varepsilon$ directly). Taking $y = c$ shows $f$ is continuous at every $c \\in D$; since $\\delta$ is independent of $c$, $f$ is uniformly continuous on $D$.",
+      "takeaway": "A Lipschitz constant $K$ gives an explicit uniform modulus $\\delta = \\varepsilon / (K + 1)$ that handles $K = 0$ seamlessly."
+    },
+    {
+      "id": "main-lv3-39",
+      "track": "main",
+      "level": 3,
+      "order": 39,
+      "title": "Density Identity Theorem for Continuous Functions",
+      "tags": ["continuity", "density", "uniqueness"],
+      "prerequisites": ["main-lv3-29"],
+      "statement": "Let $f, g: \\mathbb{R} \\to \\mathbb{R}$ be continuous functions, and let $D \\subseteq \\mathbb{R}$ be a dense subset (for instance, $D = \\mathbb{Q}$). Prove that if $f(x) = g(x)$ for all $x \\in D$, then $f(x) = g(x)$ for all $x \\in \\mathbb{R}$.",
+      "definitions": [
+        {
+          "term": "Dense Subset",
+          "body": "$D \\subseteq \\mathbb{R}$ is dense in $\\mathbb{R}$ if every nonempty open interval $(a, b)$ contains at least one point of $D$."
+        }
+      ],
+      "hints": [
+        "Take any $c \\in \\mathbb{R}$. For each $n \\ge 1$, pick a point $d_n \\in D \\cap (c - 1/n, c + 1/n)$.",
+        "Note $d_n \\to c$, so by sequential continuity (Theorem 3.29), $f(d_n) \\to f(c)$ and $g(d_n) \\to g(c)$.",
+        "Since $f(d_n) = g(d_n)$ for every $n$, invoke uniqueness of sequence limits (Theorem 3.1)."
+      ],
+      "proof": "Let $c \\in \\mathbb{R}$ be arbitrary. Because $D$ is dense in $\\mathbb{R}$, for each integer $n \\ge 1$ the open interval $(c - 1/n, c + 1/n)$ contains at least one element $d_n \\in D$. By the Squeeze Theorem, $\\lim_{n \\to \\infty} d_n = c$.\n\nSince $f$ and $g$ are continuous at $c$, Theorem 3.29 gives\n$$\\lim_{n \\to \\infty} f(d_n) = f(c) \\quad \\text{and} \\quad \\lim_{n \\to \\infty} g(d_n) = g(c).$$\nHowever, $d_n \\in D$ implies $f(d_n) = g(d_n)$ for every $n \\ge 1$, so the two sequences $(f(d_n))$ and $(g(d_n))$ are identical. By uniqueness of sequence limits (Theorem 3.1), $f(c) = g(c)$. Since $c \\in \\mathbb{R}$ was arbitrary, $f = g$ on $\\mathbb{R}$.",
+      "takeaway": "A continuous function on $\\mathbb{R}$ is completely determined by its values on any dense subset like $\\mathbb{Q}$."
+    },
+    {
+      "id": "main-lv3-40",
+      "track": "main",
+      "level": 3,
+      "order": 40,
+      "title": "Cauchy's Additive Functional Equation",
+      "tags": ["continuity", "functional-equations", "density"],
+      "prerequisites": ["main-lv3-39", "main-lv1-29"],
+      "statement": "Let $f: \\mathbb{R} \\to \\mathbb{R}$ be continuous and satisfy $f(x + y) = f(x) + f(y)$ for all $x, y \\in \\mathbb{R}$. Prove that $f(x) = cx$ for all $x \\in \\mathbb{R}$, where $c = f(1)$.",
+      "definitions": [
+        {
+          "term": "Additive Function",
+          "body": "A function $f: \\mathbb{R} \\to \\mathbb{R}$ satisfying $f(x + y) = f(x) + f(y)$ for all $x, y \\in \\mathbb{R}$."
+        }
+      ],
+      "hints": [
+        "First show $f(0) = 0$ (from $f(0 + 0) = f(0) + f(0)$) and $f(-x) = -f(x)$.",
+        "Prove $f(nx) = n f(x)$ for $n \\in \\mathbb{N}$ by induction, then extend to $n \\in \\mathbb{Z}$.",
+        "Set $x = 1/q$ for $q \\in \\mathbb{N}$ to prove $f(p/q) = c (p/q)$ for all $p/q \\in \\mathbb{Q}$, and extend to $\\mathbb{R}$ by Density Identity (Theorem 3.39)."
+      ],
+      "proof": "Set $c = f(1)$.\n\nStep 1 (Integers): Setting $x = y = 0$ gives $f(0) = f(0) + f(0)$, so $f(0) = 0$. Taking $y = -x$ gives $0 = f(0) = f(x) + f(-x)$, so $f(-x) = -f(x)$ for all $x \\in \\mathbb{R}$. Next, by induction on $n \\ge 1$, $f(nx) = n f(x)$: the base $n = 1$ is trivial, and $f((n + 1)x) = f(nx + x) = f(nx) + f(x) = n f(x) + f(x) = (n + 1)f(x)$. For negative integers $-n$, $f((-n)x) = -f(nx) = (-n)f(x)$, and for $n = 0$, $f(0 \\cdot x) = 0 = 0 \\cdot f(x)$. Thus $f(nx) = n f(x)$ for all $n \\in \\mathbb{Z}$ and $x \\in \\mathbb{R}$.\n\nStep 2 (Rationals): For any $q \\in \\mathbb{Z}_{>0}$, applying Step 1 with $x = \\frac{1}{q}$ gives $c = f(1) = f\\left(q \\cdot \\frac{1}{q}\\right) = q f\\left(\\frac{1}{q}\\right)$, so $f\\left(\\frac{1}{q}\\right) = \\frac{c}{q}$. Then for any $p \\in \\mathbb{Z}$,\n$$f\\left(\\frac{p}{q}\\right) = p f\\left(\\frac{1}{q}\\right) = c \\cdot \\frac{p}{q}.$$\nHence $f(r) = cr$ for all $r \\in \\mathbb{Q}$.\n\nStep 3 (All reals): Both $f(x)$ and $g(x) := cx$ are continuous on $\\mathbb{R}$ and agree on the dense subset $\\mathbb{Q}$. By Theorem 3.39, $f(x) = cx$ for all $x \\in \\mathbb{R}$.",
+      "takeaway": "Bootstrapping $\\mathbb{N} \\to \\mathbb{Z} \\to \\mathbb{Q} \\to \\mathbb{R}$ via induction, inverses, division, and dense continuity solves additive functional equations."
+    }
+  ]
+}
