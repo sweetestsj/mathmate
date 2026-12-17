@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Mathmate icon">
+  <rect width="512" height="512" rx="104" fill="#FBF8F1" />
+  <rect x="24" y="24" width="464" height="464" rx="84" fill="#F4EFE4" stroke="#E4DAC8" stroke-width="8" />
+  <!-- Geometric proof turnstile + QED square in terracotta -->
+  <path
+    d="M156 144 V368 M156 256 H308"
+    fill="none"
+    stroke="#8C3B2B"
+    stroke-width="34"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <!-- Halmos QED tombstone -->
+  <rect x="304" y="292" width="68" height="68" rx="8" fill="#8C3B2B" />
+  <!-- Subtle ink rule -->
+  <line x1="140" y1="406" x2="372" y2="406" stroke="#241E17" stroke-opacity="0.22" stroke-width="8" stroke-linecap="round" />
+</svg>

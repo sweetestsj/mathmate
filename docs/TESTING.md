@@ -7,7 +7,7 @@ Mathmate follows a **three-tier testing strategy** designed for deterministic ex
 | Command | Purpose |
 | --- | --- |
 | `npm run typecheck` | Strict TypeScript type checking (`tsc --noEmit`) |
-| `npm run test` | Runs all 3 tiers via Vitest (`tests/**/*.test.ts`) |
+| `npm run test` | Runs all 3 tiers via Vitest (`tests/**/*.test.{ts,tsx}`) |
 | `npm run validate:packs` | Runs `scripts/validate-packs.ts` against `packs/*.json` |
 | `npm run build` | Typecheck + production Vite bundle + Workbox PWA precache manifest |
 
@@ -21,6 +21,7 @@ Fast, isolated, deterministic tests exercising `src/core/` with zero DOM, storag
 - `tests/unit/backup.test.ts`: Roundtrip serialization, invalid JSON/non-object/future-version rejection, stripping unknown/corrupt statuses, prototype-pollution & `Object.prototype` key protection, `-0` normalization, untrimmed key collision safety, and legacy `v0`/shorthand migration.
 - `tests/unit/validator.test.ts`: Pack schema validation, safe slug & reserved-key ID checks, duplicate IDs, non-contiguous ordering, track/level mismatches, self-referential/missing/forward prerequisites, cross-pack prerequisite cycles, and strict KaTeX field diagnostics.
 - `tests/unit/store.test.ts`: Monotonic `gen++` concurrency race tests (slow hydration resolving after user status/theme/theorem/wakeLock/import actions, pre-hydration cross-tab delta merging without wiping DB state, out-of-order persistence resolution, cache-hit fast paths, no-op `gen` stability), monotonic hint depth, pre-paint dark-theme preservation with non-empty progress, idempotent listener notifications, fail-closed backup import, and React `useMathmateStore` wiring.
+- `tests/unit/wakelock.test.ts`: Monotonic `gen++` Wake Lock race safety (rapid toggle-off releasing stale sentinel on late resolution, `true -> false -> true` ordering), `visibilitychange` re-acquisition after OS release, and unsupported/denied fallbacks.
 
 ## Tier 2 — Integration Tests (`tests/integration/`)
 
@@ -29,6 +30,8 @@ Fast, isolated, deterministic tests exercising `src/core/` with zero DOM, storag
   - Enforces the `src/core/` purity boundary statically by verifying no core module references DOM (`window`, `document`), storage (`localStorage`, `sessionStorage`, `indexedDB`), network (`fetch`, `XMLHttpRequest`), or Node (`node:*`) APIs.
 - `tests/integration/storage-sync.test.ts`:
   - Real `fake-indexeddb` persistence round-trips across DB close/reopen, dark-mode reload preservation with progress and no persisted settings, atomic backup replacement, cross-tab `BroadcastChannel` sync with `tabId` self-echo filtering, `localStorage` `storage` event fallback, and private-mode/unavailable IndexedDB fallback.
+- `tests/integration/app-ui.test.tsx`:
+  - Full React Testing Library + JSDOM UI integration tests verifying `StudyScreen` theorem & KaTeX rendering, `MathText` DOM idempotency, `Definitions & Allowed Tools` toggle + reset + prerequisite chips, progressive `HintLadder` 1→2→3→4 + reset, bottom bar `Revisit` / `With Hints` / `Solved` persistence + advancement, `CurriculumDrawer` (all 12 sections, theorem jumps, `Review Queue`, `Escape` close & body scroll lock), Theme / Wake Lock toggles, and JSON Export / Import roundtrip.
 
 ## Tier 3 — Real-Runtime Tests (`tests/runtime/`)
 

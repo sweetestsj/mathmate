@@ -28,6 +28,8 @@ src/storage/        Thin browser persistence & cross-tab synchronization shell
 src/state/store.ts  Concurrency-safe (`gen++`) store, 0 ms optimistic updates, React hook
      │
      ▼
+src/hooks/useWakeLock.ts    Race-safe (`gen++`) Screen Wake Lock + visibilitychange re-acquire
+src/components/             Warm-Paper Textbook UI (`StudyScreen`, `HintLadder`, `CurriculumDrawer`, `MathText`)
 scripts/validate-packs.ts   Build-time CLI running `src/core/validator.ts` on `packs/*.json`
 index.html / src/App.tsx    Synchronous anti-flash pre-paint script + hydration-guarded React shell
 ```
@@ -106,3 +108,15 @@ The hint state machine operates over discrete tiers `HintTier = 0 | 1 | 2 | 3 | 
   - User mutations update memory optimistically (`0 ms`) and persist asynchronously; if an older hydration or persistence promise resolves after a newer local mutation or full replacement (`myNonDeltaGen !== nonDeltaGen` / `myGen !== gen`), stale writes are discarded cleanly.
   - Partial pre-hydration cross-tab deltas (`progress-updated`, `settings-updated`) arriving before initial `hydrate()` finishes are buffered and merged cleanly on top of loaded DB state (preserving all pre-existing IDB records while letting newer timestamps win).
   - Preserves the pre-paint theme mirror whenever `!hasPersistedSettings` (even when `progress` is non-empty), tracks `hydrated`, exposes idempotent `useMathmateStore` via `useSyncExternalStore`, and exposes `exportBackupJson()` / fail-closed `importBackupJson()`.
+
+## 8. Warm-Paper Textbook UI, Wake Lock & PWA (`src/components/`, `src/hooks/`)
+
+- **Visual design (`src/index.css`)**: Warm ivory paper light theme (`#FBF8F1`, card `#F4EFE4`, ink `#241E17`, border `#E4DAC8`, terracotta `#8C3B2B`) and low-glare warm charcoal dark theme (`#191714`, card `#221F1B`, ink `#ECE5D8`, border `#332E27`, accent `#D9826C`), Georgia/book serif typography for proofs/statements, small-caps `.textbook-label` headers, `44px+` touch targets, `env(safe-area-inset-bottom)` padding, horizontal overflow scrolling inside `.katex-display`, and `prefers-reduced-motion: reduce` support.
+- **Idempotent math rendering (`src/components/MathText.tsx`)**: Memoized `{ __html }` rendering via `renderMathTextToHtml` prevents redundant `innerHTML` writes when math strings are unchanged.
+- **Study Screen & Progressive Hint Ladder (`src/components/StudyScreen.tsx`, `src/components/HintLadder.tsx`)**:
+  - Sticky calm header with section pill, Screen Wake Lock toggle, Light/Dark toggle, and Curriculum Map button.
+  - Theorem workspace keyed by `theorem.id` so `Definitions & Allowed Tools` (including clickable prerequisite jump chips) resets to collapsed and `HintLadder` resets to tier `0` on every theorem transition.
+  - Fixed 1-tap bottom bar (`Revisit` | `With Hints` | `Solved`) commits optimistic status updates (`0 ms`) and immediately advances via `getNextTheorem`.
+- **Curriculum Map, Review Queue & Backup (`src/components/CurriculumDrawer.tsx`)**: Slide-over modal with `Escape` / backdrop close and body scroll lock, displaying all 8 Main Levels + 4 Side Tracks (expanding to individual theorems or graceful `Coming soon · 0 theorems`), optional manual `Review Queue`, and 1-tap JSON Export / Import controls.
+- **Screen Wake Lock (`src/hooks/useWakeLock.ts`)**: `createWakeLockController` guards `navigator.wakeLock.request('screen')` with `gen++` so rapid toggle-offs or superseded requests immediately release stale sentinels; automatically re-acquires on `visibilitychange` (`visible`) and degrades gracefully when unsupported or denied.
+- **PWA assets (`public/`, `vite.config.ts`)**: Standalone manifest (`display: 'standalone'`, `orientation: 'portrait-primary'`) with `icon.svg`, `pwa-192x192.png`, `pwa-512x512.png`, and `apple-touch-icon.png` precached offline by Workbox.

@@ -5,9 +5,19 @@
   color-scheme: light;
   --paper-bg: #fbf8f1;
   --paper-card: #f4efe4;
+  --paper-elevated: #faf6ec;
   --paper-ink: #241e17;
+  --paper-muted: #6b5e4f;
   --paper-border: #e4dac8;
   --paper-accent: #8c3b2b;
+  --paper-accent-hover: #732e20;
+  --paper-accent-soft: rgba(140, 59, 43, 0.08);
+  --paper-solved: #2f6b48;
+  --paper-solved-soft: rgba(47, 107, 72, 0.1);
+  --paper-revisit: #9a5b13;
+  --paper-revisit-soft: rgba(154, 91, 19, 0.1);
+  --font-serif-book: Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, serif;
+  --font-ui-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
 :root[data-theme="dark"],
@@ -15,17 +25,85 @@
   color-scheme: dark;
   --paper-bg: #191714;
   --paper-card: #221f1b;
+  --paper-elevated: #28241f;
   --paper-ink: #ece5d8;
+  --paper-muted: #a69b8c;
   --paper-border: #332e27;
   --paper-accent: #d9826c;
+  --paper-accent-hover: #e59884;
+  --paper-accent-soft: rgba(217, 130, 108, 0.12);
+  --paper-solved: #79b791;
+  --paper-solved-soft: rgba(121, 183, 145, 0.14);
+  --paper-revisit: #e0a958;
+  --paper-revisit-soft: rgba(224, 169, 88, 0.14);
 }
 
 html,
 body {
   margin: 0;
   padding: 0;
+  max-width: 100%;
+  overflow-x: clip;
   background-color: var(--paper-bg);
   color: var(--paper-ink);
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--font-serif-book);
   -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.font-ui {
+  font-family: var(--font-ui-sans);
+}
+
+.font-book {
+  font-family: var(--font-serif-book);
+}
+
+.textbook-label {
+  font-family: var(--font-ui-sans);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+
+.math-prose {
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+.math-prose .katex {
+  font-size: 1.03em;
+}
+
+.math-prose .katex-display {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.45rem 0.1rem;
+  margin: 0.75rem 0;
+  -webkit-overflow-scrolling: touch;
+}
+
+.math-prose .katex-display > .katex {
+  white-space: nowrap;
+}
+
+button:focus-visible,
+a:focus-visible,
+summary:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--paper-accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
