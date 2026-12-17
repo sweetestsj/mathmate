@@ -3,6 +3,7 @@ import json
 import os
 import re
 import shutil
+import signal
 import sys
 import tempfile
 import time
@@ -550,9 +551,17 @@ def main():
     print("[verify:pwa] ALL real-browser Android PWA & offline audits PASSED.")
 
 
+def _handle_termination_signal(signum, _frame):
+    sys.exit(128 + signum)
+
+
 if __name__ == "__main__":
+    signal.signal(signal.SIGTERM, _handle_termination_signal)
+    signal.signal(signal.SIGINT, _handle_termination_signal)
     try:
         main()
+    except SystemExit:
+        raise
     except Exception as exc:
         traceback.print_exc()
         print(f"[verify:pwa] FAILED: {type(exc).__name__}: {exc}", file=sys.stderr)

@@ -1,4 +1,4 @@
-import { execFileSync, spawn, spawnSync } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import http from 'node:http';
 import os from 'node:os';
@@ -249,82 +249,217 @@ function startStaticServer(distDir, mountPrefix = '/') {
   });
 }
 
-function main() {
-  const repoRoot = process.cwd();
-  const skipBuild = process.argv.includes('--skip-build');
-  const distDir = path.join(repoRoot, 'dist');
+function getCliArgValue(argv, flag) {
+  const idx = argv.indexOf(flag);
+  if (idx >= 0 && argv[idx + 1]) {
+    return argv[idx + 1];
+  }
+  return null;
+}
 
-  if (!skipBuild) {
-    console.log('[verify:pwa] Building production bundle (default relative base)...');
-    execFileSync('npm', ['run', 'build'], { cwd: repoRoot, stdio: 'inherit' });
+async function terminateChildProcess(child, timeoutMs = 2000) {
+  if (!child || child.exitCode !== null || child.signalCode !== null) {
+    return;
   }
 
-  const rootAudit = auditDistDirectory(distDir, { expectedBase: './' });
-  console.log(
-    `[verify:pwa] Precache audit (./) OK — ${rootAudit.totalEntries} entries, JS=${rootAudit.mainJsFile} (${(rootAudit.mainJsBytes / 1024).toFixed(1)} KiB), CSS=${rootAudit.mainCssFile}, woff2=${rootAudit.woff2Count}`,
-  );
+  await new Promise((resolve) => {
+    let settled = false;
+    const finish = () => {
+      if (!settled) {
+        settled = true;
+        clearTimeout(killTimer);
+        resolve();
+      }
+    };
 
-  const tmpSubpathDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mathmate-ghpages-dist-'));
-
-  const runAsync = async () => {
-    let rootServer = null;
-    let subpathServer = null;
+    child.once('exit', finish);
+    child.once('close', finish);
 
     try {
-      console.log('[verify:pwa] Building GitHub Pages subpath bundle (VITE_BASE_PATH=/mathmate/)...');
-      const viteBin = path.join(repoRoot, 'node_modules', '.bin', 'vite');
-      execFileSync(viteBin, ['build', '--outDir', tmpSubpathDir, '--emptyOutDir'], {
+      child.kill('SIGTERM');
+    } catch {
+      finish();
+      return;
+    }
+
+    const killTimer = setTimeout(() => {
+      if (child.exitCode === null && child.signalCode === null) {
+        try {
+          child.kill('SIGKILL');
+        } catch {
+          // ignore
+        }
+      }
+      finish();
+    }, timeoutMs);
+    killTimer.unref?.();
+  });
+}
+
+function spawnTracked(command, args, options, state) {
+  return new Promise((resolve, reject) => {
+    if (state.aborted) {
+      reject(new Error(`Aborted before running ${command}`));
+      return;
+    }
+
+    const child = spawn(command, args, options);
+    state.activeChild = child;
+
+    child.on('error', (err) => {
+      if (state.activeChild === child) {
+        state.activeChild = null;
+      }
+      reject(err);
+    });
+
+    child.on('exit', (code, signal) => {
+      if (state.activeChild === child) {
+        state.activeChild = null;
+      }
+      resolve({ code: code ?? (signal ? 1 : 0), signal });
+    });
+  });
+}
+
+async function main() {
+  const repoRoot = process.cwd();
+  const argv = process.argv.slice(2);
+  const skipBuild = argv.includes('--skip-build');
+  const distArg = getCliArgValue(argv, '--dist-dir');
+  const browserScriptArg = getCliArgValue(argv, '--browser-script');
+  const distDir = distArg ? path.resolve(repoRoot, distArg) : path.join(repoRoot, 'dist');
+  const browserScript = browserScriptArg
+    ? path.resolve(repoRoot, browserScriptArg)
+    : path.join(repoRoot, 'scripts', 'verify-pwa-browser.py');
+
+  const state = {
+    aborted: false,
+    activeChild: null,
+    rootServer: null,
+    subpathServer: null,
+    tmpSubpathDir: fs.mkdtempSync(path.join(os.tmpdir(), 'mathmate-ghpages-dist-')),
+    cleanupPromise: null,
+  };
+
+  const cleanupResources = async () => {
+    if (state.cleanupPromise) {
+      return state.cleanupPromise;
+    }
+    state.cleanupPromise = (async () => {
+      if (state.activeChild) {
+        await terminateChildProcess(state.activeChild);
+        state.activeChild = null;
+      }
+      await Promise.all([
+        state.rootServer ? state.rootServer.close().catch(() => {}) : Promise.resolve(),
+        state.subpathServer ? state.subpathServer.close().catch(() => {}) : Promise.resolve(),
+      ]);
+      state.rootServer = null;
+      state.subpathServer = null;
+      if (state.tmpSubpathDir) {
+        fs.rmSync(state.tmpSubpathDir, { recursive: true, force: true });
+      }
+    })();
+    return state.cleanupPromise;
+  };
+
+  const onSignal = (signal) => {
+    const exitCode = signal === 'SIGINT' ? 130 : 143;
+    if (state.aborted) {
+      return;
+    }
+    state.aborted = true;
+    console.error(`[verify:pwa] Received ${signal}; cleaning up child processes, servers, and temp files...`);
+    void cleanupResources().finally(() => {
+      process.exit(exitCode);
+    });
+  };
+
+  process.on('SIGINT', onSignal);
+  process.on('SIGTERM', onSignal);
+
+  try {
+    if (!skipBuild) {
+      console.log('[verify:pwa] Building production bundle (default relative base)...');
+      const buildRes = await spawnTracked('npm', ['run', 'build'], { cwd: repoRoot, stdio: 'inherit' }, state);
+      if (state.aborted) return;
+      if (buildRes.code !== 0) {
+        throw new Error(`npm run build failed with exit code ${buildRes.code}`);
+      }
+    }
+
+    const rootAudit = auditDistDirectory(distDir, { expectedBase: './' });
+    console.log(
+      `[verify:pwa] Precache audit (./) OK — ${rootAudit.totalEntries} entries, JS=${rootAudit.mainJsFile} (${(rootAudit.mainJsBytes / 1024).toFixed(1)} KiB), CSS=${rootAudit.mainCssFile}, woff2=${rootAudit.woff2Count}`,
+    );
+
+    console.log('[verify:pwa] Building GitHub Pages subpath bundle (VITE_BASE_PATH=/mathmate/)...');
+    const viteBin = path.join(repoRoot, 'node_modules', '.bin', 'vite');
+    const subpathBuildRes = await spawnTracked(
+      viteBin,
+      ['build', '--outDir', state.tmpSubpathDir, '--emptyOutDir'],
+      {
         cwd: repoRoot,
         env: { ...process.env, VITE_BASE_PATH: '/mathmate/' },
         stdio: 'inherit',
-      });
+      },
+      state,
+    );
+    if (state.aborted) return;
+    if (subpathBuildRes.code !== 0) {
+      throw new Error(`Subpath build failed with exit code ${subpathBuildRes.code}`);
+    }
 
-      const subpathAudit = auditDistDirectory(tmpSubpathDir, { expectedBase: '/mathmate/' });
-      console.log(
-        `[verify:pwa] Precache audit (/mathmate/) OK — ${subpathAudit.totalEntries} entries, start_url=${subpathAudit.manifestStartUrl}, scope=${subpathAudit.manifestScope}`,
+    const subpathAudit = auditDistDirectory(state.tmpSubpathDir, { expectedBase: '/mathmate/' });
+    console.log(
+      `[verify:pwa] Precache audit (/mathmate/) OK — ${subpathAudit.totalEntries} entries, start_url=${subpathAudit.manifestStartUrl}, scope=${subpathAudit.manifestScope}`,
+    );
+
+    if (!browserScriptArg) {
+      const pyCheck = await spawnTracked(
+        'python3',
+        ['-c', 'import playwright'],
+        { cwd: repoRoot, stdio: 'pipe' },
+        state,
       );
-
-      // Verify Python Playwright availability
-      const pyCheck = spawnSync('python3', ['-c', 'import playwright'], { encoding: 'utf8' });
-      if (pyCheck.status !== 0) {
+      if (pyCheck.code !== 0) {
         throw new Error(
           'Python Playwright is required for real-browser audit. Install with `pip install playwright` (and ensure Chrome/Chromium is available).',
         );
       }
-
-      rootServer = await startStaticServer(distDir, '/');
-      subpathServer = await startStaticServer(tmpSubpathDir, '/mathmate/');
-
-      console.log(`[verify:pwa] Serving root dist at ${rootServer.url}`);
-      console.log(`[verify:pwa] Serving subpath dist at ${subpathServer.url}`);
-
-      const browserScript = path.join(repoRoot, 'scripts', 'verify-pwa-browser.py');
-      const exitCode = await new Promise((resolve, reject) => {
-        const child = spawn(
-          'python3',
-          [browserScript, '--root-url', rootServer.url, '--subpath-url', subpathServer.url],
-          { cwd: repoRoot, stdio: 'inherit' },
-        );
-        child.on('error', reject);
-        child.on('exit', (code) => resolve(code ?? 1));
-      });
-
-      if (exitCode !== 0) {
-        process.exitCode = exitCode;
-      }
-    } finally {
-      if (rootServer) await rootServer.close();
-      if (subpathServer) await subpathServer.close();
-      fs.rmSync(tmpSubpathDir, { recursive: true, force: true });
     }
-  };
 
-  runAsync().catch((err) => {
-    console.error('[verify:pwa] Failed:', err instanceof Error ? err.message : err);
-    process.exitCode = 1;
-  });
+    if (state.aborted) return;
+
+    state.rootServer = await startStaticServer(distDir, '/');
+    state.subpathServer = await startStaticServer(state.tmpSubpathDir, '/mathmate/');
+
+    console.log(`[verify:pwa] Serving root dist at ${state.rootServer.url}`);
+    console.log(`[verify:pwa] Serving subpath dist at ${state.subpathServer.url}`);
+
+    const browserRes = await spawnTracked(
+      'python3',
+      [browserScript, '--root-url', state.rootServer.url, '--subpath-url', state.subpathServer.url],
+      { cwd: repoRoot, stdio: 'inherit' },
+      state,
+    );
+
+    if (!state.aborted && browserRes.code !== 0) {
+      process.exitCode = browserRes.code;
+    }
+  } finally {
+    process.off('SIGINT', onSignal);
+    process.off('SIGTERM', onSignal);
+    if (!state.aborted) {
+      await cleanupResources();
+    }
+  }
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  main();
+  main().catch((err) => {
+    console.error('[verify:pwa] Failed:', err instanceof Error ? err.message : err);
+    process.exitCode = 1;
+  });
 }

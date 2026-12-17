@@ -69,7 +69,7 @@ describe('PWA precache audit helper', () => {
     );
   });
 
-  it('passes valid dist fixtures and rejects missing JS bundle, missing fonts, or duplicate entries', () => {
+  it('passes valid dist fixtures and rejects missing JS bundle, missing fonts, duplicate entries, and precached _headers', () => {
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mathmate-audit-unit-'));
     try {
       const okDir = path.join(tmpDir, 'ok');
@@ -104,6 +104,32 @@ describe('PWA precache audit helper', () => {
           .replace(',{url:"assets/KaTeX_Main-Regular.woff2",revision:null}', ''),
       );
       expect(() => auditDistDirectory(missingFontDir)).toThrow(/KaTeX font missing/i);
+
+      // Duplicate precache entry in sw.js
+      const dupEntryDir = path.join(tmpDir, 'dup-entry');
+      createValidDistFixture(dupEntryDir, './');
+      const swDupPath = path.join(dupEntryDir, 'sw.js');
+      fs.writeFileSync(
+        swDupPath,
+        fs
+          .readFileSync(swDupPath, 'utf8')
+          .replace('{url:"icon.svg",revision:"4"},', '{url:"icon.svg",revision:"4"},{url:"icon.svg",revision:"4"},'),
+      );
+      expect(() => auditDistDirectory(dupEntryDir)).toThrow(/Duplicate precache entries.*icon\.svg/i);
+
+      // _headers must never be precached in sw.js
+      const precachedHeadersDir = path.join(tmpDir, 'precached-headers');
+      createValidDistFixture(precachedHeadersDir, './');
+      const swHeadersPath = path.join(precachedHeadersDir, 'sw.js');
+      fs.writeFileSync(
+        swHeadersPath,
+        fs
+          .readFileSync(swHeadersPath, 'utf8')
+          .replace('{url:"icon.svg",revision:"4"},', '{url:"icon.svg",revision:"4"},{url:"_headers",revision:"8"},'),
+      );
+      expect(() => auditDistDirectory(precachedHeadersDir)).toThrow(
+        /_headers file should not be included in sw\.js precache manifest/i,
+      );
     } finally {
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }
