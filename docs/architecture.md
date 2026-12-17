@@ -47,8 +47,8 @@ Modules under `src/core/` contain **zero** DOM (`window`, `document`), storage (
   4. Calculus II (45 theorems, `packs/main-lv4.json`)
   5. Infinite Series & Taylor (35 theorems, `packs/main-lv5.json`)
   6. Undergrad Real Analysis (45 theorems, `packs/main-lv6.json`)
-  7. Multivariable & Metric Spaces (target 35)
-  8. Entry-Level Grad Analysis (target 35)
+  7. Multivariable & Metric Spaces (35 theorems, `packs/main-lv7.json`)
+  8. Entry-Level Grad Analysis (35 theorems, `packs/main-lv8.json`)
 - **4 Side Tracks (`level: 1`)**:
   - Linear Algebra (`linear-algebra`, target 45)
   - Number Theory (`number-theory`, target 40)
