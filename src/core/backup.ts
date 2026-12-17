@@ -13,7 +13,7 @@ import { normalizeHintTier } from './hints';
 export const BACKUP_SCHEMA_VERSION = 1 as const;
 
 const VALID_STATUS_SET: ReadonlySet<string> = new Set(THEOREM_STATUSES);
-const FORBIDDEN_KEYS: ReadonlySet<string> = new Set([
+export const FORBIDDEN_KEYS: ReadonlySet<string> = new Set([
   '__proto__',
   'constructor',
   'prototype',
@@ -24,6 +24,10 @@ const FORBIDDEN_KEYS: ReadonlySet<string> = new Set([
   'propertyIsEnumerable',
   'toLocaleString',
 ]);
+
+export function isForbiddenObjectKey(key: string): boolean {
+  return FORBIDDEN_KEYS.has(key);
+}
 
 export interface ParseBackupOptions {
   knownTheoremIds?: ReadonlySet<string>;
@@ -49,7 +53,7 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
   return proto === Object.prototype || proto === null;
 }
 
-function sanitizeTheme(value: unknown, legacyDarkMode?: unknown): ThemeMode {
+export function sanitizeThemeMode(value: unknown, legacyDarkMode?: unknown): ThemeMode {
   if (value === 'dark' || value === 'light') {
     return value;
   }
@@ -59,28 +63,32 @@ function sanitizeTheme(value: unknown, legacyDarkMode?: unknown): ThemeMode {
   return DEFAULT_APP_SETTINGS.theme;
 }
 
-function sanitizeSettings(
+export function sanitizeAppSettings(
   rawSettings: unknown,
-  fallbackTopLevel: Record<string, unknown>,
-  knownTheoremIds: ReadonlySet<string> | undefined,
-  warnings: string[],
+  options: {
+    knownTheoremIds?: ReadonlySet<string>;
+    warnings?: string[];
+    fallbackTopLevel?: Record<string, unknown>;
+  } = {},
 ): AppSettings {
-  const source = isPlainObject(rawSettings) ? rawSettings : fallbackTopLevel;
+  const warnings = options.warnings;
+  const fallback = options.fallbackTopLevel ?? {};
+  const source = isPlainObject(rawSettings) ? rawSettings : fallback;
 
-  const theme = sanitizeTheme(source.theme, source.darkMode);
+  const theme = sanitizeThemeMode(source.theme, source.darkMode);
 
   let currentTheoremId: string | null = null;
   if (typeof source.currentTheoremId === 'string') {
     const trimmed = source.currentTheoremId.trim();
-    if (trimmed.length > 0) {
-      if (knownTheoremIds && !knownTheoremIds.has(trimmed)) {
-        warnings.push(`Cleared unknown currentTheoremId "${trimmed}"`);
+    if (trimmed.length > 0 && !FORBIDDEN_KEYS.has(trimmed)) {
+      if (options.knownTheoremIds && !options.knownTheoremIds.has(trimmed)) {
+        warnings?.push(`Cleared unknown currentTheoremId "${trimmed}"`);
       } else {
         currentTheoremId = trimmed;
       }
     }
   } else if (source.currentTheoremId !== undefined && source.currentTheoremId !== null) {
-    warnings.push('Reset invalid currentTheoremId to null');
+    warnings?.push('Reset invalid currentTheoremId to null');
   }
 
   const wakeLockPreferred =
@@ -104,34 +112,39 @@ function sanitizeTimestamp(value: unknown, fallback: number): number {
   return normalizedFallback === 0 ? 0 : normalizedFallback;
 }
 
-function sanitizeProgressRecord(
+export function sanitizeProgressEntry(
   theoremId: string,
   rawEntry: unknown,
-  fallbackTimestamp: number,
-  warnings: string[],
+  fallbackTimestamp = 0,
+  warnings?: string[],
 ): ProgressRecord | null {
+  const trimmedId = typeof theoremId === 'string' ? theoremId.trim() : '';
+  if (!trimmedId || FORBIDDEN_KEYS.has(trimmedId)) {
+    return null;
+  }
+
   // Legacy shorthand: progress[id] = "solved"
   if (typeof rawEntry === 'string') {
     if (VALID_STATUS_SET.has(rawEntry)) {
-      warnings.push(`Migrated shorthand progress entry for "${theoremId}"`);
+      warnings?.push(`Migrated shorthand progress entry for "${trimmedId}"`);
       return {
         status: rawEntry as ProgressRecord['status'],
         maxHintTier: 0,
-        updatedAt: fallbackTimestamp,
+        updatedAt: sanitizeTimestamp(fallbackTimestamp, 0),
       };
     }
-    warnings.push(`Stripped corrupt status "${rawEntry}" for "${theoremId}"`);
+    warnings?.push(`Stripped corrupt status "${rawEntry}" for "${trimmedId}"`);
     return null;
   }
 
   if (!isPlainObject(rawEntry)) {
-    warnings.push(`Stripped non-object progress entry for "${theoremId}"`);
+    warnings?.push(`Stripped non-object progress entry for "${trimmedId}"`);
     return null;
   }
 
   const rawStatus = rawEntry.status;
   if (typeof rawStatus !== 'string' || !VALID_STATUS_SET.has(rawStatus)) {
-    warnings.push(`Stripped unknown/corrupt status for "${theoremId}"`);
+    warnings?.push(`Stripped unknown/corrupt status for "${trimmedId}"`);
     return null;
   }
 
@@ -142,12 +155,12 @@ function sanitizeProgressRecord(
       maxHintTier = (rawTier === 0 ? 0 : rawTier) as HintTier;
     } else {
       maxHintTier = normalizeHintTier(rawTier);
-      warnings.push(`Normalized invalid maxHintTier for "${theoremId}"`);
+      warnings?.push(`Normalized invalid maxHintTier for "${trimmedId}"`);
     }
   }
 
   if (rawEntry.maxHintTier === undefined && rawEntry.hintTier !== undefined) {
-    warnings.push(`Migrated legacy hintTier field for "${theoremId}"`);
+    warnings?.push(`Migrated legacy hintTier field for "${trimmedId}"`);
   }
 
   const updatedAt = sanitizeTimestamp(rawEntry.updatedAt, fallbackTimestamp);
@@ -159,35 +172,70 @@ function sanitizeProgressRecord(
   };
 }
 
+export function sanitizeProgressMap(
+  rawProgress: unknown,
+  options: {
+    knownTheoremIds?: ReadonlySet<string>;
+    fallbackTimestamp?: number;
+    warnings?: string[];
+  } = {},
+): ProgressMap {
+  const progress: ProgressMap = {};
+  if (!isPlainObject(rawProgress)) {
+    return progress;
+  }
+
+  const fallbackTimestamp = sanitizeTimestamp(options.fallbackTimestamp, 0);
+  const keys = Object.keys(rawProgress).sort((a, b) => {
+    const aUntrimmed = a === a.trim() ? 0 : 1;
+    const bUntrimmed = b === b.trim() ? 0 : 1;
+    if (aUntrimmed !== bUntrimmed) return aUntrimmed - bUntrimmed;
+    return a.localeCompare(b);
+  });
+
+  for (const key of keys) {
+    const trimmed = key.trim();
+    if (!trimmed || FORBIDDEN_KEYS.has(trimmed)) {
+      options.warnings?.push('Ignored unsafe or empty theorem ID in backup');
+      continue;
+    }
+    if (key !== trimmed) {
+      if (Object.prototype.hasOwnProperty.call(progress, trimmed)) {
+        options.warnings?.push(`Ignored untrimmed colliding progress key "${key}"`);
+        continue;
+      }
+      options.warnings?.push(`Normalized untrimmed progress key "${key}"`);
+    }
+    if (options.knownTheoremIds && !options.knownTheoremIds.has(trimmed)) {
+      options.warnings?.push(`Ignored unknown theorem ID "${trimmed}"`);
+      continue;
+    }
+    const sanitized = sanitizeProgressEntry(
+      trimmed,
+      rawProgress[key],
+      fallbackTimestamp,
+      options.warnings,
+    );
+    if (sanitized) {
+      progress[trimmed] = sanitized;
+    }
+  }
+
+  return progress;
+}
+
 export function serializeBackup(input: {
   settings?: Partial<AppSettings> | null;
   progress?: Readonly<ProgressMap> | null;
   exportedAt?: number;
 }): string {
-  const warnings: string[] = [];
   const exportedAt =
     input?.exportedAt !== undefined ? sanitizeTimestamp(input.exportedAt, Date.now()) : Date.now();
 
-  const settings = sanitizeSettings(input?.settings, {}, undefined, warnings);
-  const progress: ProgressMap = {};
-
-  if (input?.progress && typeof input.progress === 'object' && !Array.isArray(input.progress)) {
-    const keys = Object.keys(input.progress).sort((a, b) => {
-      const aTrimmed = a === a.trim() ? 0 : 1;
-      const bTrimmed = b === b.trim() ? 0 : 1;
-      if (aTrimmed !== bTrimmed) return aTrimmed - bTrimmed;
-      return a.localeCompare(b);
-    });
-    for (const key of keys) {
-      const trimmed = key.trim();
-      if (!trimmed || FORBIDDEN_KEYS.has(trimmed)) continue;
-      if (Object.prototype.hasOwnProperty.call(progress, trimmed)) continue;
-      const sanitized = sanitizeProgressRecord(trimmed, input.progress[key], exportedAt, warnings);
-      if (sanitized) {
-        progress[trimmed] = sanitized;
-      }
-    }
-  }
+  const settings = sanitizeAppSettings(input?.settings);
+  const progress = sanitizeProgressMap(input?.progress, {
+    fallbackTimestamp: exportedAt,
+  });
 
   const payload: BackupPayload = {
     version: BACKUP_SCHEMA_VERSION,
@@ -259,12 +307,11 @@ export function parseBackup(
     return { ok: false, error: 'Backup settings field must be an object' };
   }
 
-  const settings = sanitizeSettings(
-    parsed.settings,
-    parsed,
-    options.knownTheoremIds,
+  const settings = sanitizeAppSettings(parsed.settings, {
+    fallbackTopLevel: parsed,
+    knownTheoremIds: options.knownTheoremIds,
     warnings,
-  );
+  });
 
   const rawProgressSource =
     parsed.progress !== undefined ? parsed.progress : parsed.records;
@@ -273,47 +320,17 @@ export function parseBackup(
     warnings.push('Migrated legacy records map to progress');
   }
 
-  const progress: ProgressMap = {};
+  let progress: ProgressMap = {};
 
   if (rawProgressSource !== undefined) {
     if (!isPlainObject(rawProgressSource)) {
       return { ok: false, error: 'Backup progress field must be an object' };
     }
-
-    // Process exact trimmed keys before untrimmed keys so untrimmed keys never overwrite exact keys.
-    const keys = Object.keys(rawProgressSource).sort((a, b) => {
-      const aUntrimmed = a === a.trim() ? 0 : 1;
-      const bUntrimmed = b === b.trim() ? 0 : 1;
-      if (aUntrimmed !== bUntrimmed) return aUntrimmed - bUntrimmed;
-      return a.localeCompare(b);
+    progress = sanitizeProgressMap(rawProgressSource, {
+      knownTheoremIds: options.knownTheoremIds,
+      fallbackTimestamp: exportedAt,
+      warnings,
     });
-    for (const key of keys) {
-      const trimmed = key.trim();
-      if (!trimmed || FORBIDDEN_KEYS.has(trimmed)) {
-        warnings.push('Ignored unsafe or empty theorem ID in backup');
-        continue;
-      }
-      if (key !== trimmed) {
-        if (Object.prototype.hasOwnProperty.call(progress, trimmed)) {
-          warnings.push(`Ignored untrimmed colliding progress key "${key}"`);
-          continue;
-        }
-        warnings.push(`Normalized untrimmed progress key "${key}"`);
-      }
-      if (options.knownTheoremIds && !options.knownTheoremIds.has(trimmed)) {
-        warnings.push(`Ignored unknown theorem ID "${trimmed}"`);
-        continue;
-      }
-      const sanitized = sanitizeProgressRecord(
-        trimmed,
-        rawProgressSource[key],
-        exportedAt,
-        warnings,
-      );
-      if (sanitized) {
-        progress[trimmed] = sanitized;
-      }
-    }
   } else {
     warnings.push('Backup did not include a progress object; defaulted to empty progress');
   }

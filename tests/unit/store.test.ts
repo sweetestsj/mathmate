@@ -1,0 +1,391 @@
+import { describe, expect, it, vi } from 'vitest';
+import { JSDOM } from 'jsdom';
+import { createElement, act } from 'react';
+import { createRoot } from 'react-dom/client';
+import { DEFAULT_APP_SETTINGS, type AppSettings, type ProgressMap } from '../../src/core/types';
+import { createMathmateStore, useMathmateStore } from '../../src/state/store';
+import type { LoadedDatabaseState, MathmateDatabase } from '../../src/storage/db';
+import type { SyncMessage, SyncTransport } from '../../src/storage/sync';
+
+interface Deferred<T> {
+  promise: Promise<T>;
+  resolve: (value: T) => void;
+  reject: (err: unknown) => void;
+}
+
+function createDeferred<T>(): Deferred<T> {
+  let resolve!: (value: T) => void;
+  let reject!: (err: unknown) => void;
+  const promise = new Promise<T>((res, rej) => {
+    resolve = res;
+    reject = rej;
+  });
+  return { promise, resolve, reject };
+}
+
+function createMemoryStorage(): {
+  getItem: (key: string) => string | null;
+  setItem: (key: string, value: string) => void;
+  snapshot: () => Record<string, string>;
+} {
+  const map = new Map<string, string>();
+  return {
+    getItem: (key) => map.get(key) ?? null,
+    setItem: (key, value) => {
+      map.set(key, value);
+    },
+    snapshot: () => Object.fromEntries(map.entries()),
+  };
+}
+
+function createMockSync(tabId = 'tab-self'): {
+  transport: SyncTransport;
+  published: Array<Omit<SyncMessage, 'tabId' | 'timestamp'> & { timestamp?: number }>;
+} {
+  const published: Array<Omit<SyncMessage, 'tabId' | 'timestamp'> & { timestamp?: number }> = [];
+  return {
+    published,
+    transport: {
+      tabId,
+      publish: (msg) => {
+        published.push(msg);
+      },
+      close: () => {},
+    },
+  };
+}
+
+function createMockDb(overrides: Partial<MathmateDatabase> = {}): MathmateDatabase {
+  return {
+    loadAll: vi.fn(async (): Promise<LoadedDatabaseState> => ({
+      available: true,
+      settings: { ...DEFAULT_APP_SETTINGS },
+      progress: {},
+    })),
+    getProgress: vi.fn(async () => null),
+    putProgress: vi.fn(async () => true),
+    getSettings: vi.fn(async () => ({ ...DEFAULT_APP_SETTINGS })),
+    putSettings: vi.fn(async () => true),
+    replaceAllState: vi.fn(async () => true),
+    clearAll: vi.fn(async () => true),
+    close: vi.fn(),
+    ...overrides,
+  };
+}
+
+describe('mathmateStore concurrency and state machine', () => {
+  it('prevents slow hydration from overwriting newer user status, theme, theorem, and wakeLock actions', async () => {
+    const loadDeferred = createDeferred<LoadedDatabaseState>();
+    const db = createMockDb({
+      loadAll: vi.fn(() => loadDeferred.promise),
+    });
+    const storage = createMemoryStorage();
+    const { transport } = createMockSync();
+
+    let tick = 100;
+    const store = createMathmateStore({
+      db,
+      sync: transport,
+      storage,
+      document: null,
+      now: () => ++tick,
+    });
+
+    expect(store.getSnapshot().hydrated).toBe(false);
+
+    // Start slow hydrate (gen = 1)
+    const hydratePromise = store.hydrate();
+
+    // User acts immediately before hydration finishes (0 ms optimistic updates)
+    await store.setTheoremStatus('main-lv1-01', 'solved');
+    await store.setTheme('dark');
+    await store.setCurrentTheorem('main-lv1-03');
+    await store.setWakeLockPreferred(true);
+
+    expect(store.getSnapshot().progress['main-lv1-01']?.status).toBe('solved');
+    expect(store.getSnapshot().settings).toEqual({
+      theme: 'dark',
+      currentTheoremId: 'main-lv1-03',
+      wakeLockPreferred: true,
+    });
+
+    // Now stale hydration finally resolves with older DB values
+    loadDeferred.resolve({
+      available: true,
+      settings: {
+        theme: 'light',
+        currentTheoremId: 'main-lv1-01',
+        wakeLockPreferred: false,
+      },
+      progress: {
+        'main-lv1-01': { status: 'revisit', maxHintTier: 1, updatedAt: 50 },
+        'main-lv1-02': { status: 'with-hints', maxHintTier: 2, updatedAt: 50 },
+      },
+    });
+
+    await hydratePromise;
+
+    // Newer user state MUST remain untouched while hydrated resolves to true
+    const finalState = store.getSnapshot();
+    expect(finalState.hydrated).toBe(true);
+    expect(finalState.progress['main-lv1-01']?.status).toBe('solved');
+    expect(finalState.progress['main-lv1-02']).toBeUndefined();
+    expect(finalState.settings).toEqual({
+      theme: 'dark',
+      currentTheoremId: 'main-lv1-03',
+      wakeLockPreferred: true,
+    });
+    expect(storage.getItem('mathmate:theme')).toBe('dark');
+  });
+
+  it('prevents slow hydration from overwriting a newer importBackupJson', async () => {
+    const loadDeferred = createDeferred<LoadedDatabaseState>();
+    const db = createMockDb({
+      loadAll: vi.fn(() => loadDeferred.promise),
+    });
+    const { transport } = createMockSync();
+    const store = createMathmateStore({ db, sync: transport, storage: createMemoryStorage(), document: null });
+
+    const hydratePromise = store.hydrate();
+
+    const backupJson = JSON.stringify({
+      version: 1,
+      exportedAt: 9000,
+      settings: { theme: 'dark', currentTheoremId: 'main-lv1-02', wakeLockPreferred: true },
+      progress: {
+        'main-lv1-02': { status: 'solved', maxHintTier: 3, updatedAt: 9000 },
+      },
+    });
+
+    const importRes = await store.importBackupJson(backupJson);
+    expect(importRes).toEqual({
+      ok: true,
+      importedCount: 1,
+      warnings: [],
+      error: null,
+    });
+
+    const listener = vi.fn();
+    store.subscribe(listener);
+
+    loadDeferred.resolve({
+      available: true,
+      settings: { ...DEFAULT_APP_SETTINGS },
+      progress: { 'main-lv1-01': { status: 'revisit', maxHintTier: 1, updatedAt: 10 } },
+    });
+    await hydratePromise;
+
+    // Zero extra notifications because imported state already set hydrated: true
+    expect(listener).not.toHaveBeenCalled();
+    expect(store.getSnapshot().progress).toEqual({
+      'main-lv1-02': { status: 'solved', maxHintTier: 3, updatedAt: 9000 },
+    });
+    expect(store.getSnapshot().settings.theme).toBe('dark');
+  });
+
+  it('guards out-of-order persistence resolutions across rapid clicks and cache-hit fast paths', async () => {
+    const putD1 = createDeferred<boolean>();
+    const putD2 = createDeferred<boolean>();
+    const putSettingsD = createDeferred<boolean>();
+
+    const db = createMockDb({
+      putProgress: vi
+        .fn()
+        .mockImplementationOnce(() => putD1.promise)
+        .mockImplementationOnce(() => putD2.promise),
+      putSettings: vi.fn(() => putSettingsD.promise),
+    });
+
+    const store = createMathmateStore({
+      db,
+      sync: createMockSync().transport,
+      storage: createMemoryStorage(),
+      document: null,
+      now: () => 500,
+    });
+
+    await store.hydrate();
+    expect(db.loadAll).toHaveBeenCalledTimes(1);
+
+    // Rapid sequential clicks: first click fails asynchronously later, second succeeds immediately
+    const p1 = store.setTheoremStatus('main-lv1-01', 'revisit');
+    const p2 = store.setTheoremStatus('main-lv1-01', 'solved');
+
+    expect(store.getSnapshot().progress['main-lv1-01']?.status).toBe('solved');
+
+    putD2.resolve(true);
+    await p2;
+    putD1.resolve(false); // older failed write resolves last
+    await p1;
+
+    expect(store.getSnapshot().progress['main-lv1-01']?.status).toBe('solved');
+    expect(store.getSnapshot().storageAvailable).toBe(true);
+
+    // Cache-hit hydrate fast path increments gen++ and invalidates stale pending settings write
+    const prevGen = store.getGeneration();
+    const themePromise = store.setTheme('dark');
+    const cachedHydrate = await store.hydrate();
+
+    expect(cachedHydrate.settings.theme).toBe('dark');
+    expect(db.loadAll).toHaveBeenCalledTimes(1); // no extra DB call on cache hit
+    expect(store.getGeneration()).toBeGreaterThan(prevGen + 1);
+
+    putSettingsD.resolve(false);
+    await themePromise;
+    // Superseded failed write cannot flip storageAvailable to false
+    expect(store.getSnapshot().storageAvailable).toBe(true);
+
+    // Force hydrate re-reads DB
+    await store.hydrate({ force: true });
+    expect(db.loadAll).toHaveBeenCalledTimes(2);
+  });
+
+  it('enforces monotonic hint tiers and idempotent listener notifications', async () => {
+    const db = createMockDb();
+    const { transport, published } = createMockSync();
+    const store = createMathmateStore({
+      db,
+      sync: transport,
+      storage: createMemoryStorage(),
+      document: null,
+      now: () => 1000,
+    });
+
+    await store.hydrate();
+
+    const listener = vi.fn();
+    store.subscribe(listener);
+
+    // Idempotent no-ops emit 0 notifications
+    await store.setTheme('light');
+    await store.setWakeLockPreferred(false);
+    await store.setCurrentTheorem(null);
+    await store.setTheoremStatus('main-lv1-01', 'unseen');
+    await store.recordHintReveal('main-lv1-01', 0);
+    expect(listener).not.toHaveBeenCalled();
+    expect(published).toHaveLength(0);
+
+    // Monotonic hint reveal 0 -> 2 -> 1 (1 is ignored)
+    await store.recordHintReveal('main-lv1-01', 2);
+    expect(store.getSnapshot().progress['main-lv1-01']?.maxHintTier).toBe(2);
+    expect(listener).toHaveBeenCalledTimes(1);
+
+    await store.recordHintReveal('main-lv1-01', 1);
+    await store.recordHintReveal('main-lv1-01', 2);
+    expect(store.getSnapshot().progress['main-lv1-01']?.maxHintTier).toBe(2);
+    expect(listener).toHaveBeenCalledTimes(1);
+
+    // Repeated status / theorem / wakeLock / duplicate cross-tab message emit 0 extra notifications
+    await store.setTheoremStatus('main-lv1-01', 'solved');
+    await store.setTheoremStatus('main-lv1-01', 'solved');
+    expect(listener).toHaveBeenCalledTimes(2);
+
+    await store.setCurrentTheorem('main-lv1-01');
+    await store.setCurrentTheorem('main-lv1-01');
+    expect(listener).toHaveBeenCalledTimes(3);
+
+    const dupCrossTab: SyncMessage = {
+      type: 'progress-updated',
+      tabId: 'other-tab',
+      timestamp: 1000,
+      theoremId: 'main-lv1-01',
+      record: { status: 'solved', maxHintTier: 2, updatedAt: 1000 },
+    };
+    store.handleCrossTabMessage(dupCrossTab);
+    expect(listener).toHaveBeenCalledTimes(3);
+  });
+
+  it('fails closed on corrupt backup imports and exports valid backup JSON', async () => {
+    const db = createMockDb();
+    const store = createMathmateStore({
+      db,
+      sync: createMockSync().transport,
+      storage: createMemoryStorage(),
+      document: null,
+      now: () => 2222,
+    });
+
+    await store.hydrate();
+    await store.setTheoremStatus('main-lv1-01', 'solved');
+
+    const bad1 = await store.importBackupJson('{broken json');
+    expect(bad1.ok).toBe(false);
+    expect(bad1.importedCount).toBe(0);
+    expect(bad1.error).toBeTruthy();
+
+    const bad2 = await store.importBackupJson({ version: 99, progress: {} });
+    expect(bad2.ok).toBe(false);
+
+    expect(db.replaceAllState).not.toHaveBeenCalled();
+    expect(store.getSnapshot().progress['main-lv1-01']?.status).toBe('solved');
+
+    const exported = store.exportBackupJson();
+    const parsed = JSON.parse(exported) as {
+      version: number;
+      exportedAt: number;
+      settings: AppSettings;
+      progress: ProgressMap;
+    };
+    expect(parsed.version).toBe(1);
+    expect(parsed.exportedAt).toBe(2222);
+    expect(parsed.progress['main-lv1-01']).toEqual({
+      status: 'solved',
+      maxHintTier: 0,
+      updatedAt: 2222,
+    });
+  });
+
+  it('works cleanly with React useMathmateStore (useSyncExternalStore)', async () => {
+    const dom = new JSDOM('<!doctype html><html><body><div id="root"></div></body></html>');
+    const prevWin = globalThis.window;
+    const prevDoc = globalThis.document;
+    const prevActEnv = (globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT;
+    (globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true;
+    globalThis.window = dom.window as unknown as Window & typeof globalThis;
+    globalThis.document = dom.window.document;
+
+    try {
+      const store = createMathmateStore({
+        db: createMockDb(),
+        sync: createMockSync().transport,
+        storage: createMemoryStorage(),
+        document: dom.window.document,
+        now: () => 300,
+      });
+
+      function TestWidget() {
+        const state = useMathmateStore(undefined, store);
+        return createElement(
+          'div',
+          { 'data-testid': 'widget' },
+          `${state.hydrated}:${state.settings.theme}:${state.progress['main-lv1-01']?.status ?? 'unseen'}`,
+        );
+      }
+
+      const container = dom.window.document.getElementById('root')!;
+      const root = createRoot(container);
+
+      await act(async () => {
+        root.render(createElement(TestWidget));
+      });
+      expect(container.textContent).toBe('false:light:unseen');
+
+      await act(async () => {
+        await store.hydrate();
+        await store.setTheme('dark');
+        await store.setTheoremStatus('main-lv1-01', 'solved');
+      });
+      expect(container.textContent).toBe('true:dark:solved');
+
+      await act(async () => {
+        root.unmount();
+      });
+      store.destroy();
+    } finally {
+      (globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = prevActEnv;
+      globalThis.window = prevWin;
+      globalThis.document = prevDoc;
+      dom.window.close();
+    }
+  });
+});

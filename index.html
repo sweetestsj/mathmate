@@ -9,6 +9,39 @@
       content="Mathmate — an offline-first paper-companion for practicing mathematical theorem proving daily."
     />
     <title>Mathmate — Proof Companion</title>
+    <script>
+      (function () {
+        var theme = null;
+        try {
+          var stored = window.localStorage.getItem('mathmate:theme');
+          if (stored === 'light' || stored === 'dark') {
+            theme = stored;
+          }
+        } catch (_err) {}
+        if (!theme) {
+          try {
+            theme =
+              window.matchMedia &&
+              window.matchMedia('(prefers-color-scheme: dark)').matches
+                ? 'dark'
+                : 'light';
+          } catch (_err) {
+            theme = 'light';
+          }
+        }
+        var root = document.documentElement;
+        root.dataset.theme = theme;
+        if (theme === 'dark') {
+          root.classList.add('dark');
+        } else {
+          root.classList.remove('dark');
+        }
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) {
+          meta.setAttribute('content', theme === 'dark' ? '#191714' : '#FBF8F1');
+        }
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
