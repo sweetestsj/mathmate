@@ -17,15 +17,15 @@ import { loadAllTheorems, loadCurriculumPacks } from '../../src/data/packs';
 describe('packs-loader integration', () => {
   it('loads packs eagerly via Vite glob and passes curriculum validator', () => {
     const packs = loadCurriculumPacks();
-    expect(packs).toHaveLength(8);
+    expect(packs).toHaveLength(10);
 
     const validation = validateCurriculum(packs);
     expect(validation.ok).toBe(true);
     expect(validation.errors).toEqual([]);
-    expect(validation.theoremCount).toBe(305);
+    expect(validation.theoremCount).toBe(390);
 
     const theorems = loadAllTheorems();
-    expect(theorems).toHaveLength(305);
+    expect(theorems).toHaveLength(390);
     expect(theorems[0]?.id).toBe('main-lv1-01');
 
     const lv1 = theorems.filter((t) => t.track === 'main' && t.level === 1);
@@ -36,6 +36,8 @@ describe('packs-loader integration', () => {
     const lv6 = theorems.filter((t) => t.track === 'main' && t.level === 6);
     const lv7 = theorems.filter((t) => t.track === 'main' && t.level === 7);
     const lv8 = theorems.filter((t) => t.track === 'main' && t.level === 8);
+    const la = theorems.filter((t) => t.track === 'linear-algebra');
+    const nt = theorems.filter((t) => t.track === 'number-theory');
     expect(lv1).toHaveLength(35);
     expect(lv2).toHaveLength(35);
     expect(lv3).toHaveLength(40);
@@ -44,6 +46,8 @@ describe('packs-loader integration', () => {
     expect(lv6).toHaveLength(45);
     expect(lv7).toHaveLength(35);
     expect(lv8).toHaveLength(35);
+    expect(la).toHaveLength(45);
+    expect(nt).toHaveLength(40);
     expect(lv5[0]?.id).toBe('main-lv5-01');
     expect(lv5[lv5.length - 1]?.id).toBe('main-lv5-35');
     expect(lv6[0]?.id).toBe('main-lv6-01');
@@ -52,11 +56,15 @@ describe('packs-loader integration', () => {
     expect(lv7[lv7.length - 1]?.id).toBe('main-lv7-35');
     expect(lv8[0]?.id).toBe('main-lv8-01');
     expect(lv8[lv8.length - 1]?.id).toBe('main-lv8-35');
+    expect(la[0]?.id).toBe('side-la-01');
+    expect(la[la.length - 1]?.id).toBe('side-la-45');
+    expect(nt[0]?.id).toBe('side-nt-01');
+    expect(nt[nt.length - 1]?.id).toBe('side-nt-40');
   }, 30_000);
 
   it('wires curriculum, hints, review queue, and backup end-to-end', () => {
     const theorems = loadAllTheorems();
-    expect(theorems).toHaveLength(305);
+    expect(theorems).toHaveLength(390);
 
     const first = theorems[0]!;
     const second = theorems[1]!;
@@ -128,7 +136,7 @@ describe('packs-loader integration', () => {
     }
   });
 
-  it('forbids forward Theorem L.O citations across Main-track theorem prose', () => {
+  it('forbids forward Theorem L.O and side-track citations across theorem prose', () => {
     const theorems = loadAllTheorems();
     const mainTheorems = theorems.filter((t) => t.track === 'main');
     const mainKeys = new Set(mainTheorems.map((t) => `${t.level}.${t.order}`));
@@ -162,6 +170,54 @@ describe('packs-loader integration', () => {
             expect(
               isPriorTheorem,
               `${theorem.id} contains forward or self citation Theorem ${refLevel}.${refOrder}`,
+            ).toBe(true);
+          }
+        }
+      }
+    }
+
+    const sideTracks = [
+      { track: 'linear-algebra' as const, code: 'LA', prefix: 'side-la-' },
+      { track: 'number-theory' as const, code: 'NT', prefix: 'side-nt-' },
+    ];
+
+    for (const { track, code, prefix } of sideTracks) {
+      const trackTheorems = theorems.filter((t) => t.track === track);
+      const trackOrders = new Set(trackTheorems.map((t) => t.order));
+
+      for (const theorem of trackTheorems) {
+        for (const prereq of theorem.prerequisites) {
+          expect(
+            prereq.startsWith(prefix),
+            `${theorem.id} has non-self-contained prerequisite "${prereq}"`,
+          ).toBe(true);
+        }
+
+        const fields = [
+          theorem.title,
+          theorem.statement,
+          ...theorem.definitions.flatMap((d) => [d.term, d.body]),
+          ...theorem.hints,
+          theorem.proof,
+          theorem.takeaway,
+        ];
+
+        const codePattern = new RegExp(`\\b${code}\\s*·\\s*([0-9]+)`, 'g');
+        for (const text of fields) {
+          expect(
+            text,
+            `${theorem.id} cites Main-track Theorem L.O instead of remaining self-contained`,
+          ).not.toMatch(/Theorems?\s+[0-9]+\.[0-9]+/);
+
+          for (const match of text.matchAll(codePattern)) {
+            const refOrder = Number(match[1]);
+            expect(
+              trackOrders.has(refOrder),
+              `${theorem.id} references nonexistent ${code} · ${refOrder}`,
+            ).toBe(true);
+            expect(
+              refOrder < theorem.order,
+              `${theorem.id} contains forward or self citation ${code} · ${refOrder}`,
             ).toBe(true);
           }
         }
