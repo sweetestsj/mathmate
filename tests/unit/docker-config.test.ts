@@ -132,12 +132,14 @@ describe('Docker & Docker Compose configuration', () => {
     const appBlock = appMatch![1]!;
     expect(appBlock).not.toContain('profiles:');
     expect(appBlock).toMatch(/target:\s*prod/);
+    expect(appBlock).toContain('VITE_BASE_PATH: ${VITE_BASE_PATH:-/mathmate/}');
     expect(appBlock).toContain('${MATHMATE_PORT:-8080}:8080');
     expect(appBlock).toContain('http://127.0.0.1:8080/healthz');
 
     const devBlock = devMatch![1]!;
     expect(devBlock).toMatch(/profiles:\s*\[\s*["']?dev["']?\s*\]/);
     expect(devBlock).toMatch(/target:\s*dev/);
+    expect(devBlock).toContain('VITE_BASE_PATH: ${VITE_BASE_PATH:-/mathmate/}');
     expect(devBlock).toContain('${MATHMATE_DEV_PORT:-5173}:5173');
     expect(devBlock).toContain('.:/app');
     expect(devBlock).toContain('/app/node_modules');
@@ -150,7 +152,7 @@ describe('Docker & Docker Compose configuration', () => {
     );
   });
 
-  it('docker/nginx.conf maintains exact PWA cache-header parity with public/_headers and preserves security headers', () => {
+  it('docker/nginx.conf maintains exact PWA cache-header parity with public/_headers on both / and /mathmate/ and preserves security headers', () => {
     const headersRaw = readRepoFile('public/_headers');
     const nginxConf = readRepoFile('docker/nginx.conf');
 
@@ -158,10 +160,11 @@ describe('Docker & Docker Compose configuration', () => {
     expect(cfRules.size).toBeGreaterThanOrEqual(5);
 
     const locations = extractNginxLocationBlocks(nginxConf);
-    expect(locations.length).toBeGreaterThanOrEqual(7);
+    expect(locations.length).toBeGreaterThanOrEqual(15);
 
     // Server essentials
     expect(nginxConf).toMatch(/listen\s+8080;/);
+    expect(nginxConf).toMatch(/absolute_redirect\s+off;/);
     expect(nginxConf).toMatch(/root\s+\/usr\/share\/nginx\/html;/);
     expect(nginxConf).toMatch(/gzip\s+on;/);
     expect(nginxConf).toContain('text/css');
@@ -175,31 +178,70 @@ describe('Docker & Docker Compose configuration', () => {
     expect(gzipTypesMatch?.[1]).toBeTruthy();
     expect(gzipTypesMatch![1]).not.toContain('text/html');
 
-    // Healthcheck & SPA fallback
-    const healthBlock = locations.find((b) => b.header === '= /healthz');
-    expect(healthBlock).toBeDefined();
-    expect(healthBlock!.body).toContain('text/plain');
-    expect(healthBlock!.body).toMatch(/return\s+200\s+"ok\\n";/);
+    // Healthcheck endpoints (root & subpath)
+    for (const healthHeader of ['= /healthz', '= /mathmate/healthz']) {
+      const healthBlock = locations.find((b) => b.header === healthHeader);
+      expect(healthBlock).toBeDefined();
+      expect(healthBlock!.body).toContain('text/plain');
+      expect(healthBlock!.body).toContain('Cache-Control "no-store" always;');
+      expect(healthBlock!.body).toMatch(/return\s+200\s+"ok\\n";/);
+    }
 
-    const spaBlock = locations.find((b) => b.header === '/');
-    expect(spaBlock).toBeDefined();
-    expect(spaBlock!.body).toMatch(/try_files\s+\$uri\s+\$uri\/\s+\/index\.html;/);
+    // Relative trailing-slash redirect for /mathmate -> /mathmate/
+    const redirectBlock = locations.find((b) => b.header === '= /mathmate');
+    expect(redirectBlock).toBeDefined();
+    expect(redirectBlock!.body).toMatch(/return\s+301\s+\/mathmate\/;/);
 
-    // Manifest MIME type
-    const manifestBlock = locations.find((b) => b.header === '= /manifest.webmanifest');
-    expect(manifestBlock).toBeDefined();
-    expect(manifestBlock!.body).toContain('application/manifest+json');
+    // Root SPA fallback
+    const rootSpaBlock = locations.find((b) => b.header === '/');
+    expect(rootSpaBlock).toBeDefined();
+    expect(rootSpaBlock!.body).toMatch(/try_files\s+\$uri\s+\$uri\/\s+\/index\.html;/);
 
-    // Parity with every rule in public/_headers
+    // Subpath SPA fallback via alias + named location
+    const subpathSpaBlock = locations.find((b) => b.header === '^~ /mathmate/');
+    expect(subpathSpaBlock).toBeDefined();
+    expect(subpathSpaBlock!.body).toContain('alias /usr/share/nginx/html/;');
+    expect(subpathSpaBlock!.body).toMatch(/try_files\s+\$uri\s+\$uri\/\s+@spa_fallback;/);
+
+    const namedFallbackBlock = locations.find((b) => b.header === '@spa_fallback');
+    expect(namedFallbackBlock).toBeDefined();
+    expect(namedFallbackBlock!.body).toContain('root /usr/share/nginx/html;');
+    expect(namedFallbackBlock!.body).toMatch(/rewrite\s+\^\s+\/index\.html\s+break;/);
+    expect(namedFallbackBlock!.body).toContain('Cache-Control "no-cache"');
+
+    // Manifest MIME type on both root and subpath
+    for (const manifestHeader of ['= /manifest.webmanifest', '= /mathmate/manifest.webmanifest']) {
+      const manifestBlock = locations.find((b) => b.header === manifestHeader);
+      expect(manifestBlock).toBeDefined();
+      expect(manifestBlock!.body).toContain('application/manifest+json');
+    }
+    const subpathManifestBlock = locations.find((b) => b.header === '= /mathmate/manifest.webmanifest');
+    expect(subpathManifestBlock!.body).toContain('alias /usr/share/nginx/html/manifest.webmanifest;');
+
+    // Parity with every rule in public/_headers for both / and /mathmate/
     for (const [routePath, cacheControl] of cfRules.entries()) {
       if (routePath === '/assets/*') {
-        const assetsBlock = locations.find((b) => b.header.includes('/assets/'));
-        expect(assetsBlock).toBeDefined();
-        expect(assetsBlock!.body).toContain(`Cache-Control "${cacheControl}"`);
+        const rootAssetsBlock = locations.find((b) => b.header === '^~ /assets/');
+        expect(rootAssetsBlock).toBeDefined();
+        expect(rootAssetsBlock!.body).toContain(`Cache-Control "${cacheControl}";`);
+        expect(rootAssetsBlock!.body).not.toMatch(/Cache-Control[^;]*always/);
+        expect(rootAssetsBlock!.body).toMatch(/try_files\s+\$uri\s+=404;/);
+
+        const subpathAssetsBlock = locations.find((b) => b.header === '^~ /mathmate/assets/');
+        expect(subpathAssetsBlock).toBeDefined();
+        expect(subpathAssetsBlock!.body).toContain('alias /usr/share/nginx/html/assets/;');
+        expect(subpathAssetsBlock!.body).toContain(`Cache-Control "${cacheControl}";`);
+        expect(subpathAssetsBlock!.body).not.toMatch(/Cache-Control[^;]*always/);
+        expect(subpathAssetsBlock!.body).toMatch(/try_files\s+\$uri\s+=404;/);
       } else {
-        const routeBlock = locations.find((b) => b.header === `= ${routePath}`);
-        expect(routeBlock).toBeDefined();
-        expect(routeBlock!.body).toContain(`Cache-Control "${cacheControl}"`);
+        const rootRouteBlock = locations.find((b) => b.header === `= ${routePath}`);
+        expect(rootRouteBlock).toBeDefined();
+        expect(rootRouteBlock!.body).toContain(`Cache-Control "${cacheControl}"`);
+
+        const subpathRouteBlock = locations.find((b) => b.header === `= /mathmate${routePath}`);
+        expect(subpathRouteBlock).toBeDefined();
+        expect(subpathRouteBlock!.body).toContain(`alias /usr/share/nginx/html${routePath};`);
+        expect(subpathRouteBlock!.body).toContain(`Cache-Control "${cacheControl}"`);
       }
     }
 

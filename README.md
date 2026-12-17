@@ -71,20 +71,43 @@ npm run verify:pwa
 
 ### Docker Compose (Reproducible Local Bring-Up & Isolated Tests)
 
-Static GitHub Pages and Cloudflare Pages deployments are unchanged. If you have Docker & Docker Compose installed, you can also build, test, and serve Mathmate in isolated containers:
+Static GitHub Pages and Cloudflare Pages deployments are unchanged. By default, Docker Compose builds and serves Mathmate under the `/mathmate/` subpath (`VITE_BASE_PATH=/mathmate/`), while Nginx serves identical files and headers at both `/mathmate/` and `/` so both direct access and path-stripping reverse proxies work out of the box:
 
 ```bash
-# Serve the production offline-capable PWA via Nginx at http://localhost:8080
-# (override host port via MATHMATE_PORT=9090 docker compose up --build)
-docker compose up --build
+# Serve the production offline-capable PWA via Nginx at http://localhost:8080/mathmate/
+# (override host port via MATHMATE_PORT=9090 or base path via VITE_BASE_PATH=./)
+docker compose up -d --build --wait
 
 # Run the isolated test + pack validation + build container
-docker compose run --rm test
+docker compose run --rm --build test
 # (equivalent with explicit profile: docker compose --profile test run --rm test)
 
-# Run the Vite HMR dev server at http://localhost:5173
+# Run the Vite HMR dev server at http://localhost:5173/mathmate/
 # (override host port via MATHMATE_DEV_PORT=5174 docker compose --profile dev up)
 docker compose --profile dev up
+```
+
+### Self-Hosting via Tailscale Funnel (`/mathmate/`)
+
+If your host's root `/` or default Funnel port is already occupied by another service, you can expose Mathmate cleanly under `/mathmate/` from any machine running Docker and Tailscale:
+
+```bash
+# 1. Clone and start the production container on 127.0.0.1:8080
+git clone https://github.com/sweetestsj/mathmate.git
+cd mathmate
+docker compose up -d --build --wait
+
+# 2. Publish /mathmate via Tailscale Funnel (strips /mathmate before forwarding to 127.0.0.1:8080)
+tailscale funnel --bg --set-path=/mathmate http://127.0.0.1:8080
+
+# 3. Verify Funnel routing
+tailscale funnel status
+```
+
+Open `https://<your-node>.<tailnet>.ts.net/mathmate/` in Android Chrome (wait 1–2 seconds for the Service Worker to precache all assets under scope `/mathmate/`, then install to your Home Screen). To stop Funnel later:
+
+```bash
+tailscale funnel --set-path=/mathmate off
 ```
 
 ---
