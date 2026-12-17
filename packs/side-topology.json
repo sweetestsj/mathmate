@@ -1,0 +1,928 @@
+{
+  "packId": "side-topology",
+  "track": "topology",
+  "level": 1,
+  "title": "General Topology",
+  "theorems": [
+    {
+      "id": "side-top-01",
+      "track": "topology",
+      "level": 1,
+      "order": 1,
+      "title": "Criterion for a Basis of a Topology",
+      "tags": ["topologies", "basis", "open-sets"],
+      "prerequisites": [],
+      "statement": "Let $X$ be a set and let $\\mathcal{B} \\subseteq \\mathcal{P}(X)$ be a family of subsets of $X$. Define $\\mathcal{T}(\\mathcal{B})$ as the collection of subsets $U \\subseteq X$ such that for every $x \\in U$, there exists $B \\in \\mathcal{B}$ with $x \\in B \\subseteq U$. Prove that $\\mathcal{B}$ is a basis for a topology on $X$ (i.e., $\\mathcal{T}(\\mathcal{B})$ is a topology on $X$ containing $\\mathcal{B}$) if and only if:\n1. (Covering) $X = \\bigcup_{B \\in \\mathcal{B}} B$ (for every $x \\in X$, there exists $B \\in \\mathcal{B}$ with $x \\in B$).\n2. (Intersection refinement) For all $B_1, B_2 \\in \\mathcal{B}$ and every $x \\in B_1 \\cap B_2$, there exists $B_3 \\in \\mathcal{B}$ such that $x \\in B_3 \\subseteq B_1 \\cap B_2$.\nMoreover, when (1) and (2) hold, $\\mathcal{T}(\\mathcal{B})$ equals the collection of all arbitrary unions of members of $\\mathcal{B}$.",
+      "definitions": [
+        {
+          "term": "Topological Space",
+          "body": "A topology $\\mathcal{T} \\subseteq \\mathcal{P}(X)$ on $X$ satisfies: (i) $\\emptyset, X \\in \\mathcal{T}$; (ii) arbitrary unions of sets in $\\mathcal{T}$ lie in $\\mathcal{T}$; and (iii) finite intersections of sets in $\\mathcal{T}$ lie in $\\mathcal{T}$."
+        }
+      ],
+      "hints": [
+        "Notice $\\emptyset \\in \\mathcal{T}(\\mathcal{B})$ holds vacuously; check what $X \\in \\mathcal{T}(\\mathcal{B})$ and $B_1 \\cap B_2 \\in \\mathcal{T}(\\mathcal{B})$ force.",
+        "For ($\\implies$), check that every $B \\in \\mathcal{B}$ belongs to $\\mathcal{T}(\\mathcal{B})$ and invoke closure of a topology under finite intersections.",
+        "For ($\\impliedby$), verify the three topology axioms for $\\mathcal{T}(\\mathcal{B})$, and note $U = \\bigcup_{x \\in U} B_x$ where $x \\in B_x \\subseteq U$."
+      ],
+      "proof": "($\\implies$) Suppose $\\mathcal{B}$ is a basis for $\\mathcal{T} = \\mathcal{T}(\\mathcal{B})$, so $\\mathcal{T}$ is a topology and $\\mathcal{B} \\subseteq \\mathcal{T}$. Since $X \\in \\mathcal{T}$, every $x \\in X$ lies in some $B \\in \\mathcal{B}$ with $B \\subseteq X$, proving (1). Given $B_1, B_2 \\in \\mathcal{B} \\subseteq \\mathcal{T}$, we have $B_1 \\cap B_2 \\in \\mathcal{T}$; by definition of $\\mathcal{T}(\\mathcal{B})$, every $x \\in B_1 \\cap B_2$ admits $B_3 \\in \\mathcal{B}$ with $x \\in B_3 \\subseteq B_1 \\cap B_2$, proving (2).\n\n($\\impliedby$) Assume (1) and (2). First, every $B \\in \\mathcal{B}$ satisfies $B \\in \\mathcal{T}(\\mathcal{B})$ (for any $x \\in B$, take $B$ itself). Check the topology axioms for $\\mathcal{T}(\\mathcal{B})$:\n- $\\emptyset \\in \\mathcal{T}(\\mathcal{B})$ vacuously, and $X \\in \\mathcal{T}(\\mathcal{B})$ by (1) (note when $X = \\emptyset$, both $\\emptyset, X \\in \\mathcal{T}(\\mathcal{B})$ hold vacuously).\n- Arbitrary unions: let $\\{U_\\alpha\\}_{\\alpha \\in \\Lambda} \\subseteq \\mathcal{T}(\\mathcal{B})$ and $U = \\bigcup_{\\alpha \\in \\Lambda} U_\\alpha$. For any $x \\in U$, there is $\\alpha_0 \\in \\Lambda$ with $x \\in U_{\\alpha_0}$; since $U_{\\alpha_0} \\in \\mathcal{T}(\\mathcal{B})$, there exists $B \\in \\mathcal{B}$ with $x \\in B \\subseteq U_{\\alpha_0} \\subseteq U$. Thus $U \\in \\mathcal{T}(\\mathcal{B})$.\n- Finite intersections: by induction it suffices to check two sets $U_1, U_2 \\in \\mathcal{T}(\\mathcal{B})$. For any $x \\in U_1 \\cap U_2$, there exist $B_1, B_2 \\in \\mathcal{B}$ with $x \\in B_1 \\subseteq U_1$ and $x \\in B_2 \\subseteq U_2$. Then $x \\in B_1 \\cap B_2$, so by (2) there exists $B_3 \\in \\mathcal{B}$ with $x \\in B_3 \\subseteq B_1 \\cap B_2 \\subseteq U_1 \\cap U_2$. Hence $U_1 \\cap U_2 \\in \\mathcal{T}(\\mathcal{B})$.\n\nFinally, any union $\\bigcup_{\\gamma} B_\\gamma$ of elements of $\\mathcal{B} \\subseteq \\mathcal{T}(\\mathcal{B})$ lies in $\\mathcal{T}(\\mathcal{B})$; conversely, if $U \\in \\mathcal{T}(\\mathcal{B})$, choosing $B_x \\in \\mathcal{B}$ with $x \\in B_x \\subseteq U$ for each $x \\in U$ gives $U = \\bigcup_{x \\in U} B_x$ (with the empty union equal to $\\emptyset$ when $U = \\emptyset$).",
+      "takeaway": "A family $\\mathcal{B}$ generates a valid topology via local neighborhoods precisely when $\\mathcal{B}$ covers $X$ and any overlap $B_1 \\cap B_2$ contains a smaller basis set around each point."
+    },
+    {
+      "id": "side-top-02",
+      "track": "topology",
+      "level": 1,
+      "order": 2,
+      "title": "Comparison of Topologies via Basis Elements",
+      "tags": ["topologies", "basis", "finer-coarser"],
+      "prerequisites": ["side-top-01"],
+      "statement": "Let $\\mathcal{B}$ and $\\mathcal{B}'$ be bases for topologies $\\mathcal{T}$ and $\\mathcal{T}'$ on a set $X$, respectively. Prove that $\\mathcal{T}'$ is finer than $\\mathcal{T}$ ($\\mathcal{T} \\subseteq \\mathcal{T}'$) if and only if for every $x \\in X$ and every $B \\in \\mathcal{B}$ with $x \\in B$, there exists $B' \\in \\mathcal{B}'$ such that $x \\in B' \\subseteq B$.",
+      "definitions": [
+        {
+          "term": "Finer and Coarser Topologies",
+          "body": "For two topologies $\\mathcal{T}, \\mathcal{T}'$ on $X$, $\\mathcal{T}'$ is finer than $\\mathcal{T}$ (and $\\mathcal{T}$ is coarser than $\\mathcal{T}'$) if $\\mathcal{T} \\subseteq \\mathcal{T}'$."
+        }
+      ],
+      "hints": [
+        "Recall from TOP · 1 that every basis element is open, and every open set is a union of basis elements.",
+        "For ($\\implies$), every $B \\in \\mathcal{B}$ is open in $\\mathcal{T}$, hence open in $\\mathcal{T}'$; apply the basis definition of $\\mathcal{T}'$ (TOP · 1).",
+        "For ($\\impliedby$), take an arbitrary $U \\in \\mathcal{T}$ and $x \\in U$, find $B \\in \\mathcal{B}$ with $x \\in B \\subseteq U$, and then refine $B$ by $B' \\in \\mathcal{B}'$."
+      ],
+      "proof": "($\\implies$) Assume $\\mathcal{T} \\subseteq \\mathcal{T}'$. Let $x \\in X$ and $B \\in \\mathcal{B}$ with $x \\in B$. Since $\\mathcal{B} \\subseteq \\mathcal{T} \\subseteq \\mathcal{T}'$ (TOP · 1), $B \\in \\mathcal{T}'$. Because $\\mathcal{B}'$ is a basis for $\\mathcal{T}'$, there exists $B' \\in \\mathcal{B}'$ such that $x \\in B' \\subseteq B$.\n\n($\\impliedby$) Assume the refinement criterion holds, and let $U \\in \\mathcal{T}$. To show $U \\in \\mathcal{T}'$, let $x \\in U$. Since $\\mathcal{B}$ is a basis for $\\mathcal{T}$, there exists $B \\in \\mathcal{B}$ with $x \\in B \\subseteq U$. By hypothesis, there exists $B' \\in \\mathcal{B}'$ such that $x \\in B' \\subseteq B \\subseteq U$. Since $x \\in U$ was arbitrary and $\\mathcal{B}'$ is a basis for $\\mathcal{T}'$ (TOP · 1), we conclude $U \\in \\mathcal{T}'$. Thus $\\mathcal{T} \\subseteq \\mathcal{T}'$.",
+      "takeaway": "Smaller neighborhoods generate more open sets: $\\mathcal{T}'$ refines $\\mathcal{T}$ iff every $\\mathcal{T}$-basis ball around $x$ encloses a $\\mathcal{T}'$-basis ball around $x$."
+    },
+    {
+      "id": "side-top-03",
+      "track": "topology",
+      "level": 1,
+      "order": 3,
+      "title": "Closed Sets and Closure as Smallest Closed Superset",
+      "tags": ["closed-sets", "closure", "topologies"],
+      "prerequisites": ["side-top-01"],
+      "statement": "Let $(X, \\mathcal{T})$ be a topological space. A subset $F \\subseteq X$ is closed if $X \\setminus F \\in \\mathcal{T}$. Prove that:\n1. $\\emptyset$ and $X$ are closed, arbitrary intersections of closed sets are closed, and finite unions of closed sets are closed.\n2. For any subset $A \\subseteq X$, the closure $\\overline{A} := \\bigcap \\{F \\subseteq X : F \\text{ is closed and } A \\subseteq F\\}$ is the smallest closed set containing $A$; moreover, $A \\subseteq \\overline{A}$, $\\overline{\\overline{A}} = \\overline{A}$, $A \\subseteq B \\implies \\overline{A} \\subseteq \\overline{B}$, and $A$ is closed if and only if $A = \\overline{A}$.",
+      "definitions": [
+        {
+          "term": "Closure ($\\overline{A}$)",
+          "body": "Because $X$ itself is closed and contains $A$, the family $\\mathcal{F}_A := \\{F \\subseteq X : F \\text{ is closed and } A \\subseteq F\\}$ is always nonempty, so $\\overline{A} := \\bigcap_{F \\in \\mathcal{F}_A} F$ is well-defined."
+        }
+      ],
+      "hints": [
+        "For (1), apply De Morgan's laws $X \\setminus \\bigcap_\\alpha F_\\alpha = \\bigcup_\\alpha (X \\setminus F_\\alpha)$ and $X \\setminus \\bigcup_{i=1}^n F_i = \\bigcap_{i=1}^n (X \\setminus F_i)$.",
+        "For (2), use (1) to deduce $\\overline{A}$ is closed, and verify $A \\subseteq \\overline{A}$ and minimality ($A \\subseteq F \\text{ closed} \\implies \\overline{A} \\subseteq F$) directly from the definition of intersection.",
+        "Deduce $\\overline{\\overline{A}} = \\overline{A}$ and $A = \\overline{A} \\iff A$ closed directly from minimality of $\\overline{A}$."
+      ],
+      "proof": "1. Since $X \\setminus \\emptyset = X \\in \\mathcal{T}$ and $X \\setminus X = \\emptyset \\in \\mathcal{T}$, both $\\emptyset$ and $X$ are closed. If $\\{F_\\alpha\\}_{\\alpha \\in \\Lambda}$ is any nonempty family of closed sets (for the empty intersection inside $X$, the convention is $X$, which is closed), each $X \\setminus F_\\alpha$ is open, so by De Morgan's law,\n$$X \\setminus \\bigcap_{\\alpha \\in \\Lambda} F_\\alpha = \\bigcup_{\\alpha \\in \\Lambda} (X \\setminus F_\\alpha) \\in \\mathcal{T},$$\nmeaning $\\bigcap_{\\alpha \\in \\Lambda} F_\\alpha$ is closed. Similarly, for finitely many closed sets $F_1, \\dots, F_n$ ($n \\ge 0$; for $n = 0$, the empty union is $\\emptyset$, which is closed),\n$$X \\setminus \\bigcup_{i=1}^n F_i = \\bigcap_{i=1}^n (X \\setminus F_i) \\in \\mathcal{T},$$\nso $\\bigcup_{i=1}^n F_i$ is closed.\n\n2. For $A \\subseteq X$, $\\overline{A}$ is an intersection of closed sets (and the family $\\mathcal{F}_A$ is nonempty because $X \\in \\mathcal{F}_A$), so $\\overline{A}$ is closed by (1). Every $F \\in \\mathcal{F}_A$ satisfies $A \\subseteq F$, so $A \\subseteq \\overline{A}$. If $F$ is any closed set containing $A$, then $F \\in \\mathcal{F}_A$, whence $\\overline{A} \\subseteq F$; thus $\\overline{A}$ is the smallest closed superset of $A$.\n\nConsequently, if $A \\subseteq B$, then $B \\subseteq \\overline{B}$ and $\\overline{B}$ is closed, so $A \\subseteq \\overline{B}$ gives $\\overline{A} \\subseteq \\overline{B}$. Also $\\overline{A}$ is closed and contains $\\overline{A}$, so $\\overline{\\overline{A}} \\subseteq \\overline{A} \\subseteq \\overline{\\overline{A}}$, giving $\\overline{\\overline{A}} = \\overline{A}$. Finally, if $A = \\overline{A}$, then $A$ is closed because $\\overline{A}$ is closed; conversely, if $A$ is closed, then $A \\in \\mathcal{F}_A$ gives $\\overline{A} \\subseteq A$, and since $A \\subseteq \\overline{A}$, $A = \\overline{A}$.",
+      "takeaway": "De Morgan's laws dualize open-set axioms into closed-set axioms, making $\\overline{A}$ the unique minimal closed superset of $A$."
+    },
+    {
+      "id": "side-top-04",
+      "track": "topology",
+      "level": 1,
+      "order": 4,
+      "title": "Basis and Neighborhood Criterion for Closure",
+      "tags": ["closure", "basis", "neighborhoods"],
+      "prerequisites": ["side-top-01", "side-top-03"],
+      "statement": "Let $(X, \\mathcal{T})$ be a topological space with basis $\\mathcal{B}$, let $A \\subseteq X$, and let $x \\in X$. Prove that the following are equivalent:\n1. $x \\in \\overline{A}$;\n2. Every open neighborhood $U$ of $x$ ($x \\in U \\in \\mathcal{T}$) intersects $A$ ($U \\cap A \\neq \\emptyset$);\n3. Every basis element $B \\in \\mathcal{B}$ containing $x$ intersects $A$ ($B \\cap A \\neq \\emptyset$).",
+      "definitions": [
+        {
+          "term": "Open Neighborhood",
+          "body": "An open neighborhood of $x \\in X$ is an open set $U \\in \\mathcal{T}$ with $x \\in U$. (More generally, a neighborhood of $x$ is any subset $N \\subseteq X$ containing an open set $U$ with $x \\in U \\subseteq N$.)"
+        }
+      ],
+      "hints": [
+        "Pass to the contrapositive of $(1) \\iff (2)$: $x \\notin \\overline{A}$ iff there exists a closed set $F \\supseteq A$ with $x \\notin F$ (TOP · 3).",
+        "Translate a closed superset $F \\supseteq A$ avoiding $x$ into its open complement $U = X \\setminus F$ containing $x$ and disjoint from $A$.",
+        "Use the definition of a basis (TOP · 1) to link arbitrary open neighborhoods $U$ of $x$ with basis neighborhoods $B \\in \\mathcal{B}$."
+      ],
+      "proof": "($1 \\implies 2$) Prove the contrapositive: suppose there exists an open neighborhood $U \\in \\mathcal{T}$ of $x$ such that $U \\cap A = \\emptyset$. Then $F := X \\setminus U$ is closed and satisfies $A \\subseteq F$ and $x \\notin F$. By TOP · 3(2), $\\overline{A} \\subseteq F$, so $x \\notin \\overline{A}$.\n\n($2 \\implies 1$) Again prove the contrapositive: suppose $x \\notin \\overline{A}$. By TOP · 3(2), $\\overline{A}$ is closed and $A \\subseteq \\overline{A}$. Setting $U := X \\setminus \\overline{A}$ gives an open neighborhood of $x$ with $U \\cap A \\subseteq U \\cap \\overline{A} = \\emptyset$, so $U \\cap A = \\emptyset$.\n\n($2 \\implies 3$) Every $B \\in \\mathcal{B}$ is open in $\\mathcal{T}$ (TOP · 1), so if $x \\in B \\in \\mathcal{B}$, (2) yields $B \\cap A \\neq \\emptyset$.\n\n($3 \\implies 2$) Let $U \\in \\mathcal{T}$ satisfy $x \\in U$. Because $\\mathcal{B}$ is a basis for $\\mathcal{T}$, there exists $B \\in \\mathcal{B}$ with $x \\in B \\subseteq U$. By (3), $B \\cap A \\neq \\emptyset$, and hence $U \\cap A \\supseteq B \\cap A \\neq \\emptyset$.",
+      "takeaway": "A point lies in $\\overline{A}$ iff it cannot be separated from $A$ by any open (or basic open) neighborhood—the dual view of $\\overline{A}$ as an intersection of closed sets."
+    },
+    {
+      "id": "side-top-05",
+      "track": "topology",
+      "level": 1,
+      "order": 5,
+      "title": "Interior, Exterior, and Boundary Identities",
+      "tags": ["interior", "closure", "boundary", "duality"],
+      "prerequisites": ["side-top-03", "side-top-04"],
+      "statement": "Let $(X, \\mathcal{T})$ be a topological space and $A \\subseteq X$. Define the interior $\\operatorname{int}(A) := \\bigcup \\{U \\in \\mathcal{T} : U \\subseteq A\\}$, the exterior $\\operatorname{ext}(A) := \\operatorname{int}(X \\setminus A)$, and the boundary $\\partial A := \\overline{A} \\cap \\overline{X \\setminus A}$. Prove:\n1. (Duality) $\\operatorname{int}(A) = X \\setminus \\overline{X \\setminus A}$ and $\\overline{A} = X \\setminus \\operatorname{int}(X \\setminus A)$.\n2. (Partition) $X$ is the pairwise disjoint union $X = \\operatorname{int}(A) \\sqcup \\partial A \\sqcup \\operatorname{ext}(A)$.\n3. $\\overline{A} = A \\cup \\partial A = \\operatorname{int}(A) \\sqcup \\partial A$, $\\operatorname{int}(A) = A \\setminus \\partial A$, and $\\partial A$ is closed with $\\partial A = \\emptyset \\iff A$ is clopen (both open and closed).",
+      "definitions": [
+        {
+          "term": "Interior and Boundary",
+          "body": "$\\operatorname{int}(A)$ is the largest open subset of $A$ ($x \\in \\operatorname{int}(A)$ iff some open set $U$ satisfies $x \\in U \\subseteq A$), while $x \\in \\partial A$ iff every open neighborhood of $x$ meets both $A$ and $X \\setminus A$ (by TOP · 4)."
+        }
+      ],
+      "hints": [
+        "For (1), take complements in TOP · 4: $x \\in \\operatorname{int}(A)$ iff some open $U \\ni x$ satisfies $U \\cap (X \\setminus A) = \\emptyset$ iff $x \\notin \\overline{X \\setminus A}$.",
+        "For (2), use (1) to rewrite $\\operatorname{int}(A) = X \\setminus \\overline{X \\setminus A}$ and $\\operatorname{ext}(A) = X \\setminus \\overline{A}$.",
+        "For (3), verify $\\operatorname{int}(A) \\subseteq A \\subseteq \\overline{A}$ and take intersections with $\\partial A = \\overline{A} \\cap \\overline{X \\setminus A}$."
+      ],
+      "proof": "1. Let $x \\in X$. By definition, $x \\in \\operatorname{int}(A)$ if and only if there exists an open neighborhood $U$ of $x$ with $U \\subseteq A$, i.e., $U \\cap (X \\setminus A) = \\emptyset$. By TOP · 4, this holds if and only if $x \\notin \\overline{X \\setminus A}$, i.e., $x \\in X \\setminus \\overline{X \\setminus A}$. Thus $\\operatorname{int}(A) = X \\setminus \\overline{X \\setminus A}$. Replacing $A$ with $X \\setminus A$ and taking complements in $X$ gives $X \\setminus \\operatorname{int}(X \\setminus A) = \\overline{X \\setminus (X \\setminus A)} = \\overline{A}$.\n\n2. Using part (1), $\\operatorname{int}(A) = X \\setminus \\overline{X \\setminus A}$ and $\\operatorname{ext}(A) = \\operatorname{int}(X \\setminus A) = X \\setminus \\overline{A}$. Since $\\partial A = \\overline{A} \\cap \\overline{X \\setminus A}$, De Morgan's law gives\n$$X \\setminus \\partial A = (X \\setminus \\overline{A}) \\cup (X \\setminus \\overline{X \\setminus A}) = \\operatorname{ext}(A) \\cup \\operatorname{int}(A).$$\nMoreover, $\\operatorname{int}(A) \\subseteq A$ and $\\operatorname{ext}(A) \\subseteq X \\setminus A$ imply $\\operatorname{int}(A) \\cap \\operatorname{ext}(A) = \\emptyset$, while $\\partial A$ is disjoint from both $X \\setminus \\overline{X \\setminus A} = \\operatorname{int}(A)$ and $X \\setminus \\overline{A} = \\operatorname{ext}(A)$. Thus $X = \\operatorname{int}(A) \\sqcup \\partial A \\sqcup \\operatorname{ext}(A)$.\n\n3. Since $\\operatorname{int}(A) \\subseteq A \\subseteq \\overline{A}$ and $\\overline{A} = X \\setminus \\operatorname{ext}(A) = \\operatorname{int}(A) \\sqcup \\partial A$ (by (2)), we obtain $\\overline{A} = \\operatorname{int}(A) \\cup \\partial A \\subseteq A \\cup \\partial A \\subseteq \\overline{A}$, so $\\overline{A} = A \\cup \\partial A = \\operatorname{int}(A) \\sqcup \\partial A$. Also $A \\setminus \\partial A = A \\cap (\\operatorname{int}(A) \\cup \\operatorname{ext}(A)) = \\operatorname{int}(A)$ (since $A \\cap \\operatorname{ext}(A) = \\emptyset$ and $\\operatorname{int}(A) \\subseteq A$). Finally, $\\partial A = \\overline{A} \\cap \\overline{X \\setminus A}$ is closed by TOP · 3(1), and\n$$\\partial A = \\emptyset \\iff \\operatorname{int}(A) = \\overline{A} \\iff \\operatorname{int}(A) = A = \\overline{A} \\iff A \\text{ is both open and closed},$$\nbecause $\\operatorname{int}(A) \\subseteq A \\subseteq \\overline{A}$ (and $A = \\operatorname{int}(A) \\iff A$ open; $A = \\overline{A} \\iff A$ closed by TOP · 3(2)).",
+      "takeaway": "Interior and closure are exact set-complement duals, splitting $X$ cleanly into $\\operatorname{int}(A) \\sqcup \\partial A \\sqcup \\operatorname{ext}(A)$."
+    },
+    {
+      "id": "side-top-06",
+      "track": "topology",
+      "level": 1,
+      "order": 6,
+      "title": "Limit Points and the Identity $\\overline{A} = A \\cup A'$",
+      "tags": ["limit-points", "closure", "closed-sets"],
+      "prerequisites": ["side-top-03", "side-top-04"],
+      "statement": "Let $(X, \\mathcal{T})$ be a topological space and $A \\subseteq X$. A point $x \\in X$ is a limit point (accumulation point) of $A$, written $x \\in A'$, if every open neighborhood $U$ of $x$ contains a point of $A$ distinct from $x$ (i.e., $(U \\setminus \\{x\\}) \\cap A \\neq \\emptyset$). Prove that\n$$\\overline{A} = A \\cup A',$$\nand deduce that $A$ is closed if and only if $A' \\subseteq A$.",
+      "definitions": [
+        {
+          "term": "Derived Set ($A'$)",
+          "body": "$A' := \\{x \\in X : (U \\setminus \\{x\\}) \\cap A \\neq \\emptyset \\text{ for every open } U \\ni x\\}$ is the set of limit points of $A$."
+        }
+      ],
+      "hints": [
+        "For $A \\cup A' \\subseteq \\overline{A}$, apply TOP · 3(2) ($A \\subseteq \\overline{A}$) and TOP · 4 (any neighborhood meeting $A \\setminus \\{x\\}$ certainly meets $A$).",
+        "For $\\overline{A} \\subseteq A \\cup A'$, take $x \\in \\overline{A} \\setminus A$ and verify every open neighborhood $U$ of $x$ meets $A$ at some point $\\neq x$ (since $x \\notin A$).",
+        "Combine $\\overline{A} = A \\cup A'$ with $A \\text{ closed} \\iff A = \\overline{A}$ (TOP · 3)."
+      ],
+      "proof": "($A \\cup A' \\subseteq \\overline{A}$) By TOP · 3(2), $A \\subseteq \\overline{A}$. Let $x \\in A'$; then every open neighborhood $U$ of $x$ satisfies $(U \\setminus \\{x\\}) \\cap A \\neq \\emptyset$, hence $U \\cap A \\neq \\emptyset$. By TOP · 4, $x \\in \\overline{A}$. Thus $A \\cup A' \\subseteq \\overline{A}$.\n\n($\\overline{A} \\subseteq A \\cup A'$) Let $x \\in \\overline{A}$. If $x \\in A$, then $x \\in A \\cup A'$. Suppose $x \\notin A$. For any open neighborhood $U$ of $x$, TOP · 4 implies $U \\cap A \\neq \\emptyset$. Because $x \\notin A$, any point $a \\in U \\cap A$ automatically satisfies $a \\neq x$, so $(U \\setminus \\{x\\}) \\cap A \\neq \\emptyset$. Hence $x \\in A' \\subseteq A \\cup A'$. Therefore $\\overline{A} = A \\cup A'$.\n\nFinally, by TOP · 3(2), $A$ is closed if and only if $\\overline{A} = A$, which by $\\overline{A} = A \\cup A'$ is equivalent to $A \\cup A' = A$, i.e., $A' \\subseteq A$.",
+      "takeaway": "Any point in $\\overline{A} \\setminus A$ must have every neighborhood meet $A \\setminus \\{x\\}$, giving $\\overline{A} = A \\cup A'$ and characterizing closed sets as those containing their limit points."
+    },
+    {
+      "id": "side-top-07",
+      "track": "topology",
+      "level": 1,
+      "order": 7,
+      "title": "Hausdorff ($T_2$) Spaces: Closed Singletons and Unique Limits",
+      "tags": ["hausdorff", "separation-axioms", "limits", "t1-spaces"],
+      "prerequisites": ["side-top-03", "side-top-04", "side-top-06"],
+      "statement": "A topological space $X$ is Hausdorff ($T_2$) if for every pair of distinct points $x \\neq y$ in $X$, there exist disjoint open sets $U, V \\subseteq X$ with $x \\in U$, $y \\in V$, and $U \\cap V = \\emptyset$. Prove that in any Hausdorff space $X$:\n1. Every singleton $\\{x\\}$ is closed (i.e., $X$ is $T_1$), and hence every finite subset of $X$ is closed.\n2. Every convergent sequence $(x_n)_{n \\ge 1}$ in $X$—and more generally every convergent net $(x_\\alpha)_{\\alpha \\in I}$—has at most one limit.\n3. In any $T_1$ space (hence in any $T_2$ space), $x \\in A'$ if and only if every open neighborhood of $x$ contains infinitely many points of $A$.",
+      "definitions": [
+        {
+          "term": "Sequence & Net Convergence",
+          "body": "A sequence $(x_n)_{n \\ge 1}$ converges to $x \\in X$ if for every open neighborhood $U$ of $x$, there exists $N \\ge 1$ such that $x_n \\in U$ for all $n \\ge N$. More generally, a net $(x_\\alpha)_{\\alpha \\in I}$ (indexed by a directed set $(I, \\le)$) converges to $x$ if for every open $U \\ni x$ there exists $\\alpha_0 \\in I$ with $x_\\alpha \\in U$ for all $\\alpha \\ge \\alpha_0$."
+        }
+      ],
+      "hints": [
+        "For (1), fix $x \\in X$ and show $X \\setminus \\{x\\}$ is open by separating each $y \\in X \\setminus \\{x\\}$ from $x$; then invoke TOP · 3(1) for finite unions.",
+        "For (2), if a sequence or net converges to both $x$ and $y$ with $x \\neq y$, separate $x$ and $y$ by disjoint open sets $U, V$ and take a common tail index.",
+        "For (3), if an open neighborhood $U$ of $x$ had $U \\cap (A \\setminus \\{x\\}) = \\{a_1, \\dots, a_m\\}$ finite, subtract the closed set $\\{a_1, \\dots, a_m\\}$ from $U$!"
+      ],
+      "proof": "1. Fix $x \\in X$. For every $y \\in X \\setminus \\{x\\}$, since $y \\neq x$ and $X$ is Hausdorff, there exist open sets $U_y, V_y$ with $y \\in V_y$, $x \\in U_y$, and $V_y \\cap U_y = \\emptyset$; in particular, $y \\in V_y \\subseteq X \\setminus \\{x\\}$. Hence $X \\setminus \\{x\\} = \\bigcup_{y \\neq x} V_y$ is open, so $\\{x\\}$ is closed (which is the $T_1$ property). Any finite set $F = \\{x_1, \\dots, x_n\\}$ ($n \\ge 0$) is a finite union of closed sets (with $\\emptyset$ closed for $n = 0$), hence closed by TOP · 3(1).\n\n2. Suppose a net $(x_\\alpha)_{\\alpha \\in I}$ (in particular a sequence with $I = \\mathbb{Z}_{\\ge 1}$) converges to both $x \\in X$ and $y \\in X$, and assume for contradiction that $x \\neq y$. By the Hausdorff property, choose disjoint open neighborhoods $U \\ni x$ and $V \\ni y$ ($U \\cap V = \\emptyset$). By convergence, there exist $\\alpha_1, \\alpha_2 \\in I$ such that $x_\\alpha \\in U$ for all $\\alpha \\ge \\alpha_1$ and $x_\\alpha \\in V$ for all $\\alpha \\ge \\alpha_2$. Because $I$ is directed, there exists $\\alpha_3 \\in I$ with $\\alpha_3 \\ge \\alpha_1$ and $\\alpha_3 \\ge \\alpha_2$ (for sequences, $\\alpha_3 = \\max(\\alpha_1, \\alpha_2)$). Then $x_{\\alpha_3} \\in U \\cap V$, contradicting $U \\cap V = \\emptyset$. Hence $x = y$.\n\n3. Let $X$ be $T_1$ (true in $T_2$ by (1)). If every open neighborhood of $x$ contains infinitely many points of $A$, then removing $x$ leaves infinitely many (hence at least one) points of $A$, so $x \\in A'$. Conversely, suppose an open neighborhood $U$ of $x$ contains only finitely many points of $A$; then $F := (U \\cap A) \\setminus \\{x\\}$ is finite, hence closed in the $T_1$ space $X$. Therefore $W := U \\setminus F$ is an open neighborhood of $x$ satisfying $(W \\setminus \\{x\\}) \\cap A = \\emptyset$, proving $x \\notin A'$.",
+      "takeaway": "Disjoint open neighborhoods around distinct points make singletons closed ($T_1$), force limits to be unique, and prevent finite punctured neighborhoods of limit points."
+    },
+    {
+      "id": "side-top-08",
+      "track": "topology",
+      "level": 1,
+      "order": 8,
+      "title": "Subbasis Generation of a Topology",
+      "tags": ["subbasis", "basis", "topologies"],
+      "prerequisites": ["side-top-01"],
+      "statement": "Let $X$ be a set and let $\\mathcal{S} \\subseteq \\mathcal{P}(X)$ be any collection of subsets of $X$. Define $\\mathcal{T}(\\mathcal{S})$ to be the intersection of all topologies on $X$ containing $\\mathcal{S}$ (the coarsest topology containing $\\mathcal{S}$). Let $\\mathcal{B}_{\\mathcal{S}}$ be the collection of all finite intersections $S_1 \\cap \\dots \\cap S_n$ ($n \\ge 0$, $S_i \\in \\mathcal{S}$), where the empty intersection ($n = 0$) is $X$. Prove that $\\mathcal{B}_{\\mathcal{S}}$ is a basis for a topology on $X$ and that this generated topology equals $\\mathcal{T}(\\mathcal{S})$.",
+      "definitions": [
+        {
+          "term": "Subbasis",
+          "body": "A family $\\mathcal{S} \\subseteq \\mathcal{P}(X)$ is a subbasis for $\\mathcal{T}$ if $\\mathcal{T}$ is the coarsest topology on $X$ containing $\\mathcal{S}$ (equivalently, $\\mathcal{T}$ consists of all unions of finite intersections of elements of $\\mathcal{S}$)."
+        }
+      ],
+      "hints": [
+        "First verify that any intersection of topologies on $X$ is again a topology on $X$, and $\\mathcal{P}(X)$ is a topology containing $\\mathcal{S}$, so $\\mathcal{T}(\\mathcal{S})$ is well-defined.",
+        "Check the basis criterion (TOP · 1) for $\\mathcal{B}_{\\mathcal{S}}$: $X \\in \\mathcal{B}_{\\mathcal{S}}$ ($n = 0$), and the intersection of two finite intersections from $\\mathcal{S}$ is another finite intersection from $\\mathcal{S}$!",
+        "Show $\\mathcal{T}(\\mathcal{B}_{\\mathcal{S}}) = \\mathcal{T}(\\mathcal{S})$ by double inclusion using minimality of $\\mathcal{T}(\\mathcal{S})$ and closure of any topology containing $\\mathcal{S}$ under finite intersections and arbitrary unions."
+      ],
+      "proof": "First, the discrete topology $\\mathcal{P}(X)$ contains $\\mathcal{S}$, so the family $\\mathscr{F}$ of all topologies on $X$ containing $\\mathcal{S}$ is nonempty. Moreover, $\\mathcal{T}(\\mathcal{S}) := \\bigcap_{\\mathcal{T} \\in \\mathscr{F}} \\mathcal{T}$ is a topology on $X$: $\\emptyset, X$ belong to every $\\mathcal{T} \\in \\mathscr{F}$; if $\\{U_\\alpha\\} \\subseteq \\mathcal{T}(\\mathcal{S})$, then $\\{U_\\alpha\\} \\subseteq \\mathcal{T}$ for each $\\mathcal{T} \\in \\mathscr{F}$, so $\\bigcup_\\alpha U_\\alpha \\in \\mathcal{T}$ for every $\\mathcal{T} \\in \\mathscr{F}$; and similarly for finite intersections. Clearly $\\mathcal{S} \\subseteq \\mathcal{T}(\\mathcal{S})$.\n\nNext verify the basis criterion (TOP · 1) for $\\mathcal{B}_{\\mathcal{S}}$:\n1. Taking the empty intersection ($n = 0$) gives $X \\in \\mathcal{B}_{\\mathcal{S}}$, so $X = \\bigcup_{B \\in \\mathcal{B}_{\\mathcal{S}}} B$.\n2. If $B_1 = S_1 \\cap \\dots \\cap S_m$ and $B_2 = S'_1 \\cap \\dots \\cap S'_k$ are in $\\mathcal{B}_{\\mathcal{S}}$ ($m, k \\ge 0$) and $x \\in B_1 \\cap B_2$, then $B_3 := B_1 \\cap B_2 = S_1 \\cap \\dots \\cap S_m \\cap S'_1 \\cap \\dots \\cap S'_k \\in \\mathcal{B}_{\\mathcal{S}}$ satisfies $x \\in B_3 \\subseteq B_1 \\cap B_2$.\nThus by TOP · 1, $\\mathcal{B}_{\\mathcal{S}}$ is a basis for a topology $\\mathcal{T}(\\mathcal{B}_{\\mathcal{S}})$ consisting of all unions of sets in $\\mathcal{B}_{\\mathcal{S}}$.\n\nTaking $n = 1$ shows $\\mathcal{S} \\subseteq \\mathcal{B}_{\\mathcal{S}} \\subseteq \\mathcal{T}(\\mathcal{B}_{\\mathcal{S}})$, so $\\mathcal{T}(\\mathcal{B}_{\\mathcal{S}}) \\in \\mathscr{F}$, giving $\\mathcal{T}(\\mathcal{S}) \\subseteq \\mathcal{T}(\\mathcal{B}_{\\mathcal{S}})$. Conversely, since $\\mathcal{T}(\\mathcal{S})$ is a topology containing $\\mathcal{S}$, it contains all finite intersections of elements of $\\mathcal{S}$ (i.e., $\\mathcal{B}_{\\mathcal{S}} \\subseteq \\mathcal{T}(\\mathcal{S})$) and all arbitrary unions of sets in $\\mathcal{B}_{\\mathcal{S}}$ (i.e., $\\mathcal{T}(\\mathcal{B}_{\\mathcal{S}}) \\subseteq \\mathcal{T}(\\mathcal{S})$). Hence $\\mathcal{T}(\\mathcal{S}) = \\mathcal{T}(\\mathcal{B}_{\\mathcal{S}})$.",
+      "takeaway": "Closing an arbitrary family $\\mathcal{S}$ under finite intersections (with empty intersection $X$) produces a valid basis whose unions give the coarsest topology containing $\\mathcal{S}$."
+    },
+    {
+      "id": "side-top-09",
+      "track": "topology",
+      "level": 1,
+      "order": 9,
+      "title": "Subspace Topology: Basis and Closed Sets",
+      "tags": ["subspace-topology", "basis", "closed-sets"],
+      "prerequisites": ["side-top-01", "side-top-03"],
+      "statement": "Let $(X, \\mathcal{T})$ be a topological space and let $Y \\subseteq X$. Define $\\mathcal{T}_Y := \\{U \\cap Y : U \\in \\mathcal{T}\\}$ (the subspace topology on $Y$). Prove:\n1. $\\mathcal{T}_Y$ is a topology on $Y$.\n2. If $\\mathcal{B}$ is a basis for $\\mathcal{T}$, then $\\mathcal{B}_Y := \\{B \\cap Y : B \\in \\mathcal{B}\\}$ is a basis for $\\mathcal{T}_Y$.\n3. A subset $F \\subseteq Y$ is closed in $(Y, \\mathcal{T}_Y)$ if and only if $F = C \\cap Y$ for some closed subset $C \\subseteq X$.\n4. If $Y$ is open (resp. closed) in $X$, then every subset $A \\subseteq Y$ that is open (resp. closed) in $Y$ is also open (resp. closed) in $X$.",
+      "definitions": [
+        {
+          "term": "Subspace Topology",
+          "body": "For $Y \\subseteq X$, $\\mathcal{T}_Y := \\{U \\cap Y : U \\in \\mathcal{T}\\}$ is the induced topology making the inclusion $Y \\hookrightarrow X$ continuous."
+        }
+      ],
+      "hints": [
+        "For (1), pull $Y$ outside unions and intersections: $\\bigcup_\\alpha (U_\\alpha \\cap Y) = (\\bigcup_\\alpha U_\\alpha) \\cap Y$ and $\\bigcap_{i=1}^n (U_i \\cap Y) = (\\bigcap_{i=1}^n U_i) \\cap Y$.",
+        "For (2), express any $U \\cap Y$ ($U \\in \\mathcal{T}$) using $U = \\bigcup_{\\alpha} B_\\alpha$ ($B_\\alpha \\in \\mathcal{B}$) via TOP · 1.",
+        "For (3), write $Y \\setminus (C \\cap Y) = (X \\setminus C) \\cap Y$ and $Y \\setminus (U \\cap Y) = (X \\setminus U) \\cap Y$."
+      ],
+      "proof": "1. Check the three topology axioms for $\\mathcal{T}_Y$:\n- $\\emptyset = \\emptyset \\cap Y \\in \\mathcal{T}_Y$ and $Y = X \\cap Y \\in \\mathcal{T}_Y$.\n- If $\\{U_\\alpha \\cap Y\\}_{\\alpha \\in \\Lambda} \\subseteq \\mathcal{T}_Y$ ($U_\\alpha \\in \\mathcal{T}$), then $\\bigcup_{\\alpha \\in \\Lambda} (U_\\alpha \\cap Y) = (\\bigcup_{\\alpha \\in \\Lambda} U_\\alpha) \\cap Y \\in \\mathcal{T}_Y$ because $\\bigcup_{\\alpha \\in \\Lambda} U_\\alpha \\in \\mathcal{T}$.\n- If $U_1 \\cap Y, \\dots, U_n \\cap Y \\in \\mathcal{T}_Y$ ($n \\ge 1$, $U_i \\in \\mathcal{T}$), then $\\bigcap_{i=1}^n (U_i \\cap Y) = (\\bigcap_{i=1}^n U_i) \\cap Y \\in \\mathcal{T}_Y$ because $\\bigcap_{i=1}^n U_i \\in \\mathcal{T}$.\n\n2. Every $B \\cap Y \\in \\mathcal{B}_Y$ belongs to $\\mathcal{T}_Y$ since $\\mathcal{B} \\subseteq \\mathcal{T}$ (TOP · 1). Given any $V \\in \\mathcal{T}_Y$ and $y \\in V$, write $V = U \\cap Y$ with $U \\in \\mathcal{T}$. Since $y \\in U$ and $\\mathcal{B}$ is a basis for $\\mathcal{T}$, there exists $B \\in \\mathcal{B}$ with $y \\in B \\subseteq U$. Then $B \\cap Y \\in \\mathcal{B}_Y$ satisfies $y \\in B \\cap Y \\subseteq U \\cap Y = V$, proving $\\mathcal{B}_Y$ is a basis for $\\mathcal{T}_Y$.\n\n3. Suppose $F = C \\cap Y$ with $C \\subseteq X$ closed. Then $X \\setminus C \\in \\mathcal{T}$, so $Y \\setminus F = Y \\setminus (C \\cap Y) = (X \\setminus C) \\cap Y \\in \\mathcal{T}_Y$, meaning $F$ is closed in $Y$. Conversely, if $F \\subseteq Y$ is closed in $Y$, then $Y \\setminus F \\in \\mathcal{T}_Y$, so $Y \\setminus F = U \\cap Y$ for some $U \\in \\mathcal{T}$; setting $C := X \\setminus U$ (closed in $X$) gives $F = Y \\setminus (U \\cap Y) = (X \\setminus U) \\cap Y = C \\cap Y$.\n\n4. If $Y \\in \\mathcal{T}$ and $A = U \\cap Y$ is open in $Y$ ($U \\in \\mathcal{T}$), then $A$ is the intersection of two open sets in $X$, hence open in $X$. Similarly, if $Y$ is closed in $X$ and $F = C \\cap Y$ is closed in $Y$ ($C$ closed in $X$), then $F$ is the intersection of two closed sets in $X$, hence closed in $X$ (TOP · 3(1)).",
+      "takeaway": "Distributivity of $\\cap Y$ passes topologies, bases, and closed sets cleanly down to any subspace $Y \\subseteq X$."
+    },
+    {
+      "id": "side-top-10",
+      "track": "topology",
+      "level": 1,
+      "order": 10,
+      "title": "Closure in a Subspace",
+      "tags": ["subspace-topology", "closure", "topologies"],
+      "prerequisites": ["side-top-03", "side-top-04", "side-top-09"],
+      "statement": "Let $(X, \\mathcal{T})$ be a topological space, let $Y \\subseteq X$ carry the subspace topology, and let $A \\subseteq Y$. Denote by $\\overline{A}$ the closure of $A$ in $X$ and by $\\operatorname{cl}_Y(A)$ the closure of $A$ in $Y$. Prove that\n$$\\operatorname{cl}_Y(A) = \\overline{A} \\cap Y.$$",
+      "definitions": [
+        {
+          "term": "Subspace Closure $\\operatorname{cl}_Y(A)$",
+          "body": "For $A \\subseteq Y$, $\\operatorname{cl}_Y(A)$ is the intersection of all subsets of $Y$ that are closed in $(Y, \\mathcal{T}_Y)$ and contain $A$ (TOP · 3, TOP · 9)."
+        }
+      ],
+      "hints": [
+        "Recall from TOP · 9(3) that closed subsets of $Y$ are precisely intersections $C \\cap Y$ with $C$ closed in $X$.",
+        "Verify $\\overline{A} \\cap Y$ is closed in $Y$ (TOP · 9(3)) and contains $A$, immediately giving $\\operatorname{cl}_Y(A) \\subseteq \\overline{A} \\cap Y$.",
+        "For the reverse inclusion, write $\\operatorname{cl}_Y(A) = C \\cap Y$ with $C$ closed in $X$ (TOP · 9(3)), note $A \\subseteq C$, and apply TOP · 3(2) ($\\overline{A} \\subseteq C$)."
+      ],
+      "proof": "Since $\\overline{A}$ is closed in $X$ (TOP · 3), TOP · 9(3) shows that $\\overline{A} \\cap Y$ is closed in $Y$. Because $A \\subseteq \\overline{A}$ and $A \\subseteq Y$, we have $A \\subseteq \\overline{A} \\cap Y$. By minimality of $\\operatorname{cl}_Y(A)$ in $Y$ (TOP · 3(2)),\n$$\\operatorname{cl}_Y(A) \\subseteq \\overline{A} \\cap Y.$$\n\nConversely, because $\\operatorname{cl}_Y(A)$ is closed in $Y$, TOP · 9(3) gives $\\operatorname{cl}_Y(A) = C \\cap Y$ for some closed subset $C \\subseteq X$. Since $A \\subseteq \\operatorname{cl}_Y(A) \\subseteq C$ and $C$ is closed in $X$, TOP · 3(2) yields $\\overline{A} \\subseteq C$. Intersecting with $Y$ gives\n$$\\overline{A} \\cap Y \\subseteq C \\cap Y = \\operatorname{cl}_Y(A).$$\nCombining both inclusions yields $\\operatorname{cl}_Y(A) = \\overline{A} \\cap Y$.",
+      "takeaway": "Because closed sets in $Y$ are traces $C \\cap Y$ of closed sets in $X$, taking the minimal closed superset in $Y$ simply intersects $\\overline{A}$ with $Y$."
+    },
+    {
+      "id": "side-top-11",
+      "track": "topology",
+      "level": 1,
+      "order": 11,
+      "title": "Product Topology vs. Box Topology and Universal Property",
+      "tags": ["product-topology", "box-topology", "universal-property", "subbasis"],
+      "prerequisites": ["side-top-01", "side-top-08"],
+      "statement": "Let $\\{(X_\\alpha, \\mathcal{T}_\\alpha)\\}_{\\alpha \\in \\Lambda}$ be a family of topological spaces and $X := \\prod_{\\alpha \\in \\Lambda} X_\\alpha$, with projections $\\pi_\\alpha : X \\to X_\\alpha$. The product topology $\\mathcal{T}_{\\mathrm{prod}}$ is generated by the subbasis $\\mathcal{S} := \\{\\pi_\\alpha^{-1}(U_\\alpha) : \\alpha \\in \\Lambda,\\ U_\\alpha \\in \\mathcal{T}_\\alpha\\}$ (equivalently, by the basis of sets $\\prod_{\\alpha \\in \\Lambda} U_\\alpha$ where $U_\\alpha \\in \\mathcal{T}_\\alpha$ and $U_\\alpha = X_\\alpha$ for all but finitely many $\\alpha$), while the box topology $\\mathcal{T}_{\\mathrm{box}}$ has basis $\\mathcal{B}_{\\mathrm{box}} := \\{\\prod_{\\alpha \\in \\Lambda} U_\\alpha : U_\\alpha \\in \\mathcal{T}_\\alpha\\}$. Prove:\n1. $\\mathcal{T}_{\\mathrm{prod}} \\subseteq \\mathcal{T}_{\\mathrm{box}}$, with equality when $\\Lambda$ is finite, whereas on $\\mathbb{R}^\\omega = \\prod_{n=1}^\\infty \\mathbb{R}$, $\\mathcal{T}_{\\mathrm{prod}} \\subsetneq \\mathcal{T}_{\\mathrm{box}}$.\n2. (Universal Property) Every $\\pi_\\alpha$ is continuous in $\\mathcal{T}_{\\mathrm{prod}}$ (and open if $X \\neq \\emptyset$), and a map $f : Z \\to (X, \\mathcal{T}_{\\mathrm{prod}})$ from any topological space $Z$ is continuous ($f^{-1}(W)$ open for all open $W$) if and only if every coordinate map $\\pi_\\alpha \\circ f : Z \\to X_\\alpha$ is continuous (and show this fails for $\\mathcal{T}_{\\mathrm{box}}$ via $t \\mapsto (t, t, \\dots) \\in \\mathbb{R}^\\omega$).",
+      "definitions": [
+        {
+          "term": "Continuity (Open-Set Definition)",
+          "body": "A map $f : Z \\to W$ between topological spaces is continuous if $f^{-1}(V)$ is open in $Z$ for every open $V \\subseteq W$ (equivalently, for every $V$ in a subbasis $\\mathcal{S}$ of $W$, since $f^{-1}(\\bigcup_i \\bigcap_{j=1}^{k_i} S_{i,j}) = \\bigcup_i \\bigcap_{j=1}^{k_i} f^{-1}(S_{i,j})$)."
+        }
+      ],
+      "hints": [
+        "For (1), verify the finite intersections of $\\mathcal{S}$ equal the basis $\\mathcal{B}_{\\mathrm{prod}}$ of products with $U_\\alpha = X_\\alpha$ for all but finitely many $\\alpha$ (TOP · 8), and test $U = \\prod_{n=1}^\\infty (-1/n, 1/n)$ in $\\mathbb{R}^\\omega$!",
+        "For (2), check $\\pi_\\alpha$ is continuous directly from $\\pi_\\alpha^{-1}(U_\\alpha) \\in \\mathcal{S} \\subseteq \\mathcal{T}_{\\mathrm{prod}}$, and test $f^{-1}(\\pi_\\alpha^{-1}(U_\\alpha)) = (\\pi_\\alpha \\circ f)^{-1}(U_\\alpha)$ on the subbasis $\\mathcal{S}$!",
+        "For $\\mathcal{T}_{\\mathrm{box}}$, inspect $\\Delta^{-1}\\bigl(\\prod_{n=1}^\\infty (-1/n, 1/n)\\bigr)$ for $\\Delta(t) = (t, t, \\dots)$."
+      ],
+      "proof": "1. By TOP · 8, the topology $\\mathcal{T}_{\\mathrm{prod}}$ generated by $\\mathcal{S}$ has basis $\\mathcal{B}_{\\mathrm{prod}}$ consisting of finite intersections $\\bigcap_{i=1}^k \\pi_{\\alpha_i}^{-1}(U_{\\alpha_i})$ ($k \\ge 0$). Grouping repeated indices by taking intersections inside each $X_{\\alpha_i}$ shows every nonempty finite intersection has the form $\\prod_{\\alpha \\in \\Lambda} U_\\alpha$ with $U_\\alpha \\in \\mathcal{T}_\\alpha$ and $U_\\alpha = X_\\alpha$ outside a finite subset of $\\Lambda$ (and for $k = 0$, $\\prod_{\\alpha \\in \\Lambda} X_\\alpha = X$). Since every such set also lies in $\\mathcal{B}_{\\mathrm{box}}$ (and $\\mathcal{B}_{\\mathrm{box}}$ satisfies TOP · 1 because $\\prod U_\\alpha \\cap \\prod V_\\alpha = \\prod (U_\\alpha \\cap V_\\alpha)$), TOP · 2 gives $\\mathcal{T}_{\\mathrm{prod}} \\subseteq \\mathcal{T}_{\\mathrm{box}}$. When $\\Lambda$ is finite, $\\mathcal{B}_{\\mathrm{prod}} = \\mathcal{B}_{\\mathrm{box}}$, so $\\mathcal{T}_{\\mathrm{prod}} = \\mathcal{T}_{\\mathrm{box}}$.\n\nOn $X = \\mathbb{R}^\\omega$ ($\\Lambda = \\mathbb{Z}_{\\ge 1}$), consider $B := \\prod_{n=1}^\\infty (-1/n, 1/n) \\in \\mathcal{B}_{\\mathrm{box}} \\subseteq \\mathcal{T}_{\\mathrm{box}}$ containing $0 = (0, 0, \\dots)$. Any basic product neighborhood $\\prod_{n=1}^\\infty U_n \\in \\mathcal{B}_{\\mathrm{prod}}$ of $0$ has $U_N = \\mathbb{R}$ for some $N$, so it contains the sequence $e_N$ having $1$ in coordinate $N$ and $0$ elsewhere; since $1 \\notin (-1/N, 1/N)$, $e_N \\notin B$. Hence no $\\mathcal{T}_{\\mathrm{prod}}$-open neighborhood of $0$ lies inside $B$, so $B \\notin \\mathcal{T}_{\\mathrm{prod}}$ and $\\mathcal{T}_{\\mathrm{prod}} \\subsetneq \\mathcal{T}_{\\mathrm{box}}$.\n\n2. Each $\\pi_\\alpha : (X, \\mathcal{T}_{\\mathrm{prod}}) \\to X_\\alpha$ is continuous because for any open $U_\\alpha \\in \\mathcal{T}_\\alpha$, $\\pi_\\alpha^{-1}(U_\\alpha) \\in \\mathcal{S} \\subseteq \\mathcal{T}_{\\mathrm{prod}}$. (When $X \\neq \\emptyset$, every $\\pi_\\alpha$ is also open: for any nonempty $B = \\prod_\\beta U_\\beta \\in \\mathcal{B}_{\\mathrm{prod}}$, $\\pi_\\alpha(B) = U_\\alpha$ is open in $X_\\alpha$, and arbitrary unions of basic sets map to unions of open sets.)\n\nNow let $f : Z \\to (X, \\mathcal{T}_{\\mathrm{prod}})$. If $f$ is continuous, then for every $\\alpha \\in \\Lambda$ and open $U_\\alpha \\subseteq X_\\alpha$, $(\\pi_\\alpha \\circ f)^{-1}(U_\\alpha) = f^{-1}(\\pi_\\alpha^{-1}(U_\\alpha))$ is open in $Z$, so $\\pi_\\alpha \\circ f$ is continuous. Conversely, suppose every $\\pi_\\alpha \\circ f$ is continuous. Since $\\mathcal{S}$ is a subbasis for $\\mathcal{T}_{\\mathrm{prod}}$, every $W \\in \\mathcal{T}_{\\mathrm{prod}}$ is a union of finite intersections of elements of $\\mathcal{S}$ (TOP · 8); because $f^{-1}$ preserves arbitrary unions and finite intersections, it suffices to check $f^{-1}(S)$ is open for every $S = \\pi_\\alpha^{-1}(U_\\alpha) \\in \\mathcal{S}$. Indeed,\n$$f^{-1}(\\pi_\\alpha^{-1}(U_\\alpha)) = (\\pi_\\alpha \\circ f)^{-1}(U_\\alpha),$$\nwhich is open in $Z$ by continuity of $\\pi_\\alpha \\circ f$. Thus $f$ is continuous.\n\nBy contrast, for $\\Delta : \\mathbb{R} \\to (\\mathbb{R}^\\omega, \\mathcal{T}_{\\mathrm{box}})$ given by $\\Delta(t) := (t, t, \\dots)$, each $\\pi_n \\circ \\Delta = \\mathrm{id}_{\\mathbb{R}}$ is continuous, yet for $B = \\prod_{n=1}^\\infty (-1/n, 1/n) \\in \\mathcal{T}_{\\mathrm{box}}$, $\\Delta^{-1}(B) = \\bigcap_{n=1}^\\infty (-1/n, 1/n) = \\{0\\}$, which is not open in $\\mathbb{R}$, so $\\Delta$ is discontinuous in $\\mathcal{T}_{\\mathrm{box}}$.",
+      "takeaway": "Restricting all but finitely many factors to $X_\\alpha$ makes the product topology the exact coarsest topology making all projections continuous and certifying continuity coordinatewise."
+    },
+    {
+      "id": "side-top-12",
+      "track": "topology",
+      "level": 1,
+      "order": 12,
+      "title": "Hereditary and Productive Properties of Hausdorff Spaces",
+      "tags": ["hausdorff", "subspace-topology", "product-topology", "diagonal"],
+      "prerequisites": ["side-top-07", "side-top-09", "side-top-11"],
+      "statement": "Prove that:\n1. Every subspace $Y$ of a Hausdorff space $X$ is Hausdorff (hereditary).\n2. Every product $X = \\prod_{\\alpha \\in \\Lambda} X_\\alpha$ of Hausdorff spaces is Hausdorff (productive).\n3. A space $X$ is Hausdorff if and only if the diagonal $\\Delta := \\{(x, x) : x \\in X\\}$ is closed in $X \\times X$ (with the product topology).",
+      "definitions": [
+        {
+          "term": "Hereditary & Productive Properties",
+          "body": "A topological property is hereditary if every subspace inherits it, and productive if any Cartesian product (with the product topology) of spaces having the property also has it."
+        }
+      ],
+      "hints": [
+        "For (1), separate distinct $y_1, y_2 \\in Y$ in $X$ and intersect the separating open sets with $Y$ (TOP · 9).",
+        "For (2), if $x \\neq y$ in $\\prod_{\\alpha \\in \\Lambda} X_\\alpha$, choose a coordinate $\\alpha_0$ with $x_{\\alpha_0} \\neq y_{\\alpha_0}$, separate them in $X_{\\alpha_0}$, and pull back via $\\pi_{\\alpha_0}^{-1}$ (TOP · 11).",
+        "For (3), use that $X \\times X$ has basis $\\{U \\times V : U, V \\text{ open in } X\\}$ and inspect $(x, y) \\in (X \\times X) \\setminus \\Delta$."
+      ],
+      "proof": "1. Let $X$ be Hausdorff and $Y \\subseteq X$. Given distinct points $y_1, y_2 \\in Y$, since $X$ is Hausdorff there exist open sets $U, V \\subseteq X$ with $y_1 \\in U$, $y_2 \\in V$, and $U \\cap V = \\emptyset$. By TOP · 9, $U \\cap Y$ and $V \\cap Y$ are open in $Y$, contain $y_1$ and $y_2$ respectively, and $(U \\cap Y) \\cap (V \\cap Y) = (U \\cap V) \\cap Y = \\emptyset$. Hence $Y$ is Hausdorff.\n\n2. Let $X = \\prod_{\\alpha \\in \\Lambda} X_\\alpha$ where each $X_\\alpha$ is Hausdorff (note if $X = \\emptyset$ or $|X| = 1$—including $\\Lambda = \\emptyset$—Hausdorffness holds vacuously). Let $x = (x_\\alpha)$ and $y = (y_\\alpha)$ be distinct points in $X$. Then there exists some index $\\alpha_0 \\in \\Lambda$ with $x_{\\alpha_0} \\neq y_{\\alpha_0}$. Since $X_{\\alpha_0}$ is Hausdorff, pick disjoint open sets $U, V \\subseteq X_{\\alpha_0}$ with $x_{\\alpha_0} \\in U$ and $y_{\\alpha_0} \\in V$. By TOP · 11, $\\pi_{\\alpha_0} : X \\to X_{\\alpha_0}$ is continuous, so $\\pi_{\\alpha_0}^{-1}(U)$ and $\\pi_{\\alpha_0}^{-1}(V)$ are open in $X$, contain $x$ and $y$ respectively, and satisfy\n$$\\pi_{\\alpha_0}^{-1}(U) \\cap \\pi_{\\alpha_0}^{-1}(V) = \\pi_{\\alpha_0}^{-1}(U \\cap V) = \\pi_{\\alpha_0}^{-1}(\\emptyset) = \\emptyset.$$\nThus $X$ is Hausdorff.\n\n3. Notice $(x, y) \\in (X \\times X) \\setminus \\Delta \\iff x \\neq y$, and $(U \\times V) \\cap \\Delta = \\emptyset \\iff U \\cap V = \\emptyset$. If $X$ is Hausdorff, then for every $(x, y) \\notin \\Delta$ ($x \\neq y$), there exist disjoint open sets $U \\ni x$ and $V \\ni y$, so $U \\times V$ is an open neighborhood of $(x, y)$ in $X \\times X$ disjoint from $\\Delta$; hence $(X \\times X) \\setminus \\Delta$ is open and $\\Delta$ is closed. Conversely, if $\\Delta$ is closed in $X \\times X$, then for any $x \\neq y$ in $X$, $(x, y)$ lies in the open set $(X \\times X) \\setminus \\Delta$. By definition of the product basis (TOP · 11), there exist open sets $U, V \\subseteq X$ with $(x, y) \\in U \\times V \\subseteq (X \\times X) \\setminus \\Delta$. Thus $x \\in U$, $y \\in V$, and $U \\cap V = \\emptyset$, proving $X$ is Hausdorff.",
+      "takeaway": "Separating points by open sets passes to subspaces via $U \\cap Y$, lifts to products via a single coordinate $\\pi_{\\alpha_0}^{-1}(U)$, and characterizes $T_2$ by closedness of $\\Delta \\subseteq X \\times X$."
+    },
+    {
+      "id": "side-top-13",
+      "track": "topology",
+      "level": 1,
+      "order": 13,
+      "title": "Equivalent Characterizations of Continuity",
+      "tags": ["continuity", "closure", "closed-sets", "neighborhoods"],
+      "prerequisites": ["side-top-03", "side-top-04", "side-top-08"],
+      "statement": "Let $f : X \\to Y$ be a map between topological spaces. Prove that the following are equivalent:\n1. $f$ is continuous ($f^{-1}(V)$ is open in $X$ for every open $V \\subseteq Y$, or equivalently for every $V$ in a subbasis/basis of $Y$);\n2. $f^{-1}(F)$ is closed in $X$ for every closed $F \\subseteq Y$;\n3. $f(\\overline{A}) \\subseteq \\overline{f(A)}$ for every $A \\subseteq X$ (equivalently $\\overline{f^{-1}(B)} \\subseteq f^{-1}(\\overline{B})$ for every $B \\subseteq Y$);\n4. (Neighborhood criterion) For every $x \\in X$ and every open neighborhood $V$ of $f(x)$ in $Y$, there exists an open neighborhood $U$ of $x$ in $X$ such that $f(U) \\subseteq V$.",
+      "definitions": [
+        {
+          "term": "Preimage Set Identities",
+          "body": "For any map $f : X \\to Y$, $f^{-1}(Y \\setminus S) = X \\setminus f^{-1}(S)$, $f^{-1}(\\bigcup_\\alpha S_\\alpha) = \\bigcup_\\alpha f^{-1}(S_\\alpha)$, and $f^{-1}(\\bigcap_\\alpha S_\\alpha) = \\bigcap_\\alpha f^{-1}(S_\\alpha)$."
+        }
+      ],
+      "hints": [
+        "Link (1) and (2) using $f^{-1}(Y \\setminus F) = X \\setminus f^{-1}(F)$.",
+        "For $(2) \\implies (3)$, apply (2) to the closed set $\\overline{f(A)} \\subseteq Y$ and use TOP · 3(2) ($A \\subseteq f^{-1}(f(A)) \\subseteq f^{-1}(\\overline{f(A)})$).",
+        "For $(3) \\implies (2)$, apply (3) to $A = f^{-1}(F)$ for any closed $F \\subseteq Y$; and for $(1) \\iff (4)$, note $U \\subseteq f^{-1}(V) \\iff f(U) \\subseteq V$."
+      ],
+      "proof": "First note that if $f^{-1}(S)$ is open for every $S$ in a subbasis $\\mathcal{S}$ of $Y$, then since every open $V \\subseteq Y$ is a union of finite intersections of sets in $\\mathcal{S}$ (TOP · 8) and $f^{-1}$ preserves unions and finite intersections, $f^{-1}(V)$ is open in $X$ (and conversely if $f$ is continuous, $f^{-1}(S)$ is open for every $S \\in \\mathcal{S}$).\n\n($1 \\iff 2$) For any $F \\subseteq Y$, $F$ is closed iff $Y \\setminus F$ is open, and $f^{-1}(F)$ is closed iff $X \\setminus f^{-1}(F) = f^{-1}(Y \\setminus F)$ is open. Thus (1) and (2) are equivalent.\n\n($2 \\implies 3$) Assume (2), and let $A \\subseteq X$. Since $\\overline{f(A)}$ is closed in $Y$ (TOP · 3), $f^{-1}(\\overline{f(A)})$ is closed in $X$. Because $f(A) \\subseteq \\overline{f(A)}$, we have $A \\subseteq f^{-1}(\\overline{f(A)})$; by TOP · 3(2), $\\overline{A} \\subseteq f^{-1}(\\overline{f(A)})$, which means $f(\\overline{A}) \\subseteq \\overline{f(A)}$. (Setting $A = f^{-1}(B)$ gives $f(\\overline{f^{-1}(B)}) \\subseteq \\overline{f(f^{-1}(B))} \\subseteq \\overline{B}$, i.e., $\\overline{f^{-1}(B)} \\subseteq f^{-1}(\\overline{B})$; conversely, setting $B = f(A)$ in the latter gives $A \\subseteq f^{-1}(f(A)) \\implies \\overline{A} \\subseteq \\overline{f^{-1}(f(A))} \\subseteq f^{-1}(\\overline{f(A)})$.)\n\n($3 \\implies 2$) Assume (3), and let $F \\subseteq Y$ be closed. Set $A := f^{-1}(F)$. By (3) and TOP · 3(2), $f(\\overline{A}) \\subseteq \\overline{f(A)} \\subseteq \\overline{F} = F$, so $\\overline{A} \\subseteq f^{-1}(F) = A$. Since $A \\subseteq \\overline{A}$, we get $\\overline{A} = A$, so $f^{-1}(F) = A$ is closed (TOP · 3(2)).\n\n($1 \\implies 4$) Let $x \\in X$ and let $V$ be an open neighborhood of $f(x)$ in $Y$. By (1), $U := f^{-1}(V)$ is open in $X$, contains $x$ (since $f(x) \\in V$), and satisfies $f(U) \\subseteq V$.\n\n($4 \\implies 1$) Let $V \\subseteq Y$ be open. For every $x \\in f^{-1}(V)$, $V$ is an open neighborhood of $f(x)$, so by (4) there is an open neighborhood $U_x$ of $x$ in $X$ with $f(U_x) \\subseteq V$, i.e., $x \\in U_x \\subseteq f^{-1}(V)$. Thus $f^{-1}(V) = \\bigcup_{x \\in f^{-1}(V)} U_x$ is open in $X$.",
+      "takeaway": "Continuity simultaneously expresses open preimages, closed preimages, preservation of closure ($f(\\overline{A}) \\subseteq \\overline{f(A)}$), and local neighborhood control."
+    },
+    {
+      "id": "side-top-14",
+      "track": "topology",
+      "level": 1,
+      "order": 14,
+      "title": "The Pasting (Gluing) Lemma",
+      "tags": ["continuity", "pasting-lemma", "subspace-topology"],
+      "prerequisites": ["side-top-09", "side-top-13"],
+      "statement": "Let $X$ and $Y$ be topological spaces, and let $f : X \\to Y$ be a function. Prove:\n1. (Open cover pasting) If $X = \\bigcup_{\\alpha \\in \\Lambda} U_\\alpha$ where each $U_\\alpha$ is open in $X$ and every restriction $f|_{U_\\alpha} : U_\\alpha \\to Y$ is continuous, then $f$ is continuous.\n2. (Finite closed cover pasting) If $X = \\bigcup_{i=1}^n F_i$ where each $F_i$ is closed in $X$ and every restriction $f|_{F_i} : F_i \\to Y$ is continuous, then $f$ is continuous (and show via an example that this can fail for an infinite closed cover).",
+      "definitions": [
+        {
+          "term": "Restriction Preimage Identity",
+          "body": "For any $A \\subseteq X$ and $S \\subseteq Y$, the preimage under the restriction $f|_A : A \\to Y$ satisfies $(f|_A)^{-1}(S) = f^{-1}(S) \\cap A$."
+        }
+      ],
+      "hints": [
+        "For (1), write $f^{-1}(V) = \\bigcup_{\\alpha \\in \\Lambda} (f^{-1}(V) \\cap U_\\alpha) = \\bigcup_{\\alpha \\in \\Lambda} (f|_{U_\\alpha})^{-1}(V)$ for any open $V \\subseteq Y$, and use TOP · 9(4)!",
+        "For (2), use the closed-set characterization of continuity (TOP · 13(2)): for any closed $C \\subseteq Y$, $f^{-1}(C) = \\bigcup_{i=1}^n (f|_{F_i})^{-1}(C)$, and apply TOP · 9(4) and TOP · 3(1).",
+        "For the infinite closed-cover counterexample, consider the indicator function of $\\{0\\}$ on $\\mathbb{R} = \\{0\\} \\cup \\bigcup_{n=1}^\\infty [1/n, \\infty) \\cup \\bigcup_{n=1}^\\infty (-\\infty, -1/n]$ (or singleton points $\\{x\\}$ in $\\mathbb{R}$!)."
+      ],
+      "proof": "1. Let $V \\subseteq Y$ be open. Because $X = \\bigcup_{\\alpha \\in \\Lambda} U_\\alpha$,\n$$f^{-1}(V) = f^{-1}(V) \\cap \\bigcup_{\\alpha \\in \\Lambda} U_\\alpha = \\bigcup_{\\alpha \\in \\Lambda} \\bigl(f^{-1}(V) \\cap U_\\alpha\\bigr) = \\bigcup_{\\alpha \\in \\Lambda} (f|_{U_\\alpha})^{-1}(V).$$\nFor each $\\alpha \\in \\Lambda$, since $f|_{U_\\alpha}$ is continuous, $(f|_{U_\\alpha})^{-1}(V)$ is open in the subspace $U_\\alpha$. Because $U_\\alpha$ is open in $X$, TOP · 9(4) implies $(f|_{U_\\alpha})^{-1}(V)$ is open in $X$. As an arbitrary union of open sets in $X$, $f^{-1}(V)$ is open in $X$, so $f$ is continuous.\n\n2. Let $C \\subseteq Y$ be closed. Because $X = \\bigcup_{i=1}^n F_i$,\n$$f^{-1}(C) = f^{-1}(C) \\cap \\bigcup_{i=1}^n F_i = \\bigcup_{i=1}^n \\bigl(f^{-1}(C) \\cap F_i\\bigr) = \\bigcup_{i=1}^n (f|_{F_i})^{-1}(C).$$\nSince each $f|_{F_i}$ is continuous, TOP · 13(2) shows $(f|_{F_i})^{-1}(C)$ is closed in the subspace $F_i$; because $F_i$ is closed in $X$, TOP · 9(4) implies $(f|_{F_i})^{-1}(C)$ is closed in $X$. As a finite union of closed sets in $X$ (TOP · 3(1)), $f^{-1}(C)$ is closed in $X$. By TOP · 13(2), $f$ is continuous.\n\n(Counterexample for infinite closed covers: cover $X = \\mathbb{R}$ by the singletons $\\{\\{x\\} : x \\in \\mathbb{R}\\}$, which are closed in $\\mathbb{R}$ by TOP · 7. Every restriction of $f : \\mathbb{R} \\to \\mathbb{R}$, $f(0) = 1$ and $f(x) = 0$ for $x \\neq 0$, to a singleton is trivially continuous, yet $f$ is discontinuous at $0$.)",
+      "takeaway": "Continuity glues across arbitrary open covers and finite closed covers because open sets close under arbitrary unions while closed sets only close under finite unions."
+    },
+    {
+      "id": "side-top-15",
+      "track": "topology",
+      "level": 1,
+      "order": 15,
+      "title": "Universal Property of the Quotient Topology",
+      "tags": ["quotient-topology", "universal-property", "continuity"],
+      "prerequisites": ["side-top-13"],
+      "statement": "Let $(X, \\mathcal{T})$ be a topological space, let $Y$ be a set, and let $q : X \\to Y$ be a surjection. Define the quotient topology $\\mathcal{T}_q := \\{V \\subseteq Y : q^{-1}(V) \\in \\mathcal{T}\\}$. Prove:\n1. $\\mathcal{T}_q$ is the finest topology on $Y$ making $q$ continuous, and $F \\subseteq Y$ is closed in $(Y, \\mathcal{T}_q)$ if and only if $q^{-1}(F)$ is closed in $X$.\n2. (Universal Property) A map $g : (Y, \\mathcal{T}_q) \\to Z$ into any topological space $Z$ is continuous if and only if $g \\circ q : X \\to Z$ is continuous.\n3. Any continuous surjection $f : X \\to Z$ that is either an open map or a closed map is a quotient map (meaning $\\mathcal{T}_Z = \\mathcal{T}_f$).",
+      "definitions": [
+        {
+          "term": "Open & Closed Maps",
+          "body": "A map $f : X \\to Z$ is an open (resp. closed) map if $f(U)$ is open in $Z$ for every open $U \\subseteq X$ (resp. $f(F)$ is closed in $Z$ for every closed $F \\subseteq X$). A surjection $q : X \\to Y$ is a quotient map if $V \\subseteq Y$ is open in $Y$ iff $q^{-1}(V)$ is open in $X$."
+        }
+      ],
+      "hints": [
+        "For (1), verify the topology axioms for $\\mathcal{T}_q$ via $q^{-1}$ preserving $\\emptyset, Y$, arbitrary unions, and finite intersections; note any topology $\\mathcal{T}'$ making $q$ continuous satisfies $\\mathcal{T}' \\subseteq \\mathcal{T}_q$.",
+        "For (2), use $(g \\circ q)^{-1}(W) = q^{-1}(g^{-1}(W))$ together with the definition of $\\mathcal{T}_q$.",
+        "For (3), if $f^{-1}(V)$ is open (or closed), use surjectivity of $f$ to write $V = f(f^{-1}(V))$!"
+      ],
+      "proof": "1. Since $q^{-1}(\\emptyset) = \\emptyset \\in \\mathcal{T}$ and $q^{-1}(Y) = X \\in \\mathcal{T}$, $\\emptyset, Y \\in \\mathcal{T}_q$. Since $q^{-1}$ commutes with arbitrary unions and finite intersections, $\\mathcal{T}_q$ is closed under arbitrary unions and finite intersections, hence is a topology on $Y$. Clearly $q : (X, \\mathcal{T}) \\to (Y, \\mathcal{T}_q)$ is continuous; if $\\mathcal{T}'$ is any topology on $Y$ making $q$ continuous, then $V \\in \\mathcal{T}' \\implies q^{-1}(V) \\in \\mathcal{T} \\implies V \\in \\mathcal{T}_q$, so $\\mathcal{T}' \\subseteq \\mathcal{T}_q$. Moreover, $F \\subseteq Y$ is closed in $\\mathcal{T}_q \\iff Y \\setminus F \\in \\mathcal{T}_q \\iff q^{-1}(Y \\setminus F) = X \\setminus q^{-1}(F) \\in \\mathcal{T} \\iff q^{-1}(F)$ is closed in $X$.\n\n2. For any $g : Y \\to Z$, if $g$ is continuous, then $g \\circ q$ is continuous because for every open $W \\subseteq Z$, $(g \\circ q)^{-1}(W) = q^{-1}(g^{-1}(W))$ is open in $X$ since $g^{-1}(W) \\in \\mathcal{T}_q$. Conversely, if $g \\circ q$ is continuous, then for every open $W \\subseteq Z$, $q^{-1}(g^{-1}(W)) = (g \\circ q)^{-1}(W)$ is open in $X$, which by definition of $\\mathcal{T}_q$ means $g^{-1}(W) \\in \\mathcal{T}_q$; hence $g$ is continuous.\n\n3. Let $f : X \\to Z$ be a continuous surjection. Continuity already ensures $V$ open in $Z \\implies f^{-1}(V)$ open in $X$. Conversely, suppose $f^{-1}(V)$ is open in $X$. Because $f$ is surjective, $f(f^{-1}(V)) = V$:\n- If $f$ is an open map, $V = f(f^{-1}(V))$ is open in $Z$.\n- If $f$ is a closed map, then $X \\setminus f^{-1}(V) = f^{-1}(Z \\setminus V)$ is closed in $X$, so $Z \\setminus V = f(f^{-1}(Z \\setminus V))$ is closed in $Z$, whence $V$ is open in $Z$.\nIn both cases, $V$ is open in $Z$ iff $f^{-1}(V)$ is open in $X$, so $f$ is a quotient map.",
+      "takeaway": "A map $g$ out of a quotient space $Y = X/\\!\\sim$ is continuous iff $g \\circ q$ is continuous on $X$, and continuous open/closed surjections are automatically quotient maps."
+    },
+    {
+      "id": "side-top-16",
+      "track": "topology",
+      "level": 1,
+      "order": 16,
+      "title": "Composition, Homeomorphism Criteria, and Topological Invariants",
+      "tags": ["homeomorphisms", "continuity", "topological-invariants"],
+      "prerequisites": ["side-top-07", "side-top-09", "side-top-13"],
+      "statement": "Prove:\n1. If $f : X \\to Y$ and $g : Y \\to Z$ are continuous, then $g \\circ f : X \\to Z$ is continuous; restrictions $f|_A : A \\to Y$ ($A \\subseteq X$) and corestrictions $f : X \\to B$ ($f(X) \\subseteq B \\subseteq Y$) are continuous.\n2. For a bijection $f : X \\to Y$, the following are equivalent: (a) $f$ is a homeomorphism ($f$ and $f^{-1}$ are continuous); (b) $f$ is continuous and open; (c) $f$ is continuous and closed; (d) $f(\\overline{A}) = \\overline{f(A)}$ for every $A \\subseteq X$.\n3. Homeomorphism ($\\cong$) is an equivalence relation on topological spaces, and Hausdorffness ($T_2$) and $T_1$ are topological invariants (preserved under homeomorphism).",
+      "definitions": [
+        {
+          "term": "Homeomorphism",
+          "body": "A bijection $f : X \\to Y$ is a homeomorphism ($X \\cong Y$) if both $f$ and $f^{-1}$ are continuous (equivalently, $U \\subseteq X$ is open in $X$ iff $f(U)$ is open in $Y$)."
+        }
+      ],
+      "hints": [
+        "For (1), use $(g \\circ f)^{-1}(W) = f^{-1}(g^{-1}(W))$, $(f|_A)^{-1}(V) = f^{-1}(V) \\cap A$, and TOP · 9.",
+        "For (2), note $(f^{-1})^{-1}(S) = f(S)$ for any subset $S \\subseteq X$, and combine with TOP · 13!",
+        "For (3), carry disjoint open neighborhoods across $f$ via openness of $f$."
+      ],
+      "proof": "1. For any open $W \\subseteq Z$, $g^{-1}(W)$ is open in $Y$ by continuity of $g$, so $(g \\circ f)^{-1}(W) = f^{-1}(g^{-1}(W))$ is open in $X$ by continuity of $f$. For $A \\subseteq X$ and open $V \\subseteq Y$, $(f|_A)^{-1}(V) = f^{-1}(V) \\cap A$ is open in $A$ (TOP · 9). For $f(X) \\subseteq B \\subseteq Y$, any open set in $B$ has the form $V \\cap B$ ($V$ open in $Y$), whose preimage under the corestriction $f : X \\to B$ is $f^{-1}(V \\cap B) = f^{-1}(V)$ (since $f(X) \\subseteq B$), which is open in $X$.\n\n2. Because $f$ is a bijection, $(f^{-1})^{-1}(S) = f(S)$ for every $S \\subseteq X$. Thus $f^{-1} : Y \\to X$ is continuous iff $f(U)$ is open in $Y$ for every open $U \\subseteq X$ (i.e., $f$ is open), iff $f(F)$ is closed in $Y$ for every closed $F \\subseteq X$ (i.e., $f$ is closed, TOP · 13(2)), iff $f^{-1}(\\overline{B}) \\subseteq \\overline{f^{-1}(B)}$ for every $B \\subseteq Y$, i.e., $\\overline{f(A)} \\subseteq f(\\overline{A})$ for every $A \\subseteq X$ (setting $B = f(A)$ and applying $f$, TOP · 13(3)). Combining with continuity of $f$ ($f(\\overline{A}) \\subseteq \\overline{f(A)}$) proves $(a) \\iff (b) \\iff (c) \\iff (d)$.\n\n3. $\\mathrm{id}_X : X \\to X$ is a homeomorphism (reflexive); if $f : X \\to Y$ is a homeomorphism, its inverse $f^{-1} : Y \\to X$ is a homeomorphism since $(f^{-1})^{-1} = f$ (symmetric); if $f : X \\to Y$ and $g : Y \\to Z$ are homeomorphisms, $g \\circ f$ is a continuous bijection with continuous inverse $f^{-1} \\circ g^{-1}$ by (1) (transitive). Finally, if $f : X \\to Y$ is a homeomorphism and $X$ is Hausdorff (resp. $T_1$), then for distinct $y_1, y_2 \\in Y$, $x_i := f^{-1}(y_i)$ are distinct in $X$; disjoint open sets $U, V$ separating $x_1, x_2$ (or $U$ containing $x_1$ and not $x_2$) map via the open bijection $f$ to open sets $f(U), f(V)$ separating $y_1, y_2$ (since $f(U) \\cap f(V) = f(U \\cap V) = \\emptyset$), so $Y$ is Hausdorff (resp. $T_1$).",
+      "takeaway": "Because $(f^{-1})^{-1}(S) = f(S)$ for a bijection, continuity of $f^{-1}$ is equivalent to $f$ being an open map, a closed map, or preserving closures exactly."
+    },
+    {
+      "id": "side-top-17",
+      "track": "topology",
+      "level": 1,
+      "order": 17,
+      "title": "Equivalent Characterizations of Connectedness",
+      "tags": ["connectedness", "clopen-sets", "continuity"],
+      "prerequisites": ["side-top-03", "side-top-13"],
+      "statement": "A topological space $X$ is connected if it cannot be written as $X = U \\cup V$ where $U, V \\subseteq X$ are disjoint, nonempty, open subsets. Prove that the following are equivalent:\n1. $X$ is connected;\n2. The only clopen (both open and closed) subsets of $X$ are $\\emptyset$ and $X$;\n3. $X$ cannot be partitioned into two disjoint nonempty closed subsets;\n4. Every continuous map $f : X \\to \\{0, 1\\}$ into the discrete space $\\{0, 1\\}$ is constant (taking at most one value).",
+      "definitions": [
+        {
+          "term": "Separation & Discrete Space $\\{0, 1\\}$",
+          "body": "A separation of $X$ is a pair $(U, V)$ of disjoint nonempty open sets with $U \\cup V = X$. The discrete topology on $\\{0, 1\\}$ is $\\mathcal{P}(\\{0, 1\\}) = \\{\\emptyset, \\{0\\}, \\{1\\}, \\{0, 1\\}\\}$."
+        }
+      ],
+      "hints": [
+        "Notice $U, V$ form a separation $X = U \\sqcup V$ iff $V = X \\setminus U$, so $U$ is both open and closed and $\\emptyset \\subsetneq U \\subsetneq X$.",
+        "Check $(1) \\iff (2) \\iff (3)$ via complements $V = X \\setminus U$.",
+        "For $(1) \\iff (4)$, match a separation $X = U \\sqcup V$ with the indicator map $f = \\mathbf{1}_V : X \\to \\{0, 1\\}$ (and note $X = \\emptyset$ satisfies all four vacuously!)."
+      ],
+      "proof": "First note that if $X = \\emptyset$, then $\\emptyset$ has no nonempty subsets, $\\mathcal{P}(\\emptyset) = \\{\\emptyset\\}$, and the empty function $\\emptyset \\to \\{0, 1\\}$ is vacuously constant, so (1)–(4) all hold. Assume $X \\neq \\emptyset$.\n\n($1 \\iff 2$) If $X = U \\sqcup V$ is a separation into disjoint nonempty open sets, then $U = X \\setminus V$ is also closed, and since $V \\neq \\emptyset$ and $U \\neq \\emptyset$, we have $\\emptyset \\subsetneq U \\subsetneq X$ is clopen. Conversely, if $U \\subseteq X$ is clopen with $\\emptyset \\subsetneq U \\subsetneq X$, then $U$ and $V := X \\setminus U$ are disjoint nonempty open sets with $U \\cup V = X$, a separation.\n\n($1 \\iff 3$) Because $X = F_1 \\sqcup F_2$ into disjoint sets makes $F_1 = X \\setminus F_2$ and $F_2 = X \\setminus F_1$, $F_1, F_2$ are both closed if and only if they are both open.\n\n($1 \\implies 4$) Let $f : X \\to \\{0, 1\\}$ be continuous. Since $\\{0\\}$ and $\\{1\\}$ are open in discrete $\\{0, 1\\}$, $U := f^{-1}(\\{0\\})$ and $V := f^{-1}(\\{1\\})$ are disjoint open sets covering $X$. Because $X$ is connected, $U$ and $V$ cannot both be nonempty, so either $U = \\emptyset$ ($f \\equiv 1$) or $V = \\emptyset$ ($f \\equiv 0$); hence $f$ is constant.\n\n($4 \\implies 1$) Suppose $X = U \\sqcup V$ is a separation into disjoint nonempty open sets. Define $f : X \\to \\{0, 1\\}$ by $f(x) := 0$ for $x \\in U$ and $f(x) := 1$ for $x \\in V$. Then $f^{-1}(\\emptyset) = \\emptyset$, $f^{-1}(\\{0\\}) = U$, $f^{-1}(\\{1\\}) = V$, and $f^{-1}(\\{0, 1\\}) = X$ are all open in $X$, so $f$ is continuous yet nonconstant (taking both $0$ and $1$), contradicting (4).",
+      "takeaway": "A separation $X = U \\sqcup V$ is simultaneously a proper nonempty clopen set $U$ and a nonconstant continuous indicator map $X \\to \\{0, 1\\}$."
+    },
+    {
+      "id": "side-top-18",
+      "track": "topology",
+      "level": 1,
+      "order": 18,
+      "title": "Continuous Image of a Connected Space and Generalized IVT",
+      "tags": ["connectedness", "continuity", "intermediate-value-theorem"],
+      "prerequisites": ["side-top-09", "side-top-16", "side-top-17"],
+      "statement": "Prove:\n1. If $f : X \\to Y$ is continuous and $X$ is connected, then $f(X)$ is connected (in the subspace topology of $Y$).\n2. (Generalized Intermediate Value Theorem) If $X$ is connected, $f : X \\to \\mathbb{R}$ is continuous, and $a, b \\in X$ satisfy $f(a) < c < f(b)$, then there exists $x \\in X$ such that $f(x) = c$.",
+      "definitions": [
+        {
+          "term": "Connected Subspace",
+          "body": "A subset $A \\subseteq Y$ is connected if $(A, \\mathcal{T}_A)$ is a connected topological space (TOP · 9, TOP · 17)."
+        }
+      ],
+      "hints": [
+        "For (1), corestrict $f$ to $g : X \\to f(X)$ (continuous by TOP · 16(1)) and test TOP · 17(4) by composing any continuous $h : f(X) \\to \\{0, 1\\}$ with $g$.",
+        "Since $h \\circ g : X \\to \\{0, 1\\}$ is continuous on connected $X$, it is constant; surjectivity of $g : X \\to f(X)$ forces $h$ to be constant too.",
+        "For (2), argue by contradiction if $c \\notin f(X)$: pull back the disjoint open rays $(-\\infty, c)$ and $(c, \\infty)$ along $f$ to separate $X$!"
+      ],
+      "proof": "1. By TOP · 16(1), the corestriction $g : X \\to f(X)$, $g(x) := f(x)$, is continuous onto $(f(X), \\mathcal{T}_{f(X)})$. Let $h : f(X) \\to \\{0, 1\\}$ be any continuous map into the discrete space $\\{0, 1\\}$. By TOP · 16(1), the composition $h \\circ g : X \\to \\{0, 1\\}$ is continuous. Because $X$ is connected, TOP · 17(4) implies $h \\circ g$ is constant. Since $g : X \\to f(X)$ is surjective, $h$ must also be constant on $f(X)$. By TOP · 17(4), $f(X)$ is connected.\n\n2. Suppose $X$ is connected, $f : X \\to \\mathbb{R}$ is continuous, and $f(a) < c < f(b)$ for some $a, b \\in X$. Assume for contradiction that $c \\notin f(X)$. Since $(-\\infty, c)$ and $(c, \\infty)$ are open in $\\mathbb{R}$, the sets\n$$U := f^{-1}\\bigl((-\\infty, c)\\bigr) \\qquad \\text{and} \\qquad V := f^{-1}\\bigl((c, \\infty)\\bigr)$$\nare open in $X$. They are disjoint because $(-\\infty, c) \\cap (c, \\infty) = \\emptyset$; they are nonempty because $a \\in U$ and $b \\in V$; and since $c \\notin f(X)$ means every $x \\in X$ satisfies either $f(x) < c$ or $f(x) > c$, we have $U \\cup V = X$. Thus $(U, V)$ is a separation of $X$, contradicting connectedness of $X$. Hence there exists $x \\in X$ with $f(x) = c$.",
+      "takeaway": "Continuous maps pull separations back to the domain, preserving connectedness and yielding the Intermediate Value Theorem on any connected space."
+    },
+    {
+      "id": "side-top-19",
+      "track": "topology",
+      "level": 1,
+      "order": 19,
+      "title": "Unions and Closures of Connected Sets",
+      "tags": ["connectedness", "connected-components", "closure"],
+      "prerequisites": ["side-top-04", "side-top-09", "side-top-10", "side-top-17"],
+      "statement": "Let $X$ be a topological space. Prove:\n1. If $\\{C_\\alpha\\}_{\\alpha \\in \\Lambda}$ is a family of connected subspaces of $X$ with $\\bigcap_{\\alpha \\in \\Lambda} C_\\alpha \\neq \\emptyset$ (or if a connected $C_0$ meets every $C_\\alpha$), then $C := \\bigcup_{\\alpha \\in \\Lambda} C_\\alpha$ is connected. Deduce that $X$ partitions into maximal connected subspaces (connected components), each of which is closed.\n2. If $C \\subseteq X$ is connected and $C \\subseteq A \\subseteq \\overline{C}$, then $A$ is connected; in particular, $\\overline{C}$ is connected.",
+      "definitions": [
+        {
+          "term": "Connected Component",
+          "body": "The connected component of $x \\in X$ is the union of all connected subspaces of $X$ containing $x$ (which is connected by (1), hence the largest connected subset containing $x$)."
+        }
+      ],
+      "hints": [
+        "For (1), test TOP · 17(4) with a continuous map $f : C \\to \\{0, 1\\}$; evaluate $f$ at a common point $p \\in \\bigcap_{\\alpha} C_\\alpha$ (or compare $f|_{C_0}$ with each $f|_{C_\\alpha}$ at $p_\\alpha \\in C_0 \\cap C_\\alpha$).",
+        "For components, note each $x \\in X$ lies in the union $C(x)$ of all connected subsets containing $x$, and use (2) to see $\\overline{C(x)} \\subseteq C(x)$.",
+        "For (2), take any continuous $f : A \\to \\{0, 1\\}$, show $f|_C$ is constant (say $= c$), and use $A \\subseteq \\overline{C} \\implies \\operatorname{cl}_A(C) = A$ (TOP · 10) and continuity (TOP · 13) to force $f(A) \\subseteq \\overline{\\{c\\}} = \\{c\\}$!"
+      ],
+      "proof": "1. Suppose $\\bigcap_{\\alpha \\in \\Lambda} C_\\alpha \\neq \\emptyset$, and pick $p \\in \\bigcap_{\\alpha \\in \\Lambda} C_\\alpha$ (handle $\\Lambda = \\emptyset$ vacuously; or if connected $C_0$ meets each $C_\\alpha$ at $p_\\alpha$, set $C = C_0 \\cup \\bigcup_\\alpha C_\\alpha$ and note $f|_{C_0} \\equiv c$ gives $f|_{C_\\alpha}(p_\\alpha) = c$ too). Let $f : C \\to \\{0, 1\\}$ be continuous into the discrete space $\\{0, 1\\}$. For each $\\alpha \\in \\Lambda$, the restriction $f|_{C_\\alpha} : C_\\alpha \\to \\{0, 1\\}$ is continuous (with the subspace topology on $C_\\alpha \\subseteq C$, TOP · 9). Because $C_\\alpha$ is connected, TOP · 17(4) forces $f|_{C_\\alpha}$ to be constant; since $p \\in C_\\alpha$, $f(x) = f(p)$ for all $x \\in C_\\alpha$. As this holds for every $\\alpha \\in \\Lambda$, $f(x) = f(p)$ for all $x \\in C$, so $C$ is connected by TOP · 17(4).\n\nFor connected components: for each $x \\in X$, the family $\\mathcal{C}_x$ of connected subsets of $X$ containing $x$ is nonempty (since $\\{x\\} \\in \\mathcal{C}_x$) and has $x \\in \\bigcap_{K \\in \\mathcal{C}_x} K$, so $C(x) := \\bigcup_{K \\in \\mathcal{C}_x} K$ is connected and is the largest connected subset containing $x$. If $C(x) \\cap C(y) \\neq \\emptyset$, then $C(x) \\cup C(y)$ is connected and contains both $x$ and $y$, forcing $C(x) = C(y)$; thus components partition $X$. Each $C(x)$ is closed because $\\overline{C(x)}$ is connected by (2) below and contains $x$, forcing $\\overline{C(x)} \\subseteq C(x)$.\n\n2. Suppose $C \\subseteq A \\subseteq \\overline{C}$ with $C$ connected (if $C = \\emptyset$, then $A = \\emptyset$ is vacuously connected). By TOP · 10, the closure of $C$ in $A$ is $\\operatorname{cl}_A(C) = \\overline{C} \\cap A = A$. Let $f : A \\to \\{0, 1\\}$ be continuous. Because $C$ is connected, $f|_C$ is constant, say $f(C) = \\{c\\}$ ($c \\in \\{0, 1\\}$). By TOP · 13(3) applied to $f : A \\to \\{0, 1\\}$ and the closed set $\\{c\\}$ in discrete $\\{0, 1\\}$,\n$$f(A) = f\\bigl(\\operatorname{cl}_A(C)\\bigr) \\subseteq \\overline{f(C)} = \\overline{\\{c\\}} = \\{c\\}.$$\nThus $f$ is constant on $A$, so $A$ is connected by TOP · 17(4). Taking $A = \\overline{C}$ shows $\\overline{C}$ is connected.",
+      "takeaway": "Continuous maps to $\\{0, 1\\}$ glue constants across overlapping connected sets and remain constant on $\\operatorname{cl}_A(C)$ because $\\{0\\}, \\{1\\}$ are closed."
+    },
+    {
+      "id": "side-top-20",
+      "track": "topology",
+      "level": 1,
+      "order": 20,
+      "title": "Connected Subsets of $\\mathbb{R}$ Are Exactly Intervals",
+      "tags": ["connectedness", "real-line", "intervals", "completeness"],
+      "prerequisites": ["side-top-09", "side-top-17"],
+      "statement": "Equip $\\mathbb{R}$ with the standard topology (basis of open intervals $(u, v)$). Prove that a subset $I \\subseteq \\mathbb{R}$ is connected if and only if $I$ is an interval (i.e., whenever $a, b \\in I$ and $a < c < b$, we have $c \\in I$). In particular, $\\mathbb{R}$ and every closed, half-open, or open interval are connected.",
+      "definitions": [
+        {
+          "term": "Interval in $\\mathbb{R}$",
+          "body": "A subset $I \\subseteq \\mathbb{R}$ is an interval (order-convex) if $a, b \\in I$ and $a < c < b \\implies c \\in I$ (covering $\\emptyset$, singletons, rays, bounded open/closed/half-open intervals, and $\\mathbb{R}$)."
+        }
+      ],
+      "hints": [
+        "For ($\\implies$), if $a, b \\in I$ with $a < c < b$ and $c \\notin I$, separate $I$ using $(-\\infty, c) \\cap I$ and $(c, \\infty) \\cap I$.",
+        "For ($\\impliedby$), assume $I$ is an interval and suppose $I = U \\sqcup V$ with $U, V$ disjoint nonempty open in $I$. Pick $a \\in U, b \\in V$ (WLOG $a < b$, so $[a, b] \\subseteq I$) and set $c := \\sup(U \\cap [a, b])$.",
+        "Obtain a contradiction whether $c \\in U$ or $c \\in V$ using openness of $U$ and $V$ in $I$ and the fact that $[a, b] \\subseteq I$!"
+      ],
+      "proof": "($\\implies$) Suppose $I \\subseteq \\mathbb{R}$ is connected, and let $a, b \\in I$ with $a < c < b$. If $c \\notin I$, then $U := (-\\infty, c) \\cap I$ and $V := (c, \\infty) \\cap I$ are open in $I$ (TOP · 9), disjoint, nonempty (since $a \\in U$ and $b \\in V$), and satisfy $U \\cup V = I \\setminus \\{c\\} = I$, contradicting connectedness of $I$. Thus $c \\in I$, so $I$ is an interval.\n\n($\\impliedby$) Suppose $I \\subseteq \\mathbb{R}$ is an interval. If $I = \\emptyset$ or $|I| = 1$, $I$ is connected (TOP · 17). Assume for contradiction that $I$ has a separation $I = U \\sqcup V$ into disjoint nonempty open subsets of $I$. Pick $a \\in U$ and $b \\in V$; interchanging $U$ and $V$ if needed, assume $a < b$. Because $I$ is an interval, $[a, b] \\subseteq I$.\n\nThe set $S := U \\cap [a, b]$ is nonempty ($a \\in S$) and bounded above by $b$, so by completeness of $\\mathbb{R}$, $c := \\sup S$ exists and satisfies $a \\le c \\le b$; hence $c \\in [a, b] \\subseteq I$. Since $I = U \\sqcup V$, either $c \\in U$ or $c \\in V$:\n- Case 1 ($c \\in U$): Since $b \\in V$ and $U \\cap V = \\emptyset$, we have $c < b$. Because $U$ is open in $I$, TOP · 9 gives $\\delta > 0$ such that $(c - \\delta, c + \\delta) \\cap I \\subseteq U$. Setting $c' := \\min(b, c + \\delta/2)$ gives $c < c' \\le b$, so $c' \\in [a, b] \\subseteq I$ and $c' \\in (c - \\delta, c + \\delta) \\cap I \\subseteq U$; thus $c' \\in S$ with $c' > c$, contradicting $c = \\sup S$.\n- Case 2 ($c \\in V$): Since $a \\in U$ and $U \\cap V = \\emptyset$, we have $a < c$. Because $V$ is open in $I$, TOP · 9 gives $\\delta > 0$ such that $(c - \\delta, c + \\delta) \\cap I \\subseteq V$. Setting $m := \\max(a, c - \\delta/2) < c$, every $x \\in (m, c]$ belongs to $[a, b] \\subseteq I$ and to $(c - \\delta, c + \\delta) \\cap I \\subseteq V$, so $(m, c] \\cap U = \\emptyset$; hence $m$ is an upper bound for $S$ strictly smaller than $c = \\sup S$, contradiction.\n\nBoth cases fail, so $I$ is connected.",
+      "takeaway": "Order-completeness of $\\mathbb{R}$ (suprema) prevents any interval from splitting into two nonempty open halves, characterizing connected subsets of $\\mathbb{R}$ as intervals."
+    },
+    {
+      "id": "side-top-21",
+      "track": "topology",
+      "level": 1,
+      "order": 21,
+      "title": "Arbitrary Products of Connected Spaces Are Connected",
+      "tags": ["connectedness", "product-topology", "closure"],
+      "prerequisites": ["side-top-04", "side-top-11", "side-top-16", "side-top-18", "side-top-19"],
+      "statement": "Let $\\{(X_\\alpha, \\mathcal{T}_\\alpha)\\}_{\\alpha \\in \\Lambda}$ be any family of connected topological spaces. Prove that $X := \\prod_{\\alpha \\in \\Lambda} X_\\alpha$ (with the product topology) is connected. (Conversely, if $X \\neq \\emptyset$ is connected, every $X_\\alpha$ is connected.)",
+      "definitions": [
+        {
+          "term": "Coordinate Slice",
+          "body": "Fixing a basepoint $a = (a_\\alpha) \\in X$ and a finite subset $F \\subseteq \\Lambda$, the slice $S_F := \\{x \\in X : x_\\alpha = a_\\alpha \\text{ for all } \\alpha \\notin F\\}$ differs from $a$ in at most finitely many coordinates."
+        }
+      ],
+      "hints": [
+        "Handle $X = \\emptyset$ (or $\\Lambda = \\emptyset$) first; otherwise fix a basepoint $a = (a_\\alpha) \\in X$.",
+        "Prove a binary product $A \\times B$ of connected spaces is connected by gluing crosses $(A \\times \\{b\\}) \\cup (\\{a\\} \\times B)$ at $(a, b)$ via TOP · 19(1), then induct to show every finite slice $S_F \\cong \\prod_{\\alpha \\in F} X_\\alpha$ is connected.",
+        "Take $Y := \\bigcup_{F \\text{ finite}} S_F$ (connected by TOP · 19(1) since all $S_F$ contain $a$) and show $\\overline{Y} = X$ via TOP · 4, concluding $X$ is connected by TOP · 19(2)!"
+      ],
+      "proof": "First, if $X \\neq \\emptyset$ is connected, each $X_\\alpha = \\pi_\\alpha(X)$ is connected by TOP · 11 and TOP · 18(1).\n\nNow assume every $X_\\alpha$ is connected. If some $X_\\alpha = \\emptyset$, then $X = \\emptyset$ is connected (TOP · 17); if $\\Lambda = \\emptyset$, $X$ is a singleton, hence connected. Assume $X \\neq \\emptyset$ and $\\Lambda \\neq \\emptyset$, and fix a basepoint $a = (a_\\alpha)_{\\alpha \\in \\Lambda} \\in X$.\n\nStep 1 (Finite products): First check $A \\times B$ is connected when $A, B$ are connected (nonempty): fix $a_0 \\in A$. For each $b \\in B$, the slices $A \\times \\{b\\} \\cong A$ and $\\{a_0\\} \\times B \\cong B$ (homeomorphic via $x \\mapsto (x, b)$ and $y \\mapsto (a_0, y)$, TOP · 11, TOP · 16) are connected and share $(a_0, b)$, so $T_b := (A \\times \\{b\\}) \\cup (\\{a_0\\} \\times B)$ is connected by TOP · 19(1). Since every $T_b$ contains $\\{a_0\\} \\times B$ (hence $(a_0, b_0)$ for a fixed $b_0 \\in B$), TOP · 19(1) implies $A \\times B = \\bigcup_{b \\in B} T_b$ is connected. By induction, every finite product $\\prod_{i=1}^n X_{\\alpha_i}$ is connected.\n\nStep 2 (Finite-support slices and density): For each nonempty finite subset $F = \\{\\alpha_1, \\dots, \\alpha_n\\} \\subseteq \\Lambda$, define the slice $S_F := \\{x \\in X : x_\\alpha = a_\\alpha\\ \\forall \\alpha \\notin F\\}$. The map $\\Phi_F : \\prod_{i=1}^n X_{\\alpha_i} \\to S_F$ inserting $a_\\alpha$ outside $F$ is a bijection whose inverse is the projection onto coordinates in $F$; by the universal property of the product topology (TOP · 11) and subspace topology (TOP · 9), $\\Phi_F$ is a homeomorphism. By Step 1 and TOP · 18(1), every $S_F$ is connected, and every $S_F$ contains $a$. Therefore\n$$Y := \\bigcup_{F \\subseteq \\Lambda\\text{ finite}} S_F$$\nis connected by TOP · 19(1).\n\nFinally, we show $\\overline{Y} = X$ using the basis criterion (TOP · 4). Let $x = (x_\\alpha) \\in X$ and let $B = \\prod_{\\alpha \\in \\Lambda} U_\\alpha$ be any basic product neighborhood of $x$ (TOP · 11), so $x_\\alpha \\in U_\\alpha$ for all $\\alpha$ and $U_\\alpha = X_\\alpha$ outside a finite subset $F \\subseteq \\Lambda$. Define $y \\in X$ by $y_\\alpha := x_\\alpha$ for $\\alpha \\in F$ and $y_\\alpha := a_\\alpha$ for $\\alpha \\notin F$. Then $y \\in S_F \\subseteq Y$ and $y \\in B$, so $B \\cap Y \\neq \\emptyset$. By TOP · 4, $x \\in \\overline{Y}$. Hence $\\overline{Y} = X$, and TOP · 19(2) implies $X$ is connected.",
+      "takeaway": "Gluing finite-coordinate slices through a basepoint $a$ produces a connected dense subset $Y \\subseteq \\prod X_\\alpha$ whose closure is the entire product."
+    },
+    {
+      "id": "side-top-22",
+      "track": "topology",
+      "level": 1,
+      "order": 22,
+      "title": "Path-Connectedness and Connected Open Subsets of $\\mathbb{R}^n$",
+      "tags": ["path-connectedness", "connectedness", "euclidean-space", "topologists-sine-curve"],
+      "prerequisites": ["side-top-14", "side-top-17", "side-top-18", "side-top-19", "side-top-20"],
+      "statement": "A space $X$ is path-connected if for every $x, y \\in X$, there exists a continuous path $\\gamma : [0, 1] \\to X$ with $\\gamma(0) = x$ and $\\gamma(1) = y$. Prove:\n1. Every path-connected space is connected (while the converse fails, as shown by the Topologist's Sine Curve $S = \\{(x, \\sin(1/x)) : x \\in (0, 1]\\} \\cup (\\{0\\} \\times [-1, 1]) \\subseteq \\mathbb{R}^2$).\n2. Every connected open subset $U \\subseteq \\mathbb{R}^n$ ($n \\ge 1$) is path-connected.",
+      "definitions": [
+        {
+          "term": "Path-Component",
+          "body": "Writing $x \\sim_p y$ iff a continuous path joins $x$ to $y$ defines an equivalence relation (reflexive via constant path, symmetric via $t \\mapsto \\gamma(1-t)$, transitive via pasting $\\gamma_1$ and $\\gamma_2$ on $[0, 1/2] \\cup [1/2, 1]$ by TOP · 14); its classes are path-components."
+        }
+      ],
+      "hints": [
+        "For (1), fix $x_0 \\in X$, write $X = \\bigcup_{x \\in X} \\gamma_x([0, 1])$, and apply TOP · 20, TOP · 18, and TOP · 19(1).",
+        "For the Topologist's Sine Curve, check $S = \\overline{G}$ where $G = \\{(x, \\sin(1/x)) : x \\in (0, 1]\\}$ is connected (TOP · 19(2)), yet if $\\gamma = (\\gamma_1, \\gamma_2) : [0, 1] \\to S$ joined $(0, 0)$ to $(1, \\sin 1)$, analyze $t_0 := \\sup\\{t \\in [0, 1] : \\gamma_1(t) = 0\\}$ via IVT!",
+        "For (2), fix $x_0 \\in U$ and show its path-component $P$ is clopen in $U$ because every point $z \\in U$ has an open ball $B(z, r) \\subseteq U$ connected by straight-line segments $t \\mapsto (1 - t)z + tw$."
+      ],
+      "proof": "1. If $X = \\emptyset$, $X$ is vacuously connected. Otherwise fix $x_0 \\in X$. For each $x \\in X$, choose a continuous path $\\gamma_x : [0, 1] \\to X$ with $\\gamma_x(0) = x_0$ and $\\gamma_x(1) = x$. Since $[0, 1]$ is connected (TOP · 20), each image $\\gamma_x([0, 1])$ is connected (TOP · 18(1)) and contains $x_0$. By TOP · 19(1), $X = \\bigcup_{x \\in X} \\gamma_x([0, 1])$ is connected.\n\nFor the Topologist's Sine Curve $S = G \\cup V$, where $G = \\{(x, \\sin(1/x)) : x \\in (0, 1]\\}$ and $V = \\{0\\} \\times [-1, 1]$: since $x \\mapsto (x, \\sin(1/x))$ is continuous on $(0, 1]$, $G$ is connected (TOP · 20, TOP · 18(1)). Every $(0, y) \\in V$ is the limit of $x_k = (2\\pi k + \\arcsin y)^{-1} \\to 0^+$ along $G$, while any limit point of $G$ with $x > 0$ lies in $G$ and with $x = 0$ has $y \\in [-1, 1]$; thus $S = \\overline{G}$, which is connected by TOP · 19(2). However, $S$ is not path-connected: suppose $\\gamma = (\\gamma_1, \\gamma_2) : [0, 1] \\to S$ were a continuous path from $(0, 0)$ to $(1, \\sin 1)$. Let $t_0 := \\sup\\{t \\in [0, 1] : \\gamma_1(t) = 0\\}$. By continuity of $\\gamma_1$, $\\gamma_1(t_0) = 0$, so $t_0 < 1$ and $\\gamma_1(t) > 0$ for all $t \\in (t_0, 1]$. Continuity of $\\gamma_2$ at $t_0$ gives $\\delta > 0$ such that $|\\gamma_2(t) - \\gamma_2(t_0)| < 1/2$ for $t \\in [t_0, t_0 + \\delta] \\subseteq [0, 1]$. Since $\\gamma_1(t_0) = 0 < \\gamma_1(t_0 + \\delta)$, the IVT (TOP · 18(2)) implies $\\gamma_1([t_0, t_0 + \\delta])$ contains an interval $(0, \\varepsilon]$, on which $\\sin(1/x)$ achieves both $+1$ and $-1$; thus $\\gamma_2([t_0, t_0 + \\delta])$ contains values $2$ apart, contradicting $|\\gamma_2(t) - \\gamma_2(t_0)| < 1/2$.\n\n2. Let $U \\subseteq \\mathbb{R}^n$ be connected and open. If $U = \\emptyset$, it is vacuously path-connected. Otherwise fix $x_0 \\in U$ and let $P := \\{x \\in U : \\exists \\text{ continuous path in } U \\text{ from } x_0 \\text{ to } x\\}$ be the path-component of $x_0$ (clearly $x_0 \\in P$). For any $z \\in U$, since $U$ is open in $\\mathbb{R}^n$, there exists $r > 0$ with $B(z, r) \\subseteq U$. Every $w \\in B(z, r)$ connects to $z$ by the straight-line path $\\sigma(t) := (1 - t)z + tw$, which is continuous and lies in $B(z, r) \\subseteq U$ since $\\|\\sigma(t) - z\\| = t\\|w - z\\| < r$. By transitivity of path-connectedness (TOP · 14), if $z \\in P$ then $B(z, r) \\subseteq P$, and if $z \\in U \\setminus P$ then $B(z, r) \\subseteq U \\setminus P$ (if any $w \\in B(z, r)$ were in $P$, concatenating paths $x_0 \\leadsto w \\leadsto z$ would put $z \\in P$). Thus both $P$ and $U \\setminus P$ are open in $U$, meaning $P$ is a nonempty clopen subset of connected $U$. By TOP · 17(2), $P = U$, so $U$ is path-connected.",
+      "takeaway": "Convex open balls make path-components open in $\\mathbb{R}^n$, forcing connected open subsets of $\\mathbb{R}^n$ to be path-connected even though general connected spaces need not be."
+    },
+    {
+      "id": "side-top-23",
+      "track": "topology",
+      "level": 1,
+      "order": 23,
+      "title": "Closed Subsets of Compact Spaces Are Compact",
+      "tags": ["compactness", "closed-sets", "subspace-topology"],
+      "prerequisites": ["side-top-09"],
+      "statement": "A topological space $X$ is compact if every open cover of $X$ has a finite subcover. Prove that every closed subset $F$ of a compact space $X$ is compact (in the subspace topology).",
+      "definitions": [
+        {
+          "term": "Compact Subspace",
+          "body": "A subset $K \\subseteq X$ is compact if $(K, \\mathcal{T}_K)$ is compact; equivalently (by TOP · 9), whenever $K \\subseteq \\bigcup_{\\alpha \\in \\Lambda} U_\\alpha$ with each $U_\\alpha$ open in $X$, there exist finitely many $\\alpha_1, \\dots, \\alpha_n$ with $K \\subseteq \\bigcup_{i=1}^n U_{\\alpha_i}$."
+        }
+      ],
+      "hints": [
+        "Take an open cover $\\{V_\\alpha\\}$ of $F$ in the subspace topology and write $V_\\alpha = U_\\alpha \\cap F$ with $U_\\alpha$ open in $X$ (TOP · 9).",
+        "Because $F$ is closed, $X \\setminus F$ is open in $X$, so adjoining $X \\setminus F$ to $\\{U_\\alpha\\}$ yields an open cover of all of $X$.",
+        "Extract a finite subcover of $X$ by compactness, discard $X \\setminus F$, and intersect with $F$."
+      ],
+      "proof": "Let $\\mathcal{V} = \\{V_\\alpha\\}_{\\alpha \\in \\Lambda}$ be an open cover of $F$ in the subspace topology $\\mathcal{T}_F$. By TOP · 9, for each $\\alpha \\in \\Lambda$ there exists an open set $U_\\alpha \\in \\mathcal{T}$ such that $V_\\alpha = U_\\alpha \\cap F$. Because $F$ is closed in $X$, the complement $X \\setminus F$ is open in $X$. Therefore\n$$\\mathcal{U} := \\{U_\\alpha : \\alpha \\in \\Lambda\\} \\cup \\{X \\setminus F\\}$$\nis an open cover of $X$ (since $F \\subseteq \\bigcup_\\alpha U_\\alpha$ and $X = F \\cup (X \\setminus F)$). Because $X$ is compact, $\\mathcal{U}$ admits a finite subcover, say $X = (X \\setminus F) \\cup U_{\\alpha_1} \\cup \\dots \\cup U_{\\alpha_n}$ (omitting $X \\setminus F$ if unused, and noting $n = 0$ is fine if $F = \\emptyset$). Since $(X \\setminus F) \\cap F = \\emptyset$, intersecting with $F$ yields\n$$F = \\bigcup_{i=1}^n (U_{\\alpha_i} \\cap F) = \\bigcup_{i=1}^n V_{\\alpha_i},$$\nwhich is a finite subcover of $\\mathcal{V}$. Thus $F$ is compact.",
+      "takeaway": "Augmenting an open cover of a closed subset $F$ by the single open set $X \\setminus F$ reduces compactness of $F$ directly to compactness of $X$."
+    },
+    {
+      "id": "side-top-24",
+      "track": "topology",
+      "level": 1,
+      "order": 24,
+      "title": "Compact Subsets of Hausdorff Spaces Are Closed",
+      "tags": ["compactness", "hausdorff", "closed-sets"],
+      "prerequisites": ["side-top-07", "side-top-09"],
+      "statement": "Let $X$ be a Hausdorff space and let $K \\subseteq X$ be compact. Prove that $K$ is closed in $X$; indeed, for every $x \\in X \\setminus K$, there exist disjoint open sets $U, V \\subseteq X$ such that $x \\in U$ and $K \\subseteq V$.",
+      "definitions": [
+        {
+          "term": "Hausdorff Point-Compact Separation",
+          "body": "Separating a point $x \\notin K$ from a compact set $K$ by disjoint open neighborhoods $U \\ni x$ and $V \\supseteq K$ witnesses $x \\in U \\subseteq X \\setminus K$, proving $X \\setminus K$ is open."
+        }
+      ],
+      "hints": [
+        "Handle $K = \\emptyset$ cleanly ($U = X, V = \\emptyset$). Otherwise fix $x \\in X \\setminus K$.",
+        "For each $y \\in K$, since $x \\neq y$ and $X$ is Hausdorff, pick disjoint open sets $U_y \\ni x$ and $V_y \\ni y$.",
+        "Cover compact $K$ by finitely many $V_{y_1}, \\dots, V_{y_n}$, and set $V := \\bigcup_{i=1}^n V_{y_i}$ and $U := \\bigcap_{i=1}^n U_{y_i}$."
+      ],
+      "proof": "If $K = \\emptyset$, then $K$ is closed (TOP · 3) and for any $x \\in X$, $U = X$ and $V = \\emptyset$ are disjoint open sets separating $x$ from $K$. Assume $K \\neq \\emptyset$, and fix any $x \\in X \\setminus K$.\n\nFor each $y \\in K$, we have $x \\neq y$; since $X$ is Hausdorff, there exist open sets $U_y, V_y \\subseteq X$ such that $x \\in U_y$, $y \\in V_y$, and $U_y \\cap V_y = \\emptyset$. Now $\\{V_y \\cap K : y \\in K\\}$ is an open cover of $K$ (TOP · 9), so by compactness of $K$, finitely many points $y_1, \\dots, y_n \\in K$ ($n \\ge 1$) satisfy\n$$K \\subseteq \\bigcup_{i=1}^n V_{y_i}.$$\nDefine\n$$V := \\bigcup_{i=1}^n V_{y_i} \\qquad \\text{and} \\qquad U := \\bigcap_{i=1}^n U_{y_i}.$$\nBoth $V$ (an arbitrary union of open sets) and $U$ (a finite intersection of open sets) are open in $X$, with $K \\subseteq V$ and $x \\in U$. Moreover, for any $z \\in U$, $z \\in U_{y_i}$ for every $i = 1, \\dots, n$, so $z \\notin V_{y_i}$ for every $i$, giving $z \\notin V$. Thus $U \\cap V = \\emptyset$, and in particular $x \\in U \\subseteq X \\setminus K$. Because every $x \\in X \\setminus K$ has an open neighborhood $U \\subseteq X \\setminus K$, $X \\setminus K$ is open and $K$ is closed in $X$.",
+      "takeaway": "Compactness upgrades pointwise Hausdorff separation ($x$ vs each $y \\in K$) into finite-intersection open separation ($x \\in \\bigcap U_{y_i}$ vs $K \\subseteq \\bigcup V_{y_i}$)."
+    },
+    {
+      "id": "side-top-25",
+      "track": "topology",
+      "level": 1,
+      "order": 25,
+      "title": "Continuous Image of Compact Space and Extreme Value Theorem",
+      "tags": ["compactness", "continuity", "extreme-value-theorem"],
+      "prerequisites": ["side-top-09", "side-top-13"],
+      "statement": "Prove:\n1. If $f : X \\to Y$ is continuous and $X$ is compact, then $f(X)$ is compact (in the subspace topology).\n2. (Extreme Value Theorem) If $X$ is nonempty and compact and $f : X \\to \\mathbb{R}$ is continuous, then $f$ attains both a global minimum and a global maximum on $X$ (there exist $x_{\\min}, x_{\\max} \\in X$ with $f(x_{\\min}) \\le f(x) \\le f(x_{\\max})$ for all $x \\in X$).",
+      "definitions": [
+        {
+          "term": "Open Cover Pullback",
+          "body": "If $\\{U_\\alpha\\}$ covers $f(X)$, then $\\{f^{-1}(U_\\alpha)\\}$ covers $X$, and $f(f^{-1}(U_\\alpha)) \\subseteq U_\\alpha$."
+        }
+      ],
+      "hints": [
+        "For (1), pull back an open cover $\\{V_\\alpha\\}$ of $f(X)$ along $f$ to an open cover $\\{f^{-1}(U_\\alpha)\\}$ of $X$, extract a finite subcover of $X$, and push it forward by $f$.",
+        "For (2), by (1) $K := f(X) \\subseteq \\mathbb{R}$ is nonempty and compact; cover $K$ by $\\{(-n, n)\\}_{n \\ge 1}$ to show $K$ is bounded, so $M = \\sup K \\in \\mathbb{R}$ exists.",
+        "If $M \\notin K$, cover $K$ by $\\{(-\\infty, M - 1/n)\\}_{n \\ge 1}$ to contradict $M = \\sup K$ (and symmetrically for $\\inf K$)!"
+      ],
+      "proof": "1. Let $\\{V_\\alpha\\}_{\\alpha \\in \\Lambda}$ be an open cover of $f(X)$ in its subspace topology; by TOP · 9, write $V_\\alpha = U_\\alpha \\cap f(X)$ with $U_\\alpha$ open in $Y$. Since $f : X \\to Y$ is continuous, each $f^{-1}(U_\\alpha)$ is open in $X$, and $f(X) \\subseteq \\bigcup_{\\alpha \\in \\Lambda} U_\\alpha$ gives $X = \\bigcup_{\\alpha \\in \\Lambda} f^{-1}(U_\\alpha)$. Because $X$ is compact, finitely many indices $\\alpha_1, \\dots, \\alpha_n$ satisfy $X = \\bigcup_{i=1}^n f^{-1}(U_{\\alpha_i})$. Applying $f$ yields\n$$f(X) = \\bigcup_{i=1}^n f\\bigl(f^{-1}(U_{\\alpha_i})\\bigr) \\subseteq \\bigcup_{i=1}^n U_{\\alpha_i},$$\nso $f(X) = \\bigcup_{i=1}^n (U_{\\alpha_i} \\cap f(X)) = \\bigcup_{i=1}^n V_{\\alpha_i}$. Thus $f(X)$ is compact.\n\n2. By (1), $K := f(X)$ is a nonempty compact subset of $\\mathbb{R}$. First, the open intervals $\\{(-n, n) : n \\in \\mathbb{Z}_{\\ge 1}\\}$ cover $\\mathbb{R}$ and hence $K$; by compactness, $K \\subseteq \\bigcup_{i=1}^k (-n_i, n_i) = (-N, N)$ where $N = \\max_i n_i$ (if $k \\ge 1$), so $K$ is bounded. By completeness of $\\mathbb{R}$, $M := \\sup K \\in \\mathbb{R}$ and $m := \\inf K \\in \\mathbb{R}$ exist.\n\nSuppose for contradiction that $M \\notin K$. Then every $y \\in K$ satisfies $y < M$, so by the Archimedean property there exists $n \\in \\mathbb{Z}_{\\ge 1}$ with $y < M - 1/n$. Hence $\\{(-\\infty, M - 1/n) : n \\in \\mathbb{Z}_{\\ge 1}\\}$ is an open cover of $K$. By compactness, $K$ is covered by finitely many such rays, hence $K \\subseteq (-\\infty, M - 1/N)$ for the largest index $N$ used. Then $M - 1/N$ is an upper bound for $K$ strictly smaller than $M = \\sup K$, contradiction! Therefore $M \\in K = f(X)$, giving $x_{\\max} \\in X$ with $f(x_{\\max}) = M \\ge f(x)$ for all $x \\in X$. Symmetrically (or applying the maximum result to $-f$), $m \\in K$, giving $x_{\\min} \\in X$ with $f(x_{\\min}) = m \\le f(x)$ for all $x \\in X$.",
+      "takeaway": "Compactness pushes forward along continuous maps by pulling open covers back, and any nonempty compact subset of $\\mathbb{R}$ is bounded and contains its supremum and infimum."
+    },
+    {
+      "id": "side-top-26",
+      "track": "topology",
+      "level": 1,
+      "order": 26,
+      "title": "Continuous Bijection from Compact to Hausdorff Is a Homeomorphism",
+      "tags": ["compactness", "hausdorff", "homeomorphisms"],
+      "prerequisites": ["side-top-16", "side-top-23", "side-top-24", "side-top-25"],
+      "statement": "Let $f : X \\to Y$ be a continuous bijection. If $X$ is compact and $Y$ is Hausdorff, prove that $f$ is a homeomorphism.",
+      "definitions": [
+        {
+          "term": "Closed-Map Homeomorphism Criterion",
+          "body": "By TOP · 16(2), a continuous bijection $f : X \\to Y$ is a homeomorphism iff $f$ maps every closed subset $F \\subseteq X$ to a closed subset $f(F) \\subseteq Y$."
+        }
+      ],
+      "hints": [
+        "Verify that $f$ is a closed map and invoke TOP · 16(2) (a continuous closed bijection is a homeomorphism).",
+        "Start with any closed subset $F \\subseteq X$: by TOP · 23, $F$ is compact, and by TOP · 25(1), $f(F)$ is compact in $Y$.",
+        "Finish by using that $Y$ is Hausdorff: every compact subset $f(F) \\subseteq Y$ is closed in $Y$ (TOP · 24)!"
+      ],
+      "proof": "Let $F \\subseteq X$ be any closed subset. Because $X$ is compact, $F$ is compact by TOP · 23. Since $f : X \\to Y$ is continuous, the continuous image $f(F)$ is a compact subset of $Y$ by TOP · 25(1) applied to $f|_F$ (TOP · 16(1)). Because $Y$ is Hausdorff, every compact subset of $Y$ is closed in $Y$ by TOP · 24; thus $f(F)$ is closed in $Y$. Hence $f$ is a continuous closed bijection, which by TOP · 16(2) is a homeomorphism.",
+      "takeaway": "Closed $\\xrightarrow{\\text{compact } X}$ Compact $\\xrightarrow{\\text{continuous } f}$ Compact $\\xrightarrow{\\text{Hausdorff } Y}$ Closed automatically forces $f^{-1}$ to be continuous."
+    },
+    {
+      "id": "side-top-27",
+      "track": "topology",
+      "level": 1,
+      "order": 27,
+      "title": "Finite Intersection Property (FIP) Characterization of Compactness",
+      "tags": ["compactness", "finite-intersection-property", "closed-sets"],
+      "prerequisites": ["side-top-03"],
+      "statement": "A family $\\mathcal{F}$ of subsets of a set $X$ has the Finite Intersection Property (FIP) if every nonempty finite subfamily $F_1, \\dots, F_n \\in \\mathcal{F}$ satisfies $F_1 \\cap \\dots \\cap F_n \\neq \\emptyset$. Prove that a topological space $X$ is compact if and only if every collection $\\mathcal{F}$ of closed subsets of $X$ with the FIP satisfies $\\bigcap_{F \\in \\mathcal{F}} F \\neq \\emptyset$. Deduce Cantor's Intersection Theorem: any descending chain $K_1 \\supseteq K_2 \\supseteq \\dots$ of nonempty closed subsets of a compact space has $\\bigcap_{n=1}^\\infty K_n \\neq \\emptyset$.",
+      "definitions": [
+        {
+          "term": "Finite Intersection Property (FIP)",
+          "body": "$\\mathcal{F}$ has the FIP if $\\bigcap_{i=1}^n F_i \\neq \\emptyset$ for all $n \\ge 1$ and $F_1, \\dots, F_n \\in \\mathcal{F}$ (note for $\\mathcal{F} = \\emptyset$ in a nonempty space, the empty intersection is $X \\neq \\emptyset$; for $X = \\emptyset$, no nonempty closed set exists, so both sides hold vacuously)."
+        }
+      ],
+      "hints": [
+        "Take complements! For a family $\\mathcal{F}$ of closed sets, put $\\mathcal{U} := \\{X \\setminus F : F \\in \\mathcal{F}\\}$ (a family of open sets).",
+        "Check by De Morgan's law that $\\bigcap_{F \\in \\mathcal{F}} F = \\emptyset$ iff $\\mathcal{U}$ covers $X$, and $\\mathcal{F}$ fails the FIP iff $\\mathcal{U}$ has a finite subcover of $X$!",
+        "For Cantor's Intersection Theorem, note that $\\bigcap_{i=1}^m K_{n_i} = K_{\\max n_i} \\neq \\emptyset$ gives the FIP."
+      ],
+      "proof": "If $X = \\emptyset$, then $X$ is compact, and no nonempty family $\\mathcal{F}$ of subsets of $X$ can satisfy the FIP (every $F \\in \\mathcal{F}$ would be $\\emptyset$), so the equivalence holds vacuously. Assume $X \\neq \\emptyset$. For any nonempty family $\\mathcal{F}$ of closed subsets of $X$ (note $\\mathcal{F} = \\emptyset$ has empty intersection $X \\neq \\emptyset$), let $\\mathcal{U} := \\{X \\setminus F : F \\in \\mathcal{F}\\}$ be the corresponding family of open complements (TOP · 3); conversely, any family $\\mathcal{U}$ of open sets corresponds to the closed family $\\mathcal{F} := \\{X \\setminus U : U \\in \\mathcal{U}\\}$.\n\nBy De Morgan's laws:\n1. $\\mathcal{U}$ covers $X$ ($\\bigcup_{F \\in \\mathcal{F}} (X \\setminus F) = X$) $\\iff$ $\\bigcap_{F \\in \\mathcal{F}} F = \\emptyset$.\n2. $\\mathcal{U}$ has a finite subcover ($\\bigcup_{i=1}^n (X \\setminus F_i) = X$ for some $F_1, \\dots, F_n \\in \\mathcal{F}$) $\\iff$ $\\bigcap_{i=1}^n F_i = \\emptyset$ (i.e., $\\mathcal{F}$ fails the FIP).\n\nTaking contrapositives, every open cover $\\mathcal{U}$ of $X$ admits a finite subcover if and only if every closed family $\\mathcal{F}$ with the FIP has nonempty total intersection $\\bigcap_{F \\in \\mathcal{F}} F \\neq \\emptyset$.\n\nFor Cantor's Intersection Theorem: if $K_1 \\supseteq K_2 \\supseteq \\dots$ are nonempty closed subsets of compact $X$, then for any indices $n_1, \\dots, n_m$, setting $N := \\max(n_1, \\dots, n_m)$ gives $\\bigcap_{i=1}^m K_{n_i} = K_N \\neq \\emptyset$. Hence $\\{K_n : n \\ge 1\\}$ has the FIP, so $\\bigcap_{n=1}^\\infty K_n \\neq \\emptyset$.",
+      "takeaway": "De Morgan duality translates \"every open cover has a finite subcover\" word-for-word into the Finite Intersection Property for closed sets."
+    },
+    {
+      "id": "side-top-28",
+      "track": "topology",
+      "level": 1,
+      "order": 28,
+      "title": "The Tube Lemma",
+      "tags": ["compactness", "product-topology", "tube-lemma"],
+      "prerequisites": ["side-top-11"],
+      "statement": "Let $X$ and $Y$ be topological spaces with $Y$ compact, and let $x_0 \\in X$. Prove that if $N \\subseteq X \\times Y$ is an open set (in the product topology) containing the slice $\\{x_0\\} \\times Y$, then there exists an open neighborhood $U$ of $x_0$ in $X$ such that\n$$U \\times Y \\subseteq N.$$",
+      "definitions": [
+        {
+          "term": "Product Basis in $X \\times Y$",
+          "body": "By TOP · 11, the product topology on $X \\times Y$ has basis $\\{U \\times V : U \\text{ open in } X,\\ V \\text{ open in } Y\\}$."
+        }
+      ],
+      "hints": [
+        "Handle $Y = \\emptyset$ trivially ($U = X$), and otherwise cover each point $(x_0, y) \\in \\{x_0\\} \\times Y$ by a basic open rectangle $U_y \\times V_y \\subseteq N$.",
+        "Use compactness of $Y$ (or $\\{x_0\\} \\times Y \\cong Y$) to cover $Y$ by finitely many $V_{y_1}, \\dots, V_{y_n}$.",
+        "Intersect the matching $X$-neighborhoods: $U := \\bigcap_{i=1}^n U_{y_i}$, and verify $U \\times Y \\subseteq N$."
+      ],
+      "proof": "If $Y = \\emptyset$, then $X \\times Y = \\emptyset \\subseteq N$, so taking $U = X$ works. Assume $Y \\neq \\emptyset$.\n\nFor each $y \\in Y$, we have $(x_0, y) \\in \\{x_0\\} \\times Y \\subseteq N$. Because $N$ is open in the product topology on $X \\times Y$ (TOP · 11), there exist open sets $U_y \\subseteq X$ and $V_y \\subseteq Y$ such that\n$$(x_0, y) \\in U_y \\times V_y \\subseteq N.$$\nThe collection $\\{V_y : y \\in Y\\}$ is an open cover of $Y$. Since $Y$ is compact, finitely many points $y_1, \\dots, y_n \\in Y$ ($n \\ge 1$) satisfy $Y = \\bigcup_{i=1}^n V_{y_i}$. Define\n$$U := \\bigcap_{i=1}^n U_{y_i}.$$\nBecause this is a finite intersection of open neighborhoods of $x_0$ in $X$, $U$ is an open neighborhood of $x_0$ in $X$. For any $(x, y) \\in U \\times Y$, there exists $i \\in \\{1, \\dots, n\\}$ with $y \\in V_{y_i}$, while $x \\in U \\subseteq U_{y_i}$; hence $(x, y) \\in U_{y_i} \\times V_{y_i} \\subseteq N$. Therefore $U \\times Y \\subseteq N$.",
+      "takeaway": "Covering $\\{x_0\\} \\times Y$ by finitely many open boxes $U_{y_i} \\times V_{y_i}$ lets us intersect the $X$-sides into a single open tube $U \\times Y \\subseteq N$."
+    },
+    {
+      "id": "side-top-29",
+      "track": "topology",
+      "level": 1,
+      "order": 29,
+      "title": "Finite Products of Compact Spaces Are Compact",
+      "tags": ["compactness", "product-topology", "tube-lemma"],
+      "prerequisites": ["side-top-11", "side-top-28"],
+      "statement": "Prove that if $X$ and $Y$ are compact topological spaces, then $X \\times Y$ (with the product topology) is compact. Deduce by induction that every finite product $\\prod_{i=1}^n X_i$ of compact spaces is compact.",
+      "definitions": [
+        {
+          "term": "Finite Product Associativity",
+          "body": "For spaces $X_1, \\dots, X_n$, $\\prod_{i=1}^n X_i$ is naturally homeomorphic to $\\bigl(\\prod_{i=1}^{n-1} X_i\\bigr) \\times X_n$ via the universal property of the product topology (TOP · 11)."
+        }
+      ],
+      "hints": [
+        "Take an open cover $\\mathcal{W}$ of $X \\times Y$; for each fixed $x \\in X$, note the slice $\\{x\\} \\times Y \\cong Y$ is compact, so finitely many sets in $\\mathcal{W}$ cover $\\{x\\} \\times Y$.",
+        "Let $N_x$ be the union of those finitely many sets in $\\mathcal{W}$ and apply the Tube Lemma (TOP · 28) to get an open $U_x \\ni x$ with $U_x \\times Y \\subseteq N_x$.",
+        "Extract a finite subcover $U_{x_1}, \\dots, U_{x_m}$ of $X$ using compactness of $X$, and collect the finite subfamilies of $\\mathcal{W}$ from each $N_{x_j}$."
+      ],
+      "proof": "If $X = \\emptyset$ or $Y = \\emptyset$, then $X \\times Y = \\emptyset$ is trivially compact. Assume $X \\neq \\emptyset$ and $Y \\neq \\emptyset$, and let $\\mathcal{W}$ be an open cover of $X \\times Y$.\n\nFix any $x \\in X$. The map $y \\mapsto (x, y)$ is a homeomorphism $Y \\xrightarrow{\\sim} \\{x\\} \\times Y$ (continuous by TOP · 11, with continuous inverse $\\pi_Y|_{\\{x\\} \\times Y}$), so $\\{x\\} \\times Y$ is compact (alternatively, $\\{W \\cap (\\{x\\} \\times Y) : W \\in \\mathcal{W}\\}$ pulls back via $y \\mapsto (x, y)$ to an open cover of compact $Y$). Thus there exists a finite subfamily $\\mathcal{W}_x \\subseteq \\mathcal{W}$ covering $\\{x\\} \\times Y$. Let $N_x := \\bigcup_{W \\in \\mathcal{W}_x} W$; then $N_x$ is open in $X \\times Y$ and $\\{x\\} \\times Y \\subseteq N_x$. By the Tube Lemma (TOP · 28), there exists an open neighborhood $U_x$ of $x$ in $X$ such that\n$$U_x \\times Y \\subseteq N_x.$$\nNow $\\{U_x : x \\in X\\}$ is an open cover of the compact space $X$, so finitely many points $x_1, \\dots, x_m \\in X$ satisfy $X = \\bigcup_{j=1}^m U_{x_j}$. Then\n$$X \\times Y = \\bigcup_{j=1}^m (U_{x_j} \\times Y) \\subseteq \\bigcup_{j=1}^m N_{x_j} = \\bigcup_{j=1}^m \\bigcup_{W \\in \\mathcal{W}_{x_j}} W,$$\nso $\\bigcup_{j=1}^m \\mathcal{W}_{x_j} \\subseteq \\mathcal{W}$ is a finite subcover of $X \\times Y$. Thus $X \\times Y$ is compact.\n\nFor a finite product $\\prod_{i=1}^n X_i$ of compact spaces ($n \\ge 1$, with $n = 0$ a singleton, which is compact), induction on $n$ and the natural homeomorphism $\\prod_{i=1}^n X_i \\cong (\\prod_{i=1}^{n-1} X_i) \\times X_n$ prove compactness.",
+      "takeaway": "Covering each compact slice $\\{x\\} \\times Y$ and thickening it via the Tube Lemma lifts compactness of $X$ and $Y$ cleanly onto $X \\times Y$."
+    },
+    {
+      "id": "side-top-30",
+      "track": "topology",
+      "level": 1,
+      "order": 30,
+      "title": "Tychonoff's Theorem (via Alexander's Subbase Theorem)",
+      "tags": ["compactness", "tychonoff-theorem", "alexander-subbase-theorem", "product-topology"],
+      "prerequisites": ["side-top-08", "side-top-11"],
+      "statement": "Prove:\n1. (Alexander's Subbase Theorem) Let $\\mathcal{S}$ be a subbasis for a topological space $X$. If every open cover of $X$ by elements of $\\mathcal{S}$ has a finite subcover, then $X$ is compact.\n2. (Tychonoff's Theorem) For any index set $\\Lambda$ and any family $\\{X_\\alpha\\}_{\\alpha \\in \\Lambda}$ of compact spaces, the product space $X = \\prod_{\\alpha \\in \\Lambda} X_\\alpha$ (with the product topology) is compact.",
+      "definitions": [
+        {
+          "term": "Zorn's Lemma",
+          "body": "If $(P, \\le)$ is a nonempty partially ordered set in which every nonempty chain (totally ordered subset) has an upper bound in $P$, then $P$ possesses a maximal element."
+        }
+      ],
+      "hints": [
+        "For (1), argue by contradiction: let $\\Sigma$ be the poset (ordered by $\\subseteq$) of all open covers of $X$ having NO finite subcover; apply Zorn's Lemma to obtain a maximal bad cover $\\mathcal{M} \\in \\Sigma$.",
+        "Show $\\mathcal{M} \\cap \\mathcal{S}$ covers $X$: for $x \\in U \\in \\mathcal{M}$, pick $S_1, \\dots, S_k \\in \\mathcal{S}$ with $x \\in S_1 \\cap \\dots \\cap S_k \\subseteq U$; if every $S_i \\notin \\mathcal{M}$, use maximality of $\\mathcal{M}$ to cover $X \\setminus S_i$ by finitely many sets in $\\mathcal{M}$ and intersect!",
+        "For (2), apply (1) to the product subbasis $\\mathcal{S} = \\{\\pi_\\alpha^{-1}(U) : \\alpha \\in \\Lambda,\\ U \\text{ open in } X_\\alpha\\}$ (TOP · 11): if $\\mathcal{C} \\subseteq \\mathcal{S}$ has no finite subcover, each $X_\\alpha$ misses at least one point from $\\bigcup\\{U : \\pi_\\alpha^{-1}(U) \\in \\mathcal{C}\\}$, producing a point in $X \\setminus \\bigcup \\mathcal{C}$!"
+      ],
+      "proof": "1. Suppose for contradiction that $X$ is not compact, so the collection $\\Sigma$ of all open covers of $X$ that admit no finite subcover is nonempty. Order $\\Sigma$ by set inclusion $\\subseteq$. Let $\\mathcal{C} \\subseteq \\Sigma$ be any nonempty chain, and define $\\mathcal{U}^* := \\bigcup_{\\mathcal{U} \\in \\mathcal{C}} \\mathcal{U}$. Clearly $\\mathcal{U}^*$ is an open cover of $X$; if $\\mathcal{U}^*$ had a finite subcover $\\{U_1, \\dots, U_n\\}$, each $U_i$ would lie in some $\\mathcal{U}_i \\in \\mathcal{C}$, and since $\\mathcal{C}$ is totally ordered by $\\subseteq$, all $U_1, \\dots, U_n$ would lie in the largest $\\mathcal{U}_{i_0} \\in \\mathcal{C}$, contradicting $\\mathcal{U}_{i_0} \\in \\Sigma$. Thus $\\mathcal{U}^* \\in \\Sigma$ is an upper bound for $\\mathcal{C}$. By Zorn's Lemma, $\\Sigma$ has a maximal element $\\mathcal{M} \\in \\Sigma$.\n\nWe claim $\\mathcal{M} \\cap \\mathcal{S}$ covers $X$. Fix $x \\in X$. Since $\\mathcal{M}$ covers $X$, pick $U \\in \\mathcal{M}$ with $x \\in U$. Because $\\mathcal{S}$ is a subbasis (TOP · 8), there exist $S_1, \\dots, S_k \\in \\mathcal{S}$ ($k \\ge 0$) with $x \\in S_1 \\cap \\dots \\cap S_k \\subseteq U$ (note $k \\ge 1$, because $k = 0$ would mean $U = X \\in \\mathcal{M}$, giving a $1$-element subcover $\\{X\\}$ of $\\mathcal{M}$, impossible). Suppose for contradiction that $S_i \\notin \\mathcal{M}$ for every $i = 1, \\dots, k$. By maximality of $\\mathcal{M}$ in $\\Sigma$, adding $S_i$ creates a finite subcover: for each $i$, there exists a finite subfamily $\\mathcal{F}_i \\subseteq \\mathcal{M}$ such that $S_i \\cup \\bigcup \\mathcal{F}_i = X$. Intersecting over $i = 1, \\dots, k$ gives\n$$X = \\bigcap_{i=1}^k \\left(S_i \\cup \\bigcup \\mathcal{F}_i\\right) \\subseteq (S_1 \\cap \\dots \\cap S_k) \\cup \\bigcup_{i=1}^k \\bigcup \\mathcal{F}_i \\subseteq U \\cup \\bigcup_{i=1}^k \\bigcup \\mathcal{F}_i \\subseteq X.$$\nHence $\\{U\\} \\cup \\bigcup_{i=1}^k \\mathcal{F}_i \\subseteq \\mathcal{M}$ is a finite subcover of $X$, contradicting $\\mathcal{M} \\in \\Sigma$. Thus some $S_i \\in \\mathcal{M} \\cap \\mathcal{S}$ contains $x$, proving $\\mathcal{M} \\cap \\mathcal{S}$ is an open cover of $X$ by subbasis elements. By hypothesis, $\\mathcal{M} \\cap \\mathcal{S}$ has a finite subcover, which is also a finite subcover of $\\mathcal{M}$, contradicting $\\mathcal{M} \\in \\Sigma$. Therefore $X$ is compact.\n\n2. If $\\Lambda = \\emptyset$, $X$ is a singleton (compact); if some $X_\\alpha = \\emptyset$, then $X = \\emptyset$ (compact). Assume $X \\neq \\emptyset$ and $\\Lambda \\neq \\emptyset$. Let $\\mathcal{S} = \\{\\pi_\\alpha^{-1}(U) : \\alpha \\in \\Lambda,\\ U \\text{ open in } X_\\alpha\\}$ be the product subbasis (TOP · 11), and let $\\mathcal{C} \\subseteq \\mathcal{S}$ be an open cover of $X$. For each $\\alpha \\in \\Lambda$, set $\\mathcal{U}_\\alpha := \\{U \\subseteq X_\\alpha \\text{ open} : \\pi_\\alpha^{-1}(U) \\in \\mathcal{C}\\}$. If for every $\\alpha \\in \\Lambda$ the family $\\mathcal{U}_\\alpha$ failed to cover $X_\\alpha$, then by the Axiom of Choice we could pick $x_\\alpha \\in X_\\alpha \\setminus \\bigcup \\mathcal{U}_\\alpha$ for each $\\alpha \\in \\Lambda$; then $x = (x_\\alpha)_{\\alpha \\in \\Lambda} \\in X$ would satisfy $x \\notin \\pi_\\alpha^{-1}(U)$ for every $\\pi_\\alpha^{-1}(U) \\in \\mathcal{C}$, contradicting that $\\mathcal{C}$ covers $X$. Therefore, for some $\\alpha_0 \\in \\Lambda$, $\\mathcal{U}_{\\alpha_0}$ covers $X_{\\alpha_0}$. By compactness of $X_{\\alpha_0}$, finitely many $U_1, \\dots, U_m \\in \\mathcal{U}_{\\alpha_0}$ cover $X_{\\alpha_0}$, whence $\\{\\pi_{\\alpha_0}^{-1}(U_1), \\dots, \\pi_{\\alpha_0}^{-1}(U_m)\\} \\subseteq \\mathcal{C}$ is a finite subcover of $X$. By Alexander's Subbase Theorem (1), $X$ is compact.",
+      "takeaway": "Alexander's Subbase Theorem reduces compactness to subbasic covers via Zorn's Lemma, making Tychonoff's Theorem an immediate coordinate projection check."
+    },
+    {
+      "id": "side-top-31",
+      "track": "topology",
+      "level": 1,
+      "order": 31,
+      "title": "Local Compactness and Alexandroff One-Point Compactification",
+      "tags": ["compactness", "local-compactness", "compactification", "hausdorff"],
+      "prerequisites": ["side-top-09", "side-top-23", "side-top-24", "side-top-26"],
+      "statement": "Let $(X, \\mathcal{T})$ be a locally compact Hausdorff space (every $x \\in X$ has an open neighborhood contained in a compact subset $K \\subseteq X$). Fix a point $\\infty \\notin X$, set $X^* := X \\cup \\{\\infty\\}$, and define\n$$\\mathcal{T}^* := \\mathcal{T} \\cup \\{X^* \\setminus K : K \\subseteq X \\text{ is compact}\\}.$$\nProve:\n1. $(X^*, \\mathcal{T}^*)$ is a compact Hausdorff space containing $X$ as an open subspace (and $X$ is dense in $X^*$ if and only if $X$ is noncompact).\n2. Conversely, if $Y$ is a compact Hausdorff space and $X \\subseteq Y$ with $Y \\setminus X = \\{p\\}$, then $Y$ is homeomorphic to $X^*$ via a map fixing $X$ (and $X$ is locally compact Hausdorff).",
+      "definitions": [
+        {
+          "term": "Locally Compact Hausdorff Space",
+          "body": "A Hausdorff space $X$ is locally compact if every $x \\in X$ lies in some open $U \\subseteq X$ with $U \\subseteq K$ for a compact $K \\subseteq X$ (note every compact Hausdorff space is locally compact via $K = X$)."
+        }
+      ],
+      "hints": [
+        "For (1), verify $\\mathcal{T}^*$ is a topology across all four intersection/union cases using that compact subsets of Hausdorff $X$ are closed (TOP · 24), closed subsets of compact are compact (TOP · 23), and finite unions of compact sets are compact.",
+        "Check compactness of $X^*$ by picking one cover set containing $\\infty$ ($X^* \\setminus K$) and covering the compact set $K$ with finitely many remaining cover sets; check Hausdorffness at $(x, \\infty)$ via local compactness!",
+        "For (2), show the bijection $f : X^* \\to Y$ ($f|_X = \\mathrm{id}_X$, $f(\\infty) = p$) is continuous (check $f^{-1}(U)$ when $p \\notin U$ vs $p \\in U$ using TOP · 23 and TOP · 24!) and apply TOP · 26!"
+      ],
+      "proof": "1. First check $\\mathcal{T}^*$ is a topology on $X^*$:\n- $\\emptyset \\in \\mathcal{T} \\subseteq \\mathcal{T}^*$ and $X^* = X^* \\setminus \\emptyset \\in \\mathcal{T}^*$ (since $\\emptyset$ is compact).\n- Finite intersections: let $W_1, W_2 \\in \\mathcal{T}^*$. If $W_1, W_2 \\in \\mathcal{T}$, then $W_1 \\cap W_2 \\in \\mathcal{T}$. If $W_1 = X^* \\setminus K_1$ and $W_2 = X^* \\setminus K_2$ ($K_1, K_2$ compact in $X$), then $W_1 \\cap W_2 = X^* \\setminus (K_1 \\cup K_2) \\in \\mathcal{T}^*$ since $K_1 \\cup K_2$ is compact. If $W_1 = U \\in \\mathcal{T}$ and $W_2 = X^* \\setminus K$, then $W_1 \\cap W_2 = U \\cap (X \\setminus K) = U \\setminus K \\in \\mathcal{T}$ because $K$ is closed in Hausdorff $X$ (TOP · 24).\n- Arbitrary unions: let $\\{W_\\alpha\\}_{\\alpha \\in \\Lambda} \\subseteq \\mathcal{T}^*$. If every $W_\\alpha \\in \\mathcal{T}$, then $\\bigcup_\\alpha W_\\alpha \\in \\mathcal{T}$. Otherwise split into $U := \\bigcup \\{W_\\alpha : W_\\alpha \\in \\mathcal{T}\\} \\in \\mathcal{T}$ and the nonempty collection $\\{X^* \\setminus K_\\beta\\}_{\\beta \\in B}$ ($K_\\beta$ compact); then\n$$\\bigcup_{\\alpha \\in \\Lambda} W_\\alpha = U \\cup \\bigcup_{\\beta \\in B} (X^* \\setminus K_\\beta) = X^* \\setminus \\Bigl(\\bigl(\\bigcap_{\\beta \\in B} K_\\beta\\bigr) \\setminus U\\Bigr).$$\nBecause each $K_\\beta$ is closed in $X$ (TOP · 24) and $B \\neq \\emptyset$, choosing $\\beta_0 \\in B$ shows $K := (\\bigcap_{\\beta \\in B} K_\\beta) \\setminus U$ is a closed subset of the compact space $K_{\\beta_0}$, hence compact by TOP · 23! Thus $\\bigcup_\\alpha W_\\alpha = X^* \\setminus K \\in \\mathcal{T}^*$.\n\nClearly $X \\in \\mathcal{T} \\subseteq \\mathcal{T}^*$ is open in $X^*$, and for any $W \\in \\mathcal{T}^*$, $W \\cap X$ equals $U$ or $X \\setminus K$, both open in $X$ (TOP · 24), so $X$ carries its original topology $\\mathcal{T}$ as a subspace. Moreover, $\\infty \\in \\overline{X} \\iff$ no open neighborhood $X^* \\setminus K$ of $\\infty$ equals $\\{\\infty\\}$ $\\iff X$ itself is not compact.\n\nTo prove $X^*$ is compact: let $\\mathcal{U}$ be an open cover of $X^*$. Pick $W_0 \\in \\mathcal{U}$ with $\\infty \\in W_0$; then $W_0 = X^* \\setminus K$ for some compact $K \\subseteq X$. Since $K \\subseteq \\bigcup_{W \\in \\mathcal{U}} (W \\cap X)$ and $K$ is compact, finitely many $W_1, \\dots, W_n \\in \\mathcal{U}$ cover $K$, so $\\{W_0, W_1, \\dots, W_n\\}$ covers $X^*$.\n\nTo prove $X^*$ is Hausdorff: two distinct points in $X$ separate in $\\mathcal{T} \\subseteq \\mathcal{T}^*$. For $x \\in X$ and $\\infty$, local compactness gives open $U \\subseteq X$ and compact $K \\subseteq X$ with $x \\in U \\subseteq K$; then $U \\in \\mathcal{T}^*$ and $X^* \\setminus K \\in \\mathcal{T}^*$ are disjoint open neighborhoods of $x$ and $\\infty$.\n\n2. Suppose $Y$ is compact Hausdorff with $X = Y \\setminus \\{p\\}$. Since $\\{p\\}$ is closed in $Y$ (TOP · 7), $X$ is open in $Y$; for any $x \\in X$, separating $x$ and $p$ by disjoint open sets $U \\ni x$, $V \\ni p$ in $Y$ gives $x \\in U \\subseteq Y \\setminus V \\subseteq X$, where $Y \\setminus V$ is closed in compact $Y$, hence compact (TOP · 23), proving $X$ is locally compact Hausdorff (TOP · 12). Define $f : X^* \\to Y$ by $f|_X = \\mathrm{id}_X$ and $f(\\infty) = p$. Clearly $f$ is a bijection. For any open $W \\subseteq Y$: if $p \\notin W$, then $f^{-1}(W) = W = W \\cap X$ is open in $X$, hence in $X^*$; if $p \\in W$, then $K := Y \\setminus W \\subseteq X$ is closed in compact $Y$, hence compact (TOP · 23) in $X$, so $f^{-1}(W) = X^* \\setminus K \\in \\mathcal{T}^*$. Thus $f$ is a continuous bijection from compact $X^*$ to Hausdorff $Y$, hence a homeomorphism by TOP · 26.",
+      "takeaway": "Adjoining $\\infty$ with co-compact neighborhoods $X^* \\setminus K$ compactifies any locally compact Hausdorff space uniquely as a compact Hausdorff space."
+    },
+    {
+      "id": "side-top-32",
+      "track": "topology",
+      "level": 1,
+      "order": 32,
+      "title": "First-Countable Spaces: Sequential Closure and Continuity",
+      "tags": ["first-countable", "sequences", "closure", "continuity"],
+      "prerequisites": ["side-top-04", "side-top-09", "side-top-11", "side-top-13"],
+      "statement": "A space $X$ is first-countable ($C_1$) if every $x \\in X$ has a countable neighborhood basis $\\{B_n\\}_{n \\ge 1}$ (every open $U \\ni x$ contains some $B_n \\ni x$). Prove:\n1. Every metric space is first-countable, and first-countability is preserved by subspaces and countable products.\n2. If $X$ is first-countable and $A \\subseteq X$, then $x \\in \\overline{A}$ if and only if there exists a sequence $(a_n)_{n \\ge 1}$ in $A$ converging to $x$.\n3. If $X$ is first-countable and $f : X \\to Y$ is any map, then $f$ is continuous if and only if $f$ is sequentially continuous ($x_n \\to x \\implies f(x_n) \\to f(x)$).",
+      "definitions": [
+        {
+          "term": "Nested Local Basis",
+          "body": "Replacing $B_n$ by $U_n := B_1 \\cap \\dots \\cap B_n$ converts any countable open neighborhood basis $\\{B_n\\}_{n \\ge 1}$ at $x$ into a nested decreasing open neighborhood basis $U_1 \\supseteq U_2 \\supseteq \\dots$."
+        }
+      ],
+      "hints": [
+        "For (1), use balls $B(x, 1/n)$ in a metric space, $\\{B_n \\cap Y\\}$ in a subspace, and finite intersections of coordinate local basis pullbacks in a countable product.",
+        "For (2), construct $a_n \\in U_n \\cap A$ where $U_1 \\supseteq U_2 \\supseteq \\dots$ is a nested local basis at $x$ (TOP · 4).",
+        "For (3), prove sequential continuity $\\implies f(\\overline{A}) \\subseteq \\overline{f(A)}$ (TOP · 13(3)) using (2)!"
+      ],
+      "proof": "1. In a metric space $(X, d)$, every open neighborhood $U$ of $x$ contains $B(x, r)$ for some $r > 0$; choosing $n \\ge 1$ with $1/n < r$ gives $x \\in B(x, 1/n) \\subseteq U$, so $\\{B(x, 1/n)\\}_{n \\ge 1}$ is a countable neighborhood basis at $x$. If $Y \\subseteq X$ and $\\{B_n\\}_{n \\ge 1}$ is a countable neighborhood basis at $y \\in Y$ in $X$, then $\\{B_n \\cap Y\\}_{n \\ge 1}$ is a countable neighborhood basis at $y$ in $Y$ (TOP · 9). If $X = \\prod_{k \\in I} X_k$ is a countable product ($I$ finite or countably infinite) of first-countable spaces and $x = (x_k) \\in X$, let $\\{B_{k, n}\\}_{n \\ge 1}$ be a countable open neighborhood basis at $x_k$ in $X_k$; then the collection of finite intersections $\\bigcap_{k \\in F} \\pi_k^{-1}(B_{k, n_k})$ over all finite $F \\subseteq I$ and choices $n_k \\ge 1$ is countable (a countable union of countable sets) and forms an open neighborhood basis at $x$ by TOP · 11.\n\n2. In any topological space, if $a_n \\in A$ and $a_n \\to x$, then every open neighborhood $U$ of $x$ contains $a_N \\in A$ for large $N$, so $U \\cap A \\neq \\emptyset$ and $x \\in \\overline{A}$ by TOP · 4.\n\nConversely, suppose $X$ is first-countable and $x \\in \\overline{A}$. Let $\\{B_n\\}_{n \\ge 1}$ be a countable open neighborhood basis at $x$, and set $U_n := B_1 \\cap \\dots \\cap B_n$. Each $U_n$ is an open neighborhood of $x$, with $U_1 \\supseteq U_2 \\supseteq \\dots$, and every open $W \\ni x$ contains some $B_n \\supseteq U_n$. By TOP · 4, $U_n \\cap A \\neq \\emptyset$ for every $n \\ge 1$; choose $a_n \\in U_n \\cap A$. For any open $W \\ni x$, pick $N \\ge 1$ with $U_N \\subseteq W$; then for all $n \\ge N$, $a_n \\in U_n \\subseteq U_N \\subseteq W$, so $a_n \\to x$.\n\n3. ($\\implies$) If $f$ is continuous and $x_n \\to x$ in $X$, then for any open $V \\ni f(x)$ in $Y$, $f^{-1}(V)$ is an open neighborhood of $x$, so $x_n \\in f^{-1}(V)$ for $n \\ge N$, giving $f(x_n) \\in V$ for $n \\ge N$; hence $f(x_n) \\to f(x)$.\n\n($\\impliedby$) Suppose $f$ is sequentially continuous on first-countable $X$. Let $A \\subseteq X$ and $x \\in \\overline{A}$. By (2), choose a sequence $(a_n)$ in $A$ with $a_n \\to x$. By sequential continuity, $f(a_n) \\to f(x)$ in $Y$. Since $f(a_n) \\in f(A)$ for all $n$, the easy direction of (2) gives $f(x) \\in \\overline{f(A)}$. Thus $f(\\overline{A}) \\subseteq \\overline{f(A)}$ for all $A \\subseteq X$, so $f$ is continuous by TOP · 13(3).",
+      "takeaway": "Shrinking a countable local basis into a nested chain $U_1 \\supseteq U_2 \\supseteq \\dots$ lets sequences capture closure and continuity completely."
+    },
+    {
+      "id": "side-top-33",
+      "track": "topology",
+      "level": 1,
+      "order": 33,
+      "title": "Second-Countable, Separable, and Lindelöf Spaces",
+      "tags": ["second-countable", "separable", "lindelof", "metric-spaces"],
+      "prerequisites": ["side-top-01", "side-top-04", "side-top-09", "side-top-11"],
+      "statement": "A space $X$ is second-countable ($C_2$) if it has a countable basis $\\mathcal{B}$; separable if it contains a countable dense subset $D$ ($\\overline{D} = X$); and Lindelöf if every open cover of $X$ admits a countable subcover. Prove:\n1. Every second-countable space is both separable and Lindelöf (and $C_2$ is hereditary and closed under countable products).\n2. In any metric space $(X, d)$, second-countable $\\iff$ separable $\\iff$ Lindelöf.",
+      "definitions": [
+        {
+          "term": "Countable Set",
+          "body": "A set is countable if it is finite or in bijection with $\\mathbb{Z}_{\\ge 1}$."
+        }
+      ],
+      "hints": [
+        "For (1), pick one point $x_B \\in B$ from each nonempty basis set $B \\in \\mathcal{B}$ to form $D$ (check $\\overline{D} = X$ via TOP · 4!).",
+        "For Lindelöf in (1), replace each open cover element $U \\in \\mathcal{U}$ around $x$ by a basis set $B_x \\in \\mathcal{B}$ ($x \\in B_x \\subseteq U$), take the countable subfamily of $\\mathcal{B}$ so obtained, and pick one $U_B \\in \\mathcal{U}$ containing each $B$!",
+        "For (2) in a metric space, show Separable $\\implies C_2$ via rational/unit-fraction balls $B(d, 1/n)$ ($d \\in D, n \\ge 1$), and Lindelöf $\\implies C_2$ by taking a countable subcover of $\\{B(x, 1/n) : x \\in X\\}$ for each $n \\ge 1$."
+      ],
+      "proof": "1. Let $X$ have a countable basis $\\mathcal{B}$.\n- Separable: For each nonempty $B \\in \\mathcal{B}$, choose one point $x_B \\in B$, and set $D := \\{x_B : B \\in \\mathcal{B},\\ B \\neq \\emptyset\\}$ (if $X = \\emptyset$, $D = \\emptyset$ is countable and dense). Then $D$ is countable, and every nonempty basis element $B \\in \\mathcal{B}$ contains $x_B \\in B \\cap D$, so $\\overline{D} = X$ by TOP · 4.\n- Lindelöf: Let $\\mathcal{U}$ be an open cover of $X$. Let $\\mathcal{B}_0 := \\{B \\in \\mathcal{B} : \\exists U \\in \\mathcal{U},\\ B \\subseteq U\\}$. Clearly $\\mathcal{B}_0$ is countable, and it covers $X$: for every $x \\in X$, pick $U \\in \\mathcal{U}$ with $x \\in U$, then $B \\in \\mathcal{B}$ with $x \\in B \\subseteq U$, giving $B \\in \\mathcal{B}_0$. For each $B \\in \\mathcal{B}_0$, choose one $U_B \\in \\mathcal{U}$ with $B \\subseteq U_B$. Then $\\{U_B : B \\in \\mathcal{B}_0\\} \\subseteq \\mathcal{U}$ is a countable subcover of $X$.\n- Hereditary & countable products: By TOP · 9(2), $\\{B \\cap Y : B \\in \\mathcal{B}\\}$ is a countable basis for any subspace $Y \\subseteq X$. For a countable product $\\prod_{k \\in I} X_k$ where each $X_k$ has countable basis $\\mathcal{B}_k$, the finite intersections $\\bigcap_{k \\in F} \\pi_k^{-1}(B_k)$ ($F \\subseteq I$ finite, $B_k \\in \\mathcal{B}_k$) form a countable basis (TOP · 11).\n\n2. Let $(X, d)$ be a metric space. By (1), $C_2 \\implies$ separable and $C_2 \\implies$ Lindelöf.\n- Separable $\\implies C_2$: Let $D \\subseteq X$ be countable and dense ($\\overline{D} = X$). Consider $\\mathcal{B} := \\{B(q, 1/n) : q \\in D,\\ n \\in \\mathbb{Z}_{\\ge 1}\\}$, which is countable. Let $U \\subseteq X$ be open and $x \\in U$; pick $r > 0$ with $B(x, r) \\subseteq U$, and choose $n \\ge 1$ with $2/n < r$. Since $\\overline{D} = X$, TOP · 4 gives $q \\in B(x, 1/n) \\cap D$. Then $d(x, q) < 1/n \\implies x \\in B(q, 1/n)$, and for any $y \\in B(q, 1/n)$, $d(x, y) \\le d(x, q) + d(q, y) < 2/n < r$, so $x \\in B(q, 1/n) \\subseteq U$. By TOP · 1, $\\mathcal{B}$ is a countable basis.\n- Lindelöf $\\implies C_2$: For each $n \\in \\mathbb{Z}_{\\ge 1}$, the open cover $\\{B(x, 1/n) : x \\in X\\}$ has a countable subcover $\\{B(x_{n, k}, 1/n)\\}_{k \\ge 1}$ (empty if $X = \\emptyset$). Then $\\mathcal{B} := \\{B(x_{n, k}, 1/n) : n, k \\ge 1\\}$ is countable. For any open $U \\subseteq X$ and $x \\in U$, pick $r > 0$ with $B(x, r) \\subseteq U$ and $n \\ge 1$ with $2/n < r$; since the $n$-th subcover covers $X$, $x \\in B(x_{n, k}, 1/n)$ for some $k$, and by the triangle inequality $B(x_{n, k}, 1/n) \\subseteq B(x, 2/n) \\subseteq B(x, r) \\subseteq U$. Thus $\\mathcal{B}$ is a countable basis.",
+      "takeaway": "A countable basis yields both a countable dense sample and countable subcovers, and in metric spaces shrinking rational balls reverses both implications."
+    },
+    {
+      "id": "side-top-34",
+      "track": "topology",
+      "level": 1,
+      "order": 34,
+      "title": "Neighborhood Characterizations of Regular ($T_3$) and Normal ($T_4$) Spaces",
+      "tags": ["separation-axioms", "regular", "normal"],
+      "prerequisites": ["side-top-03", "side-top-07", "side-top-09", "side-top-11"],
+      "statement": "Assume $X$ is a $T_1$ space (every singleton is closed). $X$ is regular ($T_3$) if every point $x \\in X$ and closed set $F \\subseteq X$ with $x \\notin F$ have disjoint open neighborhoods $U \\ni x$ and $V \\supseteq F$; and $X$ is normal ($T_4$) if any two disjoint closed sets $A, B \\subseteq X$ have disjoint open neighborhoods $U \\supseteq A$ and $V \\supseteq B$. Prove:\n1. $X$ is regular ($T_3$) if and only if for every $x \\in X$ and open neighborhood $W$ of $x$, there exists an open neighborhood $U$ of $x$ such that $\\overline{U} \\subseteq W$.\n2. $X$ is normal ($T_4$) if and only if for every closed $A \\subseteq X$ and open set $W \\supseteq A$, there exists an open set $U$ such that $A \\subseteq U \\subseteq \\overline{U} \\subseteq W$.\n3. $T_4 \\implies T_3 \\implies T_2 \\implies T_1$, and regularity ($T_3$) is hereditary and productive.",
+      "definitions": [
+        {
+          "term": "Separation Hierarchy ($T_1$–$T_4$)",
+          "body": "Following the standard convention including $T_1$ in $T_3$ and $T_4$: $T_1$ means singletons are closed; $T_2$ (Hausdorff) separates distinct points; $T_3$ (regular + $T_1$) separates points from closed sets; $T_4$ (normal + $T_1$) separates disjoint closed sets."
+        }
+      ],
+      "hints": [
+        "For (1) and (2), write $F = X \\setminus W$ (closed!) and observe that $U \\cap V = \\emptyset$ with $V$ open and $F \\subseteq V$ implies $\\overline{U} \\subseteq X \\setminus V \\subseteq X \\setminus F = W$ (TOP · 3)!",
+        "Conversely, if $A \\subseteq U \\subseteq \\overline{U} \\subseteq W = X \\setminus B$, set $V := X \\setminus \\overline{U}$!",
+        "For (3), use closed singletons ($T_1$) for $T_4 \\implies T_3 \\implies T_2$; for $T_3$ hereditary use TOP · 10 ($\\operatorname{cl}_Y(U \\cap Y) \\subseteq \\overline{U} \\cap Y$), and for $T_3$ productive check criterion (1) on basic open products!"
+      ],
+      "proof": "1. ($\\implies$) Suppose $X$ is $T_3$, and let $x \\in W$ with $W$ open. Then $F := X \\setminus W$ is closed and $x \\notin F$, so there exist disjoint open sets $U \\ni x$ and $V \\supseteq F$. Since $U \\subseteq X \\setminus V$ and $X \\setminus V$ is closed, TOP · 3(2) gives $\\overline{U} \\subseteq X \\setminus V \\subseteq X \\setminus F = W$.\n\n($\\impliedby$) Assume the closure-neighborhood condition and let $F \\subseteq X$ be closed with $x \\notin F$. Then $W := X \\setminus F$ is an open neighborhood of $x$, so there exists an open $U \\ni x$ with $\\overline{U} \\subseteq W$. Setting $V := X \\setminus \\overline{U}$ gives an open set containing $X \\setminus W = F$ with $U \\cap V = \\emptyset$.\n\n2. ($\\implies$) Suppose $X$ is $T_4$, and let $A \\subseteq W$ with $A$ closed and $W$ open. Then $B := X \\setminus W$ is closed and disjoint from $A$, so there exist disjoint open sets $U \\supseteq A$ and $V \\supseteq B$. Then $U \\subseteq X \\setminus V$ (closed) gives $A \\subseteq U \\subseteq \\overline{U} \\subseteq X \\setminus V \\subseteq X \\setminus B = W$.\n\n($\\impliedby$) Assume the condition and let $A, B \\subseteq X$ be disjoint closed sets. Then $W := X \\setminus B$ is open and contains $A$, so there exists open $U$ with $A \\subseteq U \\subseteq \\overline{U} \\subseteq W$. Setting $V := X \\setminus \\overline{U}$ yields an open set containing $X \\setminus W = B$ with $U \\cap V = \\emptyset$.\n\n3. Since $T_3$ and $T_4$ include $T_1$, every singleton $\\{y\\}$ is closed; thus $T_4 \\implies T_3$ (taking $A = \\{x\\}$) and $T_3 \\implies T_2$ (taking $F = \\{y\\}$ for $y \\neq x$), while $T_2 \\implies T_1$ by TOP · 7(1).\n\nIf $X$ is $T_3$ and $Y \\subseteq X$, $Y$ is $T_1$ since $\\{y\\} = \\{y\\} \\cap Y$ is closed in $Y$ (TOP · 9(3)). Given $y \\in Y$ and open $W_Y = W \\cap Y$ in $Y$ ($W$ open in $X$), pick open $U \\ni y$ in $X$ with $\\overline{U} \\subseteq W$ via (1); then $U_Y := U \\cap Y$ is open in $Y$ with $\\operatorname{cl}_Y(U_Y) = \\overline{U \\cap Y} \\cap Y \\subseteq \\overline{U} \\cap Y \\subseteq W \\cap Y = W_Y$ (TOP · 10), so $Y$ is $T_3$ by (1).\n\nIf $X = \\prod_{\\alpha \\in \\Lambda} X_\\alpha$ is a product of $T_3$ spaces (trivial if $X = \\emptyset$), $X$ is $T_2$ (hence $T_1$) by TOP · 12(2). Given $x = (x_\\alpha) \\in X$ and an open neighborhood $W \\ni x$, pick a basic open set $B = \\prod_{\\alpha \\in \\Lambda} W_\\alpha$ with $x \\in B \\subseteq W$, where $W_\\alpha = X_\\alpha$ outside a finite set $F \\subseteq \\Lambda$ (TOP · 11). For each $\\alpha \\in F$, (1) gives an open $U_\\alpha \\ni x_\\alpha$ in $X_\\alpha$ with $\\overline{U_\\alpha} \\subseteq W_\\alpha$; set $U_\\alpha := X_\\alpha$ for $\\alpha \\notin F$. Then $U := \\prod_{\\alpha \\in \\Lambda} U_\\alpha$ is an open neighborhood of $x$ in $X$, and $\\overline{U} \\subseteq \\prod_{\\alpha \\in \\Lambda} \\overline{U_\\alpha} \\subseteq B \\subseteq W$ (check: if $z \\notin \\prod \\overline{U_\\alpha}$, some $z_{\\alpha_0} \\notin \\overline{U_{\\alpha_0}}$, so $\\pi_{\\alpha_0}^{-1}(X_{\\alpha_0} \\setminus \\overline{U_{\\alpha_0}})$ is an open neighborhood of $z$ disjoint from $U$, hence $z \\notin \\overline{U}$ by TOP · 4). Thus $X$ is $T_3$ by (1).",
+      "takeaway": "Separating closed sets translates via complements into shrinking open sets with closures inside target neighborhoods ($A \\subseteq U \\subseteq \\overline{U} \\subseteq W$)."
+    },
+    {
+      "id": "side-top-35",
+      "track": "topology",
+      "level": 1,
+      "order": 35,
+      "title": "Compact Hausdorff Spaces Are Normal ($T_4$)",
+      "tags": ["compactness", "hausdorff", "normal", "separation-axioms"],
+      "prerequisites": ["side-top-23", "side-top-24", "side-top-34"],
+      "statement": "Prove that every compact Hausdorff space $X$ is normal ($T_4$).",
+      "definitions": [
+        {
+          "term": "Normal Space Separation",
+          "body": "A $T_1$ space $X$ is normal ($T_4$) if any two disjoint closed subsets $A, B \\subseteq X$ can be enclosed in disjoint open sets $U \\supseteq A$ and $V \\supseteq B$."
+        }
+      ],
+      "hints": [
+        "Recall $X$ is $T_1$ (TOP · 7(1)), and handle $A = \\emptyset$ or $B = \\emptyset$ via $\\emptyset$ and $X$.",
+        "Since $A$ and $B$ are closed in compact $X$, both $A$ and $B$ are compact by TOP · 23.",
+        "For each $a \\in A$, apply TOP · 24 to separate $a$ from compact $B$ by disjoint open $U_a \\ni a$ and $V_a \\supseteq B$, then cover compact $A$ by finitely many $U_{a_i}$ and intersect the matching $V_{a_i}$!"
+      ],
+      "proof": "First, because $X$ is Hausdorff, singletons are closed (TOP · 7(1)), so $X$ is $T_1$. Let $A, B \\subseteq X$ be disjoint closed sets. If $A = \\emptyset$, take $U = \\emptyset$ and $V = X$; if $B = \\emptyset$, take $U = X$ and $V = \\emptyset$. Assume $A \\neq \\emptyset$ and $B \\neq \\emptyset$.\n\nBecause $A$ and $B$ are closed subsets of the compact space $X$, both $A$ and $B$ are compact by TOP · 23. For each $a \\in A$, we have $a \\notin B$, so by TOP · 24 applied to the Hausdorff space $X$ and compact set $B$, there exist disjoint open sets $U_a, V_a \\subseteq X$ with $a \\in U_a$ and $B \\subseteq V_a$.\n\nNow $\\{U_a : a \\in A\\}$ covers the compact set $A$, so finitely many points $a_1, \\dots, a_n \\in A$ ($n \\ge 1$) satisfy $A \\subseteq \\bigcup_{i=1}^n U_{a_i}$. Set\n$$U := \\bigcup_{i=1}^n U_{a_i} \\qquad \\text{and} \\qquad V := \\bigcap_{i=1}^n V_{a_i}.$$\nThen $U$ and $V$ are open in $X$ (finite intersection of open sets for $V$), $A \\subseteq U$, and $B \\subseteq V$ (since $B \\subseteq V_{a_i}$ for each $i$). Moreover, $U \\cap V = \\bigcup_{i=1}^n (U_{a_i} \\cap V) \\subseteq \\bigcup_{i=1}^n (U_{a_i} \\cap V_{a_i}) = \\emptyset$. Hence $X$ is normal ($T_4$).",
+      "takeaway": "Compactness turns Hausdorffness into $T_4$ in two steps: first separate a point from $B$ (TOP · 24), then cover $A$ by finitely many open sets and intersect their $B$-neighborhoods."
+    },
+    {
+      "id": "side-top-36",
+      "track": "topology",
+      "level": 1,
+      "order": 36,
+      "title": "Every Metric Space Is Normal ($T_4$)",
+      "tags": ["metric-spaces", "normal", "separation-axioms"],
+      "prerequisites": ["side-top-04", "side-top-07", "side-top-34"],
+      "statement": "Prove that every metric space $(X, d)$ is normal ($T_4$).",
+      "definitions": [
+        {
+          "term": "Distance to a Set",
+          "body": "For a nonempty subset $S \\subseteq X$ of a metric space $(X, d)$, define $d(x, S) := \\inf_{s \\in S} d(x, s) \\ge 0$."
+        }
+      ],
+      "hints": [
+        "First note $(X, d)$ is Hausdorff (balls of radius $d(x, y)/2$ separate $x \\neq y$), hence $T_1$ (TOP · 7(1)), and handle $A = \\emptyset$ or $B = \\emptyset$ directly.",
+        "For nonempty disjoint closed $A, B$, prove $x \\mapsto d(x, S)$ is continuous (1-Lipschitz: $|d(x, S) - d(y, S)| \\le d(x, y)$) and $d(x, S) = 0 \\iff x \\in \\overline{S} = S$ (TOP · 4).",
+        "Define $U := \\{x \\in X : d(x, A) < d(x, B)\\}$ and $V := \\{x \\in X : d(x, B) < d(x, A)\\}$ (alternatively, take unions of balls $B(a, r_a/2)$ with $B(a, r_a) \\cap B = \\emptyset$)."
+      ],
+      "proof": "First, any two distinct points $x \\neq y$ in $(X, d)$ are separated by the disjoint open balls $B(x, d(x,y)/2)$ and $B(y, d(x,y)/2)$, so $X$ is Hausdorff and hence $T_1$ (TOP · 7(1)). Let $A, B \\subseteq X$ be disjoint closed sets. If $A = \\emptyset$ or $B = \\emptyset$, take $(\\emptyset, X)$ or $(X, \\emptyset)$. Assume $A \\neq \\emptyset$ and $B \\neq \\emptyset$.\n\nFor any nonempty $S \\subseteq X$ and $x, y \\in X$, the triangle inequality gives $d(x, S) \\le d(x, s) \\le d(x, y) + d(y, s)$ for all $s \\in S$; taking the infimum over $s \\in S$ gives $d(x, S) - d(y, S) \\le d(x, y)$, and symmetrically $|d(x, S) - d(y, S)| \\le d(x, y)$, so $x \\mapsto d(x, S)$ is continuous. Moreover, by TOP · 4, $d(x, S) = 0 \\iff$ every $B(x, \\varepsilon)$ meets $S \\iff x \\in \\overline{S}$.\n\nSince $A$ and $B$ are closed, $d(x, A) = 0 \\iff x \\in A$ and $d(x, B) = 0 \\iff x \\in B$. Define the continuous function $g : X \\to \\mathbb{R}$ by $g(x) := d(x, A) - d(x, B)$, and set\n$$U := g^{-1}\\bigl((-\\infty, 0)\\bigr) = \\{x \\in X : d(x, A) < d(x, B)\\}, \\qquad V := g^{-1}\\bigl((0, \\infty)\\bigr) = \\{x \\in X : d(x, B) < d(x, A)\\}.$$\nBecause $g$ is continuous, $U$ and $V$ are open in $X$. Clearly $U \\cap V = \\emptyset$. If $a \\in A$, then $a \\notin B$ (since $A \\cap B = \\emptyset$) so $d(a, A) = 0 < d(a, B)$, giving $a \\in U$; symmetrically $B \\subseteq V$. Thus $X$ is normal ($T_4$).",
+      "takeaway": "Because $d(x, A)$ is continuous and vanishes precisely on closed $A$, comparing $d(x, A)$ against $d(x, B)$ canonically separates disjoint closed sets in any metric space."
+    },
+    {
+      "id": "side-top-37",
+      "track": "topology",
+      "level": 1,
+      "order": 37,
+      "title": "Tychonoff's Lemma: Second-Countable Regular Spaces Are Normal",
+      "tags": ["regular", "normal", "second-countable", "lindelof"],
+      "prerequisites": ["side-top-03", "side-top-33", "side-top-34"],
+      "statement": "Prove Tychonoff's Lemma: every second-countable, regular ($T_3$) topological space $X$ is normal ($T_4$) (and more generally, every Lindelöf regular $T_3$ space is normal).",
+      "definitions": [
+        {
+          "term": "Countable Regular Refinement",
+          "body": "In a $T_3$ space $X$, each point $a \\in A$ disjoint from closed $B$ admits an open neighborhood $U_a$ with $\\overline{U_a} \\cap B = \\emptyset$ (TOP · 34); in a $C_2$ or Lindelöf space, countably many such neighborhoods suffice to cover $A$."
+        }
+      ],
+      "hints": [
+        "Using $T_3$ (TOP · 34) and Lindelöf / countable basis (TOP · 33), cover $A$ by countably many open sets $\\{U_n\\}_{n \\ge 1}$ with $\\overline{U_n} \\cap B = \\emptyset$, and symmetrically cover $B$ by $\\{V_n\\}_{n \\ge 1}$ with $\\overline{V_n} \\cap A = \\emptyset$.",
+        "Don't take $\\bigcup U_n$ and $\\bigcup V_n$ directly—they can intersect! Carve out the prior closures at stage $n$: $U'_n := U_n \\setminus \\bigcup_{k=1}^n \\overline{V_k}$ and $V'_n := V_n \\setminus \\bigcup_{k=1}^n \\overline{U_k}$.",
+        "Check $U'_n, V'_n$ are open (since finite unions of closed sets are closed by TOP · 3), $A \\subseteq \\bigcup U'_n$, $B \\subseteq \\bigcup V'_n$, and $U'_m \\cap V'_n = \\emptyset$ by comparing $m \\le n$ vs $n \\le m$!"
+      ],
+      "proof": "Let $X$ be regular ($T_3$) and second-countable (hence Lindelöf by TOP · 33; the same proof works for any Lindelöf $T_3$ space). Since $X$ is $T_3$, $X$ is $T_1$. Let $A, B \\subseteq X$ be disjoint closed sets (if $A = \\emptyset$ or $B = \\emptyset$, $(\\emptyset, X)$ or $(X, \\emptyset)$ separates them; assume $A, B \\neq \\emptyset$).\n\nFor each $a \\in A$, $X \\setminus B$ is an open neighborhood of $a$, so by TOP · 34(1) there is an open set $W_a \\ni a$ with $\\overline{W_a} \\subseteq X \\setminus B$ (or taking $W_a$ from a countable basis $\\mathcal{B}$). Then $\\{W_a : a \\in A\\} \\cup \\{X \\setminus A\\}$ is an open cover of $X$; since $X$ is Lindelöf (TOP · 33), a countable subcollection of $\\{W_a\\}$ covers $A$. Indexing this countable collection (repeating an entry if finite) yields open sets $\\{U_n\\}_{n \\ge 1}$ such that\n$$A \\subseteq \\bigcup_{n=1}^\\infty U_n \\qquad \\text{and} \\qquad \\overline{U_n} \\cap B = \\emptyset \\quad \\text{for all } n \\ge 1.$$\nSymmetrically, obtain a countable family of open sets $\\{V_n\\}_{n \\ge 1}$ such that\n$$B \\subseteq \\bigcup_{n=1}^\\infty V_n \\qquad \\text{and} \\qquad \\overline{V_n} \\cap A = \\emptyset \\quad \\text{for all } n \\ge 1.$$\nFor each $n \\ge 1$, define\n$$U'_n := U_n \\setminus \\bigcup_{k=1}^n \\overline{V_k} \\qquad \\text{and} \\qquad V'_n := V_n \\setminus \\bigcup_{k=1}^n \\overline{U_k}.$$\nBy TOP · 3(1), each finite union $\\bigcup_{k=1}^n \\overline{V_k}$ and $\\bigcup_{k=1}^n \\overline{U_k}$ is closed, so $U'_n$ and $V'_n$ are open in $X$. Set\n$$U := \\bigcup_{n=1}^\\infty U'_n \\qquad \\text{and} \\qquad V := \\bigcup_{n=1}^\\infty V'_n.$$\nBoth $U$ and $V$ are open. For any $a \\in A$, pick $n \\ge 1$ with $a \\in U_n$; since $a \\notin \\overline{V_k}$ for all $k \\ge 1$, $a \\in U'_n \\subseteq U$, proving $A \\subseteq U$. Symmetrically, $B \\subseteq V$.\n\nFinally, suppose for contradiction there exists $x \\in U \\cap V$, so $x \\in U'_m \\cap V'_n$ for some $m, n \\ge 1$. Without loss of generality, $m \\le n$ (the case $n < m$ is symmetric). Then $x \\in U'_m \\subseteq U_m \\subseteq \\overline{U_m}$, whereas $x \\in V'_n$ requires $x \\notin \\bigcup_{k=1}^n \\overline{U_k} \\supseteq \\overline{U_m}$, a contradiction! Thus $U \\cap V = \\emptyset$, proving $X$ is normal ($T_4$).",
+      "takeaway": "Countably covering $A$ and $B$ by closure-bounded neighborhoods and subtracting earlier opposing closures at stage $n$ builds disjoint open neighborhoods of $A$ and $B$."
+    },
+    {
+      "id": "side-top-38",
+      "track": "topology",
+      "level": 1,
+      "order": 38,
+      "title": "Urysohn's Lemma",
+      "tags": ["urysohn-lemma", "normal", "continuity", "separation"],
+      "prerequisites": ["side-top-03", "side-top-08", "side-top-13", "side-top-34"],
+      "statement": "Let $X$ be a normal space ($T_4$) and let $A, B \\subseteq X$ be disjoint closed subsets. Prove that there exists a continuous function $f : X \\to [0, 1]$ such that\n$$f(x) = 0 \\quad \\text{for all } x \\in A \\qquad \\text{and} \\qquad f(x) = 1 \\quad \\text{for all } x \\in B.$$",
+      "definitions": [
+        {
+          "term": "Dyadic Rationals $\\mathbb{D}$",
+          "body": "Let $\\mathbb{D}_0 := \\{k / 2^n : n \\in \\mathbb{Z}_{\\ge 0},\\ 0 \\le k \\le 2^n\\} \\subseteq [0, 1]$, and $\\mathbb{D} := \\mathbb{D}_0 \\cup \\{r \\in \\mathbb{Q} : r < 0 \\text{ or } r > 1\\}$ (or all dyadic rationals in $\\mathbb{R}$), which is dense in $\\mathbb{R}$."
+        }
+      ],
+      "hints": [
+        "Set $U_1 := X \\setminus B$ and choose open $U_0$ with $A \\subseteq U_0 \\subseteq \\overline{U_0} \\subseteq U_1$ via TOP · 34(2).",
+        "Inductively on $n \\ge 1$, insert open $U_{(2j+1)/2^n}$ between $\\overline{U_{j/2^{n-1}}}$ and $U_{(j+1)/2^{n-1}}$ using normality (TOP · 34(2)) so that $r < s \\implies \\overline{U_r} \\subseteq U_s$; extend by $U_r = \\emptyset$ ($r < 0$) and $U_r = X$ ($r > 1$).",
+        "Define $f(x) := \\inf\\{r \\in \\mathbb{D} : x \\in U_r\\}$, and verify continuity via the subbasis $\\{[0, b), (a, 1]\\}$ of $[0, 1]$: show $f^{-1}([0, b)) = \\bigcup_{r < b} U_r$ and $f^{-1}((a, 1]) = \\bigcup_{r > a} (X \\setminus \\overline{U_r})$!"
+      ],
+      "proof": "Let $\\mathbb{D} := \\{k/2^n : n \\in \\mathbb{Z}_{\\ge 0},\\ k \\in \\mathbb{Z}\\}$ be the set of all dyadic rationals in $\\mathbb{R}$ (note $\\mathbb{D}$ is dense in $\\mathbb{R}$).\n\nStep 1 (Constructing nested open sets $\\{U_r\\}_{r \\in \\mathbb{D}}$): Define $U_r := \\emptyset$ for $r < 0$ and $U_r := X$ for $r > 1$. Set $U_1 := X \\setminus B$ (open, containing closed $A$). By normality (TOP · 34(2)), choose an open set $U_0$ with $A \\subseteq U_0 \\subseteq \\overline{U_0} \\subseteq U_1$.\n\nInductively for $n = 1, 2, \\dots$, suppose $U_r$ has been defined for all $r = j / 2^{n-1}$ ($0 \\le j \\le 2^{n-1}$) such that $r < s \\implies \\overline{U_r} \\subseteq U_s$. For each odd numerator $2j + 1$ ($0 \\le j < 2^{n-1}$), we have the closed set $\\overline{U_{j/2^{n-1}}}$ inside the open set $U_{(j+1)/2^{n-1}}$; by TOP · 34(2), choose an open set $U_{(2j+1)/2^n}$ such that\n$$\\overline{U_{j/2^{n-1}}} \\subseteq U_{(2j+1)/2^n} \\subseteq \\overline{U_{(2j+1)/2^n}} \\subseteq U_{(j+1)/2^{n-1}}.$$\nBy induction, we obtain an open set $U_r$ for every $r \\in \\mathbb{D}$ satisfying $r < s \\implies \\overline{U_r} \\subseteq U_s$ (check boundary cases: if $r < 0 \\le s$, $\\overline{\\emptyset} = \\emptyset \\subseteq U_s$; if $r \\le 1 < s$, $\\overline{U_r} \\subseteq X = U_s$).\n\nStep 2 (Defining $f$ and checking boundary values): For each $x \\in X$, the set $S(x) := \\{r \\in \\mathbb{D} : x \\in U_r\\}$ is nonempty (it contains all $r > 1$) and bounded below by $0$ (it contains no $r < 0$). Thus\n$$f(x) := \\inf \\{r \\in \\mathbb{D} : x \\in U_r\\}$$\nis well-defined and satisfies $0 \\le f(x) \\le 1$ for all $x \\in X$.\n- If $x \\in A$, then $x \\in U_0$, so $0 \\in S(x)$ and $f(x) \\le 0$, giving $f(x) = 0$.\n- If $x \\in B$, then $x \\notin U_1$ and hence $x \\notin U_r$ for all $r \\le 1$; thus $S(x) = \\{r \\in \\mathbb{D} : r > 1\\}$, giving $f(x) = 1$.\n\nStep 3 (Continuity of $f$): The intervals $\\{[0, b) : 0 < b \\le 1\\}$ and $\\{(a, 1] : 0 \\le a < 1\\}$ form a subbasis for the subspace topology on $[0, 1]$ (TOP · 8, TOP · 9). By TOP · 13(1), it suffices to show $f^{-1}([0, b))$ and $f^{-1}((a, 1])$ are open in $X$:\n- Notice $f(x) < b \\iff \\exists r \\in \\mathbb{D}$ with $r < b$ and $x \\in U_r$. Hence $f^{-1}([0, b)) = \\bigcup_{r \\in \\mathbb{D},\\ r < b} U_r$, an arbitrary union of open sets, hence open.\n- We claim $f(x) > a \\iff \\exists r \\in \\mathbb{D}$ with $r > a$ and $x \\notin \\overline{U_r}$. Indeed, if $f(x) > a$, density of $\\mathbb{D}$ gives $r, s \\in \\mathbb{D}$ with $a < r < s < f(x)$; then $x \\notin U_s$ (by definition of $f(x)$), and since $\\overline{U_r} \\subseteq U_s$, we get $x \\notin \\overline{U_r}$. Conversely, if $x \\notin \\overline{U_r}$ for some $r > a$, then for all $s \\le r$ ($s \\in \\mathbb{D}$), $U_s \\subseteq \\overline{U_r}$ gives $x \\notin U_s$; hence $f(x) \\ge r > a$. Therefore\n$$f^{-1}((a, 1]) = \\bigcup_{r \\in \\mathbb{D},\\ r > a} (X \\setminus \\overline{U_r}),$$\nan arbitrary union of open sets (TOP · 3), hence open. Thus $f : X \\to [0, 1]$ is continuous.",
+      "takeaway": "Repeatedly applying $A \\subseteq U \\subseteq \\overline{U} \\subseteq W$ builds a dyadic-indexed filtration $\\{U_r\\}$, whose entry level $\\inf\\{r : x \\in U_r\\}$ separates $A$ and $B$ continuously."
+    },
+    {
+      "id": "side-top-39",
+      "track": "topology",
+      "level": 1,
+      "order": 39,
+      "title": "Tietze Extension Theorem",
+      "tags": ["tietze-extension", "normal", "urysohn-lemma", "uniform-convergence"],
+      "prerequisites": ["side-top-09", "side-top-13", "side-top-16", "side-top-38"],
+      "statement": "Let $X$ be a normal space ($T_4$), let $A \\subseteq X$ be closed, and let $f : A \\to [-1, 1]$ (resp. $f : A \\to \\mathbb{R}$) be a continuous function. Prove that there exists a continuous extension $F : X \\to [-1, 1]$ (resp. $F : X \\to \\mathbb{R}$) such that $F|_A = f$.",
+      "definitions": [
+        {
+          "term": "Continuous Extension",
+          "body": "$F : X \\to Y$ extends $f : A \\to Y$ if $F(a) = f(a)$ for all $a \\in A$ (i.e., $F|_A = f$)."
+        }
+      ],
+      "hints": [
+        "First prove the approximation lemma: for any continuous $g : A \\to [-M, M]$ ($M > 0$), apply Urysohn's Lemma (TOP · 38) to the disjoint closed sets $g^{-1}([-M, -M/3])$ and $g^{-1}([M/3, M])$ to find continuous $h : X \\to [-M/3, M/3]$ with $|g(a) - h(a)| \\le 2M/3$ on $A$.",
+        "Iterate starting at $g_0 = f, M_0 = 1$ to build $h_n : X \\to [-(2/3)^n/3, (2/3)^n/3]$, and show $F(x) := \\sum_{n=0}^\\infty h_n(x)$ converges uniformly on $X$ to a continuous function extending $f$.",
+        "For $f : A \\to \\mathbb{R}$, compose with a homeomorphism $\\phi : \\mathbb{R} \\xrightarrow{\\sim} (-1, 1)$, extend to $G : X \\to [-1, 1]$, and multiply by a Urysohn bump $\\psi : X \\to [0, 1]$ equal to $1$ on $A$ and $0$ on $G^{-1}(\\{-1, 1\\})$!"
+      ],
+      "proof": "Step 1 (Iterative approximation lemma): Let $g : A \\to [-M, M]$ ($M > 0$) be continuous. Set $A_- := g^{-1}([-M, -M/3])$ and $A_+ := g^{-1}([M/3, M])$. Since $g$ is continuous, $A_-$ and $A_+$ are closed in $A$ (TOP · 13(2)); since $A$ is closed in $X$, TOP · 9(4) implies $A_-$ and $A_+$ are closed in $X$, and they are disjoint. By Urysohn's Lemma (TOP · 38), there exists continuous $u : X \\to [0, 1]$ with $u|_{A_-} = 0$ and $u|_{A_+} = 1$. Define $h : X \\to [-M/3, M/3]$ by $h(x) := \\frac{2M}{3} u(x) - \\frac{M}{3}$. Then $h$ is continuous, $|h(x)| \\le M/3$ for all $x \\in X$, and for $a \\in A$: if $a \\in A_-$, $g(a) \\in [-M, -M/3]$ and $h(a) = -M/3$, so $|g(a) - h(a)| \\le 2M/3$; if $a \\in A_+$, $g(a) \\in [M/3, M]$ and $h(a) = M/3$, so $|g(a) - h(a)| \\le 2M/3$; and if $a \\in A \\setminus (A_- \\cup A_+)$, both $g(a), h(a) \\in [-M/3, M/3]$, so $|g(a) - h(a)| \\le 2M/3$. Thus $|g(a) - h(a)| \\le \\frac{2}{3}M$ for all $a \\in A$.\n\nStep 2 (Bounded case $f : A \\to [-1, 1]$): Set $g_0 := f$ ($M_0 = 1$). Inductively apply Step 1 with $M_n := (2/3)^n$ to obtain continuous functions $h_n : X \\to [-\\frac{1}{3}(2/3)^n, \\frac{1}{3}(2/3)^n]$ and $g_{n+1} := g_n - h_n|_A : A \\to [-(2/3)^{n+1}, (2/3)^{n+1}]$. Because $\\sum_{n=0}^\\infty \\frac{1}{3}(2/3)^n = 1 < \\infty$, the series $F(x) := \\sum_{n=0}^\\infty h_n(x)$ converges absolutely for every $x \\in X$ and satisfies $|F(x)| \\le \\sum_{n=0}^\\infty \\frac{1}{3}(2/3)^n = 1$, so $F : X \\to [-1, 1]$.\n\nTo prove $F$ is continuous at any $x_0 \\in X$: given $\\varepsilon > 0$, pick $N \\ge 1$ such that $\\sum_{n=N}^\\infty \\frac{1}{3}(2/3)^n = (2/3)^N < \\varepsilon/3$. Since the finite sum $S_N := \\sum_{n=0}^{N-1} h_n$ is continuous on $X$, there exists an open neighborhood $U$ of $x_0$ on which $|S_N(x) - S_N(x_0)| < \\varepsilon/3$. Then for all $x \\in U$,\n$$|F(x) - F(x_0)| \\le |S_N(x) - S_N(x_0)| + \\sum_{n=N}^\\infty |h_n(x)| + \\sum_{n=N}^\\infty |h_n(x_0)| < \\frac{\\varepsilon}{3} + \\frac{\\varepsilon}{3} + \\frac{\\varepsilon}{3} = \\varepsilon,$$\nso $F$ is continuous (TOP · 13(4)). Moreover, for any $a \\in A$, $S_N(a) = f(a) - g_N(a)$, so $|f(a) - S_N(a)| = |g_N(a)| \\le (2/3)^N \\to 0$ as $N \\to \\infty$, proving $F(a) = f(a)$.\n\nStep 3 (Unbounded case $f : A \\to \\mathbb{R}$): The map $\\phi : \\mathbb{R} \\to (-1, 1)$ given by $\\phi(t) := \\frac{t}{1 + |t|}$ is a homeomorphism with continuous inverse $\\phi^{-1}(s) = \\frac{s}{1 - |s|}$. Applying Step 2 to $\\phi \\circ f : A \\to (-1, 1) \\subseteq [-1, 1]$ gives a continuous extension $G : X \\to [-1, 1]$. Let $D := G^{-1}(\\{-1, 1\\})$. Since $G$ is continuous, $D$ is closed in $X$ (TOP · 13(2)), and $D \\cap A = \\emptyset$ because $G(A) = \\phi(f(A)) \\subseteq (-1, 1)$. By Urysohn's Lemma (TOP · 38), choose continuous $\\psi : X \\to [0, 1]$ with $\\psi|_A = 1$ and $\\psi|_D = 0$. Then $x \\mapsto \\psi(x) G(x)$ takes values strictly in $(-1, 1)$ (if $x \\in D$ it is $0$; if $x \\notin D$, $|\\psi(x)G(x)| \\le |G(x)| < 1$) and equals $G(a) = \\phi(f(a))$ for $a \\in A$. Therefore $F := \\phi^{-1} \\circ (\\psi G) : X \\to \\mathbb{R}$ is continuous (TOP · 16(1)) and satisfies $F(a) = \\phi^{-1}(\\phi(f(a))) = f(a)$ for all $a \\in A$.",
+      "takeaway": "Urysohn's Lemma cuts the remaining error on $A$ by $2/3$ at each step; summing the geometric series yields an exact continuous extension on $X$."
+    },
+    {
+      "id": "side-top-40",
+      "track": "topology",
+      "level": 1,
+      "order": 40,
+      "title": "Urysohn Metrization Theorem",
+      "tags": ["urysohn-metrization", "second-countable", "regular", "metrizability"],
+      "prerequisites": ["side-top-11", "side-top-16", "side-top-34", "side-top-37", "side-top-38"],
+      "statement": "Prove the Urysohn Metrization Theorem: every second-countable, regular ($T_3$) space $X$ embeds homeomorphically into the Hilbert cube $[0, 1]^\\omega$ (with the product topology), and is therefore metrizable (for instance via $d(x, y) := \\sum_{n=1}^\\infty 2^{-n} |f_n(x) - f_n(y)|$).",
+      "definitions": [
+        {
+          "term": "Topological Embedding & Metrizability",
+          "body": "A map $F : X \\to Y$ is an embedding if the corestriction $F : X \\to F(X)$ is a homeomorphism onto its image $F(X)$ (with the subspace topology). A space $X$ is metrizable if its topology is induced by some metric $d : X \\times X \\to [0, \\infty)$."
+        }
+      ],
+      "hints": [
+        "By Tychonoff's Lemma (TOP · 37), $X$ is normal ($T_4$). Take a countable basis $\\mathcal{B}$ and form the countable index set $\\mathcal{P} := \\{(U, V) \\in \\mathcal{B} \\times \\mathcal{B} : \\overline{U} \\subseteq V\\}$.",
+        "Using $T_3$ (TOP · 34), show that for every $x \\in X$ and open neighborhood $W \\ni x$, there exists $(U_n, V_n) \\in \\mathcal{P}$ with $x \\in U_n \\subseteq \\overline{U_n} \\subseteq V_n \\subseteq W$, and apply Urysohn's Lemma (TOP · 38) to separate $\\overline{U_n}$ ($f_n = 1$) from $X \\setminus V_n$ ($f_n = 0$).",
+        "Prove $F(x) := (f_n(x))_{n \\ge 1} \\in [0, 1]^\\omega$ is continuous (TOP · 11), injective ($T_1$), and open onto $F(X)$ (via $\\pi_n^{-1}((0, 1]) \\cap F(X)$), and verify $D(a, b) := \\sum_{n=1}^\\infty 2^{-n} |a_n - b_n|$ induces the product topology on $[0, 1]^\\omega$."
+      ],
+      "proof": "If $X = \\emptyset$, it trivially embeds into $[0, 1]^\\omega$ and carries the empty metric. Assume $X \\neq \\emptyset$. By Tychonoff's Lemma (TOP · 37), $X$ is normal ($T_4$).\n\nStep 1 (A countable separating family of Urysohn functions): Let $\\mathcal{B}$ be a countable basis for $X$, and consider the countable collection\n$$\\mathcal{P} := \\{(U, V) \\in \\mathcal{B} \\times \\mathcal{B} : \\overline{U} \\subseteq V\\}.$$\nLet $x \\in X$ and let $W$ be any open neighborhood of $x$. Pick $V \\in \\mathcal{B}$ with $x \\in V \\subseteq W$. By $T_3$ (TOP · 34(1)), pick an open $W_0$ with $x \\in W_0 \\subseteq \\overline{W_0} \\subseteq V$, and then $U \\in \\mathcal{B}$ with $x \\in U \\subseteq W_0$. Then $\\overline{U} \\subseteq \\overline{W_0} \\subseteq V$ (TOP · 3(2)), so $(U, V) \\in \\mathcal{P}$ satisfies $x \\in U \\subseteq \\overline{U} \\subseteq V \\subseteq W$. In particular, $\\mathcal{P} \\neq \\emptyset$.\n\nEnumerate $\\mathcal{P}$ as $\\{(U_n, V_n)\\}_{n \\ge 1}$ (repeating entries if $\\mathcal{P}$ is finite). For each $n \\ge 1$, $\\overline{U_n}$ and $X \\setminus V_n$ are disjoint closed subsets of the normal space $X$. By Urysohn's Lemma (TOP · 38) applied to $1 - g_n$ (sending $\\overline{U_n} \\mapsto 1$ and $X \\setminus V_n \\mapsto 0$), choose continuous $f_n : X \\to [0, 1]$ such that\n$$f_n(z) = 1 \\quad \\text{for all } z \\in \\overline{U_n} \\qquad \\text{and} \\qquad f_n(z) = 0 \\quad \\text{for all } z \\in X \\setminus V_n.$$\n\nStep 2 (Embedding $F : X \\to [0, 1]^\\omega$): Define $F : X \\to [0, 1]^\\omega$ by $F(x) := (f_n(x))_{n \\ge 1}$.\n- Continuity: Each coordinate map $\\pi_n \\circ F = f_n$ is continuous, so $F$ is continuous by TOP · 11.\n- Injectivity: Let $x \\neq y$ in $X$. Because $X$ is $T_1$ (TOP · 34), $W := X \\setminus \\{y\\}$ is an open neighborhood of $x$. By Step 1, pick $(U_n, V_n) \\in \\mathcal{P}$ with $x \\in U_n \\subseteq V_n \\subseteq X \\setminus \\{y\\}$. Then $f_n(x) = 1$ while $y \\in X \\setminus V_n$ gives $f_n(y) = 0$, so $F(x) \\neq F(y)$.\n- Open onto $F(X)$: Let $W \\subseteq X$ be open; we show $F(W)$ is open in $F(X)$ (TOP · 9). For any $x \\in W$, Step 1 gives $n \\ge 1$ with $x \\in U_n \\subseteq V_n \\subseteq W$. Consider $O := \\pi_n^{-1}((0, 1]) \\cap F(X)$, which is open in $F(X)$ (TOP · 9, TOP · 11). First, $f_n(x) = 1 > 0$, so $F(x) \\in O$. Second, for any $z \\in X$ with $F(z) \\in O$, we have $f_n(z) > 0$, which forces $z \\notin X \\setminus V_n$, i.e., $z \\in V_n \\subseteq W$, hence $F(z) \\in F(W)$. Thus $F(x) \\in O \\subseteq F(W)$, proving $F(W)$ is open in $F(X)$. By TOP · 16(2), $F : X \\to F(X)$ is a homeomorphism.\n\nStep 3 (Metrizability of $[0, 1]^\\omega$ and $X$): On $[0, 1]^\\omega$, $D(a, b) := \\sum_{n=1}^\\infty 2^{-n}|a_n - b_n|$ is a well-defined metric (converging since $|a_n - b_n| \\le 1$ and $\\sum 2^{-n} = 1$, with triangle inequality and $D(a, b) = 0 \\iff a = b$). We check $D$ induces the product topology:\n- Given a basic product neighborhood $B = \\prod_{n=1}^\\infty W_n$ of $a \\in [0, 1]^\\omega$ ($W_n$ open in $[0, 1]$, $W_n = [0, 1]$ for $n > N$), pick $\\varepsilon_n > 0$ with $(a_n - \\varepsilon_n, a_n + \\varepsilon_n) \\cap [0, 1] \\subseteq W_n$ for $1 \\le n \\le N$, and set $\\delta := \\min_{1 \\le n \\le N} 2^{-n} \\varepsilon_n > 0$. Then $D(a, b) < \\delta \\implies |a_n - b_n| \\le 2^n D(a, b) < \\varepsilon_n$ ($1 \\le n \\le N$), so $B_D(a, \\delta) \\subseteq B$.\n- Conversely, given $B_D(a, \\varepsilon)$ ($\\varepsilon > 0$), choose $N \\ge 1$ with $\\sum_{n=N+1}^\\infty 2^{-n} = 2^{-N} < \\varepsilon/2$, and let $B := \\prod_{n=1}^N \\bigl((a_n - \\varepsilon/2, a_n + \\varepsilon/2) \\cap [0, 1]\\bigr) \\times \\prod_{n=N+1}^\\infty [0, 1]$ (product-open); for $b \\in B$, $D(a, b) < \\sum_{n=1}^N 2^{-n}(\\varepsilon/2) + 2^{-N} < \\varepsilon$, so $a \\in B \\subseteq B_D(a, \\varepsilon)$.\nBy TOP · 2, $D$ induces the product topology on $[0, 1]^\\omega$, hence restricts to a metric on $F(X)$. Pulling back $D$ along the homeomorphism $F$ gives $d(x, y) := D(F(x), F(y)) = \\sum_{n=1}^\\infty 2^{-n}|f_n(x) - f_n(y)|$, which induces the topology of $X$.",
+      "takeaway": "Combining $C_2 + T_3 \\implies T_4$ with Urysohn's Lemma on countable pairs $\\overline{U_n} \\subseteq V_n$ embeds $X$ into the metric Hilbert cube $[0, 1]^\\omega$."
+    }
+  ]
+}

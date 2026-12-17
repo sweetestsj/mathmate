@@ -163,7 +163,8 @@ describe('Warm-Paper Textbook StudyScreen & CurriculumDrawer UI integration', ()
     const dialog = screen.getByRole('dialog');
     expect(document.body.style.overflow).toBe('hidden');
 
-    // All 8 Main Levels + 4 Side Tracks are visible (including Coming soon for unauthored levels)
+    // All 8 Main Levels + 4 Side Tracks are visible and fully populated (0 empty sections)
+    expect(emptySectionCount).toBe(0);
     expect(within(dialog).getByText('Proof Foundations')).toBeInTheDocument();
     expect(within(dialog).getByText('Inequalities & Combinatorics')).toBeInTheDocument();
     expect(within(dialog).getByText('Entry-Level Grad Analysis')).toBeInTheDocument();
@@ -171,7 +172,7 @@ describe('Warm-Paper Textbook StudyScreen & CurriculumDrawer UI integration', ()
     expect(within(dialog).getByText('Number Theory')).toBeInTheDocument();
     expect(within(dialog).getByText('Abstract Algebra')).toBeInTheDocument();
     expect(within(dialog).getByText('General Topology')).toBeInTheDocument();
-    expect(within(dialog).getAllByText(/Coming soon · 0 theorems/).length).toBe(emptySectionCount);
+    expect(within(dialog).queryAllByText(/Coming soon · 0 theorems/)).toHaveLength(emptySectionCount);
 
     // Jump to Theorem 1.1 directly from Curriculum Map (expand Lv. 1 if not expanded)
     fireEvent.click(within(dialog).getByRole('button', { name: /Proof Foundations/i }));

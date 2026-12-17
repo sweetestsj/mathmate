@@ -1,0 +1,1043 @@
+{
+  "packId": "side-abstract-algebra",
+  "track": "abstract-algebra",
+  "level": 1,
+  "title": "Abstract Algebra",
+  "theorems": [
+    {
+      "id": "side-aa-01",
+      "track": "abstract-algebra",
+      "level": 1,
+      "order": 1,
+      "title": "Uniqueness of Identity and Inverses in a Group",
+      "tags": ["groups", "axioms", "uniqueness"],
+      "prerequisites": [],
+      "statement": "Let $(G, \\cdot)$ be a group. Prove that:\n1. $G$ has a unique identity element $e \\in G$.\n2. Every element $g \\in G$ has a unique inverse $g^{-1} \\in G$, and $(g^{-1})^{-1} = g$.",
+      "definitions": [
+        {
+          "term": "Group Axioms",
+          "body": "A group is a set $G$ equipped with an associative binary operation $(a, b) \\mapsto ab$ such that: (i) there exists $e \\in G$ with $ea = ae = a$ for all $a \\in G$; and (ii) for each $a \\in G$ there exists $b \\in G$ with $ab = ba = e$."
+        }
+      ],
+      "hints": [
+        "Assume two candidates satisfy the defining property and multiply them together in a single expression.",
+        "For (1), if $e$ and $e'$ are both identities, evaluate the product $ee'$ using both identity properties.",
+        "For (2), if $b$ and $c$ are both inverses of $g$, simplify $b(gc) = (bg)c$ by associativity."
+      ],
+      "proof": "1. Suppose $e, e' \\in G$ are both identity elements, so $ea = ae = a$ and $e'a = ae' = a$ for all $a \\in G$. Evaluating $ee'$ first using that $e$ is an identity and then using that $e'$ is an identity yields\n$$e' = ee' = e.$$\nThus the identity element of $G$ is unique.\n\n2. Fix $g \\in G$, and suppose $b, c \\in G$ are both inverses of $g$, so $bg = gb = e$ and $cg = gc = e$. Using associativity and the identity property of $e$,\n$$b = be = b(gc) = (bg)c = ec = c.$$\nHence the inverse of $g$ is unique, justifying the notation $g^{-1}$. Finally, because $g^{-1}g = gg^{-1} = e$, the element $g$ satisfies the defining equations of an inverse of $g^{-1}$; by uniqueness of inverses, $(g^{-1})^{-1} = g$.",
+      "takeaway": "Multiplying two candidate identities ($ee'$) or chaining two inverses ($b(gc) = (bg)c$) proves uniqueness directly from the group axioms without commutativity."
+    },
+    {
+      "id": "side-aa-02",
+      "track": "abstract-algebra",
+      "level": 1,
+      "order": 2,
+      "title": "Cancellation Laws and the Shoes-and-Socks Inverse Identity",
+      "tags": ["groups", "cancellation", "inverses"],
+      "prerequisites": ["side-aa-01"],
+      "statement": "Let $G$ be a group and let $a, b, c \\in G$. Prove that:\n1. (Cancellation laws) If $ab = ac$, then $b = c$; and if $ba = ca$, then $b = c$.\n2. (Shoes-and-socks identity) $(ab)^{-1} = b^{-1}a^{-1}$.\n3. Each equation $ax = b$ and $ya = b$ has a unique solution in $G$.",
+      "definitions": [
+        {
+          "term": "Unique Group Inverse",
+          "body": "By AA · 1, every element $x \\in G$ has a unique inverse $x^{-1} \\in G$ satisfying $xx^{-1} = x^{-1}x = e$."
+        }
+      ],
+      "hints": [
+        "For (1), multiply both sides of $ab = ac$ on the left by $a^{-1}$ and apply associativity.",
+        "For (2), compute $(ab)(b^{-1}a^{-1})$ and $(b^{-1}a^{-1})(ab)$, then invoke uniqueness of inverses (AA · 1).",
+        "For (3), verify $x = a^{-1}b$ and $y = ba^{-1}$ satisfy the equations, and deduce uniqueness from (1)."
+      ],
+      "proof": "1. Suppose $ab = ac$. Multiplying on the left by $a^{-1}$ (which exists by AA · 1) and using associativity gives\n$$b = eb = (a^{-1}a)b = a^{-1}(ab) = a^{-1}(ac) = (a^{-1}a)c = ec = c.$$\nSymmetrically, if $ba = ca$, multiplying on the right by $a^{-1}$ yields\n$$b = be = b(aa^{-1}) = (ba)a^{-1} = (ca)a^{-1} = c(aa^{-1}) = ce = c.$$\n\n2. Using associativity and AA · 1,\n$$(ab)(b^{-1}a^{-1}) = a(bb^{-1})a^{-1} = aea^{-1} = aa^{-1} = e,$$\nand similarly\n$$(b^{-1}a^{-1})(ab) = b^{-1}(a^{-1}a)b = b^{-1}eb = b^{-1}b = e.$$\nBy uniqueness of the inverse of $ab$ (AA · 1), $(ab)^{-1} = b^{-1}a^{-1}$.\n\n3. Setting $x = a^{-1}b$ gives $a(a^{-1}b) = (aa^{-1})b = eb = b$; if $ax' = b = ax$, then left cancellation (1) forces $x' = x = a^{-1}b$. Similarly, $y = ba^{-1}$ satisfies $(ba^{-1})a = b(a^{-1}a) = b$, and right cancellation (1) forces uniqueness.",
+      "takeaway": "Multiplying on the matching side by $a^{-1}$ yields cancellation, and reversing factor order ($b^{-1}a^{-1}$) cancels inner terms before outer ones."
+    },
+    {
+      "id": "side-aa-03",
+      "track": "abstract-algebra",
+      "level": 1,
+      "order": 3,
+      "title": "One-Step and Two-Step Subgroup Criteria",
+      "tags": ["groups", "subgroups", "subgroup-test"],
+      "prerequisites": ["side-aa-02"],
+      "statement": "Let $G$ be a group and let $H \\subseteq G$ be a subset. Prove that $H$ is a subgroup of $G$ ($H \\le G$) if and only if $H \\neq \\emptyset$ and $ab^{-1} \\in H$ for all $a, b \\in H$. Deduce the two-step criterion: $H \\le G$ if and only if $e \\in H$ (or $H \\neq \\emptyset$), $ab \\in H$, and $a^{-1} \\in H$ for all $a, b \\in H$.",
+      "definitions": [
+        {
+          "term": "Subgroup ($H \\le G$)",
+          "body": "A subset $H \\subseteq G$ is a subgroup of $G$ if the multiplication of $G$ restricts to a binary operation on $H$ ($ab \\in H$ for all $a, b \\in H$) under which $H$ is itself a group."
+        }
+      ],
+      "hints": [
+        "If $H$ is a subgroup, check $e_H = e_G$ using $e_H e_H = e_H = e_H e_G$ and cancellation in $G$ (AA · 2), and similarly check that inverses in $H$ coincide with inverses in $G$.",
+        "Conversely, if $H \\neq \\emptyset$ and $ab^{-1} \\in H$ for all $a, b \\in H$, pick any $x \\in H$ to obtain $e = xx^{-1} \\in H$, then $b^{-1} = eb^{-1} \\in H$, then $ab = a(b^{-1})^{-1} \\in H$.",
+        "Verify associativity on $H$ is inherited directly from associativity on $G$."
+      ],
+      "proof": "($\\implies$) Suppose $H \\le G$. Because $H$ is a group, $H$ has an identity element $e_H \\in H$, so $H \\neq \\emptyset$. In $G$, we have $e_H e_H = e_H = e_H e$, so left cancellation in $G$ (AA · 2) forces $e_H = e$. Moreover, for any $b \\in H$, let $b'$ be the inverse of $b$ in $H$; then $bb' = e_H = e$ in $G$, so by uniqueness of inverses in $G$ (AA · 1), $b' = b^{-1} \\in H$. Hence for all $a, b \\in H$, closure of $H$ under the operation gives $ab \\in H$ and $ab^{-1} \\in H$.\n\n($\\impliedby$) Suppose $H \\neq \\emptyset$ and $ab^{-1} \\in H$ for all $a, b \\in H$. Choose some $x \\in H$. Taking $a = b = x$ gives $e = xx^{-1} \\in H$. Next, for any $b \\in H$, taking $a = e \\in H$ gives $b^{-1} = eb^{-1} \\in H$. Finally, for any $a, b \\in H$, we have $b^{-1} \\in H$, so using $(b^{-1})^{-1} = b$ (AA · 1) yields $ab = a(b^{-1})^{-1} \\in H$. Thus the group operation of $G$ restricts to $H$; associativity holds for all elements of $H$ because it holds in $G$; $e \\in H$ acts as identity; and every $b \\in H$ has its inverse $b^{-1} \\in H$. Therefore $H \\le G$.\n\nFor the two-step criterion: we just saw $H \\le G$ implies $e \\in H$, $ab \\in H$, and $a^{-1} \\in H$. Conversely, those three conditions imply $H \\neq \\emptyset$ and $ab^{-1} \\in H$ for all $a, b \\in H$, so $H \\le G$.",
+      "takeaway": "Because associativity inherits automatically and $e_H = e_G$ by cancellation, testing $H \\neq \\emptyset$ and $ab^{-1} \\in H$ suffices to prove $H \\le G$."
+    },
+    {
+      "id": "side-aa-04",
+      "track": "abstract-algebra",
+      "level": 1,
+      "order": 4,
+      "title": "Intersections, Generated Subgroups, and Unions of Subgroups",
+      "tags": ["groups", "subgroups", "intersection", "union"],
+      "prerequisites": ["side-aa-03"],
+      "statement": "Let $G$ be a group. Prove that:\n1. For any nonempty family $\\{H_\\alpha\\}_{\\alpha \\in \\Lambda}$ of subgroups of $G$, the intersection $H := \\bigcap_{\\alpha \\in \\Lambda} H_\\alpha$ is a subgroup of $G$. (Consequently, for any subset $S \\subseteq G$, the generated subgroup $\\langle S \\rangle := \\bigcap_{S \\subseteq K \\le G} K$ is the smallest subgroup of $G$ containing $S$.)\n2. For two subgroups $H, K \\le G$, the union $H \\cup K$ is a subgroup of $G$ if and only if $H \\subseteq K$ or $K \\subseteq H$.",
+      "definitions": [
+        {
+          "term": "Generated Subgroup $\\langle S \\rangle$",
+          "body": "For any $S \\subseteq G$, the family of subgroups of $G$ containing $S$ is nonempty (since $G$ itself contains $S$), so $\\langle S \\rangle$ is the intersection of all subgroups containing $S$ (with $\\langle \\emptyset \\rangle = \\{e\\}$)."
+        }
+      ],
+      "hints": [
+        "For (1), verify the one-step subgroup criterion (AA · 3) inside every $H_\\alpha$ simultaneously.",
+        "For (2), if $H \\subseteq K$ or $K \\subseteq H$, then $H \\cup K$ equals one of the two subgroups.",
+        "For the converse of (2), assume $H \\not\\subseteq K$ and $K \\not\\subseteq H$, pick $h \\in H \\setminus K$ and $k \\in K \\setminus H$, and inspect $hk \\in H \\cup K$."
+      ],
+      "proof": "1. By AA · 3, $e \\in H_\\alpha$ for every $\\alpha \\in \\Lambda$, so $e \\in H = \\bigcap_{\\alpha \\in \\Lambda} H_\\alpha$ (thus $H \\neq \\emptyset$). Let $a, b \\in H$. Then for every $\\alpha \\in \\Lambda$, we have $a, b \\in H_\\alpha$, and since $H_\\alpha \\le G$, AA · 3 gives $ab^{-1} \\in H_\\alpha$. Since this holds for every $\\alpha \\in \\Lambda$, $ab^{-1} \\in H$. By AA · 3, $H \\le G$. In particular, for any $S \\subseteq G$, $\\langle S \\rangle$ is a subgroup containing $S$, and by definition of intersection it is contained in every subgroup $K \\le G$ containing $S$.\n\n2. If $H \\subseteq K$, then $H \\cup K = K \\le G$; if $K \\subseteq H$, then $H \\cup K = H \\le G$.\n\nConversely, suppose $H \\cup K \\le G$ and assume for contradiction that $H \\not\\subseteq K$ and $K \\not\\subseteq H$. Then there exist $h \\in H \\setminus K$ and $k \\in K \\setminus H$. Since $h, k \\in H \\cup K$ and $H \\cup K$ is closed under multiplication, $hk \\in H \\cup K$.\n- If $hk \\in H$, then $k = h^{-1}(hk) \\in H$ (as $h^{-1} \\in H$ and $H \\le G$), contradicting $k \\notin H$.\n- If $hk \\in K$, then $h = (hk)k^{-1} \\in K$ (as $k^{-1} \\in K$ and $K \\le G$), contradicting $h \\notin K$.\nBoth cases yield a contradiction, so $H \\subseteq K$ or $K \\subseteq H$.",
+      "takeaway": "Subgroups are closed under arbitrary intersections (creating $\\langle S \\rangle$), whereas a union of two subgroups is a subgroup only when one contains the other."
+    },
+    {
+      "id": "side-aa-05",
+      "track": "abstract-algebra",
+      "level": 1,
+      "order": 5,
+      "title": "Finite Subgroup Test",
+      "tags": ["groups", "subgroups", "finite-groups"],
+      "prerequisites": ["side-aa-02", "side-aa-03"],
+      "statement": "Let $G$ be a group and let $H \\subseteq G$ be a nonempty finite subset ($1 \\le |H| < \\infty$). Prove that $H$ is a subgroup of $G$ if and only if $H$ is closed under multiplication ($ab \\in H$ for all $a, b \\in H$).",
+      "definitions": [
+        {
+          "term": "Integer Powers in a Group",
+          "body": "For $a \\in G$ and $n \\in \\mathbb{Z}_{\\ge 1}$, $a^n$ is the $n$-fold product $a \\cdot a \\cdots a$; $a^0 := e$; and $a^{-n} := (a^{-1})^n$. By associativity, $a^m a^n = a^{m+n}$ and $(a^m)^n = a^{mn}$ for all $m, n \\in \\mathbb{Z}$."
+        }
+      ],
+      "hints": [
+        "The ($\\implies$) direction is immediate from AA · 3; for ($\\impliedby$), you only need to prove $a^{-1} \\in H$ for every $a \\in H$.",
+        "Fix $a \\in H$ and consider the sequence of powers $a, a^2, a^3, \\dots$ inside $H$.",
+        "Use finiteness of $H$ (Pigeonhole Principle) to find $1 \\le m < n$ with $a^m = a^n$, then cancel $a^m$ via AA · 2 to get $a^{n-m} = e$."
+      ],
+      "proof": "($\\implies$) If $H \\le G$, then $H$ is closed under multiplication by definition.\n\n($\\impliedby$) Suppose $H \\subseteq G$ is nonempty, finite, and closed under multiplication. By AA · 3 (two-step criterion), it suffices to show $e \\in H$ and $a^{-1} \\in H$ for every $a \\in H$.\n\nFix any $a \\in H$. By induction and multiplicative closure of $H$, every positive power $a^k$ ($k \\ge 1$) lies in $H$. Because $H$ is finite, the infinite sequence $a^1, a^2, a^3, \\dots$ cannot consist of pairwise distinct elements, so there exist integers $1 \\le m < n$ with $a^n = a^m$. Writing $a^n = a^m a^{n-m}$ and $a^m = a^m e$, left cancellation in $G$ (AA · 2) yields\n$$a^{n-m} = e,$$\nwith $k := n - m \\ge 1$. Since $k \\ge 1$, $e = a^k \\in H$. Moreover:\n- If $k = 1$, then $a = a^1 = e$, so $a^{-1} = e \\in H$.\n- If $k \\ge 2$, then $a \\cdot a^{k-1} = a^k = e = a^{k-1} \\cdot a$, so by uniqueness of inverses (AA · 1), $a^{-1} = a^{k-1} \\in H$ (since $k - 1 \\ge 1$).\n\nSince $a \\in H$ was arbitrary, $H$ contains $e$ and all inverses, and hence $H \\le G$ by AA · 3.",
+      "takeaway": "In a finite nonempty subset closed under multiplication, positive powers $a^k$ must collide, automatically forcing $e$ and $a^{-1}$ to appear as positive powers of $a$."
+    },
+    {
+      "id": "side-aa-06",
+      "track": "abstract-algebra",
+      "level": 1,
+      "order": 6,
+      "title": "Order of an Element and Divisibility of Powers",
+      "tags": ["groups", "element-order", "division-algorithm"],
+      "prerequisites": ["side-aa-02", "side-aa-03"],
+      "statement": "Let $G$ be a group and $g \\in G$. Define the order $\\operatorname{ord}(g)$ to be the least positive integer $n \\ge 1$ such that $g^n = e$, or $\\infty$ if no such $n$ exists. Prove that:\n1. If $\\operatorname{ord}(g) = \\infty$, all powers $g^k$ ($k \\in \\mathbb{Z}$) are pairwise distinct and $g^k = e \\iff k = 0$.\n2. If $\\operatorname{ord}(g) = n < \\infty$, then $g^k = e \\iff n \\mid k$, $g^i = g^j \\iff i \\equiv j \\pmod n$, and for every $k \\in \\mathbb{Z}$, $\\operatorname{ord}(g^k) = \\frac{n}{\\gcd(n, k)}$.",
+      "definitions": [
+        {
+          "term": "Order of an Element ($\\operatorname{ord}(g)$)",
+          "body": "For $g \\in G$, $\\operatorname{ord}(g) := \\min\\{n \\in \\mathbb{Z}_{\\ge 1} : g^n = e\\}$ if this set is nonempty, and $\\operatorname{ord}(g) := \\infty$ otherwise. Also recall $\\gcd(n, 0) = n$ for $n \\ge 1$."
+        }
+      ],
+      "hints": [
+        "For (1), if $g^i = g^j$ with $i < j$, multiply by $g^{-i}$ to obtain $g^{j-i} = e$ with $j - i \\ge 1$.",
+        "For (2), divide $k$ by $n$ ($k = qn + r$, $0 \\le r < n$) to show $g^k = g^r$, and use minimality of $n$ to force $r = 0$ when $g^k = e$.",
+        "For $\\operatorname{ord}(g^k)$, write $d = \\gcd(n, k)$, check $(g^k)^{n/d} = (g^n)^{k/d} = e$, and show $(g^k)^m = e \\implies n \\mid km \\implies (n/d) \\mid m$."
+      ],
+      "proof": "1. Suppose $\\operatorname{ord}(g) = \\infty$. If $g^i = g^j$ with $i \\neq j$, assume without loss of generality that $j > i$; multiplying by $g^{-i}$ gives $g^{j-i} = e$ with $j - i \\ge 1$, contradicting $\\operatorname{ord}(g) = \\infty$. Thus all powers $g^k$ ($k \\in \\mathbb{Z}$) are distinct, and since $g^0 = e$, $g^k = e \\iff k = 0$.\n\n2. Suppose $\\operatorname{ord}(g) = n < \\infty$. For any $k \\in \\mathbb{Z}$, apply the Division Algorithm in $\\mathbb{Z}$ to write $k = qn + r$ with $q, r \\in \\mathbb{Z}$ and $0 \\le r < n$. Then\n$$g^k = g^{qn+r} = (g^n)^q g^r = e^q g^r = g^r.$$\nIf $g^k = e$, then $g^r = e$; since $0 \\le r < n$ and $n$ is the least positive integer with $g^n = e$, we must have $r = 0$, i.e., $n \\mid k$. Conversely, if $n \\mid k$, write $k = qn$ so $g^k = (g^n)^q = e^q = e$.\n\nNext, for $i, j \\in \\mathbb{Z}$, $g^i = g^j \\iff g^{i-j} = e \\iff n \\mid (i - j) \\iff i \\equiv j \\pmod n$.\n\nFinally, let $k \\in \\mathbb{Z}$ and set $d := \\gcd(n, k) \\ge 1$. If $k = 0$, then $g^k = e$ has order $1 = n/n = n/\\gcd(n, 0)$. For general $k \\in \\mathbb{Z}$, write $n = d n_0$ and $k = d k_0$ with $\\gcd(n_0, k_0) = 1$ and $n_0 = n/d \\ge 1$. First,\n$$(g^k)^{n_0} = g^{k n_0} = g^{d k_0 n_0} = (g^n)^{k_0} = e^{k_0} = e.$$\nOn the other hand, for any integer $m \\ge 1$ with $(g^k)^m = e$, we have $g^{km} = e$, so $n \\mid km$, i.e., $d n_0 \\mid d k_0 m$, which simplifies to $n_0 \\mid k_0 m$. Because $\\gcd(n_0, k_0) = 1$, Euclid's Lemma forces $n_0 \\mid m$, hence $m \\ge n_0$. Therefore $\\operatorname{ord}(g^k) = n_0 = \\frac{n}{\\gcd(n, k)}$.",
+      "takeaway": "Dividing the exponent by $\\operatorname{ord}(g)$ reduces $g^k = e$ to $0 \\le r < \\operatorname{ord}(g)$, proving $g^k = e \\iff \\operatorname{ord}(g) \\mid k$."
+    },
+    {
+      "id": "side-aa-07",
+      "track": "abstract-algebra",
+      "level": 1,
+      "order": 7,
+      "title": "Center and Centralizers Are Subgroups",
+      "tags": ["groups", "center", "centralizer", "subgroups"],
+      "prerequisites": ["side-aa-03", "side-aa-04"],
+      "statement": "Let $G$ be a group and let $S \\subseteq G$ be any subset (with $C_G(a) := C_G(\\{a\\})$ for $a \\in G$). Define the centralizer of $S$ and the center of $G$ by\n$$C_G(S) := \\{x \\in G : xs = sx \\text{ for all } s \\in S\\}, \\qquad Z(G) := C_G(G) = \\{z \\in G : zg = gz \\text{ for all } g \\in G\\}.$$\nProve that $C_G(S) \\le G$, $Z(G) \\le G$, and $Z(G) = \\bigcap_{a \\in G} C_G(a)$ (with $G$ abelian if and only if $Z(G) = G$).",
+      "definitions": [
+        {
+          "term": "Commuting Elements",
+          "body": "Two elements $x, s \\in G$ commute if $xs = sx$ (equivalently $xsx^{-1} = s$). Note that if $S = \\emptyset$, $C_G(\\emptyset) = G$ vacuously."
+        }
+      ],
+      "hints": [
+        "Verify the two-step or one-step subgroup test (AA · 3) for $C_G(S)$: check $e \\in C_G(S)$, and if $x, y \\in C_G(S)$, manipulate $ys = sy$ to show $y^{-1}s = sy^{-1}$.",
+        "Multiply $ys = sy$ on both the left and the right by $y^{-1}$ to obtain $sy^{-1} = y^{-1}s$.",
+        "Take $S = G$ for $Z(G)$ and notice $z \\in Z(G) \\iff z \\in C_G(a)$ for every $a \\in G$."
+      ],
+      "proof": "First, $es = s = se$ for every $s \\in S$, so $e \\in C_G(S)$ and $C_G(S) \\neq \\emptyset$. Next, let $x, y \\in C_G(S)$ and $s \\in S$. Since $ys = sy$, multiplying on the left by $y^{-1}$ and on the right by $y^{-1}$ gives\n$$y^{-1}(ys)y^{-1} = y^{-1}(sy)y^{-1} \\implies sy^{-1} = y^{-1}s.$$\nTherefore,\n$$(xy^{-1})s = x(y^{-1}s) = x(sy^{-1}) = (xs)y^{-1} = (sx)y^{-1} = s(xy^{-1}).$$\nSince this holds for every $s \\in S$, we have $xy^{-1} \\in C_G(S)$. By the one-step subgroup test (AA · 3), $C_G(S) \\le G$.\n\nSetting $S = G$ yields $Z(G) = C_G(G) \\le G$. Moreover, $z \\in Z(G)$ if and only if $za = az$ for every $a \\in G$, which is equivalent to $z \\in C_G(a)$ for every $a \\in G$, i.e., $Z(G) = \\bigcap_{a \\in G} C_G(a)$ (also confirming $Z(G) \\le G$ via AA · 4). Finally, $G$ is abelian iff every $z \\in G$ commutes with every $g \\in G$, iff $Z(G) = G$.",
+      "takeaway": "Conjugating $ys = sy$ by $y^{-1}$ gives $sy^{-1} = y^{-1}s$, making centralizers and the center $Z(G) = \\bigcap_{a \\in G} C_G(a)$ immediate subgroups."
+    },
+    {
+      "id": "side-aa-08",
+      "track": "abstract-algebra",
+      "level": 1,
+      "order": 8,
+      "title": "Subgroups of Cyclic Groups Are Cyclic",
+      "tags": ["cyclic-groups", "subgroups", "well-ordering"],
+      "prerequisites": ["side-aa-03", "side-aa-06"],
+      "statement": "Let $G = \\langle g \\rangle$ be a cyclic group and let $H \\le G$ be a subgroup. Prove that $H$ is cyclic; specifically, either $H = \\{e\\} = \\langle e \\rangle$, or $H = \\langle g^d \\rangle$ where $d := \\min\\{k \\in \\mathbb{Z}_{\\ge 1} : g^k \\in H\\}$.",
+      "definitions": [
+        {
+          "term": "Cyclic Group",
+          "body": "A group $G$ is cyclic if $G = \\langle g \\rangle = \\{g^k : k \\in \\mathbb{Z}\\}$ for some generator $g \\in G$."
+        }
+      ],
+      "hints": [
+        "Handle $H = \\{e\\}$ separately, and otherwise check that $S := \\{k \\in \\mathbb{Z}_{\\ge 1} : g^k \\in H\\}$ is nonempty (using inverses $g^{-m} \\in H$).",
+        "Let $d = \\min S$ by the Well-Ordering Principle, so $\\langle g^d \\rangle \\subseteq H$.",
+        "For any $g^m \\in H$, divide $m$ by $d$ ($m = qd + r$, $0 \\le r < d$) and show $g^r = g^m (g^d)^{-q} \\in H$, forcing $r = 0$."
+      ],
+      "proof": "If $H = \\{e\\}$, then $H = \\langle e \\rangle$ is cyclic.\n\nOtherwise, $H \\neq \\{e\\}$, so there exists $h \\in H$ with $h \\neq e$. Since $G = \\langle g \\rangle$, we have $h = g^m$ for some nonzero integer $m \\in \\mathbb{Z}$. Because $H$ is a subgroup (AA · 3), $h^{-1} = g^{-m} \\in H$ as well; since one of $m$ and $-m$ is positive, the set\n$$S := \\{k \\in \\mathbb{Z}_{\\ge 1} : g^k \\in H\\}$$\nis nonempty. By the Well-Ordering Principle, $S$ has a least element $d \\ge 1$. Since $g^d \\in H$ and $H \\le G$, every power $(g^d)^q = g^{qd}$ ($q \\in \\mathbb{Z}$) lies in $H$, so $\\langle g^d \\rangle \\subseteq H$.\n\nConversely, let $x \\in H$ be arbitrary, and write $x = g^m$ ($m \\in \\mathbb{Z}$). By the Division Algorithm in $\\mathbb{Z}$, write $m = qd + r$ with $q, r \\in \\mathbb{Z}$ and $0 \\le r < d$. Because $g^m \\in H$ and $(g^d)^{-q} \\in H$, subgroup closure gives\n$$g^r = g^{m - qd} = g^m (g^d)^{-q} \\in H.$$\nIf $r > 0$, then $r \\in S$ with $r < d$, contradicting the minimality of $d$. Thus $r = 0$, so $m = qd$ and $x = g^{qd} = (g^d)^q \\in \\langle g^d \\rangle$. Hence $H = \\langle g^d \\rangle$, which is cyclic.",
+      "takeaway": "Well-Ordering on positive exponents $g^k \\in H$ picks a minimal generator $g^d$, and the Division Algorithm traps any remainder inside $0 \\le r < d$."
+    },
+    {
+      "id": "side-aa-09",
+      "track": "abstract-algebra",
+      "level": 1,
+      "order": 9,
+      "title": "Classification of Cyclic Groups",
+      "tags": ["cyclic-groups", "isomorphism", "classification"],
+      "prerequisites": ["side-aa-06"],
+      "statement": "Prove that every cyclic group $G = \\langle g \\rangle$ is isomorphic either to $(\\mathbb{Z}, +)$ (when $G$ is infinite, i.e., $\\operatorname{ord}(g) = \\infty$) or to $(\\mathbb{Z}/n\\mathbb{Z}, +)$ (when $|G| = n < \\infty$, i.e., $\\operatorname{ord}(g) = n$).",
+      "definitions": [
+        {
+          "term": "Group Isomorphism",
+          "body": "A bijection $\\varphi : G_1 \\to G_2$ between groups is a group isomorphism ($G_1 \\cong G_2$) if $\\varphi(xy) = \\varphi(x)\\varphi(y)$ for all $x, y \\in G_1$. In additive notation, $\\mathbb{Z}/n\\mathbb{Z} = \\{\\overline{0}, \\overline{1}, \\dots, \\overline{n-1}\\}$ with $\\overline{a} + \\overline{b} = \\overline{a+b}$."
+        }
+      ],
+      "hints": [
+        "Define the map $k \\mapsto g^k$ from $\\mathbb{Z}$ to $G$ (which is already surjective since $G = \\langle g \\rangle$).",
+        "If $\\operatorname{ord}(g) = \\infty$, use AA · 6(1) to show $k \\mapsto g^k$ is injective.",
+        "If $\\operatorname{ord}(g) = n < \\infty$, use AA · 6(2) ($g^i = g^j \\iff i \\equiv j \\pmod n$) to show $\\overline{k} \\mapsto g^k$ is well-defined and bijective from $\\mathbb{Z}/n\\mathbb{Z}$ onto $G$."
+      ],
+      "proof": "Let $G = \\langle g \\rangle = \\{g^k : k \\in \\mathbb{Z}\\}$.\n\nCase 1: $\\operatorname{ord}(g) = \\infty$. Define $\\varphi : \\mathbb{Z} \\to G$ by $\\varphi(k) := g^k$. For all $i, j \\in \\mathbb{Z}$, $\\varphi(i + j) = g^{i+j} = g^i g^j = \\varphi(i)\\varphi(j)$, so $\\varphi$ preserves the group operation. Surjectivity holds because $G = \\langle g \\rangle$. Injectivity follows from AA · 6(1): if $\\varphi(i) = \\varphi(j)$, then $g^i = g^j$, forcing $i = j$. Thus $\\varphi$ is an isomorphism $\\mathbb{Z} \\cong G$ (and in particular $G$ is infinite).\n\nCase 2: $\\operatorname{ord}(g) = n < \\infty$ ($n \\ge 1$). Define $\\psi : \\mathbb{Z}/n\\mathbb{Z} \\to G$ by $\\psi(\\overline{k}) := g^k$. By AA · 6(2),\n$$\\overline{i} = \\overline{j} \\iff i \\equiv j \\pmod n \\iff g^i = g^j,$$\nso $\\psi$ is both well-defined (independent of the residue representative $k$) and injective! It is surjective because every element of $G$ has the form $g^k = \\psi(\\overline{k})$, and it preserves the operation since $\\psi(\\overline{i} + \\overline{j}) = \\psi(\\overline{i+j}) = g^{i+j} = g^i g^j = \\psi(\\overline{i})\\psi(\\overline{j})$. Hence $\\psi : \\mathbb{Z}/n\\mathbb{Z} \\xrightarrow{\\sim} G$ is an isomorphism (and $|G| = |\\mathbb{Z}/n\\mathbb{Z}| = n$).",
+      "takeaway": "Up to isomorphism, there is exactly one infinite cyclic group ($\\mathbb{Z}$) and one finite cyclic group of each order $n \\ge 1$ ($\\mathbb{Z}/n\\mathbb{Z}$)."
+    },
+    {
+      "id": "side-aa-10",
+      "track": "abstract-algebra",
+      "level": 1,
+      "order": 10,
+      "title": "Generators and Subgroup Lattice of Finite Cyclic Groups",
+      "tags": ["cyclic-groups", "euler-totient", "subgroup-lattice"],
+      "prerequisites": ["side-aa-06", "side-aa-08", "side-aa-09"],
+      "statement": "Let $G = \\langle g \\rangle$ be a finite cyclic group of order $n \\ge 1$ (so $G \\cong \\mathbb{Z}/n\\mathbb{Z}$). Prove that:\n1. An element $g^k \\in G$ generates $G$ ($\\langle g^k \\rangle = G$) if and only if $\\gcd(k, n) = 1$; thus $G$ has exactly $\\varphi(n)$ generators, where $\\varphi(n) := |\\{k \\in \\{1, \\dots, n\\} : \\gcd(k, n) = 1\\}|$.\n2. For every positive divisor $d \\mid n$, there exists a unique subgroup of $G$ of order $d$, namely $\\langle g^{n/d} \\rangle$, and every subgroup of $G$ has this form (so $\\sum_{d \\mid n} \\varphi(d) = n$).",
+      "definitions": [
+        {
+          "term": "Euler's Totient Function $\\varphi(n)$",
+          "body": "For $n \\ge 1$, $\\varphi(n)$ counts the integers $k \\in \\{1, 2, \\dots, n\\}$ with $\\gcd(k, n) = 1$ (note $\\varphi(1) = 1$ since $\\gcd(1, 1) = 1$)."
+        }
+      ],
+      "hints": [
+        "For (1), note $\\langle g^k \\rangle$ is a finite cyclic group of order $\\operatorname{ord}(g^k)$ (by AA · 9), so $\\langle g^k \\rangle = G \\iff \\operatorname{ord}(g^k) = n$; apply AA · 6(2).",
+        "For (2), any subgroup $H \\le G$ is cyclic (AA · 8); write $H = \\langle g^m \\rangle$ with $1 \\le m \\le n$ minimal (or $m = n$ if $H = \\{e\\}$), and show $m \\mid n$ via the Division Algorithm.",
+        "Once $H = \\langle g^m \\rangle$ with $m \\mid n$, check $|\\langle g^m \\rangle| = n/m = d$, forcing $m = n/d$ uniquely for each divisor $d \\mid n$!"
+      ],
+      "proof": "1. By AA · 9, for any $k \\in \\mathbb{Z}$, the cyclic subgroup $\\langle g^k \\rangle$ has cardinality $\\operatorname{ord}(g^k)$. Since $\\langle g^k \\rangle \\subseteq G$ and $|G| = n < \\infty$, we have $\\langle g^k \\rangle = G$ if and only if $\\operatorname{ord}(g^k) = n$. By AA · 6(2), $\\operatorname{ord}(g^k) = \\frac{n}{\\gcd(n, k)}$, so\n$$\\langle g^k \\rangle = G \\iff \\frac{n}{\\gcd(n, k)} = n \\iff \\gcd(n, k) = 1.$$\nBecause the $n$ elements of $G$ are uniquely represented as $g^k$ for $k \\in \\{1, 2, \\dots, n\\}$ (AA · 6(2)), the number of generators of $G$ equals $|\\{k \\in \\{1, \\dots, n\\} : \\gcd(k, n) = 1\\}| = \\varphi(n)$.\n\n2. Fix any positive divisor $d \\mid n$, and set $m := n/d \\ge 1$. By AA · 6(2), $\\operatorname{ord}(g^m) = \\frac{n}{\\gcd(n, m)} = \\frac{n}{m} = d$, so $\\langle g^{n/d} \\rangle$ is a subgroup of $G$ of order $d$.\n\nTo show uniqueness and exhaustiveness, let $H \\le G$ be any subgroup of order $|H| = d$. If $d = 1$, then $H = \\{e\\} = \\langle g^n \\rangle = \\langle g^{n/1} \\rangle$. If $d > 1$, then by AA · 8, $H = \\langle g^k \\rangle$ where $k$ is the least positive integer with $g^k \\in H$ (note $1 \\le k < n$ since $g^n = e$ and $H \\neq \\{e\\}$). By the Division Algorithm, $n = qk + r$ with $0 \\le r < k$; then $g^r = (g^k)^{-q} \\in H$, which forces $r = 0$ by minimality of $k$, so $k \\mid n$. Thus $\\gcd(n, k) = k$, and AA · 6(2) gives\n$$d = |H| = \\operatorname{ord}(g^k) = \\frac{n}{k} \\implies k = \\frac{n}{d}.$$\nHence $H = \\langle g^{n/d} \\rangle$ is the unique subgroup of $G$ of order $d$ (and every subgroup $H \\le G$ has order $d = |H| = n/k$ dividing $n$). Partitioning the $n$ elements of $G$ by their orders $d \\mid n$—noting each $x \\in G$ of order $d$ generates the unique subgroup of order $d$, which has $\\varphi(d)$ generators by (1)—also gives $\\sum_{d \\mid n} \\varphi(d) = n$.",
+      "takeaway": "A finite cyclic group of order $n$ has $\\varphi(n)$ generators and a unique subgroup $\\langle g^{n/d} \\rangle$ for each divisor $d \\mid n$, matching $n = \\sum_{d \\mid n} \\varphi(d)$."
+    },
+    {
+      "id": "side-aa-11",
+      "track": "abstract-algebra",
+      "level": 1,
+      "order": 11,
+      "title": "Disjoint Cycle Decomposition in $S_n$",
+      "tags": ["symmetric-group", "permutations", "cycles"],
+      "prerequisites": ["side-aa-01", "side-aa-06"],
+      "statement": "Let $n \\ge 1$ and let $S_n$ be the symmetric group of permutations of $\\{1, \\dots, n\\}$ (under composition $(\\sigma\\tau)(x) = \\sigma(\\tau(x))$). Prove that:\n1. Disjoint cycles commute.\n2. Every $\\sigma \\in S_n$ can be written as a product of pairwise disjoint cycles, uniquely up to the ordering of the cycles and omission or inclusion of $1$-cycles.",
+      "definitions": [
+        {
+          "term": "Cycle & Disjoint Cycles",
+          "body": "For distinct $a_1, \\dots, a_m \\in \\{1, \\dots, n\\}$ ($m \\ge 1$), the $m$-cycle $(a_1\\ a_2\\ \\dots\\ a_m) \\in S_n$ sends $a_i \\mapsto a_{i+1}$ ($1 \\le i < m$), $a_m \\mapsto a_1$, and fixes all $x \\notin \\{a_1, \\dots, a_m\\}$ (a $1$-cycle $(a_1)$ is the identity $\\mathrm{id}$). Two cycles are disjoint if their moved sets (or underlying tuples when $m \\ge 2$) are disjoint."
+        }
+      ],
+      "hints": [
+        "For (1), let $\\alpha$ and $\\beta$ be disjoint cycles and evaluate $\\alpha(\\beta(x))$ and $\\beta(\\alpha(x))$ in three cases: $x$ moved by $\\alpha$, $x$ moved by $\\beta$, or fixed by both.",
+        "For (2), define the equivalence relation $x \\sim y \\iff \\exists k \\in \\mathbb{Z},\\ \\sigma^k(x) = y$ on $\\{1, \\dots, n\\}$ to partition $\\{1, \\dots, n\\}$ into $\\sigma$-orbits.",
+        "On each orbit of size $m$, choose a starting element $a$ and use AA · 6 / finiteness to show the orbit is $\\{a, \\sigma(a), \\dots, \\sigma^{m-1}(a)\\}$ with $\\sigma^m(a) = a$, giving the disjoint cycle $(a\\ \\sigma(a)\\ \\dots\\ \\sigma^{m-1}(a))$."
+      ],
+      "proof": "1. Let $\\alpha, \\beta \\in S_n$ be disjoint cycles with moved sets $A, B \\subseteq \\{1, \\dots, n\\}$ ($A \\cap B = \\emptyset$). Note $\\alpha(A) = A$ and $\\beta(B) = B$. For any $x \\in \\{1, \\dots, n\\}$:\n- If $x \\in A$, then $x \\notin B$ and $\\alpha(x) \\in A$ so $\\alpha(x) \\notin B$; hence $\\alpha(\\beta(x)) = \\alpha(x) = \\beta(\\alpha(x))$.\n- Symmetrically, if $x \\in B$, then $\\alpha(\\beta(x)) = \\beta(x) = \\beta(\\alpha(x))$.\n- If $x \\notin A \\cup B$, then $\\alpha(\\beta(x)) = \\alpha(x) = x = \\beta(x) = \\beta(\\alpha(x))$.\nThus $\\alpha\\beta = \\beta\\alpha$.\n\n2. Define $x \\sim y$ on $\\{1, \\dots, n\\}$ by $\\sigma^k(x) = y$ for some $k \\in \\mathbb{Z}$. Since $\\sigma^0(x) = x$, $\\sigma^k(x) = y \\implies \\sigma^{-k}(y) = x$, and $\\sigma^k(x) = y,\\ \\sigma^\\ell(y) = z \\implies \\sigma^{k+\\ell}(x) = z$, $\\sim$ is an equivalence relation partitioning $\\{1, \\dots, n\\}$ into disjoint $\\sigma$-orbits $\\mathcal{O}_1, \\dots, \\mathcal{O}_r$.\n\nFor each orbit $\\mathcal{O}_i$, pick $a \\in \\mathcal{O}_i$. Since $\\{1, \\dots, n\\}$ is finite, there exist $0 \\le s < t$ with $\\sigma^s(a) = \\sigma^t(a)$, so applying $\\sigma^{-s}$ gives $\\sigma^{t-s}(a) = a$ with $t - s \\ge 1$. Let $m_i \\ge 1$ be the least positive integer with $\\sigma^{m_i}(a) = a$. Then $a, \\sigma(a), \\dots, \\sigma^{m_i - 1}(a)$ are pairwise distinct (if $\\sigma^u(a) = \\sigma^v(a)$ with $0 \\le u < v < m_i$, then $\\sigma^{v-u}(a) = a$ contradicts minimality of $m_i$), and by the Division Algorithm $\\sigma^k(a) = \\sigma^r(a)$ ($0 \\le r < m_i$) for all $k \\in \\mathbb{Z}$. Hence $\\mathcal{O}_i = \\{a, \\sigma(a), \\dots, \\sigma^{m_i-1}(a)\\}$ and $\\sigma$ acts on $\\mathcal{O}_i$ exactly as the cycle $\\gamma_i := (a\\ \\sigma(a)\\ \\dots\\ \\sigma^{m_i-1}(a))$. Because the orbits are disjoint, the cycles $\\gamma_1, \\dots, \\gamma_r$ are pairwise disjoint and commute by (1), and for every $x \\in \\mathcal{O}_i$, $\\gamma_1 \\cdots \\gamma_r(x) = \\gamma_i(x) = \\sigma(x)$, so $\\sigma = \\gamma_1 \\cdots \\gamma_r$ (omitting $1$-cycles leaves $\\mathrm{id}$ as the empty product when $\\sigma = \\mathrm{id}$).\n\nFor uniqueness, suppose $\\sigma = \\delta_1 \\cdots \\delta_s$ is any factorization into pairwise disjoint cycles of lengths $\\ge 2$ (ignoring $1$-cycles). Any element $x$ moved by $\\sigma$ belongs to the moved set of a unique $\\delta_j$, and for all $k \\in \\mathbb{Z}$, $\\sigma^k(x) = \\delta_j^k(x)$, so the cycle $\\delta_j$ must be the cycle $(x\\ \\sigma(x)\\ \\dots\\ \\sigma^{m-1}(x))$ on the $\\sigma$-orbit of $x$. Thus the nontrivial cycles are uniquely determined as a set, and since disjoint cycles commute, the factorization is unique up to order.",
+      "takeaway": "Iterates $\\sigma^k(x)$ partition $\\{1, \\dots, n\\}$ into $\\sigma$-orbits, turning every permutation canonically into a commuting product of disjoint cycles."
+    },
+    {
+      "id": "side-aa-12",
+      "track": "abstract-algebra",
+      "level": 1,
+      "order": 12,
+      "title": "Transposition Factorization and Well-Definedness of Sign",
+      "tags": ["symmetric-group", "transpositions", "alternating-group", "parity"],
+      "prerequisites": ["side-aa-11"],
+      "statement": "Let $n \\ge 2$. Prove that:\n1. Every permutation $\\sigma \\in S_n$ is a product of transpositions ($2$-cycles), with $\\mathrm{id} = (1\\ 2)(1\\ 2)$.\n2. The parity of the number of transpositions in any factorization of $\\sigma$ is invariant: defining the sign $\\operatorname{sgn}(\\sigma) := (-1)^r$ whenever $\\sigma = \\tau_1 \\cdots \\tau_r$ is a product of $r$ transpositions gives a well-defined map $\\operatorname{sgn} : S_n \\to \\{\\pm 1\\}$ satisfying $\\operatorname{sgn}(\\sigma\\rho) = \\operatorname{sgn}(\\sigma)\\operatorname{sgn}(\\rho)$ and $\\operatorname{sgn}(\\tau) = -1$ for every transposition $\\tau$.",
+      "definitions": [
+        {
+          "term": "Inversion Count",
+          "body": "For $\\sigma \\in S_n$, an inversion is a pair $(i, j)$ with $1 \\le i < j \\le n$ and $\\sigma(i) > \\sigma(j)$; let $\\operatorname{inv}(\\sigma)$ denote the number of inversions of $\\sigma$."
+        }
+      ],
+      "hints": [
+        "For (1), use AA · 11 to reduce to a single $m$-cycle $(a_1\\ a_2\\ \\dots\\ a_m)$, and check $(a_1\\ a_2\\ \\dots\\ a_m) = (a_1\\ a_m)\\cdots(a_1\\ a_3)(a_1\\ a_2)$.",
+        "For (2), compute how $(-1)^{\\operatorname{inv}(\\sigma)}$ changes when $\\sigma$ is composed on the right with an adjacent transposition $s_k = (k\\ k+1)$.",
+        "Express any transposition $(a\\ b)$ ($a < b$) as an odd product of $2(b-a)-1$ adjacent transpositions: $(s_a \\cdots s_{b-2}) s_{b-1} (s_{b-2} \\cdots s_a)$."
+      ],
+      "proof": "1. By AA · 11, every $\\sigma \\in S_n$ is a product of disjoint cycles (and $\\mathrm{id} = (1\\ 2)(1\\ 2)$). Under right-to-left composition, any $m$-cycle ($m \\ge 2$) factors into $m - 1$ transpositions as\n$$(a_1\\ a_2\\ \\dots\\ a_m) = (a_1\\ a_m)(a_1\\ a_{m-1})\\cdots(a_1\\ a_3)(a_1\\ a_2),$$\nwhich is verified directly: $a_1 \\mapsto a_2$, $a_j \\mapsto a_1 \\mapsto a_{j+1}$ for $2 \\le j < m$, $a_m \\mapsto a_1$, and all other elements remain fixed. Substituting this into the disjoint cycle decomposition writes $\\sigma$ as a product of transpositions.\n\n2. For $1 \\le k \\le n - 1$, let $s_k := (k\\ k+1)$ be an adjacent transposition. Comparing $\\sigma$ and $\\sigma s_k$, note $(\\sigma s_k)(k) = \\sigma(k+1)$, $(\\sigma s_k)(k+1) = \\sigma(k)$, and $(\\sigma s_k)(t) = \\sigma(t)$ for $t \\notin \\{k, k+1\\}$. Thus every ordered pair $(i, j)$ ($i < j$) except $(k, k+1)$ keeps the same relative order (replacing $k$ with $k+1$ if $i=k$ or $j=k+1$, which preserves the set of inversions outside $(k, k+1)$), whereas the pair $(k, k+1)$ flips from inverted to non-inverted or vice versa. Consequently, $\\operatorname{inv}(\\sigma s_k) = \\operatorname{inv}(\\sigma) \\pm 1$, so\n$$(-1)^{\\operatorname{inv}(\\sigma s_k)} = -(-1)^{\\operatorname{inv}(\\sigma)}.$$\n\nNow let $\\tau = (a\\ b)$ be any transposition with $1 \\le a < b \\le n$. Verify by direct evaluation that\n$$(a\\ b) = (s_a s_{a+1} \\cdots s_{b-2})\\, s_{b-1}\\, (s_{b-2} \\cdots s_{a+1} s_a):$$\neach $j \\in \\{a+1, \\dots, b-1\\}$ moves to $j-1$ under the right half (except $b$ moves across $b-1, \\dots, a+1, a$ to $a$) and is restored to $j$ by the left half while $a$ is sent through $a+1, \\dots, b-1$ to $b$ (when $b = a+1$, this reduces to $s_a$). This writes $\\tau$ as a product of $2(b - a) - 1$ (an odd number) of adjacent transpositions. Multiplying $\\sigma$ on the right by these $2(b - a) - 1$ adjacent transpositions flips $(-1)^{\\operatorname{inv}(\\cdot)}$ an odd number of times, so\n$$(-1)^{\\operatorname{inv}(\\sigma\\tau)} = (-1)^{2(b-a)-1} (-1)^{\\operatorname{inv}(\\sigma)} = -(-1)^{\\operatorname{inv}(\\sigma)}.$$\n\nIf $\\sigma = \\tau_1 \\tau_2 \\cdots \\tau_r$ is any factorization into $r$ transpositions, applying this $r$ times starting from $\\operatorname{inv}(\\mathrm{id}) = 0$ yields\n$$(-1)^{\\operatorname{inv}(\\sigma)} = (-1)^r (-1)^{\\operatorname{inv}(\\mathrm{id})} = (-1)^r.$$\nThus $(-1)^r$ depends only on $\\sigma$ (equaling $(-1)^{\\operatorname{inv}(\\sigma)}$), so $\\operatorname{sgn}(\\sigma)$ is well-defined, $\\operatorname{sgn}(\\tau) = -1$ for every transposition, and if $\\sigma = \\tau_1\\cdots\\tau_r$ and $\\rho = \\tau'_1\\cdots\\tau'_s$, then $\\sigma\\rho = \\tau_1\\cdots\\tau_r\\tau'_1\\cdots\\tau'_s$ gives $\\operatorname{sgn}(\\sigma\\rho) = (-1)^{r+s} = (-1)^r(-1)^s = \\operatorname{sgn}(\\sigma)\\operatorname{sgn}(\\rho)$.",
+      "takeaway": "Each transposition is an odd product of $2(b-a)-1$ adjacent transpositions, each of which flips inversion parity $(-1)^{\\operatorname{inv}(\\sigma)}$, locking down the sign of $\\sigma$."
+    },
+    {
+      "id": "side-aa-13",
+      "track": "abstract-algebra",
+      "level": 1,
+      "order": 13,
+      "title": "Order of a Permutation via Disjoint Cycle Lengths",
+      "tags": ["symmetric-group", "permutations", "element-order", "lcm"],
+      "prerequisites": ["side-aa-06", "side-aa-11"],
+      "statement": "Let $n \\ge 1$ and let $\\sigma \\in S_n$ be decomposed into pairwise disjoint cycles $\\sigma = \\gamma_1 \\gamma_2 \\cdots \\gamma_r$ of lengths $m_1, m_2, \\dots, m_r \\ge 1$ (AA · 11). Prove that\n$$\\operatorname{ord}(\\sigma) = \\operatorname{lcm}(m_1, m_2, \\dots, m_r).$$",
+      "definitions": [
+        {
+          "term": "Least Common Multiple ($\\operatorname{lcm}$)",
+          "body": "For positive integers $m_1, \\dots, m_r$, $\\operatorname{lcm}(m_1, \\dots, m_r)$ is the smallest positive integer $L$ divisible by every $m_i$; moreover, $m_i \\mid k$ for all $i$ if and only if $L \\mid k$."
+        }
+      ],
+      "hints": [
+        "First verify that any single $m$-cycle $\\gamma = (a_1\\ \\dots\\ a_m)$ has order $m$.",
+        "Use AA · 11(1) (disjoint cycles commute) to write $\\sigma^k = \\gamma_1^k \\gamma_2^k \\cdots \\gamma_r^k$.",
+        "Show that because the cycles have disjoint moved sets, $\\gamma_1^k \\cdots \\gamma_r^k = \\mathrm{id}$ iff $\\gamma_i^k = \\mathrm{id}$ for every $i$, and apply AA · 6(2)."
+      ],
+      "proof": "First consider a single $m$-cycle $\\gamma = (a_1\\ a_2\\ \\dots\\ a_m)$ ($m \\ge 1$). For $1 \\le k < m$, $\\gamma^k(a_1) = a_{1+k} \\neq a_1$, so $\\gamma^k \\neq \\mathrm{id}$; meanwhile $\\gamma^m(a_j) = a_j$ for all $j$ and $\\gamma^m$ fixes all elements outside $\\{a_1, \\dots, a_m\\}$, so $\\gamma^m = \\mathrm{id}$. Hence $\\operatorname{ord}(\\gamma) = m$.\n\nNow write $\\sigma = \\gamma_1 \\gamma_2 \\cdots \\gamma_r$ as a product of pairwise disjoint cycles of lengths $m_1, \\dots, m_r$ (AA · 11). Since disjoint cycles commute (AA · 11(1)), induction gives\n$$\\sigma^k = \\gamma_1^k \\gamma_2^k \\cdots \\gamma_r^k \\qquad \\text{for every } k \\in \\mathbb{Z}.$$\nWe claim $\\sigma^k = \\mathrm{id}$ if and only if $\\gamma_i^k = \\mathrm{id}$ for every $1 \\le i \\le r$. The $(\\impliedby)$ direction is immediate. For $(\\implies)$, suppose $\\sigma^k = \\mathrm{id}$, and fix $i \\in \\{1, \\dots, r\\}$. For any $x$ in the cycle $\\gamma_i$, $x$ is fixed by every $\\gamma_j$ ($j \\neq i$) because the cycles are disjoint, so\n$$\\gamma_i^k(x) = \\gamma_1^k \\cdots \\gamma_r^k(x) = \\sigma^k(x) = x.$$\nFor any $x$ not in $\\gamma_i$, $\\gamma_i(x) = x$ and hence $\\gamma_i^k(x) = x$. Therefore $\\gamma_i^k = \\mathrm{id}$ for all $i$.\n\nBy AA · 6(2), $\\gamma_i^k = \\mathrm{id} \\iff m_i \\mid k$. Thus for any $k \\ge 1$,\n$$\\sigma^k = \\mathrm{id} \\iff m_i \\mid k \\text{ for all } 1 \\le i \\le r \\iff \\operatorname{lcm}(m_1, \\dots, m_r) \\mid k.$$\nSince $L := \\operatorname{lcm}(m_1, \\dots, m_r) \\ge 1$, the smallest positive such $k$ is $L$, proving $\\operatorname{ord}(\\sigma) = \\operatorname{lcm}(m_1, \\dots, m_r)$.",
+      "takeaway": "Because disjoint cycles commute and act on disjoint supports, $\\sigma^k = \\mathrm{id}$ reduces simultaneously to $\\gamma_i^k = \\mathrm{id}$ for every cycle."
+    },
+    {
+      "id": "side-aa-14",
+      "track": "abstract-algebra",
+      "level": 1,
+      "order": 14,
+      "title": "The Alternating Group $A_n$ and Generation by $3$-Cycles",
+      "tags": ["alternating-group", "symmetric-group", "generators"],
+      "prerequisites": ["side-aa-03", "side-aa-12"],
+      "statement": "For $n \\ge 1$, define the alternating group $A_n := \\{\\sigma \\in S_n : \\operatorname{sgn}(\\sigma) = 1\\}$ (with $\\operatorname{sgn}(\\mathrm{id}) = 1$ for $n = 1$). Prove that:\n1. $A_n$ is a subgroup of $S_n$, and for $n \\ge 2$, $|A_n| = \\frac{n!}{2}$ (index $2$ in $S_n$).\n2. For $n \\ge 3$, $A_n$ is generated by the set of all $3$-cycles in $S_n$.",
+      "definitions": [
+        {
+          "term": "Even and Odd Permutations",
+          "body": "For $n \\ge 2$, a permutation $\\sigma \\in S_n$ is even if $\\operatorname{sgn}(\\sigma) = 1$ (it factors into an even number of transpositions) and odd if $\\operatorname{sgn}(\\sigma) = -1$ (AA · 12)."
+        }
+      ],
+      "hints": [
+        "For (1), use the multiplicativity of $\\operatorname{sgn}$ (AA · 12) and AA · 3 (or AA · 5) to show $A_n \\le S_n$, then use left multiplication by $\\tau = (1\\ 2)$ to pair $A_n$ bijectively with $S_n \\setminus A_n$.",
+        "For (2), every $\\sigma \\in A_n$ is a product of pairs of transpositions $t_1 t_2$; analyze $t_1 t_2$ according to whether the two transpositions share $2$, $1$, or $0$ elements.",
+        "For disjoint transpositions $(a\\ b)(c\\ d)$, verify $(a\\ b)(c\\ d) = (a\\ b\\ c)(b\\ c\\ d)$ under right-to-left composition."
+      ],
+      "proof": "1. For $n = 1$, $A_1 = S_1 = \\{\\mathrm{id}\\} \\le S_1$. Assume $n \\ge 2$. Since $\\operatorname{sgn}(\\mathrm{id}) = 1$, $\\mathrm{id} \\in A_n$. For any $\\sigma, \\rho \\in A_n$, AA · 12 gives $\\operatorname{sgn}(\\rho^{-1}) = \\operatorname{sgn}(\\rho)^{-1} = 1$ (from $1 = \\operatorname{sgn}(\\mathrm{id}) = \\operatorname{sgn}(\\rho)\\operatorname{sgn}(\\rho^{-1})$) and $\\operatorname{sgn}(\\sigma\\rho^{-1}) = \\operatorname{sgn}(\\sigma)\\operatorname{sgn}(\\rho^{-1}) = 1 \\cdot 1 = 1$, so $\\sigma\\rho^{-1} \\in A_n$. By AA · 3, $A_n \\le S_n$.\n\nTo compute $|A_n|$, let $\\tau := (1\\ 2) \\in S_n$, so $\\operatorname{sgn}(\\tau) = -1$. The map $L_\\tau : A_n \\to S_n \\setminus A_n$ defined by $L_\\tau(\\sigma) := \\tau\\sigma$ takes values in $S_n \\setminus A_n$ since $\\operatorname{sgn}(\\tau\\sigma) = (-1)(1) = -1$. It has inverse $\\rho \\mapsto \\tau\\rho$ (since $\\tau^2 = \\mathrm{id}$ and $\\operatorname{sgn}(\\tau\\rho) = (-1)(-1) = 1$), so $|A_n| = |S_n \\setminus A_n|$. Since $S_n = A_n \\sqcup (S_n \\setminus A_n)$ and $|S_n| = n!$, we get $2|A_n| = n!$, hence $|A_n| = n!/2$.\n\n2. Assume $n \\ge 3$. Let $H \\le S_n$ be the subgroup generated by all $3$-cycles in $S_n$. Every $3$-cycle $(a\\ b\\ c) = (a\\ c)(a\\ b)$ has sign $(-1)^2 = 1$, so $H \\subseteq A_n$.\n\nConversely, let $\\sigma \\in A_n$. By AA · 12, $\\sigma = \\tau_1 \\tau_2 \\cdots \\tau_{2k}$ is a product of an even number of transpositions (if $k = 0$, $\\sigma = \\mathrm{id} \\in H$). Grouping into $k$ consecutive pairs $\\tau_{2i-1}\\tau_{2i}$, it suffices to show that every product of two transpositions $t_1 t_2$ belongs to $H$. Let $a, b, c, d \\in \\{1, \\dots, n\\}$ be distinct; up to relabeling, there are three cases:\n- Two shared elements: $(a\\ b)(a\\ b) = \\mathrm{id} \\in H$.\n- One shared element: $(a\\ b)(b\\ c) = (a\\ b\\ c) \\in H$ (check: $a \\mapsto b$, $b \\mapsto c$, $c \\mapsto a$).\n- Zero shared elements: $(a\\ b)(c\\ d) = (a\\ b\\ c)(b\\ c\\ d) \\in H$ (check: $a \\mapsto a \\mapsto b$, $b \\mapsto c \\mapsto a$, $c \\mapsto d \\mapsto d$, $d \\mapsto b \\mapsto c$).\nThus every pair $\\tau_{2i-1}\\tau_{2i} \\in H$, whence $\\sigma \\in H$ and $A_n = H$.",
+      "takeaway": "Left translation by $(1\\ 2)$ bijects $A_n$ with odd permutations (giving $|A_n| = n!/2$), while pairing transpositions turns any even permutation into a product of $3$-cycles."
+    },
+    {
+      "id": "side-aa-15",
+      "track": "abstract-algebra",
+      "level": 1,
+      "order": 15,
+      "title": "Coset Partition and Equicardinality",
+      "tags": ["cosets", "subgroups", "equivalence-relations"],
+      "prerequisites": ["side-aa-02", "side-aa-03"],
+      "statement": "Let $H \\le G$ be a subgroup of a group $G$. For $a \\in G$, define the left coset $aH := \\{ah : h \\in H\\}$ and right coset $Ha := \\{ha : h \\in H\\}$. Prove that:\n1. $aH = bH \\iff a^{-1}b \\in H$, and the relation $a \\sim_H b \\iff a^{-1}b \\in H$ is an equivalence relation on $G$ whose equivalence classes are precisely the left cosets $aH$ (so the distinct left cosets partition $G$).\n2. Every left coset $aH$ and right coset $Ha$ has the same cardinality as $H$, and the map $aH \\mapsto Ha^{-1}$ is a bijection between the set of left cosets and the set of right cosets of $H$ in $G$.",
+      "definitions": [
+        {
+          "term": "Index $[G : H]$",
+          "body": "The index $[G : H]$ is the number (cardinality) of distinct left cosets of $H$ in $G$ (which equals the number of distinct right cosets by part (2))."
+        }
+      ],
+      "hints": [
+        "Verify reflexivity, symmetry, and transitivity of $a^{-1}b \\in H$ directly using AA · 3 ($e \\in H$, inverses, products).",
+        "Check that the equivalence class $[a]$ of $a$ equals $aH$: $b \\in [a] \\iff a^{-1}b = h \\in H \\iff b = ah \\in aH$.",
+        "Use left multiplication $h \\mapsto ah$ (inverse $x \\mapsto a^{-1}x$) to biject $H$ with $aH$, and check $aH = bH \\iff a^{-1}b \\in H \\iff Ha^{-1} = Hb^{-1}$."
+      ],
+      "proof": "1. Check that $a \\sim_H b \\iff a^{-1}b \\in H$ is an equivalence relation on $G$:\n- Reflexive: $a^{-1}a = e \\in H$ (AA · 3), so $a \\sim_H a$.\n- Symmetric: If $a^{-1}b \\in H$, then $(a^{-1}b)^{-1} = b^{-1}(a^{-1})^{-1} = b^{-1}a \\in H$ (AA · 2, AA · 3), so $b \\sim_H a$.\n- Transitive: If $a^{-1}b \\in H$ and $b^{-1}c \\in H$, then $(a^{-1}b)(b^{-1}c) = a^{-1}c \\in H$ (AA · 3), so $a \\sim_H c$.\n\nFor any $a \\in G$, its equivalence class is $[a] = \\{b \\in G : a^{-1}b \\in H\\}$. Notice $a^{-1}b = h \\in H \\iff b = ah$, so $[a] = \\{ah : h \\in H\\} = aH$. Since equivalence classes partition $G$ and two classes are equal iff their representatives are equivalent, the left cosets partition $G$ and $aH = bH \\iff [a] = [b] \\iff a^{-1}b \\in H$.\n\n2. Fix $a \\in G$, and define $\\ell_a : H \\to aH$ by $\\ell_a(h) := ah$. This map is surjective by definition of $aH$ and injective by left cancellation (AA · 2), so $|aH| = |H|$ (similarly $h \\mapsto ha$ bijects $H$ with $Ha$, giving $|Ha| = |H|$).\n\nFinally, note that $Ha^{-1} = Hb^{-1}$ if and only if $a^{-1} \\in Hb^{-1}$ (symmetric to the left-coset relation: $x \\in Ha^{-1} \\iff xa \\in H$, so $Ha^{-1} = Hb^{-1} \\iff a^{-1}b \\in H$). Because\n$$aH = bH \\iff a^{-1}b \\in H \\iff Ha^{-1} = Hb^{-1},$$\nthe rule $\\Phi(aH) := Ha^{-1}$ is both well-defined and injective from the set of left cosets $G/H$ to the set of right cosets $H \\backslash G$; it is clearly surjective since every right coset $Hc$ equals $\\Phi(c^{-1}H)$.",
+      "takeaway": "Left cosets are the equivalence classes of $a^{-1}b \\in H$, so they partition $G$ into copies of $H$ of equal cardinality, matching right cosets via $aH \\mapsto Ha^{-1}$."
+    },
+    {
+      "id": "side-aa-16",
+      "track": "abstract-algebra",
+      "level": 1,
+      "order": 16,
+      "title": "Lagrange's Theorem and Prime-Order Cyclic Corollary",
+      "tags": ["lagrange-theorem", "finite-groups", "orders", "cyclic-groups"],
+      "prerequisites": ["side-aa-06", "side-aa-09", "side-aa-15"],
+      "statement": "Let $G$ be a finite group and let $H \\le G$. Prove:\n1. (Lagrange's Theorem) $|G| = [G : H] \\cdot |H|$; in particular, $|H|$ divides $|G|$.\n2. For every $g \\in G$, $\\operatorname{ord}(g)$ divides $|G|$, and consequently $g^{|G|} = e$.\n3. Every group $G$ of prime order $|G| = p$ is cyclic (hence $G \\cong \\mathbb{Z}/p\\mathbb{Z}$) and has no nontrivial proper subgroups.",
+      "definitions": [
+        {
+          "term": "Finite Group Order",
+          "body": "For a finite group $G$, $|G| \\in \\mathbb{Z}_{\\ge 1}$ is the cardinality of $G$, and $[G : H]$ is the number of distinct left cosets of $H$ in $G$."
+        }
+      ],
+      "hints": [
+        "For (1), count the elements of $G$ by summing the sizes of the $[G : H]$ disjoint left cosets from AA · 15.",
+        "For (2), apply (1) to the cyclic subgroup $H = \\langle g \\rangle$ (whose order equals $\\operatorname{ord}(g)$ by AA · 9) and combine with AA · 6(2).",
+        "For (3), pick $g \\in G \\setminus \\{e\\}$ (possible since $p \\ge 2$) and check what divisors $p$ has for $|\\langle g \\rangle|$."
+      ],
+      "proof": "1. By AA · 15, the distinct left cosets of $H$ in $G$ form a partition of $G$ into $[G : H]$ pairwise disjoint subsets, each of cardinality $|H|$. Since $G$ is finite, summing cardinalities across the partition gives\n$$|G| = \\sum_{i=1}^{[G : H]} |H| = [G : H] \\cdot |H|.$$\nIn particular, $|H|$ divides $|G|$.\n\n2. Fix $g \\in G$ and consider the cyclic subgroup $H = \\langle g \\rangle \\le G$. Because $G$ is finite, $H$ is finite, so $\\operatorname{ord}(g) < \\infty$ and $|\\langle g \\rangle| = \\operatorname{ord}(g)$ (AA · 9). By part (1), $\\operatorname{ord}(g) = |H|$ divides $|G|$. Writing $|G| = k \\cdot \\operatorname{ord}(g)$, AA · 6(2) yields $g^{|G|} = (g^{\\operatorname{ord}(g)})^k = e^k = e$.\n\n3. Suppose $|G| = p$ is prime (so $p \\ge 2$). By part (1), any subgroup $H \\le G$ has order dividing $p$, so $|H| \\in \\{1, p\\}$, meaning $H = \\{e\\}$ or $H = G$. Since $p \\ge 2$, choose $g \\in G \\setminus \\{e\\}$; then $\\langle g \\rangle \\le G$ has $|\\langle g \\rangle| > 1$, forcing $|\\langle g \\rangle| = p = |G|$ and hence $G = \\langle g \\rangle \\cong \\mathbb{Z}/p\\mathbb{Z}$ (AA · 9).",
+      "takeaway": "Partitioning $G$ into equal-sized cosets yields $|G| = [G : H]|H|$, immediately constraining element orders and forcing prime-order groups to be cyclic."
+    },
+    {
+      "id": "side-aa-17",
+      "track": "abstract-algebra",
+      "level": 1,
+      "order": 17,
+      "title": "Basic Properties of Group Homomorphisms and Kernels",
+      "tags": ["homomorphisms", "kernel", "image", "subgroups"],
+      "prerequisites": ["side-aa-03", "side-aa-06"],
+      "statement": "Let $\\varphi : G \\to H$ be a group homomorphism ($\\varphi(xy) = \\varphi(x)\\varphi(y)$ for all $x, y \\in G$). Prove that:\n1. $\\varphi(e_G) = e_H$ and $\\varphi(g^{-1}) = \\varphi(g)^{-1}$ (and $\\varphi(g^k) = \\varphi(g)^k$ for all $k \\in \\mathbb{Z}$).\n2. If $\\operatorname{ord}(g) < \\infty$, then $\\operatorname{ord}(\\varphi(g)) \\mid \\operatorname{ord}(g)$.\n3. $\\ker\\varphi := \\{g \\in G : \\varphi(g) = e_H\\} \\le G$ and $\\operatorname{im}\\varphi := \\{\\varphi(g) : g \\in G\\} \\le H$ (and more generally, preimages of subgroups of $H$ are subgroups of $G$, while images of subgroups of $G$ are subgroups of $H$).",
+      "definitions": [
+        {
+          "term": "Group Homomorphism",
+          "body": "A map $\\varphi : G \\to H$ between groups is a group homomorphism if $\\varphi(ab) = \\varphi(a)\\varphi(b)$ for all $a, b \\in G$."
+        }
+      ],
+      "hints": [
+        "For (1), compute $\\varphi(e_G)\\varphi(e_G) = \\varphi(e_G e_G) = \\varphi(e_G) = \\varphi(e_G)e_H$ and cancel in $H$ (AA · 2).",
+        "For (2), compute $\\varphi(g)^{\\operatorname{ord}(g)} = \\varphi(g^{\\operatorname{ord}(g)}) = \\varphi(e_G) = e_H$ and apply AA · 6(2).",
+        "For (3), verify the subgroup test (AA · 3) on $\\varphi^{-1}(L)$ (for $L \\le H$) and $\\varphi(K)$ (for $K \\le G$), noting $\\ker\\varphi = \\varphi^{-1}(\\{e_H\\})$ and $\\operatorname{im}\\varphi = \\varphi(G)$."
+      ],
+      "proof": "1. Since $e_G e_G = e_G$, we have $\\varphi(e_G)\\varphi(e_G) = \\varphi(e_G) = \\varphi(e_G)e_H$ in $H$; left cancellation in $H$ (AA · 2) yields $\\varphi(e_G) = e_H$. Next, for any $g \\in G$,\n$$\\varphi(g)\\varphi(g^{-1}) = \\varphi(gg^{-1}) = \\varphi(e_G) = e_H = \\varphi(g^{-1}g) = \\varphi(g^{-1})\\varphi(g),$$\nso uniqueness of inverses (AA · 1) gives $\\varphi(g^{-1}) = \\varphi(g)^{-1}$. By induction on $k \\ge 0$ (using $\\varphi(g^0) = \\varphi(e_G) = e_H = \\varphi(g)^0$) and taking inverses for $k < 0$, $\\varphi(g^k) = \\varphi(g)^k$ for all $k \\in \\mathbb{Z}$.\n\n2. If $n := \\operatorname{ord}(g) < \\infty$, then by (1), $\\varphi(g)^n = \\varphi(g^n) = \\varphi(e_G) = e_H$. By AA · 6(2), $\\operatorname{ord}(\\varphi(g))$ is finite and divides $n = \\operatorname{ord}(g)$.\n\n3. Let $L \\le H$. Since $\\varphi(e_G) = e_H \\in L$, we have $e_G \\in \\varphi^{-1}(L) \\neq \\emptyset$. For any $a, b \\in \\varphi^{-1}(L)$, we have $\\varphi(a), \\varphi(b) \\in L$, so by (1) and AA · 3, $\\varphi(ab^{-1}) = \\varphi(a)\\varphi(b)^{-1} \\in L$, whence $ab^{-1} \\in \\varphi^{-1}(L)$. By AA · 3, $\\varphi^{-1}(L) \\le G$; setting $L = \\{e_H\\}$ gives $\\ker\\varphi \\le G$.\n\nSimilarly, for any $K \\le G$, $e_G \\in K$ gives $e_H = \\varphi(e_G) \\in \\varphi(K) \\neq \\emptyset$, and for any $\\varphi(a), \\varphi(b) \\in \\varphi(K)$ ($a, b \\in K$), $\\varphi(a)\\varphi(b)^{-1} = \\varphi(ab^{-1}) \\in \\varphi(K)$ since $ab^{-1} \\in K$. By AA · 3, $\\varphi(K) \\le H$; setting $K = G$ gives $\\operatorname{im}\\varphi \\le H$.",
+      "takeaway": "Preserving multiplication forces a homomorphism to preserve $e$, inverses, powers, subgroups, and divisibility of element orders."
+    },
+    {
+      "id": "side-aa-18",
+      "track": "abstract-algebra",
+      "level": 1,
+      "order": 18,
+      "title": "Injectivity Criterion via the Kernel",
+      "tags": ["homomorphisms", "kernel", "injectivity"],
+      "prerequisites": ["side-aa-02", "side-aa-17"],
+      "statement": "Let $\\varphi : G \\to H$ be a group homomorphism. Prove that $\\varphi$ is injective if and only if $\\ker\\varphi = \\{e_G\\}$.",
+      "definitions": [
+        {
+          "term": "Kernel ($\\ker\\varphi$)",
+          "body": "For a group homomorphism $\\varphi : G \\to H$, $\\ker\\varphi = \\{g \\in G : \\varphi(g) = e_H\\}$. By AA · 17, $\\varphi(e_G) = e_H$, so $e_G \\in \\ker\\varphi$ always."
+        }
+      ],
+      "hints": [
+        "Remember $\\varphi(e_G) = e_H$ (AA · 17), so $e_G$ always lies in $\\ker\\varphi$.",
+        "For ($\\implies$), if $g \\in \\ker\\varphi$, then $\\varphi(g) = e_H = \\varphi(e_G)$; invoke injectivity to force $g = e_G$.",
+        "For ($\\impliedby$), suppose $\\varphi(a) = \\varphi(b)$ and rewrite as $\\varphi(ab^{-1}) = e_H$ using AA · 17."
+      ],
+      "proof": "($\\implies$) Suppose $\\varphi$ is injective. By AA · 17, $e_G \\in \\ker\\varphi$. If $g \\in \\ker\\varphi$, then $\\varphi(g) = e_H = \\varphi(e_G)$, so injectivity forces $g = e_G$. Thus $\\ker\\varphi = \\{e_G\\}$.\n\n($\\impliedby$) Suppose $\\ker\\varphi = \\{e_G\\}$, and let $a, b \\in G$ satisfy $\\varphi(a) = \\varphi(b)$. Multiplying by $\\varphi(b)^{-1}$ and using AA · 17 gives\n$$\\varphi(ab^{-1}) = \\varphi(a)\\varphi(b)^{-1} = \\varphi(b)\\varphi(b)^{-1} = e_H,$$\nso $ab^{-1} \\in \\ker\\varphi = \\{e_G\\}$. Thus $ab^{-1} = e_G$, and multiplying on the right by $b$ yields $a = b$. Hence $\\varphi$ is injective.",
+      "takeaway": "Because $\\varphi(a) = \\varphi(b) \\iff ab^{-1} \\in \\ker\\varphi$, checking injectivity at the single point $e_H$ checks injectivity everywhere."
+    },
+    {
+      "id": "side-aa-19",
+      "track": "abstract-algebra",
+      "level": 1,
+      "order": 19,
+      "title": "Cayley's Theorem",
+      "tags": ["cayley-theorem", "symmetric-group", "embeddings"],
+      "prerequisites": ["side-aa-17", "side-aa-18"],
+      "statement": "Prove Cayley's Theorem: every group $G$ is isomorphic to a subgroup of the symmetric group $\\operatorname{Sym}(G)$ of all bijections $G \\to G$. In particular, every finite group of order $n$ is isomorphic to a subgroup of $S_n$.",
+      "definitions": [
+        {
+          "term": "Left Regular Representation",
+          "body": "For each $g \\in G$, left translation $\\lambda_g : G \\to G$ is the map $\\lambda_g(x) := gx$."
+        }
+      ],
+      "hints": [
+        "Verify that for each $g \\in G$, $\\lambda_g$ is a bijection $G \\to G$ with inverse $\\lambda_{g^{-1}}$, so $\\lambda_g \\in \\operatorname{Sym}(G)$.",
+        "Show that $\\Lambda : G \\to \\operatorname{Sym}(G)$ defined by $\\Lambda(g) := \\lambda_g$ is a group homomorphism.",
+        "Check $\\ker\\Lambda = \\{e\\}$ by evaluating $\\lambda_g(e) = e$, apply AA · 18 for injectivity, and conclude $G \\cong \\operatorname{im}\\Lambda \\le \\operatorname{Sym}(G)$."
+      ],
+      "proof": "For each $g \\in G$, define $\\lambda_g : G \\to G$ by $\\lambda_g(x) := gx$. For every $x \\in G$,\n$$(\\lambda_{g^{-1}} \\circ \\lambda_g)(x) = g^{-1}(gx) = x \\qquad \\text{and} \\qquad (\\lambda_g \\circ \\lambda_{g^{-1}})(x) = g(g^{-1}x) = x,$$\nso $\\lambda_g$ is invertible (hence bijective), meaning $\\lambda_g \\in \\operatorname{Sym}(G)$.\n\nDefine $\\Lambda : G \\to \\operatorname{Sym}(G)$ by $\\Lambda(g) := \\lambda_g$. For all $g, h, x \\in G$,\n$$(\\lambda_g \\circ \\lambda_h)(x) = g(hx) = (gh)x = \\lambda_{gh}(x),$$\nso $\\Lambda(gh) = \\Lambda(g)\\Lambda(h)$, proving $\\Lambda$ is a group homomorphism. If $g \\in \\ker\\Lambda$, then $\\lambda_g = \\mathrm{id}_G$, so evaluating at $e \\in G$ gives\n$$g = ge = \\lambda_g(e) = \\mathrm{id}_G(e) = e.$$\nThus $\\ker\\Lambda = \\{e\\}$, so $\\Lambda$ is injective by AA · 18. By AA · 17, $\\operatorname{im}\\Lambda \\le \\operatorname{Sym}(G)$, and restricting the codomain of $\\Lambda$ to $\\operatorname{im}\\Lambda$ yields a group isomorphism $G \\xrightarrow{\\sim} \\operatorname{im}\\Lambda \\le \\operatorname{Sym}(G)$.\n\nFinally, if $|G| = n < \\infty$, choosing any bijection $\\beta : G \\to \\{1, \\dots, n\\}$ induces an isomorphism $\\operatorname{Sym}(G) \\cong S_n$ via $\\sigma \\mapsto \\beta \\circ \\sigma \\circ \\beta^{-1}$, embedding $G$ into $S_n$.",
+      "takeaway": "Abstract group axioms never go beyond permutations: left multiplication $g \\mapsto (x \\mapsto gx)$ faithfully embeds every group $G$ into $\\operatorname{Sym}(G)$."
+    },
+    {
+      "id": "side-aa-20",
+      "track": "abstract-algebra",
+      "level": 1,
+      "order": 20,
+      "title": "Internal Direct Product Recognition Criterion",
+      "tags": ["direct-product", "normal-subgroups", "isomorphism"],
+      "prerequisites": ["side-aa-03", "side-aa-17", "side-aa-18"],
+      "statement": "Let $G$ be a group with subgroups $H, K \\le G$, and let $H \\times K$ denote their external direct product. Prove that the multiplication map $\\mu : H \\times K \\to G$, $\\mu(h, k) := hk$, is a group isomorphism (so $G \\cong H \\times K$) if and only if:\n1. $H$ and $K$ are normal in $G$ ($gHg^{-1} = H$ and $gKg^{-1} = K$ for all $g \\in G$),\n2. $H \\cap K = \\{e\\}$, and\n3. $HK = \\{hk : h \\in H,\\ k \\in K\\} = G$.",
+      "definitions": [
+        {
+          "term": "External Direct Product $H \\times K$",
+          "body": "The set of pairs $\\{(h, k) : h \\in H, k \\in K\\}$ with componentwise multiplication $(h_1, k_1)(h_2, k_2) := (h_1h_2, k_1k_2)$, identity $(e, e)$, and inverses $(h, k)^{-1} = (h^{-1}, k^{-1})$."
+        }
+      ],
+      "hints": [
+        "For ($\\implies$), check how the subgroups $H \\times \\{e\\}$ and $\\{e\\} \\times K$ inside $H \\times K$ behave under conjugation and intersection, and carry those properties across the isomorphism $\\mu$.",
+        "For ($\\impliedby$), first prove that elements of $H$ and $K$ commute ($hk = kh$) by inspecting the commutator $hkh^{-1}k^{-1} = (hkh^{-1})k^{-1} = h(kh^{-1}k^{-1}) \\in H \\cap K$.",
+        "Once $hk = kh$, verify $\\mu$ is a homomorphism, surjective by $HK = G$, and injective via AA · 18 ($hk = e \\implies h = k^{-1} \\in H \\cap K$)."
+      ],
+      "proof": "($\\implies$) Suppose $\\mu : H \\times K \\to G$ is an isomorphism. First, $\\operatorname{im}\\mu = HK$, so surjectivity gives $HK = G$. Next, for any $x \\in H \\cap K$, we have $(x, x^{-1}) \\in H \\times K$ with $\\mu(x, x^{-1}) = xx^{-1} = e = \\mu(e, e)$; injectivity forces $x = e$, so $H \\cap K = \\{e\\}$. Finally, for any $g \\in G$, write $g = \\mu(h_0, k_0) = h_0 k_0$ ($h_0 \\in H, k_0 \\in K$). For every $h \\in H$, since $(h_0, k_0)(h, e)(h_0, k_0)^{-1} = (h_0 h h_0^{-1}, e)$, applying the homomorphism $\\mu$ yields\n$$ghg^{-1} = \\mu\\bigl((h_0, k_0)(h, e)(h_0, k_0)^{-1}\\bigr) = \\mu(h_0 h h_0^{-1}, e) = h_0 h h_0^{-1} \\in H.$$\nHence $gHg^{-1} \\subseteq H$ for all $g \\in G$; replacing $g$ by $g^{-1}$ gives $g^{-1}Hg \\subseteq H$, i.e., $H \\subseteq gHg^{-1}$, so $gHg^{-1} = H$. Symmetrically, $gKg^{-1} = K$ for all $g \\in G$.\n\n($\\impliedby$) Assume (1)–(3). First, let $h \\in H$ and $k \\in K$, and consider the commutator $c := hkh^{-1}k^{-1}$. By (1), $hkh^{-1} \\in hKh^{-1} = K$, so $c = (hkh^{-1})k^{-1} \\in K$; similarly, $kh^{-1}k^{-1} \\in kHk^{-1} = H$, so $c = h(kh^{-1}k^{-1}) \\in H$. Thus $c \\in H \\cap K = \\{e\\}$ by (2), giving $hkh^{-1}k^{-1} = e$, i.e., $hk = kh$.\n\nNow check that $\\mu : H \\times K \\to G$ is a homomorphism: for any $h_1, h_2 \\in H$ and $k_1, k_2 \\in K$, since $k_1 h_2 = h_2 k_1$,\n$$\\mu((h_1, k_1)(h_2, k_2)) = \\mu(h_1 h_2, k_1 k_2) = h_1 h_2 k_1 k_2 = h_1 k_1 h_2 k_2 = \\mu(h_1, k_1)\\mu(h_2, k_2).$$\nBy (3), $\\operatorname{im}\\mu = HK = G$, so $\\mu$ is surjective. If $(h, k) \\in \\ker\\mu$, then $hk = e$, so $h = k^{-1} \\in H \\cap K = \\{e\\}$ by (2), forcing $h = e$ and $k = e$. Thus $\\ker\\mu = \\{(e, e)\\}$, so $\\mu$ is injective by AA · 18 and therefore an isomorphism $H \\times K \\xrightarrow{\\sim} G$.",
+      "takeaway": "Normality of $H, K$ plus $H \\cap K = \\{e\\}$ forces commutators $hkh^{-1}k^{-1}$ to vanish, turning $HK = G$ into $G \\cong H \\times K$."
+    },
+    {
+      "id": "side-aa-21",
+      "track": "abstract-algebra",
+      "level": 1,
+      "order": 21,
+      "title": "Characterizations of Normal Subgroups and Index-2 Subgroups",
+      "tags": ["normal-subgroups", "cosets", "conjugation"],
+      "prerequisites": ["side-aa-15"],
+      "statement": "Let $G$ be a group and $N \\le G$. Prove that the following are equivalent:\n1. $gN = Ng$ for all $g \\in G$;\n2. $gNg^{-1} = N$ for all $g \\in G$;\n3. $gNg^{-1} \\subseteq N$ for all $g \\in G$;\n4. Every left coset of $N$ in $G$ is also a right coset of $N$ in $G$.\n(When these hold, we write $N \\trianglelefteq G$.) Deduce that every subgroup $H \\le G$ of index $[G : H] = 2$ is normal in $G$.",
+      "definitions": [
+        {
+          "term": "Normal Subgroup ($N \\trianglelefteq G$)",
+          "body": "A subgroup $N \\le G$ satisfying the equivalent conditions (1)–(4), where $gNg^{-1} := \\{gng^{-1} : n \\in N\\}$."
+        }
+      ],
+      "hints": [
+        "Show $(1) \\implies (2) \\implies (3) \\implies (1)$ by multiplying sets on the right by $g^{-1}$ or $g$ and applying (3) to both $g$ and $g^{-1}$.",
+        "Check $(1) \\implies (4)$ trivially, and for $(4) \\implies (1)$ note $g \\in gN$ forces any right coset equal to $gN$ to be $Ng$ (AA · 15).",
+        "If $[G : H] = 2$, $G$ partitions into $H$ and its single complement $G \\setminus H$ for both left and right cosets (AA · 15)!"
+      ],
+      "proof": "($1 \\implies 2$) If $gN = Ng$, then multiplying on the right by $g^{-1}$ gives $gNg^{-1} = Ngg^{-1} = N$.\n\n($2 \\implies 3$) Immediate.\n\n($3 \\implies 1$) Assume $gNg^{-1} \\subseteq N$ for all $g \\in G$. Fix $g \\in G$: for any $n \\in N$, $gn = (gng^{-1})g \\in Ng$, so $gN \\subseteq Ng$. Applying (3) to $g^{-1}$ gives $g^{-1}Ng \\subseteq N$, so for any $n \\in N$, $ng = g(g^{-1}ng) \\in gN$, giving $Ng \\subseteq gN$. Hence $gN = Ng$.\n\n($1 \\implies 4$) If $gN = Ng$ for all $g \\in G$, every left coset $gN$ equals the right coset $Ng$.\n\n($4 \\implies 1$) Suppose every left coset $gN$ equals some right coset $Nh$. Because $g = ge \\in gN = Nh$, and right cosets partition $G$ (symmetrically to AA · 15), the unique right coset containing $g$ is $Ng$, so $gN = Nh = Ng$.\n\nFinally, suppose $H \\le G$ has index $[G : H] = 2$. By AA · 15, $G$ partitions into $2$ left cosets—one of which is $eH = H$, leaving the unique other left coset $G \\setminus H$—and also into $2$ right cosets—$H$ and $G \\setminus H$. Thus for every $g \\in G$: if $g \\in H$, then $gH = H = Hg$; if $g \\notin H$, then $gH = G \\setminus H = Hg$. By (1), $H \\trianglelefteq G$.",
+      "takeaway": "Left-and-right coset equality $gN = Ng$ is equivalent to conjugation invariance $gNg^{-1} \\subseteq N$ and holds automatically whenever $[G : H] = 2$."
+    },
+    {
+      "id": "side-aa-22",
+      "track": "abstract-algebra",
+      "level": 1,
+      "order": 22,
+      "title": "Well-Definedness of the Quotient Group $G/N$",
+      "tags": ["quotient-groups", "normal-subgroups", "homomorphisms"],
+      "prerequisites": ["side-aa-15", "side-aa-17", "side-aa-21"],
+      "statement": "Let $G$ be a group and $N \\le G$, and let $G/N := \\{aN : a \\in G\\}$ be the set of left cosets of $N$. Prove that:\n1. Coset multiplication $(aN)(bN) := (ab)N$ is well-defined (independent of coset representatives) if and only if $N \\trianglelefteq G$.\n2. When $N \\trianglelefteq G$, $G/N$ is a group under this multiplication (with identity $eN = N$ and inverses $(aN)^{-1} = a^{-1}N$), and the canonical projection $\\pi : G \\to G/N$, $\\pi(a) := aN$, is a surjective homomorphism with $\\ker\\pi = N$.",
+      "definitions": [
+        {
+          "term": "Quotient Group $G/N$",
+          "body": "For $N \\trianglelefteq G$, $G/N$ is the set of cosets $\\{aN : a \\in G\\}$ endowed with $(aN)(bN) = (ab)N$ (whose cardinality is $[G : N]$)."
+        }
+      ],
+      "hints": [
+        "For (1) ($\\implies$), if multiplication is well-defined, compare $(gn)N \\cdot g^{-1}N$ with $gN \\cdot g^{-1}N$ for any $g \\in G$ and $n \\in N$ (AA · 21).",
+        "For (1) ($\\impliedby$), if $aN = a'N$ and $bN = b'N$, write $a' = a n_1$ and $b' = b n_2$ ($n_1, n_2 \\in N$) and push $n_1$ past $b$ via $N \\trianglelefteq G$ ($b^{-1}n_1 b \\in N$!).",
+        "Verify associativity, identity $eN$, inverses $a^{-1}N$, and $\\ker\\pi = \\{a \\in G : aN = N\\} = N$."
+      ],
+      "proof": "1. ($\\implies$) Suppose coset multiplication $(aN)(bN) = (ab)N$ is well-defined. Let $g \\in G$ and $n \\in N$. Since $gn \\in gN$, AA · 15 gives $(gn)N = gN$. Multiplying on the right by $g^{-1}N$ and invoking well-definedness yields\n$$(gng^{-1})N = ((gn)N)(g^{-1}N) = (gN)(g^{-1}N) = (gg^{-1})N = eN = N.$$\nHence $gng^{-1} \\in N$ for all $g \\in G$ and $n \\in N$, i.e., $gNg^{-1} \\subseteq N$, so $N \\trianglelefteq G$ by AA · 21.\n\n($\\impliedby$) Suppose $N \\trianglelefteq G$, and let $aN = a'N$ and $bN = b'N$. By AA · 15, $a' = a n_1$ and $b' = b n_2$ for some $n_1, n_2 \\in N$. Since $N \\trianglelefteq G$, AA · 21 gives $b^{-1} n_1 b \\in N$. Therefore\n$$(a'b') = (a n_1)(b n_2) = ab(b^{-1} n_1 b) n_2 \\in (ab)N,$$\nbecause $(b^{-1}n_1 b)n_2 \\in N$. By AA · 15, $(a'b')N = (ab)N$, so coset multiplication is well-defined.\n\n2. When $N \\trianglelefteq G$, verify the group axioms on $G/N$:\n- Associativity: $((aN)(bN))(cN) = ((ab)N)(cN) = ((ab)c)N = (a(bc))N = (aN)((bN)(cN))$.\n- Identity: $(eN)(aN) = (ea)N = aN = (ae)N = (aN)(eN)$, so $N = eN$ is the identity.\n- Inverses: $(aN)(a^{-1}N) = (aa^{-1})N = N = (a^{-1}a)N = (a^{-1}N)(aN)$, so $(aN)^{-1} = a^{-1}N$.\n\nFinally, $\\pi(ab) = (ab)N = (aN)(bN) = \\pi(a)\\pi(b)$, so $\\pi : G \\to G/N$ is a homomorphism. It is surjective by definition of $G/N$, and $a \\in \\ker\\pi \\iff aN = eN = N \\iff a \\in N$ (AA · 15), so $\\ker\\pi = N$.",
+      "takeaway": "Normality $gNg^{-1} \\subseteq N$ is the exact condition letting representatives slide across products so $(aN)(bN) = (ab)N$ is well-defined."
+    },
+    {
+      "id": "side-aa-23",
+      "track": "abstract-algebra",
+      "level": 1,
+      "order": 23,
+      "title": "First Isomorphism Theorem for Groups",
+      "tags": ["isomorphism-theorems", "quotient-groups", "homomorphisms"],
+      "prerequisites": ["side-aa-17", "side-aa-18", "side-aa-21", "side-aa-22"],
+      "statement": "Let $\\varphi : G \\to H$ be a group homomorphism. Prove that $\\ker\\varphi \\trianglelefteq G$ and that the induced map $\\overline{\\varphi} : G/\\ker\\varphi \\to \\operatorname{im}\\varphi$ given by $\\overline{\\varphi}(g\\ker\\varphi) := \\varphi(g)$ is a well-defined group isomorphism:\n$$G/\\ker\\varphi \\cong \\operatorname{im}\\varphi.$$",
+      "definitions": [
+        {
+          "term": "Fibers of a Homomorphism",
+          "body": "For $\\varphi : G \\to H$, elements $a, b \\in G$ satisfy $\\varphi(a) = \\varphi(b)$ if and only if $a^{-1}b \\in \\ker\\varphi$, i.e., $a\\ker\\varphi = b\\ker\\varphi$."
+        }
+      ],
+      "hints": [
+        "Verify $\\ker\\varphi \\trianglelefteq G$ via AA · 21(3): compute $\\varphi(gkg^{-1})$ for $k \\in \\ker\\varphi$ and $g \\in G$.",
+        "Show well-definedness and injectivity of $\\overline{\\varphi}$ simultaneously: $a\\ker\\varphi = b\\ker\\varphi \\iff a^{-1}b \\in \\ker\\varphi \\iff \\varphi(a) = \\varphi(b)$.",
+        "Check homomorphism and surjectivity onto $\\operatorname{im}\\varphi$ directly from $\\varphi$."
+      ],
+      "proof": "Set $K := \\ker\\varphi$. By AA · 17, $K \\le G$ and $\\operatorname{im}\\varphi \\le H$. For any $g \\in G$ and $k \\in K$, AA · 17 gives\n$$\\varphi(gkg^{-1}) = \\varphi(g)\\varphi(k)\\varphi(g)^{-1} = \\varphi(g) e_H \\varphi(g)^{-1} = e_H,$$\nso $gkg^{-1} \\in K$. By AA · 21(3), $K \\trianglelefteq G$, so the quotient group $G/K$ exists by AA · 22.\n\nFor any $a, b \\in G$, AA · 15 and AA · 17 yield\n$$aK = bK \\iff a^{-1}b \\in K \\iff \\varphi(a^{-1}b) = e_H \\iff \\varphi(a)^{-1}\\varphi(b) = e_H \\iff \\varphi(a) = \\varphi(b).$$\nThe $(\\implies)$ direction shows $\\overline{\\varphi}(aK) := \\varphi(a)$ is well-defined (independent of coset representative $a$), and the $(\\impliedby)$ direction shows $\\overline{\\varphi}$ is injective (alternatively, $\\ker\\overline{\\varphi} = \\{aK : \\varphi(a) = e_H\\} = \\{K\\}$ and apply AA · 18). Moreover, $\\overline{\\varphi}$ is a homomorphism because\n$$\\overline{\\varphi}((aK)(bK)) = \\overline{\\varphi}((ab)K) = \\varphi(ab) = \\varphi(a)\\varphi(b) = \\overline{\\varphi}(aK)\\overline{\\varphi}(bK),$$\nand $\\overline{\\varphi}$ is surjective onto $\\operatorname{im}\\varphi$ since every $\\varphi(g) \\in \\operatorname{im}\\varphi$ equals $\\overline{\\varphi}(gK)$. Thus $\\overline{\\varphi} : G/\\ker\\varphi \\xrightarrow{\\sim} \\operatorname{im}\\varphi$ is an isomorphism.",
+      "takeaway": "Quotienting $G$ by $\\ker\\varphi$ collapses the exact fibers where $\\varphi$ agrees, turning every homomorphism into an isomorphism onto its image."
+    },
+    {
+      "id": "side-aa-24",
+      "track": "abstract-algebra",
+      "level": 1,
+      "order": 24,
+      "title": "Second (Diamond) Isomorphism Theorem",
+      "tags": ["isomorphism-theorems", "normal-subgroups", "subgroups"],
+      "prerequisites": ["side-aa-03", "side-aa-21", "side-aa-22", "side-aa-23"],
+      "statement": "Let $G$ be a group, let $H \\le G$, and let $N \\trianglelefteq G$. Define $HN := \\{hn : h \\in H,\\ n \\in N\\}$. Prove that:\n1. $HN = NH$ is a subgroup of $G$ (indeed $HN = \\langle H \\cup N \\rangle$).\n2. $N \\trianglelefteq HN$ and $H \\cap N \\trianglelefteq H$.\n3. There is a natural group isomorphism\n$$H / (H \\cap N) \\cong HN / N.$$",
+      "definitions": [
+        {
+          "term": "Product of Subsets $HN$",
+          "body": "For $H, N \\subseteq G$, $HN := \\{hn : h \\in H,\\ n \\in N\\}$."
+        }
+      ],
+      "hints": [
+        "For (1), use $N \\trianglelefteq G$ ($hN = Nh$ from AA · 21) to prove $HN = NH$, then verify closure under $(h_1 n_1)(h_2 n_2)^{-1}$ via AA · 3.",
+        "For (2) and (3), restrict the canonical projection $\\pi : HN \\to HN/N$ (AA · 22) to the subgroup $H \\le HN$!",
+        "Compute the kernel and image of $\\varphi := \\pi|_H : H \\to HN/N$ and invoke the First Isomorphism Theorem (AA · 23)."
+      ],
+      "proof": "1. Because $N \\trianglelefteq G$, AA · 21 gives $hN = Nh$ for every $h \\in H$, so $HN = \\bigcup_{h \\in H} hN = \\bigcup_{h \\in H} Nh = NH$. Clearly $e = ee \\in HN$. Given $h_1 n_1, h_2 n_2 \\in HN$ ($h_i \\in H, n_i \\in N$), compute directly:\n$$(h_1 n_1)(h_2 n_2)^{-1} = h_1 n_1 n_2^{-1} h_2^{-1} = (h_1 h_2^{-1}) \\bigl(h_2 (n_1 n_2^{-1}) h_2^{-1}\\bigr).$$\nSince $n_1 n_2^{-1} \\in N$ and $N \\trianglelefteq G$, we have $h_2(n_1 n_2^{-1})h_2^{-1} \\in N$ (AA · 21), while $h_1 h_2^{-1} \\in H$. Thus $(h_1 n_1)(h_2 n_2)^{-1} \\in HN$, so $HN \\le G$ by AA · 3.\n\n2. Clearly $N = eN \\subseteq HN$, and since $gNg^{-1} = N$ for all $g \\in G$, the same holds for all $g \\in HN$, so $N \\trianglelefteq HN$. Consider the canonical projection $\\pi : HN \\to HN/N$, $\\pi(x) = xN$ (a homomorphism by AA · 22), and restrict it to $H \\le HN$: define $\\varphi : H \\to HN/N$ by $\\varphi(h) := hN$. Then $\\varphi$ is a group homomorphism, and\n$$\\ker\\varphi = \\{h \\in H : hN = N\\} = H \\cap N.$$\nBy AA · 23, $H \\cap N = \\ker\\varphi \\trianglelefteq H$.\n\n3. Every element of $HN/N$ has the form $(hn)N = h(nN) = hN = \\varphi(h)$ for some $h \\in H, n \\in N$, so $\\varphi$ is surjective ($\\operatorname{im}\\varphi = HN/N$). Applying the First Isomorphism Theorem (AA · 23) to $\\varphi$ immediately yields\n$$H / (H \\cap N) = H / \\ker\\varphi \\cong \\operatorname{im}\\varphi = HN / N.$$",
+      "takeaway": "Restricting $HN \\twoheadrightarrow HN/N$ to $H$ captures $H \\cap N$ as its kernel, proving $H/(H \\cap N) \\cong HN/N$ in one stroke via the First Isomorphism Theorem."
+    },
+    {
+      "id": "side-aa-25",
+      "track": "abstract-algebra",
+      "level": 1,
+      "order": 25,
+      "title": "Third Isomorphism Theorem",
+      "tags": ["isomorphism-theorems", "quotient-groups", "normal-subgroups"],
+      "prerequisites": ["side-aa-22", "side-aa-23"],
+      "statement": "Let $G$ be a group and let $K \\trianglelefteq G$ and $N \\trianglelefteq G$ be normal subgroups with $K \\subseteq N$. Prove that $N/K \\trianglelefteq G/K$ and there is a natural group isomorphism\n$$(G/K) / (N/K) \\cong G/N.$$",
+      "definitions": [
+        {
+          "term": "Quotient Subgroup $N/K$",
+          "body": "Since $K \\trianglelefteq G$ and $K \\subseteq N \\le G$, $K \\trianglelefteq N$, so $N/K = \\{nK : n \\in N\\}$ is a subgroup of $G/K$."
+        }
+      ],
+      "hints": [
+        "Define $\\Phi : G/K \\to G/N$ by $\\Phi(gK) := gN$.",
+        "Check well-definedness of $\\Phi$ carefully using $K \\subseteq N$: if $gK = g'K$, then $g^{-1}g' \\in K \\subseteq N$, so $gN = g'N$!",
+        "Verify $\\Phi$ is a surjective homomorphism, compute $\\ker\\Phi = N/K$, and apply AA · 23."
+      ],
+      "proof": "First, $K \\trianglelefteq G$ and $K \\subseteq N$ imply $K \\trianglelefteq N$, so $N/K$ is a subgroup of $G/K$. Define $\\Phi : G/K \\to G/N$ by $\\Phi(gK) := gN$. To verify well-definedness, suppose $gK = g'K$; by AA · 15, $g^{-1}g' \\in K \\subseteq N$, whence $gN = g'N$. Thus $\\Phi$ is well-defined.\n\nBy AA · 22, $\\Phi$ is a homomorphism:\n$$\\Phi((aK)(bK)) = \\Phi((ab)K) = (ab)N = (aN)(bN) = \\Phi(aK)\\Phi(bK),$$\nand $\\Phi$ is surjective because every coset $gN \\in G/N$ equals $\\Phi(gK)$. Moreover,\n$$gK \\in \\ker\\Phi \\iff gN = N \\iff g \\in N \\iff gK \\in N/K,$$\nwhere the last equivalence uses that $gK \\in N/K \\iff gK = nK$ for some $n \\in N \\iff g \\in nK \\subseteq N$ (since $K \\subseteq N$). Thus $\\ker\\Phi = N/K$. By the First Isomorphism Theorem (AA · 23), $N/K \\trianglelefteq G/K$ and\n$$(G/K)/(N/K) = (G/K)/\\ker\\Phi \\cong \\operatorname{im}\\Phi = G/N.$$",
+      "takeaway": "Because $K \\subseteq N$, $gK \\mapsto gN$ is a well-defined surjection $G/K \\twoheadrightarrow G/N$ with kernel $N/K$, canceling $K$ via the First Isomorphism Theorem."
+    },
+    {
+      "id": "side-aa-26",
+      "track": "abstract-algebra",
+      "level": 1,
+      "order": 26,
+      "title": "Correspondence (Lattice) Theorem for Groups",
+      "tags": ["correspondence-theorem", "subgroup-lattice", "quotient-groups"],
+      "prerequisites": ["side-aa-15", "side-aa-22", "side-aa-25"],
+      "statement": "Let $N \\trianglelefteq G$ and let $\\pi : G \\to G/N$ be the canonical projection $\\pi(g) = gN$. Let $\\mathcal{L}_N(G) := \\{H \\le G : N \\subseteq H\\}$ and $\\mathcal{L}(G/N) := \\{\\overline{H} : \\overline{H} \\le G/N\\}$. Prove that:\n1. The maps $H \\mapsto \\pi(H) = H/N$ and $\\overline{H} \\mapsto \\pi^{-1}(\\overline{H})$ are mutually inverse inclusion-preserving bijections between $\\mathcal{L}_N(G)$ and $\\mathcal{L}(G/N)$.\n2. For $H, K \\in \\mathcal{L}_N(G)$ with $K \\le H$, $[H : K] = [H/N : K/N]$.\n3. For $H \\in \\mathcal{L}_N(G)$, $H \\trianglelefteq G \\iff H/N \\trianglelefteq G/N$, in which case $(G/N)/(H/N) \\cong G/H$.",
+      "definitions": [
+        {
+          "term": "Preimage Under Canonical Projection",
+          "body": "For any $\\overline{H} \\le G/N$, $\\pi^{-1}(\\overline{H}) = \\{g \\in G : gN \\in \\overline{H}\\}$ is a subgroup of $G$ by AA · 17(3), containing $N = \\ker\\pi$."
+        }
+      ],
+      "hints": [
+        "For (1), check both compositions $\\pi^{-1}(\\pi(H)) = H$ (using $N \\subseteq H$: $gN \\in H/N \\implies g \\in H$) and $\\pi(\\pi^{-1}(\\overline{H})) = \\overline{H}$ (by surjectivity of $\\pi$).",
+        "For (2), establish a bijection between the left cosets of $K$ in $H$ and the left cosets of $K/N$ in $H/N$ via $hK \\mapsto (hN)(K/N)$.",
+        "For (3), check $gHg^{-1} \\subseteq H \\iff (gN)(H/N)(gN)^{-1} \\subseteq H/N$ (or use AA · 25 for the isomorphism)."
+      ],
+      "proof": "1. By AA · 17(3), for $H \\in \\mathcal{L}_N(G)$, $\\pi(H) = H/N$ is a subgroup of $G/N$; and for $\\overline{H} \\in \\mathcal{L}(G/N)$, $\\pi^{-1}(\\overline{H})$ is a subgroup of $G$ containing $\\pi^{-1}(\\{eN\\}) = \\ker\\pi = N$ (AA · 22), so $\\pi^{-1}(\\overline{H}) \\in \\mathcal{L}_N(G)$. Clearly both $\\pi$ and $\\pi^{-1}$ preserve inclusion ($\\subseteq$).\n\n- Let $H \\in \\mathcal{L}_N(G)$. Always $H \\subseteq \\pi^{-1}(\\pi(H))$. Conversely, if $g \\in \\pi^{-1}(\\pi(H))$, then $gN = \\pi(g) \\in \\pi(H)$, so $gN = hN$ for some $h \\in H$. By AA · 15, $h^{-1}g \\in N \\subseteq H$, hence $g = h(h^{-1}g) \\in H$. Thus $\\pi^{-1}(\\pi(H)) = H$.\n- Let $\\overline{H} \\in \\mathcal{L}(G/N)$. Because $\\pi : G \\to G/N$ is surjective (AA · 22), $\\pi(\\pi^{-1}(\\overline{H})) = \\overline{H}$.\nHence the maps are mutually inverse bijections.\n\n2. Let $H, K \\in \\mathcal{L}_N(G)$ with $K \\le H$. For $h_1, h_2 \\in H$, note that $(h_1 N)(K/N) = (h_2 N)(K/N)$ in $H/N$ if and only if $(h_1^{-1} h_2)N = (h_1 N)^{-1}(h_2 N) \\in K/N$, which by (1) holds if and only if $h_1^{-1} h_2 \\in \\pi^{-1}(K/N) = K$, i.e., $h_1 K = h_2 K$ (AA · 15). Thus $hK \\mapsto (hN)(K/N)$ is a well-defined bijection between the left cosets of $K$ in $H$ and those of $K/N$ in $H/N$, giving $[H : K] = [H/N : K/N]$.\n\n3. Let $H \\in \\mathcal{L}_N(G)$. If $H \\trianglelefteq G$, then by the Third Isomorphism Theorem (AA · 25), $H/N \\trianglelefteq G/N$ and $(G/N)/(H/N) \\cong G/H$. Conversely, suppose $H/N \\trianglelefteq G/N$. For any $g \\in G$ and $h \\in H$, AA · 21 gives $(gN)(hN)(gN)^{-1} = (ghg^{-1})N \\in H/N$, so $ghg^{-1} \\in \\pi^{-1}(H/N) = H$ by (1). Hence $H \\trianglelefteq G$.",
+      "takeaway": "Subgroups of $G/N$ correspond bijectively—preserving inclusions, indices, and normality—to subgroups of $G$ lying above $N$."
+    },
+    {
+      "id": "side-aa-27",
+      "track": "abstract-algebra",
+      "level": 1,
+      "order": 27,
+      "title": "Orbit-Stabilizer Theorem",
+      "tags": ["group-actions", "orbit-stabilizer", "cosets"],
+      "prerequisites": ["side-aa-03", "side-aa-15", "side-aa-16"],
+      "statement": "Let a group $G$ act on a set $X$. Prove that:\n1. The relation $x \\sim y \\iff \\exists g \\in G,\\ g \\cdot x = y$ is an equivalence relation on $X$, whose equivalence classes are the orbits $G \\cdot x := \\{g \\cdot x : g \\in G\\}$ (so orbits partition $X$).\n2. For every $x \\in X$, the stabilizer $G_x := \\{g \\in G : g \\cdot x = x\\}$ is a subgroup of $G$, and the map $\\psi : G/G_x \\to G \\cdot x$ defined by $\\psi(g G_x) := g \\cdot x$ is a bijection. In particular, if $G$ is finite (or $[G : G_x] < \\infty$), $|G \\cdot x| = [G : G_x] = \\frac{|G|}{|G_x|}$.",
+      "definitions": [
+        {
+          "term": "Group Action",
+          "body": "A left action of a group $G$ on a set $X$ is a map $G \\times X \\to X$, $(g, x) \\mapsto g \\cdot x$, satisfying $e \\cdot x = x$ and $(gh) \\cdot x = g \\cdot (h \\cdot x)$ for all $g, h \\in G$ and $x \\in X$."
+        }
+      ],
+      "hints": [
+        "For (1), verify reflexivity ($e \\cdot x = x$), symmetry ($g \\cdot x = y \\implies g^{-1} \\cdot y = x$), and transitivity ($h \\cdot (g \\cdot x) = (hg) \\cdot x$).",
+        "For (2), check $G_x \\le G$ using AA · 3, and verify $g_1 \\cdot x = g_2 \\cdot x \\iff g_1^{-1} g_2 \\in G_x \\iff g_1 G_x = g_2 G_x$ (AA · 15).",
+        "Conclude $|G \\cdot x| = [G : G_x] = |G|/|G_x|$ for finite $G$ via Lagrange's Theorem (AA · 16)."
+      ],
+      "proof": "1. Check the equivalence relation axioms for $x \\sim y \\iff \\exists g \\in G,\\ g \\cdot x = y$:\n- Reflexive: $e \\cdot x = x$, so $x \\sim x$.\n- Symmetric: If $g \\cdot x = y$, then $g^{-1} \\cdot y = g^{-1} \\cdot (g \\cdot x) = (g^{-1} g) \\cdot x = e \\cdot x = x$, so $y \\sim x$.\n- Transitive: If $g \\cdot x = y$ and $h \\cdot y = z$, then $(hg) \\cdot x = h \\cdot (g \\cdot x) = h \\cdot y = z$, so $x \\sim z$.\nThus $\\sim$ partitions $X$ into equivalence classes, and the equivalence class of $x$ is precisely $G \\cdot x = \\{g \\cdot x : g \\in G\\}$.\n\n2. Fix $x \\in X$. Since $e \\cdot x = x$, $e \\in G_x \\neq \\emptyset$. If $a, b \\in G_x$, then $b \\cdot x = x \\implies b^{-1} \\cdot x = b^{-1} \\cdot (b \\cdot x) = x$, so $(ab^{-1}) \\cdot x = a \\cdot (b^{-1} \\cdot x) = a \\cdot x = x$, giving $ab^{-1} \\in G_x$. By AA · 3, $G_x \\le G$.\n\nFor any $g_1, g_2 \\in G$, applying $g_1^{-1}$ to $g_1 \\cdot x = g_2 \\cdot x$ yields\n$$g_1 \\cdot x = g_2 \\cdot x \\iff x = (g_1^{-1} g_2) \\cdot x \\iff g_1^{-1} g_2 \\in G_x \\iff g_1 G_x = g_2 G_x$$\nby AA · 15. Hence $\\psi(g G_x) := g \\cdot x$ is both well-defined ($\\impliedby$) and injective ($\\implies$) from the set of left cosets $G/G_x$ to $G \\cdot x$. It is surjective because every element of $G \\cdot x$ is $g \\cdot x = \\psi(g G_x)$. Therefore $|G \\cdot x| = [G : G_x]$, and when $G$ is finite, Lagrange's Theorem (AA · 16) gives $|G \\cdot x| = [G : G_x] = |G| / |G_x|$.",
+      "takeaway": "Two elements of $G$ carry $x$ to the same point iff they lie in the same left coset of $G_x$, identifying the orbit $G \\cdot x$ with $G/G_x$."
+    },
+    {
+      "id": "side-aa-28",
+      "track": "abstract-algebra",
+      "level": 1,
+      "order": 28,
+      "title": "Burnside's Lemma (Cauchy–Frobenius Orbit-Counting Formula)",
+      "tags": ["group-actions", "orbit-stabilizer", "burnside-lemma", "combinatorics"],
+      "prerequisites": ["side-aa-27"],
+      "statement": "Let a finite group $G$ act on a finite set $X$. For each $g \\in G$, let $X^g := \\{x \\in X : g \\cdot x = x\\}$ be the fixed-point set of $g$, and let $|X/G|$ be the number of orbits of $G$ on $X$. Prove that\n$$|X/G| = \\frac{1}{|G|} \\sum_{g \\in G} |X^g|.$$",
+      "definitions": [
+        {
+          "term": "Orbit Space $X/G$",
+          "body": "By AA · 27, the orbits of $G$ partition $X$; $X/G$ denotes the set of distinct orbits (so $|X/G| = 0$ if $X = \\emptyset$, matching the formula)."
+        }
+      ],
+      "hints": [
+        "Double count the incidence set $I := \\{(g, x) \\in G \\times X : g \\cdot x = x\\}$ in two ways.",
+        "Summing over $g \\in G$ gives $\\sum_{g \\in G} |X^g|$; summing over $x \\in X$ gives $\\sum_{x \\in X} |G_x|$.",
+        "Substitute $|G_x| = |G| / |G \\cdot x|$ via Orbit-Stabilizer (AA · 27) and sum over each orbit $\\mathcal{O} \\in X/G$ separately."
+      ],
+      "proof": "If $X = \\emptyset$, then $|X/G| = 0$ and $|X^g| = 0$ for every $g \\in G$, so the formula holds ($0 = 0$). Assume $X \\neq \\emptyset$, and count the set of fixed pairs\n$$I := \\{(g, x) \\in G \\times X : g \\cdot x = x\\}$$\nin two ways:\n- Grouping by $g \\in G$: for each fixed $g$, the elements $x \\in X$ with $(g, x) \\in I$ form $X^g$, so $|I| = \\sum_{g \\in G} |X^g|$.\n- Grouping by $x \\in X$: for each fixed $x$, the elements $g \\in G$ with $(g, x) \\in I$ form the stabilizer $G_x$, so $|I| = \\sum_{x \\in X} |G_x|$.\n\nBy the Orbit-Stabilizer Theorem (AA · 27), $|G_x| = |G| / |G \\cdot x|$ for every $x \\in X$ (note $|G \\cdot x| \\ge 1$ since $x \\in G \\cdot x$). Grouping the sum over $x \\in X$ by the partition of $X$ into orbits $\\mathcal{O} \\in X/G$ (and noting $G \\cdot x = \\mathcal{O}$ for every $x \\in \\mathcal{O}$) gives\n$$\\sum_{g \\in G} |X^g| = \\sum_{x \\in X} \\frac{|G|}{|G \\cdot x|} = |G| \\sum_{\\mathcal{O} \\in X/G} \\sum_{x \\in \\mathcal{O}} \\frac{1}{|\\mathcal{O}|} = |G| \\sum_{\\mathcal{O} \\in X/G} 1 = |G| \\cdot |X/G|.$$\nDividing by $|G| \\ge 1$ yields $|X/G| = \\frac{1}{|G|} \\sum_{g \\in G} |X^g|$.",
+      "takeaway": "Double counting fixed pairs $(g, x)$ equates $\\sum |X^g|$ with $\\sum |G_x|$, and Orbit-Stabilizer collapses each orbit's weights $1/|\\mathcal{O}|$ to $1$."
+    },
+    {
+      "id": "side-aa-29",
+      "track": "abstract-algebra",
+      "level": 1,
+      "order": 29,
+      "title": "The Class Equation and Nontrivial Center of Finite $p$-Groups",
+      "tags": ["class-equation", "p-groups", "center", "conjugacy-classes"],
+      "prerequisites": ["side-aa-07", "side-aa-16", "side-aa-27"],
+      "statement": "Let $G$ be a finite group acting on itself by conjugation ($g \\cdot x := gxg^{-1}$). Prove:\n1. (The Class Equation) Choosing one representative $x_1, \\dots, x_r$ from each conjugacy class of size $> 1$,\n$$|G| = |Z(G)| + \\sum_{i=1}^r [G : C_G(x_i)],$$\nwhere each index $[G : C_G(x_i)] > 1$ divides $|G|$.\n2. If $G$ is a nontrivial finite $p$-group ($|G| = p^k$ for a prime $p$ and integer $k \\ge 1$), then $p \\mid |Z(G)|$, and hence $|Z(G)| > 1$ (so $Z(G)$ is nontrivial).",
+      "definitions": [
+        {
+          "term": "Conjugacy Class",
+          "body": "Under conjugation $g \\cdot x = gxg^{-1}$, the orbit of $x$ is its conjugacy class $\\operatorname{Cl}(x) = \\{gxg^{-1} : g \\in G\\}$, and its stabilizer is $G_x = \\{g \\in G : gxg^{-1} = x\\} = C_G(x)$ (AA · 7)."
+        }
+      ],
+      "hints": [
+        "Verify $g \\cdot x = gxg^{-1}$ is a group action whose $1$-element orbits ($\\{x\\}$) are precisely the elements of $Z(G)$.",
+        "Apply the partition of $G$ into conjugacy classes and Orbit-Stabilizer (AA · 27) to replace each orbit size $|\\operatorname{Cl}(x_i)|$ with $[G : C_G(x_i)]$.",
+        "For (2), reduce the Class Equation modulo $p$: every $[G : C_G(x_i)] > 1$ divides $p^k$, hence is divisible by $p$."
+      ],
+      "proof": "1. Conjugation satisfies $e \\cdot x = exe^{-1} = x$ and $(gh) \\cdot x = (gh)x(gh)^{-1} = g(hxh^{-1})g^{-1} = g \\cdot (h \\cdot x)$, so $G$ acts on itself by conjugation. By AA · 27, $G$ partitions into its conjugacy classes $\\operatorname{Cl}(x)$, and for each $x \\in G$, the stabilizer is $\\{g \\in G : gxg^{-1} = x\\} = C_G(x)$.\n\nNotice that $|\\operatorname{Cl}(x)| = 1 \\iff gxg^{-1} = x \\text{ for all } g \\in G \\iff x \\in Z(G)$. Thus the conjugacy classes of size $1$ collectively form $Z(G)$. Letting $x_1, \\dots, x_r$ be representatives of the distinct conjugacy classes of size $> 1$, summing orbit sizes over the partition of $G$ and invoking Orbit-Stabilizer (AA · 27) gives\n$$|G| = |Z(G)| + \\sum_{i=1}^r |\\operatorname{Cl}(x_i)| = |Z(G)| + \\sum_{i=1}^r [G : C_G(x_i)].$$\nBy Lagrange's Theorem (AA · 16), each $[G : C_G(x_i)] = |G|/|C_G(x_i)|$ divides $|G|$ and is $> 1$.\n\n2. Suppose $|G| = p^k$ ($k \\ge 1$, $p$ prime). For each non-central conjugacy class representative $x_i$, $[G : C_G(x_i)] > 1$ divides $p^k$, so $p \\mid [G : C_G(x_i)]$. Reducing the Class Equation modulo $p$ gives\n$$|Z(G)| = |G| - \\sum_{i=1}^r [G : C_G(x_i)] \\equiv 0 - 0 \\equiv 0 \\pmod p.$$\nSince $e \\in Z(G)$, we have $|Z(G)| \\ge 1$; because $p \\mid |Z(G)|$ and $p \\ge 2$, we must have $|Z(G)| \\ge p > 1$, so $Z(G)$ is nontrivial.",
+      "takeaway": "Separating fixed points $Z(G)$ from larger conjugacy classes yields the Class Equation, forcing every nontrivial finite $p$-group to have $p \\mid |Z(G)|$."
+    },
+    {
+      "id": "side-aa-30",
+      "track": "abstract-algebra",
+      "level": 1,
+      "order": 30,
+      "title": "Every Group of Order $p^2$ Is Abelian",
+      "tags": ["p-groups", "abelian-groups", "class-equation", "direct-product"],
+      "prerequisites": ["side-aa-09", "side-aa-16", "side-aa-20", "side-aa-22", "side-aa-29"],
+      "statement": "Let $p$ be a prime and let $G$ be a group of order $|G| = p^2$. Prove that $G$ is abelian, and consequently either $G \\cong \\mathbb{Z}/p^2\\mathbb{Z}$ or $G \\cong (\\mathbb{Z}/p\\mathbb{Z}) \\times (\\mathbb{Z}/p\\mathbb{Z})$.",
+      "definitions": [
+        {
+          "term": "Quotient by the Center",
+          "body": "Since $zgz^{-1} = g$ for $z \\in Z(G)$, $g Z(G) g^{-1} = Z(G)$ for all $g \\in G$, so $Z(G) \\trianglelefteq G$ (AA · 21) and $G/Z(G)$ is defined (AA · 22)."
+        }
+      ],
+      "hints": [
+        "First prove the general lemma: if $G/Z(G)$ is cyclic, then $G$ is abelian (write $a = x^i z_1$ and $b = x^j z_2$ with $z_1, z_2 \\in Z(G)$).",
+        "By AA · 29(2) and Lagrange (AA · 16), $|Z(G)| \\in \\{p, p^2\\}$; check what happens to $G/Z(G)$ if $|Z(G)| = p$.",
+        "For the classification, distinguish whether $G$ has an element of order $p^2$; if not, pick $x \\neq e$ and $y \\notin \\langle x \\rangle$ and apply AA · 20 to $H = \\langle x \\rangle$, $K = \\langle y \\rangle$."
+      ],
+      "proof": "First establish a general lemma: if $G/Z(G)$ is cyclic, then $G$ is abelian. Indeed, if $G/Z(G) = \\langle x Z(G) \\rangle$ for some $x \\in G$, then for any $a, b \\in G$, the cosets $aZ(G)$ and $bZ(G)$ equal $(xZ(G))^i = x^i Z(G)$ and $(xZ(G))^j = x^j Z(G)$ for some $i, j \\in \\mathbb{Z}$ (AA · 22). Hence $a = x^i z_1$ and $b = x^j z_2$ for some $z_1, z_2 \\in Z(G)$. Because $z_1, z_2$ commute with everything in $G$ and $x^i x^j = x^{i+j} = x^j x^i$,\n$$ab = (x^i z_1)(x^j z_2) = x^i x^j z_1 z_2 = x^j x^i z_2 z_1 = (x^j z_2)(x^i z_1) = ba,$$\nso $G$ is abelian.\n\nNow suppose $|G| = p^2$. By AA · 29(2), $|Z(G)| > 1$, and by Lagrange's Theorem (AA · 16), $|Z(G)|$ divides $p^2$, so $|Z(G)| \\in \\{p, p^2\\}$. If $|Z(G)| = p$, then $|G/Z(G)| = p^2/p = p$, which is prime; by AA · 16(3), $G/Z(G)$ is cyclic, so by the lemma $G$ is abelian, forcing $Z(G) = G$ and $|Z(G)| = p^2$, a contradiction. Therefore $|Z(G)| = p^2$, i.e., $G$ is abelian.\n\nFinally, by AA · 16(2), every element of $G$ has order $1$, $p$, or $p^2$.\n- If $G$ has an element of order $p^2$, then $G$ is cyclic of order $p^2$, so $G \\cong \\mathbb{Z}/p^2\\mathbb{Z}$ by AA · 9.\n- Otherwise, every $g \\in G \\setminus \\{e\\}$ has order $p$. Pick $x \\in G \\setminus \\{e\\}$, so $H := \\langle x \\rangle \\cong \\mathbb{Z}/p\\mathbb{Z}$ has order $p < p^2$. Pick $y \\in G \\setminus H$, and set $K := \\langle y \\rangle \\cong \\mathbb{Z}/p\\mathbb{Z}$ (order $p$). Since $G$ is abelian, $H, K \\trianglelefteq G$. Because $|H \\cap K|$ divides $p$ and $y \\notin H$ forces $H \\cap K \\subsetneq K$, we have $H \\cap K = \\{e\\}$. Moreover, counting $|HK| = \\frac{|H||K|}{|H \\cap K|}$ (or noting via AA · 24 that $|HK/K| = |H/(H \\cap K)| = p$, so $|HK| = p^2 = |G|$) gives $HK = G$. By the direct product criterion (AA · 20), $G \\cong H \\times K \\cong (\\mathbb{Z}/p\\mathbb{Z}) \\times (\\mathbb{Z}/p\\mathbb{Z})$.",
+      "takeaway": "If $G/Z(G)$ is cyclic then $G$ is abelian; combined with $|Z(G)| > 1$, no group of order $p^2$ can have $|Z(G)| = p$, forcing $G$ abelian."
+    },
+    {
+      "id": "side-aa-31",
+      "track": "abstract-algebra",
+      "level": 1,
+      "order": 31,
+      "title": "Cauchy's Theorem",
+      "tags": ["cauchy-theorem", "group-actions", "finite-groups", "p-groups"],
+      "prerequisites": ["side-aa-06", "side-aa-27"],
+      "statement": "Prove Cauchy's Theorem: if $G$ is a finite group and $p$ is a prime dividing $|G|$, then $G$ contains an element of order $p$ (and hence a subgroup of order $p$).",
+      "definitions": [
+        {
+          "term": "McKay's Tuple Set $S$",
+          "body": "For a finite group $G$ and prime $p$, define $S := \\{(g_1, g_2, \\dots, g_p) \\in G^p : g_1 g_2 \\cdots g_p = e\\}$."
+        }
+      ],
+      "hints": [
+        "Verify $|S| = |G|^{p-1}$ because $g_1, \\dots, g_{p-1} \\in G$ can be chosen freely and uniquely determine $g_p = (g_1 \\cdots g_{p-1})^{-1}$.",
+        "Let $\\mathbb{Z}/p\\mathbb{Z}$ act on $S$ by cyclic shifts $\\overline{1} \\cdot (g_1, g_2, \\dots, g_p) = (g_2, \\dots, g_p, g_1)$—check that this stays in $S$ by conjugating $g_1 g_2 \\cdots g_p = e$ by $g_1^{-1}$!",
+        "By Orbit-Stabilizer (AA · 27), every orbit has size $1$ or $p$; count fixed points modulo $p$ and note $(e, \\dots, e)$ is already one fixed point!"
+      ],
+      "proof": "Define the set of $p$-tuples\n$$S := \\{(g_1, g_2, \\dots, g_p) \\in G^p : g_1 g_2 \\cdots g_p = e\\}.$$\nFor any choice of $(g_1, \\dots, g_{p-1}) \\in G^{p-1}$, there is a unique $g_p = (g_1 \\cdots g_{p-1})^{-1} \\in G$ making $g_1 \\cdots g_p = e$, so $|S| = |G|^{p-1}$. Since $p \\mid |G|$ and $p \\ge 2$ gives $p - 1 \\ge 1$, we have $p \\mid |S|$.\n\nDefine a cyclic shift $\\sigma : S \\to S$ by $\\sigma(g_1, g_2, \\dots, g_p) := (g_2, \\dots, g_p, g_1)$. This is well-defined because if $g_1 g_2 \\cdots g_p = e$, then\n$$g_2 \\cdots g_p g_1 = g_1^{-1}(g_1 g_2 \\cdots g_p)g_1 = g_1^{-1} e g_1 = e.$$\nSince $\\sigma^p = \\mathrm{id}_S$, $\\overline{k} \\cdot (g_1, \\dots, g_p) := \\sigma^k(g_1, \\dots, g_p)$ defines an action of the cyclic group $\\mathbb{Z}/p\\mathbb{Z}$ on $S$.\n\nBy the Orbit-Stabilizer Theorem (AA · 27), the size of every orbit of $\\mathbb{Z}/p\\mathbb{Z}$ on $S$ divides $|\\mathbb{Z}/p\\mathbb{Z}| = p$, so every orbit has size $1$ or $p$. Moreover, an element $(g_1, \\dots, g_p) \\in S$ forms a $1$-element orbit (a fixed point) if and only if $\\sigma(g_1, \\dots, g_p) = (g_1, \\dots, g_p)$, i.e., $g_1 = g_2 = \\dots = g_p =: g$ with $g^p = e$.\n\nLet $F \\subseteq S$ be the set of fixed points, and let $m$ be the number of orbits of size $p$. Summing orbit sizes across the partition of $S$ (AA · 27) gives\n$$|S| = |F| + mp \\implies |F| \\equiv |S| \\equiv 0 \\pmod p.$$\nBecause $(e, e, \\dots, e) \\in F$, we have $|F| \\ge 1$. Since $p \\mid |F|$, it follows that $|F| \\ge p \\ge 2$, so there exists $(g, g, \\dots, g) \\in F$ with $g \\neq e$. Then $g^p = e$ and $g \\neq e$; since $p$ is prime, AA · 6(2) forces $\\operatorname{ord}(g) = p$, and $\\langle g \\rangle$ is a subgroup of order $p$.",
+      "takeaway": "Shifting $p$-tuples with product $e$ forces the fixed points $\\{(g, \\dots, g) : g^p = e\\}$ to have count divisible by $p$, guaranteeing a non-identity element of order $p$."
+    },
+    {
+      "id": "side-aa-32",
+      "track": "abstract-algebra",
+      "level": 1,
+      "order": 32,
+      "title": "First Sylow Theorem (Existence of Sylow $p$-Subgroups)",
+      "tags": ["sylow-theorems", "p-groups", "group-actions"],
+      "prerequisites": ["side-aa-02", "side-aa-26", "side-aa-27", "side-aa-29", "side-aa-31"],
+      "statement": "Let $G$ be a finite group of order $|G| = p^k m$, where $p$ is prime, $k \\ge 0$, and $p \\nmid m$. Prove that $G$ contains a subgroup of order $p^k$ (called a Sylow $p$-subgroup), and more generally contains a subgroup of order $p^i$ for every $0 \\le i \\le k$.",
+      "definitions": [
+        {
+          "term": "Sylow $p$-Subgroup",
+          "body": "If $|G| = p^k m$ with $p$ prime and $p \\nmid m$, a Sylow $p$-subgroup of $G$ is a subgroup $P \\le G$ of maximal prime-power order $|P| = p^k$."
+        }
+      ],
+      "hints": [
+        "Handle $k = 0$ via $\\{e\\}$. For $k \\ge 1$, follow Wielandt's proof: let $\\mathcal{X} = \\{A \\subseteq G : |A| = p^k\\}$ and prove $p \\nmid |\\mathcal{X}| = \\binom{p^k m}{p^k}$ by matching the exact power of $p$ dividing $p^k m - j$ and $j$ for each $1 \\le j < p^k$.",
+        "Let $G$ act on $\\mathcal{X}$ by left translation $g \\cdot A = gA$, pick an orbit $\\mathcal{O} = G \\cdot A$ with $p \\nmid |\\mathcal{O}|$, and use Orbit-Stabilizer (AA · 27) to deduce $p^k \\mid |G_A|$.",
+        "Show $|G_A| \\le |A| = p^k$ via $g \\mapsto ga$ ($a \\in A$), forcing $|G_A| = p^k$. For subgroups of order $p^i$ ($0 \\le i \\le k$), induct downward from $P$ using $Z(P) \\neq \\{e\\}$ (AA · 29), Cauchy (AA · 31), and Correspondence (AA · 26)."
+      ],
+      "proof": "If $k = 0$, then $P = \\{e\\}$ has order $p^0 = 1$. Assume $k \\ge 1$, and consider the collection of all $p^k$-element subsets of $G$:\n$$\\mathcal{X} := \\{A \\subseteq G : |A| = p^k\\}, \\qquad |\\mathcal{X}| = \\binom{p^k m}{p^k} = m \\prod_{j=1}^{p^k - 1} \\frac{p^k m - j}{j}.$$\nWe verify that $p \\nmid |\\mathcal{X}|$. For each $1 \\le j \\le p^k - 1$, write $j = p^r u$ with $p \\nmid u$; because $j < p^k$, we have $0 \\le r < k$. Then $p^k m - j = p^r (p^{k-r} m - u)$ where $k - r \\ge 1$ and $p \\nmid u$ imply $p \\nmid (p^{k-r} m - u)$. Hence for every $j$, the exact power $p^r$ of $p$ dividing $j$ equals the exact power of $p$ dividing $p^k m - j$. Canceling these powers of $p$ across the product and noting $p \\nmid m$ shows $p \\nmid |\\mathcal{X}|$.\n\nLet $G$ act on $\\mathcal{X}$ by left multiplication: $g \\cdot A := gA = \\{ga : a \\in A\\}$ (which still has size $p^k$ by AA · 2). Since $\\mathcal{X}$ is partitioned into $G$-orbits (AA · 27) and $p \\nmid |\\mathcal{X}|$, there exists an orbit $\\mathcal{O} = G \\cdot A$ such that $p \\nmid |\\mathcal{O}|$. By Orbit-Stabilizer (AA · 27),\n$$|\\mathcal{O}| \\cdot |G_A| = |G| = p^k m.$$\nBecause $p \\nmid |\\mathcal{O}|$, prime factorization forces $p^k \\mid |G_A|$, so $|G_A| \\ge p^k$. On the other hand, pick any fixed element $a \\in A$ (possible since $p^k \\ge 1$). For every $g \\in G_A$, $ga \\in gA = A$, and the map $G_A \\to A$, $g \\mapsto ga$, is injective by right cancellation (AA · 2). Thus $|G_A| \\le |A| = p^k$. Combining both inequalities gives $|G_A| = p^k$, so $P := G_A$ is a Sylow $p$-subgroup of $G$.\n\nFinally, to obtain subgroups of every order $p^i$ ($0 \\le i \\le k$), it suffices to show by induction on $j \\ge 0$ that any $p$-group $Q$ of order $p^j$ has a subgroup of order $p^i$ for all $0 \\le i \\le j$ (and then apply this to $Q = P$). The base $j = 0$ is trivial. For $j \\ge 1$, $Z(Q)$ is nontrivial with $p \\mid |Z(Q)|$ by AA · 29(2). By Cauchy's Theorem (AA · 31), $Z(Q)$ contains an element $z$ of order $p$. Since $z \\in Z(Q)$, $N := \\langle z \\rangle$ is a normal subgroup of $Q$ of order $p$, so $Q/N$ has order $p^{j-1}$. By the inductive hypothesis, $Q/N$ contains a subgroup $\\overline{H}$ of order $p^{i-1}$ for each $1 \\le i \\le j$; by the Correspondence Theorem (AA · 26), its preimage $H := \\pi^{-1}(\\overline{H}) \\le Q$ has order $|H| = |N| \\cdot |\\overline{H}| = p^i$ (and $i = 0$ is $\\{e\\}$).",
+      "takeaway": "Because $p \\nmid \\binom{p^k m}{p^k}$, left translation on $p^k$-subsets yields an orbit whose stabilizer has size $p^k$, establishing existence of Sylow $p$-subgroups."
+    },
+    {
+      "id": "side-aa-33",
+      "track": "abstract-algebra",
+      "level": 1,
+      "order": 33,
+      "title": "Second and Third Sylow Theorems and Simplicity of $A_5$",
+      "tags": ["sylow-theorems", "normalizer", "simple-groups", "alternating-group"],
+      "prerequisites": ["side-aa-14", "side-aa-27", "side-aa-32"],
+      "statement": "Let $G$ be a finite group of order $|G| = p^k m$ ($p$ prime, $k \\ge 1$, $p \\nmid m$), let $\\operatorname{Syl}_p(G)$ be the set of Sylow $p$-subgroups of $G$ (nonempty by AA · 32), and let $n_p := |\\operatorname{Syl}_p(G)|$. Prove:\n1. (Second Sylow Theorem) For any $P \\in \\operatorname{Syl}_p(G)$ and any $p$-subgroup $Q \\le G$ ($|Q| = p^r$), there exists $g \\in G$ such that $Q \\subseteq gPg^{-1}$. In particular, all Sylow $p$-subgroups of $G$ are conjugate.\n2. (Third Sylow Theorem) $n_p \\equiv 1 \\pmod p$ and $n_p \\mid m$ (indeed $n_p = [G : N_G(P)]$, and $n_p = 1 \\iff P \\trianglelefteq G$).\n3. (Simplicity of $A_5$) $A_5$ is simple (has no normal subgroups other than $\\{\\mathrm{id}\\}$ and $A_5$).",
+      "definitions": [
+        {
+          "term": "Normalizer $N_G(P)$",
+          "body": "For $P \\le G$, the normalizer $N_G(P) := \\{g \\in G : gPg^{-1} = P\\}$ is the stabilizer of $P$ under conjugation on subgroups, hence a subgroup of $G$ containing $P$."
+        }
+      ],
+      "hints": [
+        "For (1), let $Q$ act by left multiplication on the left coset set $G/P$ ($|G/P| = m$ is prime to $p$); show $Q$ has a fixed coset $gP$ and unpack $Q gP = gP$.",
+        "For (2), let $P$ act by conjugation on $\\operatorname{Syl}_p(G)$; use (1) to prove that $P$ itself is the unique fixed point of this action, forcing $n_p \\equiv 1 \\pmod p$, and apply Orbit-Stabilizer to $G$ acting on $\\operatorname{Syl}_p(G)$.",
+        "For (3), determine the conjugacy class sizes of $A_5$ ($1, 15, 20, 12, 12$, checking centralizers in $S_5$ vs $A_5$), and use that any $N \\trianglelefteq A_5$ is a union of conjugacy classes containing $\\mathrm{id}$ with $|N| \\mid 60$."
+      ],
+      "proof": "1. Fix $P \\in \\operatorname{Syl}_p(G)$ and let $Q \\le G$ have order $p^r$. Let $Q$ act on the set of left cosets $G/P$ by left multiplication: $q \\cdot (gP) := (qg)P$. By AA · 27, every $Q$-orbit on $G/P$ has size dividing $|Q| = p^r$. Since $|G/P| = m$ and $p \\nmid m$, not every orbit can have size divisible by $p$, so there exists an orbit of size $1$, i.e., a fixed coset $gP$ satisfying $qgP = gP$ for all $q \\in Q$. Equivalently, $(g^{-1} q g)P = P$, so $g^{-1} q g \\in P$ for all $q \\in Q$, meaning $Q \\subseteq gPg^{-1}$. If $Q \\in \\operatorname{Syl}_p(G)$ as well, then $|Q| = p^k = |gPg^{-1}|$, forcing $Q = gPg^{-1}$.\n\n2. Let $G$ act on $\\operatorname{Syl}_p(G)$ by conjugation: $g \\cdot R := gRg^{-1}$. By (1), this action has a single orbit (transitive), and the stabilizer of $P \\in \\operatorname{Syl}_p(G)$ is $N_G(P)$. By Orbit-Stabilizer (AA · 27), $n_p = |\\operatorname{Syl}_p(G)| = [G : N_G(P)]$. Since $P \\le N_G(P) \\le G$, $p^k = |P|$ divides $|N_G(P)|$, so $n_p = |G|/|N_G(P)|$ divides $|G|/p^k = m$ (and $n_p = 1 \\iff gPg^{-1} = P\\ \\forall g \\in G \\iff P \\trianglelefteq G$).\n\nNext, restrict this conjugation action to $P$ acting on $\\operatorname{Syl}_p(G)$. Every $P$-orbit has size dividing $|P| = p^k$, so any orbit of size $> 1$ has size divisible by $p$. Suppose $R \\in \\operatorname{Syl}_p(G)$ is fixed by $P$, i.e., $xRx^{-1} = R$ for all $x \\in P$. Then $P \\le N_G(R)$, so both $P$ and $R$ are Sylow $p$-subgroups of the group $N_G(R)$! By (1) applied inside $N_G(R)$, $P$ and $R$ are conjugate in $N_G(R)$; since $R \\trianglelefteq N_G(R)$, the only conjugate of $R$ in $N_G(R)$ is $R$ itself, forcing $P = R$. Thus $P$ is the unique fixed point, and summing $P$-orbit sizes gives $n_p \\equiv 1 \\pmod p$.\n\n3. Let $N \\trianglelefteq A_5$ (note $|A_5| = 60 = 2^2 \\cdot 3 \\cdot 5$ by AA · 14). Because $N \\trianglelefteq A_5$, $N$ is a union of $A_5$-conjugacy classes including $\\{\\mathrm{id}\\}$. Partition the $60$ elements of $A_5$ by cycle type (AA · 11, AA · 14) and compute centralizer sizes $|C_{A_5}(\\sigma)|$ via Orbit-Stabilizer (AA · 27):\n- Identity: $1$ element, class size $1$.\n- Double transpositions (type $(1\\ 2)(3\\ 4)$): there are $\\frac{1}{2}\\binom{5}{2}\\binom{3}{2} = 15$ such elements, all conjugate in $S_5$. For $\\sigma = (1\\ 2)(3\\ 4)$, $C_{S_5}(\\sigma)$ has size $120/15 = 8$ and contains the odd permutation $(1\\ 2)$, so $C_{A_5}(\\sigma) = C_{S_5}(\\sigma) \\cap A_5$ has index $2$ in $C_{S_5}(\\sigma)$, i.e., size $4$; hence its $A_5$-conjugacy class has size $60/4 = 15$ (all $15$ form one class).\n- $3$-cycles: there are $2\\binom{5}{3} = 20$ such elements, all conjugate in $S_5$. For $\\tau = (1\\ 2\\ 3)$, $C_{S_5}(\\tau)$ has size $120/20 = 6$ and contains the odd permutation $(4\\ 5)$, so $|C_{A_5}(\\tau)| = 3$, giving one $A_5$-conjugacy class of size $60/3 = 20$.\n- $5$-cycles: there are $4! = 24$ such elements, all conjugate in $S_5$. For $\\gamma = (1\\ 2\\ 3\\ 4\\ 5)$, $C_{S_5}(\\gamma)$ has size $120/24 = 5$, and since $\\langle \\gamma \\rangle \\le A_5$, $C_{A_5}(\\gamma) = C_{S_5}(\\gamma)$ has size $5$, so each $A_5$-conjugacy class of $5$-cycles has size $60/5 = 12$ (splitting the $24$ elements into two classes of size $12$).\n\nThus the conjugacy class sizes of $A_5$ are $1, 12, 12, 15, 20$. Since $|N| = 1 + 15a + 20b + 12c$ ($a, b \\in \\{0, 1\\}$, $c \\in \\{0, 1, 2\\}$) must divide $60$ by Lagrange (AA · 16), checking the combinations gives: for $c = 0$, sums are $1, 16, 21, 36$; for $c = 1$, sums are $13, 28, 33, 48$; for $c = 2$, sums are $25, 40, 45, 60$. The only divisors of $60$ among these are $1$ and $60$, so $N = \\{\\mathrm{id}\\}$ or $N = A_5$. Hence $A_5$ is simple.",
+      "takeaway": "Left multiplication on $G/P$ proves conjugacy of Sylow $p$-subgroups, conjugation by $P$ forces $n_p \\equiv 1 \\pmod p$, and $A_5$'s class sizes $\\{1, 12, 12, 15, 20\\}$ prevent any proper nontrivial normal subgroup."
+    },
+    {
+      "id": "side-aa-34",
+      "track": "abstract-algebra",
+      "level": 1,
+      "order": 34,
+      "title": "Basic Ring Identities and the Unit Group $R^\\times$",
+      "tags": ["rings", "units", "axioms"],
+      "prerequisites": ["side-aa-01", "side-aa-03"],
+      "statement": "Let $(R, +, \\cdot)$ be a ring with multiplicative identity $1_R$. Prove that:\n1. $0_R \\cdot a = a \\cdot 0_R = 0_R$ for all $a \\in R$.\n2. $(-a)b = -(ab) = a(-b)$ and $(-a)(-b) = ab$ for all $a, b \\in R$.\n3. $1_R = 0_R$ if and only if $R = \\{0_R\\}$ (the zero ring).\n4. The set of units $R^\\times := \\{u \\in R : \\exists v \\in R,\\ uv = vu = 1_R\\}$ forms a group under multiplication.",
+      "definitions": [
+        {
+          "term": "Ring with Unity",
+          "body": "A ring $(R, +, \\cdot)$ is an abelian group $(R, +)$ (identity $0_R$, inverse $-a$) equipped with an associative multiplication having identity $1_R$ ($1_R a = a 1_R = a$) that distributes over addition: $a(b+c) = ab + ac$ and $(a+b)c = ac + bc$."
+        }
+      ],
+      "hints": [
+        "For (1), expand $0_R \\cdot a = (0_R + 0_R)a$ via distributivity and cancel in $(R, +)$.",
+        "For (2), compute $ab + (-a)b = (a + (-a))b = 0_R \\cdot b = 0_R$ and apply uniqueness of additive inverses (AA · 1).",
+        "For (4), check $1_R \\in R^\\times$, closure $(u_1 u_2)(v_2 v_1) = 1_R$ (like AA · 2), and inverses $u^{-1} \\in R^\\times$."
+      ],
+      "proof": "1. For any $a \\in R$, since $0_R + 0_R = 0_R$, distributivity gives\n$$0_R \\cdot a = (0_R + 0_R)a = 0_R \\cdot a + 0_R \\cdot a.$$\nAdding $-(0_R \\cdot a)$ in the abelian group $(R, +)$ gives $0_R = 0_R \\cdot a$. Symmetrically, $a \\cdot 0_R = a(0_R + 0_R) = a \\cdot 0_R + a \\cdot 0_R$ gives $a \\cdot 0_R = 0_R$.\n\n2. For $a, b \\in R$, using (1) and distributivity,\n$$ab + (-a)b = (a + (-a))b = 0_R \\cdot b = 0_R,$$\nso uniqueness of additive inverses in $(R, +)$ (AA · 1) yields $(-a)b = -(ab)$. Symmetrically, $ab + a(-b) = a(b + (-b)) = a \\cdot 0_R = 0_R$ gives $a(-b) = -(ab)$. Applying this twice gives $(-a)(-b) = -(a(-b)) = -(-(ab)) = ab$ (by AA · 1).\n\n3. If $R = \\{0_R\\}$, then $1_R \\in R$ forces $1_R = 0_R$. Conversely, if $1_R = 0_R$, then for every $a \\in R$, part (1) gives $a = 1_R \\cdot a = 0_R \\cdot a = 0_R$, so $R = \\{0_R\\}$.\n\n4. Notice $1_R \\cdot 1_R = 1_R$, so $1_R \\in R^\\times$ acts as the identity element. Multiplication on $R^\\times$ is associative because multiplication in $R$ is associative. If $u_1, u_2 \\in R^\\times$ have multiplicative inverses $v_1, v_2 \\in R$ ($u_i v_i = v_i u_i = 1_R$), then $(u_1 u_2)(v_2 v_1) = u_1(u_2 v_2)v_1 = u_1 v_1 = 1_R$ and $(v_2 v_1)(u_1 u_2) = 1_R$, so $u_1 u_2 \\in R^\\times$ (closure). Finally, for every $u \\in R^\\times$ with inverse $v$, the same equations $vu = uv = 1_R$ show $v \\in R^\\times$ is the inverse of $u$ in $R^\\times$. Hence $(R^\\times, \\cdot)$ is a group.",
+      "takeaway": "Distributivity ties additive and multiplicative identities together ($0_R \\cdot a = 0_R$, $(-a)b = -(ab)$), while invertible elements close into the unit group $R^\\times$."
+    },
+    {
+      "id": "side-aa-35",
+      "track": "abstract-algebra",
+      "level": 1,
+      "order": 35,
+      "title": "Finite Integral Domains Are Fields",
+      "tags": ["rings", "integral-domains", "fields", "pigeonhole"],
+      "prerequisites": ["side-aa-34"],
+      "statement": "Let $R$ be a commutative ring with $1_R \\neq 0_R$. Prove that:\n1. $R$ is an integral domain ($ab = 0_R \\implies a = 0_R$ or $b = 0_R$) if and only if multiplicative cancellation holds for nonzero elements ($ac = bc$ with $c \\neq 0_R \\implies a = b$).\n2. Every finite integral domain is a field ($R^\\times = R \\setminus \\{0_R\\}$).",
+      "definitions": [
+        {
+          "term": "Integral Domain & Field",
+          "body": "Both require a commutative ring $R$ with $1_R \\neq 0_R$. $R$ is an integral domain if it has no nonzero zero-divisors ($ab = 0_R \\implies a = 0_R$ or $b = 0_R$), and a field if $R^\\times = R \\setminus \\{0_R\\}$."
+        }
+      ],
+      "hints": [
+        "For (1), rewrite $ac = bc$ as $(a - b)c = 0_R$ using AA · 34(2).",
+        "For (2), fix a nonzero $a \\in R$ and consider the left multiplication map $L_a : R \\to R$ defined by $L_a(x) := ax$.",
+        "Use cancellation (1) to show $L_a$ is injective, then finiteness of $R$ to deduce $L_a$ is surjective, hitting $1_R$!"
+      ],
+      "proof": "1. ($\\implies$) Suppose $R$ is an integral domain and $ac = bc$ with $c \\neq 0_R$. By distributivity and AA · 34(2), $(a - b)c = ac - bc = 0_R$. Since $c \\neq 0_R$ and $R$ has no nonzero zero-divisors, $a - b = 0_R$, so $a = b$.\n\n($\\impliedby$) Suppose cancellation holds for nonzero elements, and let $ab = 0_R$. If $b = 0_R$, we are done. Otherwise $b \\neq 0_R$, and $ab = 0_R = 0_R \\cdot b$ (AA · 34(1)); canceling $b$ gives $a = 0_R$. Hence $R$ is an integral domain.\n\n2. Let $R$ be a finite integral domain. Since $1_R \\neq 0_R$, $R \\setminus \\{0_R\\}$ is nonempty. Fix any $a \\in R \\setminus \\{0_R\\}$ and consider the map $L_a : R \\to R$ defined by $L_a(x) := ax$. If $L_a(x) = L_a(y)$, then $ax = ay$; since $a \\neq 0_R$, part (1) (and commutativity) implies $x = y$, so $L_a$ is injective. Because $R$ is finite, any injective map $R \\to R$ is also surjective (by the Pigeonhole Principle). In particular, there exists $b \\in R$ such that $ab = L_a(b) = 1_R$ (and $ba = ab = 1_R$ by commutativity, with $b \\neq 0_R$ since $1_R \\neq 0_R$). Thus every nonzero element of $R$ is a unit, so $R$ is a field.",
+      "takeaway": "In a finite integral domain, cancellation makes left multiplication by $a \\neq 0$ injective, and finiteness forces surjectivity onto $1_R$."
+    },
+    {
+      "id": "side-aa-36",
+      "track": "abstract-algebra",
+      "level": 1,
+      "order": 36,
+      "title": "Ideal Test and Quotient Rings $R/I$",
+      "tags": ["rings", "ideals", "quotient-rings"],
+      "prerequisites": ["side-aa-22", "side-aa-34"],
+      "statement": "Let $R$ be a ring and $I \\subseteq R$. Prove that:\n1. (Ideal Test) $I$ is a two-sided ideal of $R$ if and only if $I \\neq \\emptyset$, $a - b \\in I$ for all $a, b \\in I$, and $ra, ar \\in I$ for all $r \\in R$ and $a \\in I$.\n2. When $I$ is a two-sided ideal of $R$, on the additive quotient group $R/I = \\{a + I : a \\in R\\}$, coset multiplication $(a + I)(b + I) := (ab) + I$ is well-defined and makes $R/I$ a ring with unity $1_R + I$, and the canonical projection $\\pi : R \\to R/I$ is a surjective ring homomorphism with $\\ker\\pi = I$ (with $R/I = \\{0\\}$ iff $I = R$ iff $1_R \\in I$).",
+      "definitions": [
+        {
+          "term": "Two-Sided Ideal",
+          "body": "A subset $I \\subseteq R$ is a two-sided ideal of $R$ if $(I, +) \\le (R, +)$ and $I$ absorbs multiplication on both sides ($rI \\subseteq I$ and $Ir \\subseteq I$ for all $r \\in R$)."
+        }
+      ],
+      "hints": [
+        "For (1), invoke the additive subgroup test (AA · 3) on $(R, +)$.",
+        "For (2), if $a' = a + x$ and $b' = b + y$ ($x, y \\in I$), expand $a'b' - ab = ay + xb + xy$ and check each term lies in $I$ by absorption.",
+        "Verify associativity, distributivity, and $1_R + I$ on cosets, and note $1_R \\in I \\implies r = r \\cdot 1_R \\in I$ for all $r \\in R$."
+      ],
+      "proof": "1. By the subgroup test (AA · 3) applied to the abelian group $(R, +)$, $(I, +) \\le (R, +)$ if and only if $I \\neq \\emptyset$ and $a - b \\in I$ for all $a, b \\in I$. Together with two-sided absorption ($ra, ar \\in I$ for all $r \\in R, a \\in I$), this is the definition of a two-sided ideal.\n\n2. Since $(R, +)$ is abelian, $(I, +) \\trianglelefteq (R, +)$ automatically (AA · 21), so $(R/I, +)$ is an abelian group with $(a + I) + (b + I) = (a + b) + I$ and identity $0_R + I = I$ by AA · 22. To check coset multiplication is well-defined, suppose $a + I = a' + I$ and $b + I = b' + I$. Then $a' = a + x$ and $b' = b + y$ for some $x, y \\in I$, so\n$$a'b' - ab = (a + x)(b + y) - ab = ay + xb + xy.$$\nSince $I$ is a two-sided ideal, $ay \\in I$, $xb \\in I$, and $xy \\in I$, hence $a'b' - ab \\in I$, giving $a'b' + I = ab + I$.\n\nAssociativity of coset multiplication, both distributive laws, and the unity property $(1_R + I)(a + I) = a + I = (a + I)(1_R + I)$ follow directly from the ring axioms in $R$ applied to representatives. The canonical map $\\pi(a) := a + I$ satisfies $\\pi(a + b) = \\pi(a) + \\pi(b)$, $\\pi(ab) = \\pi(a)\\pi(b)$, and $\\pi(1_R) = 1_R + I$, so it is a surjective ring homomorphism with $\\ker\\pi = \\{a \\in R : a + I = 0_R + I\\} = I$. Finally, by AA · 34(3), $R/I = \\{0_{R/I}\\} \\iff 1_R + I = 0_R + I \\iff 1_R \\in I \\iff I = R$ (since $1_R \\in I \\implies r = r \\cdot 1_R \\in I$ for all $r \\in R$).",
+      "takeaway": "Two-sided absorption $rI, Ir \\subseteq I$ ensures $(a + x)(b + y) - ab \\in I$, making coset multiplication well-defined on $R/I$."
+    },
+    {
+      "id": "side-aa-37",
+      "track": "abstract-algebra",
+      "level": 1,
+      "order": 37,
+      "title": "First Isomorphism Theorem for Rings",
+      "tags": ["rings", "isomorphism-theorems", "ideals", "homomorphisms"],
+      "prerequisites": ["side-aa-23", "side-aa-36"],
+      "statement": "Let $\\varphi : R \\to S$ be a ring homomorphism ($\\varphi(a+b) = \\varphi(a) + \\varphi(b)$, $\\varphi(ab) = \\varphi(a)\\varphi(b)$, and $\\varphi(1_R) = 1_S$). Prove that $\\ker\\varphi := \\{r \\in R : \\varphi(r) = 0_S\\}$ is a two-sided ideal of $R$, $\\operatorname{im}\\varphi$ is a subring of $S$, and the map $\\overline{\\varphi} : R/\\ker\\varphi \\to \\operatorname{im}\\varphi$ given by $\\overline{\\varphi}(r + \\ker\\varphi) := \\varphi(r)$ is a well-defined ring isomorphism:\n$$R / \\ker\\varphi \\cong \\operatorname{im}\\varphi.$$",
+      "definitions": [
+        {
+          "term": "Ring Homomorphism & Subring",
+          "body": "A ring homomorphism $\\varphi : R \\to S$ preserves $+$, $\\cdot$, and $1$ ($\\varphi(1_R) = 1_S$). A subring $T \\subseteq S$ is an additive subgroup containing $1_S$ and closed under multiplication."
+        }
+      ],
+      "hints": [
+        "Verify $\\ker\\varphi$ is a two-sided ideal using the ideal test (AA · 36) and AA · 34(1) ($\\varphi(ra) = \\varphi(r)\\cdot 0_S = 0_S$).",
+        "Check $\\operatorname{im}\\varphi$ is a subring of $S$ (containing $1_S = \\varphi(1_R)$ and closed under subtraction and multiplication).",
+        "Invoke AA · 23 on the additive group $(R, +)$ to get well-definedness, bijectivity, and additivity of $\\overline{\\varphi}$, then check multiplicativity and $\\overline{\\varphi}(1_R + \\ker\\varphi) = 1_S$."
+      ],
+      "proof": "First, since $\\varphi$ is an additive group homomorphism $(R, +) \\to (S, +)$, AA · 17 shows that $\\ker\\varphi$ is an additive subgroup of $R$ and $\\operatorname{im}\\varphi$ is an additive subgroup of $S$. For any $r \\in R$ and $a \\in \\ker\\varphi$, AA · 34(1) gives\n$$\\varphi(ra) = \\varphi(r)\\varphi(a) = \\varphi(r)\\cdot 0_S = 0_S, \\qquad \\varphi(ar) = \\varphi(a)\\varphi(r) = 0_S \\cdot \\varphi(r) = 0_S,$$\nso $ra, ar \\in \\ker\\varphi$; by the ideal test (AA · 36), $\\ker\\varphi$ is a two-sided ideal of $R$. Similarly, $\\operatorname{im}\\varphi$ contains $1_S = \\varphi(1_R)$ and satisfies $\\varphi(a)\\varphi(b) = \\varphi(ab) \\in \\operatorname{im}\\varphi$, so $\\operatorname{im}\\varphi$ is a subring of $S$.\n\nBy the First Isomorphism Theorem for additive groups (AA · 23), $\\overline{\\varphi} : R/\\ker\\varphi \\to \\operatorname{im}\\varphi$ defined by $\\overline{\\varphi}(r + \\ker\\varphi) := \\varphi(r)$ is a well-defined bijection preserving addition. Finally, by AA · 36,\n$$\\overline{\\varphi}((a + \\ker\\varphi)(b + \\ker\\varphi)) = \\overline{\\varphi}(ab + \\ker\\varphi) = \\varphi(ab) = \\varphi(a)\\varphi(b) = \\overline{\\varphi}(a + \\ker\\varphi)\\overline{\\varphi}(b + \\ker\\varphi),$$\nand $\\overline{\\varphi}(1_R + \\ker\\varphi) = \\varphi(1_R) = 1_S$. Thus $\\overline{\\varphi}$ is a ring isomorphism $R/\\ker\\varphi \\xrightarrow{\\sim} \\operatorname{im}\\varphi$.",
+      "takeaway": "The additive group First Isomorphism Theorem handles bijectivity and $+$, while absorption in $\\ker\\varphi$ makes $\\overline{\\varphi}$ preserve multiplication and unity."
+    },
+    {
+      "id": "side-aa-38",
+      "track": "abstract-algebra",
+      "level": 1,
+      "order": 38,
+      "title": "Characterizations of Prime and Maximal Ideals",
+      "tags": ["rings", "prime-ideals", "maximal-ideals", "integral-domains", "fields"],
+      "prerequisites": ["side-aa-35", "side-aa-36", "side-aa-37"],
+      "statement": "Let $R$ be a commutative ring with $1_R \\neq 0_R$, and let $I \\subsetneq R$ be a proper ideal of $R$. Prove:\n1. $I$ is a prime ideal ($ab \\in I \\implies a \\in I$ or $b \\in I$) if and only if $R/I$ is an integral domain.\n2. $I$ is a maximal ideal (there is no ideal $J$ of $R$ with $I \\subsetneq J \\subsetneq R$) if and only if $R/I$ is a field.\nConsequently, every maximal ideal of $R$ is prime.",
+      "definitions": [
+        {
+          "term": "Proper, Prime, and Maximal Ideals",
+          "body": "An ideal $I \\subseteq R$ is proper ($I \\subsetneq R$) iff $1_R \\notin I$ (AA · 36). It is prime if $I \\neq R$ and $ab \\in I \\implies a \\in I$ or $b \\in I$; it is maximal if $I \\neq R$ and any ideal $J$ with $I \\subseteq J \\subseteq R$ satisfies $J = I$ or $J = R$."
+        }
+      ],
+      "hints": [
+        "Because $I \\subsetneq R$, $1_R \\notin I$, so $1_R + I \\neq 0_R + I$ in the commutative ring $R/I$.",
+        "For (1), translate $(a + I)(b + I) = 0_R + I$ into $ab \\in I$, and $a + I = 0_R + I$ into $a \\in I$.",
+        "For (2), show a commutative ring $K$ with $1_K \\neq 0_K$ is a field iff its only ideals are $\\{0_K\\}$ and $K$ (by testing the principal ideal $(x) = Kx$), and use the projection $\\pi : R \\to R/I$ to relate ideals of $R/I$ to ideals of $R$ containing $I$."
+      ],
+      "proof": "Since $I \\subsetneq R$, AA · 36 gives $1_R \\notin I$, so $1_{R/I} = 1_R + I \\neq 0_R + I = 0_{R/I}$, and $R/I$ is commutative because $R$ is commutative.\n\n1. In $R/I$, $(a + I)(b + I) = ab + I = 0_{R/I} \\iff ab \\in I$, while $a + I = 0_{R/I} \\iff a \\in I$ and $b + I = 0_{R/I} \\iff b \\in I$. Therefore $R/I$ has no nonzero zero-divisors if and only if $ab \\in I \\implies a \\in I$ or $b \\in I$, i.e., $I$ is prime.\n\n2. First observe that a commutative ring $K$ with $1_K \\neq 0_K$ is a field if and only if its only ideals are $\\{0_K\\}$ and $K$. Indeed, if $K$ is a field and $J \\neq \\{0_K\\}$ is an ideal, pick $x \\in J \\setminus \\{0_K\\}$; then $1_K = x^{-1} x \\in J$, so $r = r \\cdot 1_K \\in J$ for all $r \\in K$, giving $J = K$. Conversely, if $K$ has no nontrivial proper ideals and $x \\in K \\setminus \\{0_K\\}$, then the principal ideal $(x) := \\{rx : r \\in K\\}$ is nonzero (containing $x = 1_K \\cdot x$), forcing $(x) = K$; hence $1_K \\in (x)$, giving $yx = 1_K$ for some $y \\in K$, so $x \\in K^\\times$.\n\nNow verify that the canonical projection $\\pi : R \\to R/I$ induces a bijection between ideals of $R$ containing $I$ and ideals of $R/I$: if $\\overline{J}$ is an ideal of $R/I$, then $J := \\pi^{-1}(\\overline{J})$ is an ideal of $R$ containing $I = \\ker\\pi$ with $\\pi(J) = \\overline{J}$; if $J$ is an ideal of $R$ containing $I$, then $\\pi(J) = J/I$ is an ideal of $R/I$ with $\\pi^{-1}(J/I) = J$ (just as in AA · 26, since $r + I = j + I \\implies r - j \\in I \\subseteq J \\implies r \\in J$). Hence $I$ is maximal in $R$ iff no ideal of $R/I$ lies strictly between $\\{0_{R/I}\\}$ and $R/I$, iff $R/I$ has only the ideals $\\{0_{R/I}\\}$ and $R/I$, iff $R/I$ is a field.\n\nFinally, since every field is an integral domain, if $I$ is maximal then $R/I$ is a field, hence an integral domain, so $I$ is prime.",
+      "takeaway": "Quotienting turns prime ideals into integral domains and maximal ideals into fields—making \"maximal $\\implies$ prime\" a direct reflection of \"field $\\implies$ integral domain.\""
+    },
+    {
+      "id": "side-aa-39",
+      "track": "abstract-algebra",
+      "level": 1,
+      "order": 39,
+      "title": "Euclidean Domains Are PIDs (and $F[x]$ Is a PID)",
+      "tags": ["euclidean-domain", "pid", "polynomial-rings", "division-algorithm"],
+      "prerequisites": ["side-aa-36"],
+      "statement": "Prove:\n1. Every Euclidean Domain $R$ is a Principal Ideal Domain (PID): every ideal $I \\subseteq R$ has the form $I = (d) = Rd$ for some $d \\in R$.\n2. For any field $F$, the polynomial ring $F[x]$ satisfies the polynomial Division Algorithm and is therefore a Euclidean Domain with norm $N(f) = \\deg(f)$ ($f \\neq 0$), hence a PID.",
+      "definitions": [
+        {
+          "term": "Euclidean Domain & PID",
+          "body": "An integral domain $R$ is a Euclidean Domain if there exists $N : R \\setminus \\{0\\} \\to \\mathbb{Z}_{\\ge 0}$ such that for all $a, b \\in R$ with $b \\neq 0$, there exist $q, r \\in R$ with $a = bq + r$ and either $r = 0$ or $N(r) < N(b)$. An integral domain $R$ is a PID if every ideal $I \\subseteq R$ is principal ($I = (d) := \\{rd : r \\in R\\}$)."
+        }
+      ],
+      "hints": [
+        "For (1), handle $I = \\{0\\} = (0)$ first; for $I \\neq \\{0\\}$, choose $d \\in I \\setminus \\{0\\}$ minimizing $N(d)$ by Well-Ordering and divide any $a \\in I$ by $d$.",
+        "For (2), first verify $F[x]$ is an integral domain (since $\\deg(fg) = \\deg f + \\deg g$ over a field $F$!), then prove the Division Algorithm $f = gq + r$ ($r = 0$ or $\\deg r < \\deg g$) by strong induction on $\\deg f$.",
+        "To kill the leading term of $f(x) = a_m x^m + \\dots$ using $g(x) = b_n x^n + \\dots$ ($m \\ge n$), subtract $a_m b_n^{-1} x^{m-n} g(x)$."
+      ],
+      "proof": "1. Let $R$ be a Euclidean Domain with norm $N : R \\setminus \\{0\\} \\to \\mathbb{Z}_{\\ge 0}$, and let $I \\subseteq R$ be an ideal. If $I = \\{0\\}$, then $I = (0)$ is principal. Otherwise, $I \\setminus \\{0\\}$ is nonempty, so $\\{N(x) : x \\in I \\setminus \\{0\\}\\} \\subseteq \\mathbb{Z}_{\\ge 0}$ has a least element by the Well-Ordering Principle; pick $d \\in I \\setminus \\{0\\}$ minimizing $N(d)$. Clearly $(d) \\subseteq I$ because $I$ is an ideal and $d \\in I$. Conversely, for any $a \\in I$, write $a = dq + r$ with $q, r \\in R$ and either $r = 0$ or $N(r) < N(d)$. Since $a, d \\in I$, we have $r = a - dq \\in I$; by minimality of $N(d)$, $r$ cannot be nonzero with $N(r) < N(d)$, forcing $r = 0$. Hence $a = dq \\in (d)$, so $I = (d)$.\n\n2. First, $F[x]$ is a commutative ring with $1_F \\neq 0_F$. For any nonzero $f, g \\in F[x]$ of degrees $m, n \\ge 0$ with leading coefficients $a_m, b_n \\in F \\setminus \\{0\\}$, the leading coefficient of $fg$ is $a_m b_n \\neq 0$ (since $F$ is a field), so $fg \\neq 0$ and $\\deg(fg) = m + n$; thus $F[x]$ is an integral domain.\n\nNow fix $g \\in F[x] \\setminus \\{0\\}$ of degree $n \\ge 0$ with leading coefficient $b_n \\neq 0$. We prove existence of $q, r \\in F[x]$ with $f = gq + r$ and ($r = 0$ or $\\deg r < n$) for all $f \\in F[x]$ by strong induction on $\\deg f$ (taking $f = 0$ or $\\deg f < n$ as base cases: set $q = 0, r = f$). Suppose $f \\neq 0$ has degree $m \\ge n$ and leading coefficient $a_m \\neq 0$, and assume the claim for all polynomials of degree $< m$ (or $0$). Set\n$$f_1(x) := f(x) - a_m b_n^{-1} x^{m-n} g(x).$$\nThe $x^m$ terms cancel ($a_m - a_m b_n^{-1} b_n = 0$), so either $f_1 = 0$ or $\\deg f_1 < m$. By the inductive hypothesis, $f_1 = g q_1 + r$ with $r = 0$ or $\\deg r < n$. Setting $q := a_m b_n^{-1} x^{m-n} + q_1$ yields $f = gq + r$. Thus $F[x]$ is a Euclidean Domain with $N(f) = \\deg f$, and by (1), $F[x]$ is a PID.",
+      "takeaway": "Taking a nonzero element of minimal Euclidean norm turns division with smaller remainder into $r = 0$, proving every ideal is principal ($I = (d)$)—and $F[x]$ is a PID via polynomial division."
+    },
+    {
+      "id": "side-aa-40",
+      "track": "abstract-algebra",
+      "level": 1,
+      "order": 40,
+      "title": "PIDs Are UFDs, Gauss's Lemma, and Eisenstein's Criterion",
+      "tags": ["pid", "ufd", "gauss-lemma", "eisenstein-criterion"],
+      "prerequisites": ["side-aa-38", "side-aa-39"],
+      "statement": "Prove:\n1. Every Principal Ideal Domain (PID) $R$ is a Unique Factorization Domain (UFD): every nonzero nonunit element factors into irreducibles, uniquely up to order and associates ($u \\in R^\\times$).\n2. (Gauss's Lemma) Let $R$ be a UFD with fraction field $K$. If $f \\in R[x]$ is primitive (not divisible by any nonunit in $R$) with $\\deg f \\ge 1$, then $f$ is irreducible in $R[x]$ if and only if $f$ is irreducible in $K[x]$.\n3. (Eisenstein's Criterion) Let $f(x) = a_n x^n + \\dots + a_1 x + a_0 \\in \\mathbb{Z}[x]$ ($n \\ge 1$) and let $p$ be a prime such that $p \\nmid a_n$, $p \\mid a_i$ for all $0 \\le i < n$, and $p^2 \\nmid a_0$. Then $f$ is irreducible in $\\mathbb{Q}[x]$.",
+      "definitions": [
+        {
+          "term": "Irreducible vs. Prime Element",
+          "body": "In an integral domain $R$, a nonzero nonunit $r$ is irreducible if $r = ab \\implies a \\in R^\\times$ or $b \\in R^\\times$, and prime if $(r)$ is a prime ideal ($r \\mid ab \\implies r \\mid a$ or $r \\mid b$). Two elements $a, b$ are associates ($a \\sim b$) if $a = ub$ for some $u \\in R^\\times$."
+        }
+      ],
+      "hints": [
+        "For (1), first prove ACCP in a PID: any ascending chain of ideals $(a_1) \\subseteq (a_2) \\subseteq \\dots$ has union $I = (d)$, so $(a_N) = (a_{N+1}) = \\dots$; deduce existence of irreducible factorizations.",
+        "For uniqueness in (1), prove every irreducible $\\pi$ in a PID is prime by inspecting the ideal $(\\pi, a) = (d)$ (or noting $(\\pi)$ is maximal via AA · 38!).",
+        "For (2), define content $c(g)$ in the UFD $R$ and prove $c(gh) \\sim c(g)c(h)$ by reducing modulo any prime $p$ via the integral domain $(R/(p))[x]$ (AA · 38). For (3), reduce modulo $p$ in $\\mathbb{F}_p[x]$!"
+      ],
+      "proof": "1. Let $R$ be a PID.\n- ACCP and Existence: If $(a_1) \\subseteq (a_2) \\subseteq \\dots$ is an ascending chain of ideals in $R$, check $I := \\bigcup_{k \\ge 1} (a_k)$ is an ideal ($x, y \\in I \\implies x, y \\in (a_m)$ for some $m$, so $x - y, rx \\in (a_m) \\subseteq I$). Since $R$ is a PID, $I = (d)$, and $d \\in I$ implies $d \\in (a_N)$ for some $N$, forcing $(a_n) = (a_N)$ for all $n \\ge N$. Now suppose some nonzero nonunit $x \\in R$ does not factor into irreducibles. Then $x$ cannot be irreducible, so $x = x_1 y_1$ with $x_1, y_1$ nonunits; at least one factor, say $x_1$, has no irreducible factorization, and $x_1$ properly divides $x$ so $(x) \\subsetneq (x_1)$ (if $(x) = (x_1)$, then $x_1 = ux$ implies $x(1 - uy_1) = 0 \\implies y_1 \\in R^\\times$). Repeating yields an infinite strictly ascending chain $(x) \\subsetneq (x_1) \\subsetneq (x_2) \\subsetneq \\dots$, contradicting ACCP. Thus every nonzero nonunit factors into irreducibles.\n- Irreducible $\\implies$ Prime: Let $\\pi \\in R$ be irreducible and suppose $\\pi \\mid ab$. Consider the ideal $(\\pi, a) = (d)$. Since $\\pi \\in (d)$, write $\\pi = cd$. Irreducibility of $\\pi$ forces $c \\in R^\\times$ or $d \\in R^\\times$. If $c \\in R^\\times$, then $d = c^{-1}\\pi$ and $a \\in (d) = (\\pi)$, so $\\pi \\mid a$. If $d \\in R^\\times$, then $(d) = R$ so $1 = u\\pi + va$ for some $u, v \\in R$; multiplying by $b$ gives $b = u\\pi b + v(ab)$, so $\\pi \\mid b$. Thus $\\pi$ is prime.\n- Uniqueness: If $\\pi_1 \\cdots \\pi_r = \\sigma_1 \\cdots \\sigma_s$ with $\\pi_i, \\sigma_j$ irreducibles (hence primes), induct on $r$: $\\pi_1 \\mid \\sigma_1 \\cdots \\sigma_s$ forces $\\pi_1 \\mid \\sigma_j$ for some $j$, so $\\sigma_j = u \\pi_1$ with $u \\in R^\\times$ (irreducibility of $\\sigma_j$); canceling $\\pi_1$ completes the induction.\n\n2. First prove: in a UFD $R$, the product of two primitive polynomials $g, h \\in R[x]$ is primitive. If $gh$ is not primitive, some prime (equivalently irreducible) $p \\in R$ divides every coefficient of $gh$. Because $p$ is prime, $(p)$ is a prime ideal, so $R/(p)$ is an integral domain (AA · 38), whence $(R/(p))[x]$ is an integral domain. Reducing modulo $p$ gives $\\overline{g}(x)\\overline{h}(x) = \\overline{0}$ in $(R/(p))[x]$, forcing $\\overline{g} = 0$ or $\\overline{h} = 0$, contradicting primitivity of $g$ and $h$.\n\nNow let $f \\in R[x]$ be primitive with $\\deg f \\ge 1$. If $f$ is reducible in $R[x]$, say $f = gh$ with nonunits $g, h \\in R[x]$; since $f$ is primitive, neither $g$ nor $h$ can be a constant in $R$, so $\\deg g, \\deg h \\ge 1$, making $f = gh$ reducible in $K[x]$. Conversely, suppose $f = G H$ in $K[x]$ with $\\deg G, \\deg H \\ge 1$. Clear denominators by multiplying by nonzero $d_1, d_2 \\in R$ and factoring out the $\\gcd$ (content) of coefficients in the UFD $R$ to write $G = \\frac{a_1}{b_1} g_0$ and $H = \\frac{a_2}{b_2} h_0$ with primitive $g_0, h_0 \\in R[x]$ and $a_i, b_i \\in R \\setminus \\{0\\}$. Then $(b_1 b_2) f = (a_1 a_2) g_0 h_0$ in $R[x]$. Since both $f$ and $g_0 h_0$ are primitive, any prime $q \\in R$ divides $b_1 b_2$ with the exact same multiplicity as $a_1 a_2$, so $a_1 a_2 = u b_1 b_2$ for some $u \\in R^\\times$. Thus $f = (u g_0) h_0$ is a factorization in $R[x]$ into polynomials of degree $\\ge 1$, so $f$ is reducible in $R[x]$.\n\n3. Dividing $f \\in \\mathbb{Z}[x]$ by the $\\gcd$ of its coefficients keeps the Eisenstein hypotheses intact (since $p \\nmid a_n$, $p$ does not divide the content) and leaves a primitive polynomial generating the same ideal in $\\mathbb{Q}[x]$. Suppose $f$ is reducible in $\\mathbb{Q}[x]$; by Gauss's Lemma (2), $f = gh$ in $\\mathbb{Z}[x]$ with $\\deg g, \\deg h \\ge 1$. Reducing modulo $p$ into $\\mathbb{F}_p[x]$ gives\n$$\\overline{a}_n x^n = \\overline{f}(x) = \\overline{g}(x)\\overline{h}(x)$$\nwith $\\overline{a}_n \\neq 0$. Because $\\mathbb{F}_p[x]$ is a PID (AA · 39) and hence a UFD (1), every irreducible factor of $\\overline{g}$ and $\\overline{h}$ is an associate of $x$. Since $\\deg g, \\deg h \\ge 1$ and $\\deg \\overline{g} + \\deg \\overline{h} = n = \\deg g + \\deg h$ forces $\\deg \\overline{g} = \\deg g \\ge 1$ and $\\deg \\overline{h} = \\deg h \\ge 1$, $x$ divides both $\\overline{g}$ and $\\overline{h}$. Thus $p \\mid g(0)$ and $p \\mid h(0)$, giving $p^2 \\mid g(0)h(0) = a_0$, contradicting $p^2 \\nmid a_0$.",
+      "takeaway": "ACCP and \"irreducible $\\implies$ prime\" turn every PID into a UFD, while Gauss's Lemma bridges $\\mathbb{Q}[x]$ and $\\mathbb{Z}[x]$ so reduction mod $p$ yields Eisenstein's Criterion."
+    },
+    {
+      "id": "side-aa-41",
+      "track": "abstract-algebra",
+      "level": 1,
+      "order": 41,
+      "title": "The Tower Law for Field Extensions",
+      "tags": ["fields", "field-extensions", "tower-law", "linear-algebra"],
+      "prerequisites": ["side-aa-34"],
+      "statement": "Let $F \\subseteq K \\subseteq E$ be a tower of field extensions, where $[E : F] := \\dim_F(E)$ denotes the dimension of $E$ as a vector space over $F$. Prove that $[E : F]$ is finite if and only if both $[E : K]$ and $[K : F]$ are finite, in which case\n$$[E : F] = [E : K] \\cdot [K : F].$$",
+      "definitions": [
+        {
+          "term": "Degree of a Field Extension $[E : F]$",
+          "body": "If $F \\subseteq E$ is a subfield (field extension $E/F$), multiplication in $E$ makes $E$ a vector space over $F$; its dimension $\\dim_F(E)$ is the degree $[E : F]$."
+        }
+      ],
+      "hints": [
+        "For ($\\implies$), check that $K$ is an $F$-subspace of $E$ (so $[K : F] \\le [E : F]$) and any $F$-spanning set of $E$ also spans $E$ over $K$ (so $[E : K] \\le [E : F]$).",
+        "For ($\\impliedby$) and the formula, take an $F$-basis $\\{u_1, \\dots, u_m\\}$ of $K$ and a $K$-basis $\\{v_1, \\dots, v_n\\}$ of $E$, and prove $\\{u_i v_j\\}_{1 \\le i \\le m,\\ 1 \\le j \\le n}$ is an $F$-basis of $E$.",
+        "Check linear independence of $\\sum_{i, j} c_{ij} u_i v_j = 0$ by rewriting as $\\sum_{j=1}^n \\bigl(\\sum_{i=1}^m c_{ij} u_i\\bigr) v_j = 0$ and applying $K$-independence of $\\{v_j\\}$ before $F$-independence of $\\{u_i\\}$."
+      ],
+      "proof": "($\\implies$) Suppose $[E : F] < \\infty$. Since $K$ is an $F$-subspace of $E$, $[K : F] \\le [E : F] < \\infty$. Moreover, any finite $F$-spanning set of $E$ also spans $E$ over the larger field $K$, so $[E : K] \\le [E : F] < \\infty$.\n\n($\\impliedby$) Suppose $[K : F] = m < \\infty$ and $[E : K] = n < \\infty$ (note $m, n \\ge 1$ since $1_E \\neq 0_E$). Choose an $F$-basis $\\{u_1, \\dots, u_m\\}$ of $K$ and a $K$-basis $\\{v_1, \\dots, v_n\\}$ of $E$. We prove that the $mn$ products $\\{u_i v_j : 1 \\le i \\le m,\\ 1 \\le j \\le n\\}$ form an $F$-basis of $E$ (and in particular are pairwise distinct):\n\n- Spanning: Let $x \\in E$. Since $\\{v_1, \\dots, v_n\\}$ spans $E$ over $K$, write $x = \\sum_{j=1}^n b_j v_j$ with $b_j \\in K$. Since $\\{u_1, \\dots, u_m\\}$ spans $K$ over $F$, write each $b_j = \\sum_{i=1}^m c_{ij} u_i$ with $c_{ij} \\in F$. Substituting gives\n$$x = \\sum_{j=1}^n \\left(\\sum_{i=1}^m c_{ij} u_i\\right) v_j = \\sum_{i=1}^m \\sum_{j=1}^n c_{ij} (u_i v_j),$$\nso $\\{u_i v_j\\}$ spans $E$ over $F$.\n\n- Linear independence: Suppose $\\sum_{i=1}^m \\sum_{j=1}^n c_{ij} (u_i v_j) = 0$ with $c_{ij} \\in F$. Grouping by $v_j$ gives\n$$\\sum_{j=1}^n \\left(\\sum_{i=1}^m c_{ij} u_i\\right) v_j = 0,$$\nwhere each inner sum $\\sum_{i=1}^m c_{ij} u_i$ belongs to $K$. Because $\\{v_1, \\dots, v_n\\}$ is $K$-linearly independent, $\\sum_{i=1}^m c_{ij} u_i = 0$ for every $j = 1, \\dots, n$. Because $\\{u_1, \\dots, u_m\\}$ is $F$-linearly independent, $c_{ij} = 0$ for all $1 \\le i \\le m$ and $1 \\le j \\le n$ (and in particular no two pairs $(i, j)$ can give equal products $u_i v_j$, or else $1 \\cdot (u_i v_j) - 1 \\cdot (u_{i'} v_{j'}) = 0$ would yield a nontrivial dependence).\n\nHence $[E : F] = mn = [E : K] \\cdot [K : F]$.",
+      "takeaway": "Multiplying an $F$-basis of $K$ against a $K$-basis of $E$ produces an $F$-basis of $E$, turning extension degrees multiplicative in towers."
+    },
+    {
+      "id": "side-aa-42",
+      "track": "abstract-algebra",
+      "level": 1,
+      "order": 42,
+      "title": "Simple Algebraic Extensions and Minimal Polynomials",
+      "tags": ["fields", "algebraic-extensions", "minimal-polynomial", "quotient-rings"],
+      "prerequisites": ["side-aa-37", "side-aa-38", "side-aa-39", "side-aa-41"],
+      "statement": "Let $E/F$ be a field extension and let $\\alpha \\in E$ be algebraic over $F$ ($f(\\alpha) = 0$ for some nonzero $f \\in F[x]$). Let $F[\\alpha] := \\{f(\\alpha) : f \\in F[x]\\}$ and let $F(\\alpha) \\subseteq E$ be the smallest subfield containing $F$ and $\\alpha$. Prove that:\n1. The kernel of the evaluation homomorphism $\\operatorname{ev}_\\alpha : F[x] \\to E$, $f \\mapsto f(\\alpha)$, is generated by a unique monic irreducible polynomial $m_\\alpha \\in F[x]$ (the minimal polynomial of $\\alpha$ over $F$), and $m_\\alpha \\mid f \\iff f(\\alpha) = 0$.\n2. $F[\\alpha] = F(\\alpha)$ is a field isomorphic to $F[x]/(m_\\alpha)$, with $[F(\\alpha) : F] = \\deg m_\\alpha$ and $F$-basis $\\{1, \\alpha, \\dots, \\alpha^{d-1}\\}$ ($d = \\deg m_\\alpha$).",
+      "definitions": [
+        {
+          "term": "Algebraic Element & Minimal Polynomial",
+          "body": "An element $\\alpha \\in E$ is algebraic over $F$ if $\\ker(\\operatorname{ev}_\\alpha) \\neq \\{0\\}$. Its minimal polynomial $m_\\alpha \\in F[x]$ is the unique monic polynomial of minimal degree with $m_\\alpha(\\alpha) = 0$."
+        }
+      ],
+      "hints": [
+        "For (1), use that $F[x]$ is a PID (AA · 39) to write $\\ker(\\operatorname{ev}_\\alpha) = (m_\\alpha)$ with $m_\\alpha$ monic, and apply AA · 37 and AA · 38 using that $F[\\alpha] \\subseteq E$ is an integral domain.",
+        "Since $m_\\alpha$ is irreducible in the PID $F[x]$, $(m_\\alpha)$ is maximal (show $(m_\\alpha) \\subseteq J \\implies J = (g)$ with $g \\mid m_\\alpha$) so $F[x]/(m_\\alpha)$ is a field (AA · 38).",
+        "For the basis $\\{1, \\alpha, \\dots, \\alpha^{d-1}\\}$, reduce any $f \\in F[x]$ modulo $m_\\alpha$ via the Division Algorithm in $F[x]$ (AA · 39)."
+      ],
+      "proof": "1. The evaluation map $\\operatorname{ev}_\\alpha : F[x] \\to E$, $\\operatorname{ev}_\\alpha(f) := f(\\alpha)$, is a ring homomorphism with image $F[\\alpha] \\subseteq E$. Because $\\alpha$ is algebraic over $F$, $\\ker(\\operatorname{ev}_\\alpha) \\neq \\{0\\}$. Since $F[x]$ is a PID (AA · 39), $\\ker(\\operatorname{ev}_\\alpha) = (g)$ for some nonzero $g \\in F[x]$; scaling $g$ by the inverse of its leading coefficient gives a monic generator $m_\\alpha \\in F[x]$ with $\\ker(\\operatorname{ev}_\\alpha) = (m_\\alpha)$ (and $d := \\deg m_\\alpha \\ge 1$, since $1 \\notin \\ker(\\operatorname{ev}_\\alpha)$). Thus $f(\\alpha) = 0 \\iff f \\in (m_\\alpha) \\iff m_\\alpha \\mid f$. If another monic polynomial $h$ also generates $(m_\\alpha)$, then $h \\mid m_\\alpha$ and $m_\\alpha \\mid h$ with both monic forces $h = m_\\alpha$.\n\nBy the First Isomorphism Theorem for rings (AA · 37), $F[x]/(m_\\alpha) \\cong F[\\alpha]$. Since $F[\\alpha] \\subseteq E$ is a subring of a field, $F[\\alpha]$ is an integral domain, so $(m_\\alpha)$ is a prime ideal by AA · 38(1). Therefore $m_\\alpha$ is prime (hence irreducible): if $m_\\alpha = pq$, then $pq \\in (m_\\alpha)$ forces $m_\\alpha \\mid p$ or $m_\\alpha \\mid q$, so the other factor has degree $0$ and is a unit in $F[x]$.\n\n2. Because $F[x]$ is a PID and $m_\\alpha$ is irreducible, $(m_\\alpha)$ is maximal: if $(m_\\alpha) \\subseteq J = (g) \\subseteq F[x]$, then $g \\mid m_\\alpha$, so irreducibility of $m_\\alpha$ forces $g$ to be either a unit ($J = F[x]$) or an associate of $m_\\alpha$ ($J = (m_\\alpha)$). By AA · 38(2), $F[x]/(m_\\alpha) \\cong F[\\alpha]$ is a field! Since any subfield containing $F$ and $\\alpha$ contains $F[\\alpha]$, we have $F[\\alpha] = F(\\alpha)$.\n\nFinally, for any $f \\in F[x]$, the Division Algorithm in $F[x]$ (AA · 39) gives $f = q m_\\alpha + r$ with $r = 0$ or $\\deg r < d = \\deg m_\\alpha$; hence $f(\\alpha) = r(\\alpha) \\in \\operatorname{span}_F(1, \\alpha, \\dots, \\alpha^{d-1})$. For $F$-linear independence, if $\\sum_{i=0}^{d-1} c_i \\alpha^i = 0$ ($c_i \\in F$), then $h(x) := \\sum_{i=0}^{d-1} c_i x^i$ lies in $\\ker(\\operatorname{ev}_\\alpha) = (m_\\alpha)$; since $\\deg h < d = \\deg m_\\alpha$ if $h \\neq 0$, we must have $h = 0$, i.e., $c_0 = \\dots = c_{d-1} = 0$. Thus $\\{1, \\alpha, \\dots, \\alpha^{d-1}\\}$ is an $F$-basis of $F(\\alpha)$, giving $[F(\\alpha) : F] = d = \\deg m_\\alpha$.",
+      "takeaway": "Evaluation at an algebraic element $\\alpha$ turns $F[x]/(m_\\alpha)$ into the field $F(\\alpha)$, directly equating the extension degree $[F(\\alpha) : F]$ with $\\deg m_\\alpha$."
+    },
+    {
+      "id": "side-aa-43",
+      "track": "abstract-algebra",
+      "level": 1,
+      "order": 43,
+      "title": "Existence and Uniqueness of Splitting Fields",
+      "tags": ["fields", "splitting-fields", "polynomials", "isomorphism"],
+      "prerequisites": ["side-aa-38", "side-aa-39", "side-aa-41", "side-aa-42"],
+      "statement": "Let $F$ be a field and let $f \\in F[x]$ be a polynomial of degree $n \\ge 1$. Prove:\n1. (Existence) There exists a splitting field $E/F$ of $f$ (with $[E : F] \\le n!$), i.e., an extension $E/F$ over which $f(x) = c \\prod_{i=1}^n (x - \\alpha_i)$ splits into linear factors and $E = F(\\alpha_1, \\dots, \\alpha_n)$.\n2. (Uniqueness & Extension) If $\\sigma : F \\xrightarrow{\\sim} F'$ is a field isomorphism and $E/F$, $E'/F'$ are splitting fields of $f$ and $\\sigma(f)$ respectively, then $\\sigma$ extends to a field isomorphism $\\tilde{\\sigma} : E \\xrightarrow{\\sim} E'$. In particular, any two splitting fields of $f$ over $F$ are $F$-isomorphic.",
+      "definitions": [
+        {
+          "term": "Kronecker Root Adjunction",
+          "body": "For any irreducible $p \\in F[x]$, $K = F[x]/(p)$ is a field extension of $F$ (identifying $a \\in F$ with $a + (p)$) in which $\\alpha := x + (p)$ satisfies $p(\\alpha) = 0$."
+        }
+      ],
+      "hints": [
+        "For (1), induct on $n = \\deg f$: factor out an irreducible factor $p(x)$ of $f$ (in the UFD $F[x]$), adjoin a root $\\alpha$ in $K = F[x]/(p)$ (AA · 38, AA · 39), divide out $(x - \\alpha)$, and apply induction to the degree-$(n-1)$ quotient.",
+        "For (2), first prove the single-root extension lemma using AA · 42: if $p \\in F[x]$ is irreducible with roots $\\alpha \\in E$ of $p$ and $\\alpha' \\in E'$ of $\\sigma(p)$, then $\\sigma$ extends to $F(\\alpha) \\xrightarrow{\\sim} F'(\\alpha')$ via $\\alpha \\mapsto \\alpha'$.",
+        "Then induct on $[E : F]$ (finite by (1)/Tower Law AA · 41) to lift $\\sigma$ across every linear factor."
+      ],
+      "proof": "1. We prove by induction on $n = \\deg f \\ge 1$ that there exists an extension $E/F$ in which $f$ splits completely into linear factors and which is generated over $F$ by the roots of $f$, with $[E : F] \\le n!$. If $n = 1$, $f$ already splits over $F$, so $E = F$ works with $[E : F] = 1 = 1!$.\n\nAssume $n \\ge 2$ and the claim holds for degree $n - 1$ over any base field. In the PID (hence UFD, AA · 39, AA · 40) $F[x]$, $f$ has an irreducible factor $p(x)$ of degree $d \\ge 1$. If $d = 1$, set $K := F$ and let $\\alpha \\in F$ be the root of $p$ (so $[K : F] = 1 \\le n$). If $d \\ge 2$, then $(p)$ is maximal in $F[x]$ (AA · 39, AA · 38), so $K := F[x]/(p)$ is a field containing an isomorphic copy of $F$ via $a \\mapsto a + (p)$ (which is injective because $F$ is a field). Setting $\\alpha := x + (p) \\in K$, we have $p(\\alpha) = p(x) + (p) = 0$ in $K$ and $[K : F] = d \\le n$ (AA · 42). In either case, $f(\\alpha) = 0$ in $K$, so polynomial division in $K[x]$ (AA · 39) gives $f(x) = (x - \\alpha) g(x)$ with $\\deg g = n - 1$. By the inductive hypothesis, $g$ has a splitting field $E/K$ generated over $K$ by the roots $\\alpha_2, \\dots, \\alpha_n$ of $g$ with $[E : K] \\le (n - 1)!$. Then $E = K(\\alpha_2, \\dots, \\alpha_n) = F(\\alpha, \\alpha_2, \\dots, \\alpha_n)$ splits $f$, and by the Tower Law (AA · 41), $[E : F] = [E : K][K : F] \\le (n - 1)! \\cdot n = n!$.\n\n2. First prove the single-root lemma: suppose $\\sigma : F \\xrightarrow{\\sim} F'$ is a field isomorphism (extending naturally to $\\sigma : F[x] \\xrightarrow{\\sim} F'[x]$ on coefficients), $p \\in F[x]$ is irreducible, $\\alpha \\in E$ is a root of $p$, and $\\alpha' \\in E'$ is a root of $\\sigma(p)$. Because $\\sigma$ is an isomorphism, $\\sigma(p) \\in F'[x]$ is irreducible, so the isomorphism $F[x] \\xrightarrow{\\sim} F'[x]$ maps $(p)$ onto $(\\sigma(p))$, inducing a field isomorphism $F[x]/(p) \\xrightarrow{\\sim} F'[x]/(\\sigma(p))$ sending $x + (p) \\mapsto x + (\\sigma(p))$. Composing with the isomorphisms $F(\\alpha) \\cong F[x]/(p)$ and $F'[x]/(\\sigma(p)) \\cong F'(\\alpha')$ from AA · 42 produces an isomorphism $\\hat{\\sigma} : F(\\alpha) \\xrightarrow{\\sim} F'(\\alpha')$ extending $\\sigma$ with $\\hat{\\sigma}(\\alpha) = \\alpha'$.\n\nNow prove (2) by induction on $[E : F]$ (note $[E : F] < \\infty$ by repeatedly applying AA · 41 and AA · 42 to the finitely many algebraic roots generating $E$). If $[E : F] = 1$, then $E = F$, so $f$ splits over $F$; hence $\\sigma(f)$ splits over $F'$, forcing $E' = F'$ and $\\tilde{\\sigma} = \\sigma$. If $[E : F] > 1$, then $f$ does not split completely over $F$, so $f$ has an irreducible factor $p \\in F[x]$ with $\\deg p \\ge 2$. Since $f$ splits in $E$ and $\\sigma(f)$ splits in $E'$, choose a root $\\alpha \\in E$ of $p$ and a root $\\alpha' \\in E'$ of $\\sigma(p)$. By the single-root lemma, $\\sigma$ extends to an isomorphism $\\hat{\\sigma} : F(\\alpha) \\xrightarrow{\\sim} F'(\\alpha')$. Observe that $E$ is a splitting field of $f$ over $F(\\alpha)$ and $E'$ is a splitting field of $\\hat{\\sigma}(f) = \\sigma(f)$ over $F'(\\alpha')$. Since $[F(\\alpha) : F] = \\deg p \\ge 2$, the Tower Law (AA · 41) gives $[E : F(\\alpha)] = [E : F]/\\deg p < [E : F]$. By the inductive hypothesis, $\\hat{\\sigma}$ extends to an isomorphism $\\tilde{\\sigma} : E \\xrightarrow{\\sim} E'$. Taking $F' = F$ and $\\sigma = \\mathrm{id}_F$ shows any two splitting fields of $f$ over $F$ are $F$-isomorphic.",
+      "takeaway": "Adjoining roots via $F[x]/(p)$ builds a splitting field of degree $\\le n!$, while identifying $F(\\alpha) \\cong F[x]/(p)$ lets an isomorphism extend root-by-root."
+    },
+    {
+      "id": "side-aa-44",
+      "track": "abstract-algebra",
+      "level": 1,
+      "order": 44,
+      "title": "Structure of Finite Fields and Cyclicity of $K^\\times$",
+      "tags": ["finite-fields", "cyclic-groups", "splitting-fields"],
+      "prerequisites": ["side-aa-10", "side-aa-16", "side-aa-37", "side-aa-38", "side-aa-39", "side-aa-43"],
+      "statement": "Let $K$ be a finite field. Prove that:\n1. $|K| = p^n$ for some prime $p = \\operatorname{char}(K)$ and integer $n \\ge 1$.\n2. Every finite subgroup $G \\le F^\\times$ of the multiplicative group of any field $F$ is cyclic; in particular, $K^\\times$ is cyclic of order $p^n - 1$.\n3. $K$ is the splitting field of $x^{p^n} - x$ over $\\mathbb{F}_p$ (so any two finite fields of order $p^n$ are isomorphic, and for every prime power $p^n$ such a field exists).",
+      "definitions": [
+        {
+          "term": "Characteristic and Prime Subfield",
+          "body": "For any field $K$, the unique ring homomorphism $\\chi : \\mathbb{Z} \\to K$, $\\chi(m) = m \\cdot 1_K$, has kernel $(p)$ for $p = 0$ or prime $p$; when $p > 0$, $\\mathbb{Z}/p\\mathbb{Z} \\cong \\mathbb{F}_p$ embeds as the prime subfield of $K$."
+        }
+      ],
+      "hints": [
+        "For (1), inspect $\\ker(\\chi : \\mathbb{Z} \\to K)$ (nonzero since $K$ is finite, prime by AA · 38), then view $K$ as a finite-dimensional vector space over $\\mathbb{F}_p$.",
+        "For (2), let $|G| = m$; for each $d \\mid m$, show the number $\\psi(d)$ of elements of order $d$ in $G$ is either $0$ or $\\varphi(d)$ (using AA · 10 and that $x^d - 1$ has at most $d$ roots in a field!), then compare $\\sum_{d \\mid m} \\psi(d) = m = \\sum_{d \\mid m} \\varphi(d)$.",
+        "For (3), verify every $\\alpha \\in K$ satisfies $\\alpha^{p^n} = \\alpha$ via Lagrange (AA · 16); for existence, let $E$ be the splitting field of $x^{p^n} - x$ over $\\mathbb{F}_p$ (AA · 43) and show its $p^n$ roots form a subfield using $(a + b)^p = a^p + b^p$."
+      ],
+      "proof": "1. Consider the ring homomorphism $\\chi : \\mathbb{Z} \\to K$ given by $\\chi(m) = m \\cdot 1_K$. Since $K$ is finite, $\\chi$ cannot be injective, so $\\ker\\chi \\neq \\{0\\}$. Because $\\mathbb{Z}$ is a PID (AA · 39) and $\\operatorname{im}\\chi \\subseteq K$ is an integral domain, $\\ker\\chi = (p)$ is a nonzero prime ideal by AA · 37 and AA · 38(1); thus $p$ is a prime and $\\mathbb{F}_p := \\mathbb{Z}/p\\mathbb{Z} \\cong \\operatorname{im}\\chi \\subseteq K$. Viewing $K$ as a finite-dimensional vector space over $\\mathbb{F}_p$ of dimension $n = [K : \\mathbb{F}_p] \\ge 1$, choosing an $\\mathbb{F}_p$-basis of $n$ elements gives $|K| = |\\mathbb{F}_p|^n = p^n$.\n\n2. Let $F$ be any field and $G \\le F^\\times$ a finite subgroup of order $m := |G| \\ge 1$. For each divisor $d \\mid m$, let $\\psi(d) := |\\{g \\in G : \\operatorname{ord}(g) = d\\}|$. If $\\psi(d) > 0$, choose $a \\in G$ with $\\operatorname{ord}(a) = d$. Then $\\langle a \\rangle \\subseteq G$ has $d$ distinct elements, each satisfying $x^d - 1 = 0$. Over any field $F$, a degree-$d$ polynomial $x^d - 1 \\in F[x]$ has at most $d$ roots (by induction on $d$ using $x - r \\mid f$ from polynomial division AA · 39 and that $F$ is an integral domain). Since every $g \\in G$ of order $d$ satisfies $g^d - 1 = 0$, all elements of $G$ of order $d$ lie in $\\langle a \\rangle$; by AA · 10(1), $\\langle a \\rangle$ has exactly $\\varphi(d)$ elements of order $d$, so $\\psi(d) = \\varphi(d)$. Thus $\\psi(d) \\le \\varphi(d)$ for all $d \\mid m$. Meanwhile, by AA · 16(2) every element of $G$ has order dividing $m$, and by AA · 10(2) $\\sum_{d \\mid m} \\varphi(d) = m$, so\n$$m = \\sum_{d \\mid m} \\psi(d) \\le \\sum_{d \\mid m} \\varphi(d) = m,$$\nforcing $\\psi(d) = \\varphi(d)$ for every $d \\mid m$. In particular $\\psi(m) = \\varphi(m) \\ge 1$, so $G$ contains an element of order $m$ and is cyclic. Setting $F = K$ and $G = K^\\times$ gives that $K^\\times$ is cyclic of order $p^n - 1$.\n\n3. Since $|K^\\times| = p^n - 1$, Lagrange's Theorem (AA · 16) gives $\\alpha^{p^n - 1} = 1$ for every $\\alpha \\in K^\\times$, so $\\alpha^{p^n} - \\alpha = 0$ for all $\\alpha \\in K$ (including $\\alpha = 0$). Because $|K| = p^n$ and $\\deg(x^{p^n} - x) = p^n$, $x^{p^n} - x$ splits over $K$ as $\\prod_{\\alpha \\in K}(x - \\alpha)$, and $K$ is generated over $\\mathbb{F}_p$ by its roots; thus $K$ is a splitting field of $x^{p^n} - x$ over $\\mathbb{F}_p$, unique up to isomorphism by AA · 43(2).\n\nFor existence for any prime power $p^n$ ($n \\ge 1$), let $E/\\mathbb{F}_p$ be a splitting field of $f(x) := x^{p^n} - x \\in \\mathbb{F}_p[x]$ (AA · 43(1)), and let $S := \\{\\alpha \\in E : \\alpha^{p^n} = \\alpha\\}$ be its root set. First, $f$ has no repeated roots in $E$: if $f(x) = (x - \\alpha)^2 g(x)$, differentiating formally gives $f'(x) = 2(x - \\alpha)g(x) + (x - \\alpha)^2 g'(x)$ vanishing at $\\alpha$, whereas $f'(x) = p^n x^{p^n - 1} - 1 = -1 \\neq 0$ in $\\mathbb{F}_p[x]$; hence $|S| = p^n$. Next, in characteristic $p$, $(a + b)^p = a^p + b^p$ (since $p \\mid \\binom{p}{k}$ for $0 < k < p$) and $(-a)^p = -a^p$ (clear for $p$ odd, and $-1 = 1$ for $p = 2$); iterating $n$ times gives $(a + b)^{p^n} = a^{p^n} + b^{p^n}$ and $(-a)^{p^n} = -a^{p^n}$. Together with $0^{p^n} = 0$, $1^{p^n} = 1$, $(ab)^{p^n} = a^{p^n}b^{p^n}$, and $(a^{-1})^{p^n} = (a^{p^n})^{-1}$, $S$ is a subfield of $E$ containing $\\mathbb{F}_p$. Hence $S = E$, giving a field of order $p^n$.",
+      "takeaway": "Finite fields are prime-power vector spaces over $\\mathbb{F}_p$ that equal the splitting field of $x^{p^n} - x$, and bounded root counts force $K^\\times$ to be cyclic."
+    },
+    {
+      "id": "side-aa-45",
+      "track": "abstract-algebra",
+      "level": 1,
+      "order": 45,
+      "title": "Fundamental Theorem of Galois Theory",
+      "tags": ["galois-theory", "fields", "automorphisms", "correspondence"],
+      "prerequisites": ["side-aa-16", "side-aa-23", "side-aa-41", "side-aa-42", "side-aa-43"],
+      "statement": "Let $E/F$ be a finite Galois extension, meaning $E$ is the splitting field over $F$ of a separable polynomial $f \\in F[x]$ (one whose irreducible factors have distinct roots in $E$, automatic in characteristic $0$ or over finite fields). Let $G := \\operatorname{Gal}(E/F) = \\operatorname{Aut}_F(E)$ be the group of field automorphisms of $E$ fixing $F$ pointwise. For $H \\le G$ set $E^H := \\{\\alpha \\in E : \\sigma(\\alpha) = \\alpha\\ \\forall \\sigma \\in H\\}$, and for an intermediate field $F \\subseteq K \\subseteq E$ set $\\operatorname{Gal}(E/K) := \\{\\sigma \\in G : \\sigma|_K = \\mathrm{id}_K\\}$. Prove:\n1. (Artin's Lemma & Galois Degree) For any intermediate field $F \\subseteq K \\subseteq E$, $|\\operatorname{Gal}(E/K)| = [E : K]$; and for any $H \\le G$, $[E : E^H] = |H|$ and $\\operatorname{Gal}(E/E^H) = H$ (in particular $E^G = F$ and $|G| = [E : F]$).\n2. (Galois Correspondence) $K \\mapsto \\operatorname{Gal}(E/K)$ and $H \\mapsto E^H$ are mutually inverse inclusion-reversing bijections between intermediate fields $F \\subseteq K \\subseteq E$ and subgroups $H \\le G$, with $[E : K] = |\\operatorname{Gal}(E/K)|$ and $[K : F] = [G : \\operatorname{Gal}(E/K)]$.\n3. (Normality Correspondence) $K/F$ is Galois (normal) if and only if $\\operatorname{Gal}(E/K) \\trianglelefteq G$, in which case restriction $\\sigma \\mapsto \\sigma|_K$ yields an isomorphism $\\operatorname{Gal}(K/F) \\cong G / \\operatorname{Gal}(E/K)$.",
+      "definitions": [
+        {
+          "term": "Galois Group & Fixed Field",
+          "body": "$\\operatorname{Aut}_F(E)$ is the group (under composition) of field automorphisms $\\sigma : E \\to E$ with $\\sigma(c) = c$ for all $c \\in F$. For $H \\le \\operatorname{Aut}_F(E)$, the fixed field $E^H$ is easily checked to be an intermediate subfield $F \\subseteq E^H \\subseteq E$."
+        }
+      ],
+      "hints": [
+        "For $|\\operatorname{Aut}_K(E)| = [E : K]$, induct on $[E : K]$ as in AA · 43(2): an $F$-isomorphism $\\tau : L \\xrightarrow{\\sim} L'$ extends across an irreducible factor $p \\in L[x]$ of $f$ in exactly $\\deg p$ ways because separability gives $\\deg p$ distinct roots of $\\tau(p)$ in $E$!",
+        "Prove Artin's Lemma ($[E : E^H] \\le |H|$) by contradiction: take a shortest nontrivial $E$-linear relation among columns of $(\\sigma_i(u_j))$ for $E^H$-independent $u_1, \\dots, u_r$, apply $\\tau \\in H$, and subtract to shorten it.",
+        "Combine $|H| \\le |\\operatorname{Gal}(E/E^H)| = [E : E^H] \\le |H|$ to lock down both bijections via the Tower Law (AA · 41), then relate $\\sigma(K) = K$ to $\\sigma \\operatorname{Gal}(E/K) \\sigma^{-1} = \\operatorname{Gal}(E/K)$ and restrict via AA · 23."
+      ],
+      "proof": "1. Step A (Counting extensions of automorphisms): We show by induction on $[E : L]$ that if $F \\subseteq L, L' \\subseteq E$ and $\\tau : L \\xrightarrow{\\sim} L'$ is an $F$-isomorphism, then $\\tau$ extends to exactly $[E : L]$ field automorphisms $E \\to E$. If $[E : L] = 1$, then $L = E$ (hence $L' = E$ by AA · 41 since $[E : F] < \\infty$) and $\\tau$ is the unique extension. If $[E : L] > 1$, then $f$ does not split over $L$, so $f$ has an irreducible factor $p \\in L[x]$ with $d := \\deg p \\ge 2$. In the UFD $L[x]$, $p$ divides some irreducible factor $q \\in F[x]$ of $f$; by separability of $f$, $q$ has distinct roots in $E$, so $p$ has $d$ distinct roots $\\alpha_1, \\dots, \\alpha_d$ in $E$. Likewise, $\\tau(p)$ is irreducible in $L'[x]$ and divides $\\tau(q) = q$ (since $\\tau|_F = \\mathrm{id}_F$), so $\\tau(p)$ has $d$ distinct roots $\\beta_1, \\dots, \\beta_d$ in $E$. For a fixed root $\\alpha = \\alpha_1$ of $p$, any extension $\\tilde{\\tau} : E \\xrightarrow{\\sim} E$ of $\\tau$ sends $\\alpha$ to one of $\\beta_1, \\dots, \\beta_d$; conversely, by AA · 42 and the single-root lemma in AA · 43, each choice $\\beta_j$ yields a unique extension $\\hat{\\tau}_j : L(\\alpha) \\xrightarrow{\\sim} L'(\\beta_j)$ with $\\hat{\\tau}_j(\\alpha) = \\beta_j$. Because $E$ is a splitting field of $f$ over $L(\\alpha)$ with $[E : L(\\alpha)] = [E : L]/d < [E : L]$ (AA · 41), the inductive hypothesis gives $[E : L]/d$ extensions of each $\\hat{\\tau}_j$, for $d \\cdot ([E : L]/d) = [E : L]$ total extensions. Applying this to $L = L' = K$ and $\\tau = \\mathrm{id}_K$ gives $|\\operatorname{Gal}(E/K)| = [E : K]$ (and $|G| = [E : F]$).\n\nStep B (Artin's Lemma): For any finite subgroup $H = \\{\\sigma_1 = \\mathrm{id}_E, \\dots, \\sigma_n\\} \\le \\operatorname{Aut}(E)$, we prove $[E : E^H] \\le n = |H|$. Suppose for contradiction there exist $n + 1$ $E^H$-linearly independent elements $u_1, \\dots, u_{n+1} \\in E$. Then the homogeneous linear system $\\sum_{j=1}^{n+1} \\sigma_i(u_j) x_j = 0$ ($1 \\le i \\le n$) has $n$ equations in $n + 1$ unknowns over $E$, hence admits a nontrivial solution in $E^{n+1}$. Choose a nontrivial solution $(c_1, \\dots, c_{n+1}) \\in E^{n+1}$ with the fewest nonzero coordinates $r \\ge 1$; reindexing, assume $c_1, \\dots, c_r \\neq 0$ and $c_j = 0$ for $j > r$, and divide by $c_1$ so $c_1 = 1$. Since $u_1, \\dots, u_r$ are $E^H$-independent and $\\sigma_1 = \\mathrm{id}_E$ gives $\\sum_{j=1}^r c_j u_j = 0$, not all $c_j$ can lie in $E^H$; hence there exist $k \\in \\{2, \\dots, r\\}$ and $\\tau \\in H$ with $\\tau(c_k) \\neq c_k$. Applying $\\tau$ to $\\sum_{j=1}^r c_j \\sigma_i(u_j) = 0$ gives $\\sum_{j=1}^r \\tau(c_j) (\\tau\\sigma_i)(u_j) = 0$; as $\\tau\\sigma_i$ permutes $H$, subtracting from $\\sum_{j=1}^r c_j \\sigma_i(u_j) = 0$ eliminates the $j = 1$ term (since $\\tau(1) - 1 = 0$) and leaves a nontrivial solution ($\\tau(c_k) - c_k \\neq 0$) with at most $r - 1$ nonzero entries, contradicting minimality of $r$. Thus $[E : E^H] \\le |H|$.\n\nNow for any $H \\le G$, clearly $H \\le \\operatorname{Gal}(E/E^H)$, so combining Step A (for $K = E^H$) and Step B gives\n$$|H| \\le |\\operatorname{Gal}(E/E^H)| = [E : E^H] \\le |H|,$$\nforcing $[E : E^H] = |H|$ and $\\operatorname{Gal}(E/E^H) = H$. Taking $H = G$ yields $[E : E^G] = |G| = [E : F]$, and since $F \\subseteq E^G \\subseteq E$, the Tower Law (AA · 41) forces $[E^G : F] = 1$, i.e., $E^G = F$.\n\n2. For any intermediate field $F \\subseteq K \\subseteq E$, set $H := \\operatorname{Gal}(E/K)$. By definition, $K \\subseteq E^H$, while Step A and (1) give $[E : E^H] = |H| = [E : K]$. By the Tower Law (AA · 41), $[E^H : K] = 1$, so $E^{\\operatorname{Gal}(E/K)} = K$. Together with $\\operatorname{Gal}(E/E^H) = H$ from (1), the two maps are mutually inverse bijections. Clearly $K_1 \\subseteq K_2 \\implies \\operatorname{Gal}(E/K_2) \\le \\operatorname{Gal}(E/K_1)$ and $H_1 \\le H_2 \\implies E^{H_2} \\subseteq E^{H_1}$. Finally, $[E : K] = |\\operatorname{Gal}(E/K)|$ by Step A, and by the Tower Law and Lagrange (AA · 16),\n$$[K : F] = \\frac{[E : F]}{[E : K]} = \\frac{|G|}{|\\operatorname{Gal}(E/K)|} = [G : \\operatorname{Gal}(E/K)].$$\n\n3. For any $\\sigma \\in G$ and intermediate field $K$, notice $\\tau \\in \\operatorname{Gal}(E/\\sigma(K)) \\iff \\tau(\\sigma(x)) = \\sigma(x)\\ \\forall x \\in K \\iff (\\sigma^{-1}\\tau\\sigma)(x) = x\\ \\forall x \\in K \\iff \\tau \\in \\sigma \\operatorname{Gal}(E/K) \\sigma^{-1}$. Thus $\\operatorname{Gal}(E/K) \\trianglelefteq G \\iff \\operatorname{Gal}(E/\\sigma(K)) = \\operatorname{Gal}(E/K)$ for all $\\sigma \\in G \\iff \\sigma(K) = K$ for all $\\sigma \\in G$ (by the bijection in (2)).\n\nIf $\\operatorname{Gal}(E/K) \\trianglelefteq G$, then $\\sigma(K) = K$ for all $\\sigma \\in G$, so restriction $r : G \\to \\operatorname{Aut}_F(K)$, $r(\\sigma) := \\sigma|_K$, is a well-defined group homomorphism with $\\ker r = \\operatorname{Gal}(E/K)$. By AA · 43(2) applied to $E$ as splitting field of $f$ over $K$, every $\\rho \\in \\operatorname{Aut}_F(K)$ extends to some $\\tilde{\\rho} \\in \\operatorname{Aut}_F(E) = G$, so $r$ is surjective. By the First Isomorphism Theorem (AA · 23), $\\operatorname{Aut}_F(K) \\cong G/\\operatorname{Gal}(E/K)$ has size $[G : \\operatorname{Gal}(E/K)] = [K : F]$, and $K^{\\operatorname{Aut}_F(K)} = K \\cap E^G = F$. Moreover, every $\\alpha \\in K$ is separable over $F$ and its minimal polynomial splits in $K$: its $G$-orbit $\\{\\alpha_1 = \\alpha, \\dots, \\alpha_m\\}$ lies in $K$ (since $\\sigma(K) = K$), and $h(x) := \\prod_{i=1}^m (x - \\alpha_i)$ is fixed by $G$, so $h \\in E^G[x] = F[x]$ has distinct roots, splits in $K$, and is divisible by $m_\\alpha$ (AA · 42). Choosing an $F$-basis of $K$ shows $K$ is the splitting field over $F$ of a separable polynomial, so $K/F$ is Galois. Conversely, if $K/F$ is Galois (or normal: choosing an $F$-basis $\\alpha_1, \\dots, \\alpha_m$ of $K$, each $m_{\\alpha_i} \\in F[x]$ splits in $K$, so $K$ is the splitting field over $F$ of $g := \\prod_{i=1}^m m_{\\alpha_i} \\in F[x]$), then every $\\sigma \\in G$ permutes the roots of $g$ in $E$—all of which lie in $K$—forcing $\\sigma(K) = K$ for all $\\sigma \\in G$, whence $\\operatorname{Gal}(E/K) \\trianglelefteq G$.",
+      "takeaway": "Matching splitting-field automorphism counts ($[E : K] = |\\operatorname{Gal}(E/K)|$) against Artin's bound ($[E : E^H] \\le |H|$) establishes the Galois lattice correspondence."
+    }
+  ]
+}

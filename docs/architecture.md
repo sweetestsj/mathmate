@@ -52,8 +52,8 @@ Modules under `src/core/` contain **zero** DOM (`window`, `document`), storage (
 - **4 Side Tracks (`level: 1`)**:
   - Linear Algebra (`linear-algebra`, 45 theorems, `packs/side-linear-algebra.json`)
   - Number Theory (`number-theory`, 40 theorems, `packs/side-number-theory.json`)
-  - Abstract Algebra (`abstract-algebra`, target 45)
-  - General Topology (`topology`, target 40)
+  - Abstract Algebra (`abstract-algebra`, 45 theorems, `packs/side-abstract-algebra.json`)
+  - General Topology (`topology`, 40 theorems, `packs/side-topology.json`)
 
 ### Ordering & Progression (`src/core/curriculum.ts`)
 

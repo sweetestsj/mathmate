@@ -10,6 +10,7 @@ import {
   getTheoremNumberLabel,
 } from '../../src/core/curriculum';
 import { computeMaxHintTier, revealNextHint } from '../../src/core/hints';
+import { parseMathSegments } from '../../src/core/math';
 import { validateCurriculum } from '../../src/core/validator';
 import type { AppSettings, ProgressMap } from '../../src/core/types';
 import { loadAllTheorems, loadCurriculumPacks } from '../../src/data/packs';
@@ -17,15 +18,15 @@ import { loadAllTheorems, loadCurriculumPacks } from '../../src/data/packs';
 describe('packs-loader integration', () => {
   it('loads packs eagerly via Vite glob and passes curriculum validator', () => {
     const packs = loadCurriculumPacks();
-    expect(packs).toHaveLength(10);
+    expect(packs).toHaveLength(12);
 
     const validation = validateCurriculum(packs);
     expect(validation.ok).toBe(true);
     expect(validation.errors).toEqual([]);
-    expect(validation.theoremCount).toBe(390);
+    expect(validation.theoremCount).toBe(475);
 
     const theorems = loadAllTheorems();
-    expect(theorems).toHaveLength(390);
+    expect(theorems).toHaveLength(475);
     expect(theorems[0]?.id).toBe('main-lv1-01');
 
     const lv1 = theorems.filter((t) => t.track === 'main' && t.level === 1);
@@ -38,6 +39,8 @@ describe('packs-loader integration', () => {
     const lv8 = theorems.filter((t) => t.track === 'main' && t.level === 8);
     const la = theorems.filter((t) => t.track === 'linear-algebra');
     const nt = theorems.filter((t) => t.track === 'number-theory');
+    const aa = theorems.filter((t) => t.track === 'abstract-algebra');
+    const top = theorems.filter((t) => t.track === 'topology');
     expect(lv1).toHaveLength(35);
     expect(lv2).toHaveLength(35);
     expect(lv3).toHaveLength(40);
@@ -48,6 +51,8 @@ describe('packs-loader integration', () => {
     expect(lv8).toHaveLength(35);
     expect(la).toHaveLength(45);
     expect(nt).toHaveLength(40);
+    expect(aa).toHaveLength(45);
+    expect(top).toHaveLength(40);
     expect(lv5[0]?.id).toBe('main-lv5-01');
     expect(lv5[lv5.length - 1]?.id).toBe('main-lv5-35');
     expect(lv6[0]?.id).toBe('main-lv6-01');
@@ -60,11 +65,15 @@ describe('packs-loader integration', () => {
     expect(la[la.length - 1]?.id).toBe('side-la-45');
     expect(nt[0]?.id).toBe('side-nt-01');
     expect(nt[nt.length - 1]?.id).toBe('side-nt-40');
+    expect(aa[0]?.id).toBe('side-aa-01');
+    expect(aa[aa.length - 1]?.id).toBe('side-aa-45');
+    expect(top[0]?.id).toBe('side-top-01');
+    expect(top[top.length - 1]?.id).toBe('side-top-40');
   }, 30_000);
 
   it('wires curriculum, hints, review queue, and backup end-to-end', () => {
     const theorems = loadAllTheorems();
-    expect(theorems).toHaveLength(390);
+    expect(theorems).toHaveLength(475);
 
     const first = theorems[0]!;
     const second = theorems[1]!;
@@ -179,6 +188,8 @@ describe('packs-loader integration', () => {
     const sideTracks = [
       { track: 'linear-algebra' as const, code: 'LA', prefix: 'side-la-' },
       { track: 'number-theory' as const, code: 'NT', prefix: 'side-nt-' },
+      { track: 'abstract-algebra' as const, code: 'AA', prefix: 'side-aa-' },
+      { track: 'topology' as const, code: 'TOP', prefix: 'side-top-' },
     ];
 
     for (const { track, code, prefix } of sideTracks) {
@@ -219,6 +230,34 @@ describe('packs-loader integration', () => {
               refOrder < theorem.order,
               `${theorem.id} contains forward or self citation ${code} · ${refOrder}`,
             ).toBe(true);
+          }
+        }
+      }
+    }
+  });
+
+  it('forbids raw Markdown ** tokens in non-math prose across all 475 theorems', () => {
+    const theorems = loadAllTheorems();
+    expect(theorems).toHaveLength(475);
+
+    for (const theorem of theorems) {
+      const fields = [
+        theorem.title,
+        theorem.statement,
+        ...theorem.definitions.flatMap((d) => [d.term, d.body]),
+        ...theorem.hints,
+        theorem.proof,
+        theorem.takeaway,
+      ];
+
+      for (const text of fields) {
+        const segments = parseMathSegments(text);
+        for (const seg of segments) {
+          if (seg.type === 'text') {
+            expect(
+              seg.value,
+              `${theorem.id} contains raw Markdown ** token in non-math prose`,
+            ).not.toContain('**');
           }
         }
       }
