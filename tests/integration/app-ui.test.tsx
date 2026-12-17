@@ -5,7 +5,7 @@ import { IDBFactory } from 'fake-indexeddb';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MathText } from '../../src/components/MathText';
 import { StudyScreen } from '../../src/components/StudyScreen';
-import { getSectionsSummary, getSectionTheorems } from '../../src/core/curriculum';
+import { getSectionsSummary, getSectionTheorems, getTheoremNumberLabel } from '../../src/core/curriculum';
 import { loadAllTheorems } from '../../src/data/packs';
 import { createMathmateStore, type MathmateStore } from '../../src/state/store';
 import { createMathmateDb } from '../../src/storage/db';
@@ -149,7 +149,7 @@ describe('Warm-Paper Textbook StudyScreen & CurriculumDrawer UI integration', ()
     const lastTheorem = theorems[theorems.length - 1]!;
     await store.setCurrentTheorem(lastTheorem.id);
     await waitFor(() => {
-      expect(screen.getByText('THEOREM 2.35')).toBeInTheDocument();
+      expect(screen.getByText(getTheoremNumberLabel(lastTheorem))).toBeInTheDocument();
     });
     fireEvent.click(screen.getByRole('button', { name: 'Solved' }));
     expect(screen.getByRole('status')).toHaveTextContent(/end of the currently loaded sequence/i);

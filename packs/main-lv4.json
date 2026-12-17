@@ -1,0 +1,1043 @@
+{
+  "packId": "main-lv4",
+  "track": "main",
+  "level": 4,
+  "title": "Calculus II: Differentiation & Integration",
+  "theorems": [
+    {
+      "id": "main-lv4-01",
+      "track": "main",
+      "level": 4,
+      "order": 1,
+      "title": "Intermediate Value Theorem (IVT)",
+      "tags": ["continuity", "completeness", "ivt"],
+      "prerequisites": ["main-lv3-33"],
+      "statement": "Let $f: [a, b] \\to \\mathbb{R}$ be continuous on $[a, b]$. If $y \\in \\mathbb{R}$ lies strictly between $f(a)$ and $f(b)$ (for instance, $f(a) < y < f(b)$), prove that there exists $c \\in (a, b)$ such that $f(c) = y$.",
+      "definitions": [
+        {
+          "term": "Continuity on a Closed Interval",
+          "body": "$f: [a, b] \\to \\mathbb{R}$ is continuous on $[a, b]$ if it is continuous at every $x \\in (a, b)$, right-continuous at $a$ ($\\lim_{x \\to a^+} f(x) = f(a)$), and left-continuous at $b$ ($\\lim_{x \\to b^-} f(x) = f(b)$)."
+        }
+      ],
+      "hints": [
+        "Assume without loss of generality $f(a) < y < f(b)$ (otherwise apply the argument to $-f$ and $-y$).",
+        "Consider the set $S = \\{x \\in [a, b] : f(x) < y\\}$; explain why $c = \\sup S$ exists in $(a, b)$.",
+        "Use the Sign-Preserving Neighborhood Theorem (Theorem 3.33) on $f(x) - y$ to rule out both $f(c) < y$ and $f(c) > y$."
+      ],
+      "proof": "Without loss of generality, assume $f(a) < y < f(b)$ (if $f(b) < y < f(a)$, apply the argument to $-f$ and $-y$). Define\n$$S = \\{x \\in [a, b] : f(x) < y\\}.$$\nSince $a \\in S$ and $S \\subseteq [a, b]$ is bounded above by $b$, the Completeness Axiom ensures $c := \\sup S$ exists with $a \\le c \\le b$.\n\nBy right-continuity of $f$ at $a$ and $f(a) < y$, $f(x) < y$ on $[a, a + \\delta_1)$ for some $\\delta_1 > 0$, so $c > a$. Similarly, left-continuity at $b$ and $f(b) > y$ give $f(x) > y$ on $(b - \\delta_2, b]$, so $c < b$. Hence $c \\in (a, b)$.\n\nSuppose for contradiction that $f(c) < y$. By Theorem 3.33 applied to $y - f(x) > 0$ at $c \\in (a, b)$, there exists $\\delta > 0$ such that $(c - \\delta, c + \\delta) \\subseteq (a, b)$ and $f(x) < y$ on $(c - \\delta, c + \\delta)$. Then $c + \\frac{\\delta}{2} \\in S$, contradicting $c = \\sup S$.\n\nSuppose instead that $f(c) > y$. By Theorem 3.33 applied to $f(x) - y > 0$, there exists $\\delta > 0$ such that $f(x) > y$ for all $x \\in (c - \\delta, c + \\delta) \\subseteq (a, b)$. Thus no point of $S$ lies in $(c - \\delta, c]$, making $c - \\delta$ an upper bound of $S$ strictly smaller than $c$, again contradicting $c = \\sup S$.\n\nBy trichotomy, $f(c) = y$.",
+      "takeaway": "Taking $c = \\sup\\{x : f(x) < y\\}$ and ruling out $f(c) < y$ and $f(c) > y$ by sign preservation proves IVT directly from completeness."
+    },
+    {
+      "id": "main-lv4-02",
+      "track": "main",
+      "level": 4,
+      "order": 2,
+      "title": "Existence of $n$-th Roots and Odd-Degree Polynomial Roots",
+      "tags": ["ivt", "polynomials", "roots"],
+      "prerequisites": ["main-lv4-01", "main-lv3-31"],
+      "statement": "Using the Intermediate Value Theorem, prove that:\n1. For every real number $a > 0$ and integer $n \\ge 1$, there exists a unique $c > 0$ such that $c^n = a$.\n2. Every polynomial $P(x) = x^d + c_{d-1}x^{d-1} + \\cdots + c_0$ of odd degree $d \\ge 1$ has at least one real root.",
+      "definitions": [
+        {
+          "term": "Strict Monotonicity of $x^n$ on $[0, \\infty)$",
+          "body": "If $0 \\le u < v$ and $n \\ge 1$, then $u^n < v^n$."
+        }
+      ],
+      "hints": [
+        "For (1), consider $f(x) = x^n$ on $[0, 1 + a]$: check $f(0) = 0 < a < (1 + a)^n$ and use IVT + strict monotonicity for uniqueness.",
+        "For (2), factor out $x^d$: $P(x) = x^d \\bigl(1 + \\frac{c_{d-1}}{x} + \\cdots + \\frac{c_0}{x^d}\\bigr)$ for $x \\neq 0$.",
+        "Choose $R > 0$ large enough that the parenthesized factor exceeds $1/2$, then check signs of $P(-R)$ and $P(R)$ since $d$ is odd."
+      ],
+      "proof": "1. Let $f(x) = x^n$, which is continuous by Theorem 3.31. Set $b = 1 + a > a$. By Bernoulli's inequality (Theorem 1.33), $f(b) = (1 + a)^n \\ge 1 + na > a$. Because $f(0) = 0 < a < f(b)$, IVT (Theorem 4.1) gives $c \\in (0, b)$ with $c^n = a$. For uniqueness, if $0 < c_1 < c_2$ then $c_1^n < c_2^n$, so at most one positive root exists.\n\n2. For $x \\neq 0$, write\n$$P(x) = x^d \\left(1 + \\frac{c_{d-1}}{x} + \\cdots + \\frac{c_0}{x^d}\\right).$$\nLet $C = |c_{d-1}| + \\cdots + |c_0| \\ge 0$ and take $R = \\max(1, 2C + 1)$. Whenever $|x| \\ge R$, we have $|x|^k \\ge R$ for all $k \\ge 1$, so\n$$\\left|\\frac{c_{d-1}}{x} + \\cdots + \\frac{c_0}{x^d}\\right| \\le \\frac{|c_{d-1}| + \\cdots + |c_0|}{R} = \\frac{C}{R} < \\frac{1}{2}.$$\nHence the factor in parentheses is strictly greater than $\\frac{1}{2} > 0$ at both $x = R$ and $x = -R$. Since $d$ is odd, $R^d > 0$ and $(-R)^d = -R^d < 0$, so $P(-R) < 0 < P(R)$. Because $P$ is continuous on $[-R, R]$, IVT gives $r \\in (-R, R)$ with $P(r) = 0$.",
+      "takeaway": "On $[0, 1+a]$, Bernoulli's inequality gives $(1+a)^n > a$ for $n$-th roots, while factoring out $x^d$ forces sign changes at $\\pm R$ for odd polynomials."
+    },
+    {
+      "id": "main-lv4-03",
+      "track": "main",
+      "level": 4,
+      "order": 3,
+      "title": "1D Fixed-Point Theorem on $[a, b]$",
+      "tags": ["ivt", "fixed-point", "continuity"],
+      "prerequisites": ["main-lv4-01"],
+      "statement": "Let $f: [a, b] \\to [a, b]$ be a continuous function mapping $[a, b]$ into itself ($a < b$). Prove that there exists at least one fixed point $c \\in [a, b]$ such that $f(c) = c$.",
+      "definitions": [
+        {
+          "term": "Fixed Point",
+          "body": "A point $c$ in the domain of $f$ satisfying $f(c) = c$."
+        }
+      ],
+      "hints": [
+        "Define the auxiliary function $g(x) = f(x) - x$ on $[a, b]$.",
+        "Check the signs of $g(a) = f(a) - a$ and $g(b) = f(b) - b$ using $a \\le f(x) \\le b$.",
+        "Handle endpoint equality ($f(a) = a$ or $f(b) = b$) first, then apply IVT (Theorem 4.1) to $g$."
+      ],
+      "proof": "Define $g: [a, b] \\to \\mathbb{R}$ by $g(x) = f(x) - x$, which is continuous on $[a, b]$ as a difference of continuous functions (Theorem 3.30). Since $f$ maps $[a, b]$ into $[a, b]$, we have $a \\le f(a) \\le b$ and $a \\le f(b) \\le b$, so\n$$g(a) = f(a) - a \\ge 0 \\quad \\text{and} \\quad g(b) = f(b) - b \\le 0.$$\nIf $g(a) = 0$, then $c = a$ satisfies $f(a) = a$; if $g(b) = 0$, then $c = b$ satisfies $f(b) = b$. Otherwise, $g(b) < 0 < g(a)$, and IVT (Theorem 4.1) guarantees $c \\in (a, b)$ with $g(c) = 0$, i.e., $f(c) = c$.",
+      "takeaway": "To find a fixed point $f(c) = c$, apply IVT to the displacement function $g(x) = f(x) - x$."
+    },
+    {
+      "id": "main-lv4-04",
+      "track": "main",
+      "level": 4,
+      "order": 4,
+      "title": "Boundedness Theorem on Closed Bounded Intervals",
+      "tags": ["compactness", "continuity", "bolzano-weierstrass"],
+      "prerequisites": ["main-lv3-17", "main-lv3-29"],
+      "statement": "Let $f: [a, b] \\to \\mathbb{R}$ be continuous on the closed bounded interval $[a, b]$. Prove that $f$ is bounded on $[a, b]$; that is, there exists $M > 0$ such that $|f(x)| \\le M$ for all $x \\in [a, b]$.",
+      "definitions": [
+        {
+          "term": "Bolzano-Weierstrass Property on $[a, b]$",
+          "body": "Every sequence $(x_n)$ in $[a, b]$ has a subsequence $(x_{n_k})$ converging to a limit $c \\in [a, b]$ (proved by nested interval bisection and Monotone Convergence)."
+        }
+      ],
+      "hints": [
+        "Assume for contradiction that $f$ is unbounded on $[a, b]$.",
+        "For each $n \\ge 1$, pick $x_n \\in [a, b]$ with $|f(x_n)| > n$.",
+        "Extract a convergent subsequence $x_{n_k} \\to c \\in [a, b]$ (via Bolzano-Weierstrass / nested bisection) and contradict continuity at $c$."
+      ],
+      "proof": "First note the Bolzano-Weierstrass property on $[a, b]$: given any sequence $(x_n)$ in $[a, b]$, bisect $[a, b]$ repeatedly into halves $I_k = [a_k, b_k]$ of length $(b-a)2^{-k}$ containing infinitely many indices of $(x_n)$, picking $n_1 < n_2 < \\cdots$ with $x_{n_k} \\in I_k$. Since $(a_k)$ is nondecreasing and bounded above by $b$ and $(b_k)$ is nonincreasing and bounded below by $a$, Theorem 3.17 gives limits $c = \\lim a_k = \\lim b_k \\in [a, b]$ (as $b_k - a_k \\to 0$), and the Squeeze Theorem yields $x_{n_k} \\to c$.\n\nNow suppose for contradiction that $f$ is unbounded on $[a, b]$. Then for every integer $n \\ge 1$, there exists $x_n \\in [a, b]$ such that $|f(x_n)| > n$. By the subsequence construction above, choose $(x_{n_k})$ converging to some $c \\in [a, b]$. Since $f$ is continuous at $c$, sequential continuity (Theorem 3.29) forces $\\lim_{k \\to \\infty} f(x_{n_k}) = f(c)$, so $(f(x_{n_k}))$ must be bounded (Theorem 3.2). Yet $|f(x_{n_k})| > n_k \\ge k$ for all $k$, a contradiction. Therefore $f$ is bounded on $[a, b]$.",
+      "takeaway": "Nested bisection produces a convergent subsequence in $[a, b]$, turning unboundedness into a contradiction with sequential continuity."
+    },
+    {
+      "id": "main-lv4-05",
+      "track": "main",
+      "level": 4,
+      "order": 5,
+      "title": "Extreme Value Theorem (EVT)",
+      "tags": ["compactness", "continuity", "extrema"],
+      "prerequisites": ["main-lv4-04", "main-lv3-29"],
+      "statement": "Let $f: [a, b] \\to \\mathbb{R}$ be continuous on $[a, b]$. Prove that $f$ attains both an absolute maximum and an absolute minimum on $[a, b]$; that is, there exist $x_{\\max}, x_{\\min} \\in [a, b]$ such that\n$$f(x_{\\min}) \\le f(x) \\le f(x_{\\max}) \\quad \\text{for all } x \\in [a, b].$$",
+      "definitions": [
+        {
+          "term": "Supremum and Infimum of a Function",
+          "body": "For a bounded image $f([a, b])$, $M = \\sup\\{f(x) : x \\in [a, b]\\}$ and $m = \\inf\\{f(x) : x \\in [a, b]\\}$ exist finitely in $\\mathbb{R}$."
+        }
+      ],
+      "hints": [
+        "By Theorem 4.4, $f([a, b])$ is bounded, so $M = \\sup_{x \\in [a, b]} f(x)$ exists by completeness.",
+        "For each $n \\ge 1$, pick $x_n \\in [a, b]$ with $M - \\frac{1}{n} < f(x_n) \\le M$.",
+        "Take a convergent subsequence $x_{n_k} \\to c \\in [a, b]$ and apply sequential continuity to show $f(c) = M$ (and apply the result to $-f$ for the minimum)."
+      ],
+      "proof": "By Theorem 4.4, the nonempty image set $S = \\{f(x) : x \\in [a, b]\\}$ is bounded, so $M := \\sup S$ exists finitely in $\\mathbb{R}$.\n\nFor each integer $n \\ge 1$, since $M - \\frac{1}{n} < M = \\sup S$, there exists $x_n \\in [a, b]$ such that\n$$M - \\frac{1}{n} < f(x_n) \\le M.$$\nBy the Squeeze Theorem, $\\lim_{n \\to \\infty} f(x_n) = M$. Using the Bolzano-Weierstrass bisection property on $[a, b]$ (Theorem 4.4), pass to a convergent subsequence $x_{n_k} \\to x_{\\max} \\in [a, b]$. By Theorem 3.15 and sequential continuity of $f$ at $x_{\\max}$,\n$$f(x_{\\max}) = \\lim_{k \\to \\infty} f(x_{n_k}) = M.$$\nHence $f(x) \\le M = f(x_{\\max})$ for all $x \\in [a, b]$. Applying this result to the continuous function $-f$ yields $x_{\\min} \\in [a, b]$ where $-f$ attains its maximum, i.e., $f$ attains its minimum $m = f(x_{\\min})$.",
+      "takeaway": "To prove a supremum $M$ is attained on $[a, b]$, take an approximating sequence $f(x_n) \\to M$ and extract a convergent subsequence $x_{n_k} \\to x_{\\max}$."
+    },
+    {
+      "id": "main-lv4-06",
+      "track": "main",
+      "level": 4,
+      "order": 6,
+      "title": "Continuous Injections on Intervals Are Strictly Monotone",
+      "tags": ["continuity", "monotonicity", "inverse-functions"],
+      "prerequisites": ["main-lv4-01"],
+      "statement": "Let $I$ be an interval and let $f: I \\to \\mathbb{R}$ be continuous and injective. Prove that:\n1. $f$ is strictly monotone on $I$ (either strictly increasing or strictly decreasing).\n2. $J = f(I)$ is an interval and the inverse $f^{-1}: J \\to I$ is continuous.",
+      "definitions": [
+        {
+          "term": "Interval Image",
+          "body": "A set $J \\subseteq \\mathbb{R}$ is an interval iff whenever $y_1, y_2 \\in J$ with $y_1 < y_2$, the entire segment $[y_1, y_2] \\subseteq J$."
+        }
+      ],
+      "hints": [
+        "For (1), if $f$ were neither strictly increasing nor strictly decreasing, find triples $x_1 < x_2 < x_3$ (say $f(x_1) < f(x_2)$ and $f(x_3) < f(x_2)$) and get a repeated value via IVT.",
+        "In fact, verify carefully: fix $a < b$ in $I$ with $f(a) < f(b)$ and prove every $x < a$, $a < x < b$, and $x > b$ must preserve the increasing order by IVT!",
+        "For (2), $J = f(I)$ is an interval by IVT; show $f^{-1}$ is continuous at $y_0 = f(x_0) \\in J$ by applying monotonicity to the image of $(x_0 - \\varepsilon, x_0 + \\varepsilon)$ (checking interior and endpoint cases)."
+      ],
+      "proof": "1. If $I$ has fewer than two points the result is vacuous. Pick $a < b$ in $I$; by injectivity $f(a) \\neq f(b)$. Assume $f(a) < f(b)$ (otherwise consider $-f$). Let $u < v$ be arbitrary points in $I$. Consider the function $g(t) = f\\bigl((1 - t)u + t a\\bigr)$ or more directly: examine three points $x_1 < x_2 < x_3$ in $I$. If $f(x_2)$ were not strictly between $f(x_1)$ and $f(x_3)$, say $f(x_1) < f(x_3) < f(x_2)$ (other cases are symmetric), then IVT on $[x_1, x_2]$ gives $c \\in (x_1, x_2)$ with $f(c) = f(x_3)$, contradicting injectivity since $c < x_2 < x_3$. Thus for every triple $x_1 < x_2 < x_3$, $f(x_2)$ lies strictly between $f(x_1)$ and $f(x_3)$.\nNow take any $u < v$ in $I$. Compare $\\{u, v\\}$ with $\\{a, b\\}$ by inserting intermediate points: e.g., if $u < a < v < b$, $f(a) < f(b)$ forces $f(a) < f(v) < f(b)$ and then $f(u) < f(a) < f(v)$; checking all orderings of $u < v$ relative to $a < b$ shows $f(u) < f(v)$ always. Hence $f$ is strictly increasing.\n\n2. By IVT (Theorem 4.1), if $y_1 < y_2$ are in $J = f(I)$, then every $y \\in (y_1, y_2)$ lies in $f(I)$, so $J$ is an interval. Let $f^{-1}: J \\to I$ be the inverse (strictly increasing). Fix $y_0 = f(x_0) \\in J$ and $\\varepsilon > 0$. If $x_0$ is an interior point of $I$, shrink $\\varepsilon$ so $[x_0 - \\varepsilon, x_0 + \\varepsilon] \\subseteq I$, and set $\\delta = \\min\\bigl(f(x_0) - f(x_0 - \\varepsilon), f(x_0 + \\varepsilon) - f(x_0)\\bigr) > 0$. For any $y \\in J$ with $|y - y_0| < \\delta$, we have $f(x_0 - \\varepsilon) < y < f(x_0 + \\varepsilon)$, so strict monotonicity of $f^{-1}$ yields $x_0 - \\varepsilon < f^{-1}(y) < x_0 + \\varepsilon$, i.e., $|f^{-1}(y) - f^{-1}(y_0)| < \\varepsilon$. (If $x_0$ is a left or right endpoint of $I$, use one-sided bounds $f(x_0 + \\varepsilon) - f(x_0)$ or $f(x_0) - f(x_0 - \\varepsilon)$ identically.) Thus $f^{-1}$ is continuous on $J$.",
+      "takeaway": "Injectivity plus IVT forces strict monotonicity on any interval, and strict monotonicity converts open intervals into open intervals for $f^{-1}$."
+    },
+    {
+      "id": "main-lv4-07",
+      "track": "main",
+      "level": 4,
+      "order": 7,
+      "title": "Differentiability Implies Continuity",
+      "tags": ["differentiation", "continuity", "limits"],
+      "prerequisites": ["main-lv3-22", "main-lv3-29"],
+      "statement": "Let $f: I \\to \\mathbb{R}$ be differentiable at an interior point $c \\in I$; that is, the limit\n$$f'(c) = \\lim_{x \\to c} \\frac{f(x) - f(c)}{x - c}$$\nexists finitely. Prove that $f$ is continuous at $c$.",
+      "definitions": [
+        {
+          "term": "Difference Quotient Decomposition",
+          "body": "For $x \\neq c$, $f(x) - f(c) = \\frac{f(x) - f(c)}{x - c} \\cdot (x - c)$."
+        }
+      ],
+      "hints": [
+        "Multiply and divide $f(x) - f(c)$ by $(x - c)$ for $x \\neq c$.",
+        "Apply the Product Law for Function Limits (Theorem 3.22) as $x \\to c$.",
+        "Show $\\lim_{x \\to c} (f(x) - f(c)) = f'(c) \\cdot 0 = 0$, hence $\\lim_{x \\to c} f(x) = f(c)$."
+      ],
+      "proof": "For all $x \\in I \\setminus \\{c\\}$, we have the algebraic identity\n$$f(x) - f(c) = \\frac{f(x) - f(c)}{x - c} \\cdot (x - c).$$\nAs $x \\to c$, $\\lim_{x \\to c} \\frac{f(x) - f(c)}{x - c} = f'(c)$ exists finitely and $\\lim_{x \\to c} (x - c) = 0$. By the Product and Sum Limit Laws (Theorem 3.22),\n$$\\lim_{x \\to c} \\bigl(f(x) - f(c)\\bigr) = f'(c) \\cdot 0 = 0 \\implies \\lim_{x \\to c} f(x) = f(c).$$\nBy Theorem 3.29, $f$ is continuous at $c$.",
+      "takeaway": "Differentiability at $c$ implies $f(x) - f(c) = O(|x - c|) \\to 0$, immediately forcing continuity at $c$."
+    },
+    {
+      "id": "main-lv4-08",
+      "track": "main",
+      "level": 4,
+      "order": 8,
+      "title": "Carathéodory Characterization of the Derivative",
+      "tags": ["differentiation", "caratheodory", "continuity"],
+      "prerequisites": ["main-lv4-07", "main-lv3-29"],
+      "statement": "Let $f: I \\to \\mathbb{R}$ and let $c$ be an interior point of $I$. Prove that $f$ is differentiable at $c$ if and only if there exists a function $\\varphi: I \\to \\mathbb{R}$ that is continuous at $c$ and satisfies\n$$f(x) - f(c) = \\varphi(x)(x - c) \\quad \\text{for all } x \\in I.$$",
+      "definitions": [
+        {
+          "term": "Slope Extension Function",
+          "body": "When $f$ is differentiable at $c$, defining $\\varphi(x) = \\frac{f(x) - f(c)}{x - c}$ for $x \\neq c$ and $\\varphi(c) = f'(c)$ extends the difference quotient continuously to $c$."
+        }
+      ],
+      "hints": [
+        "($\\implies$) Define $\\varphi(x) = \\frac{f(x) - f(c)}{x - c}$ for $x \\neq c$ and $\\varphi(c) = f'(c)$; check both the identity and continuity of $\\varphi$ at $c$.",
+        "($\\Longleftarrow$) Divide $f(x) - f(c) = \\varphi(x)(x - c)$ by $(x - c)$ for $x \\neq c$.",
+        "Take $x \\to c$ and use continuity of $\\varphi$ at $c$ to conclude $f'(c) = \\varphi(c)$."
+      ],
+      "proof": "($\\implies$) Suppose $f$ is differentiable at $c$. Define $\\varphi: I \\to \\mathbb{R}$ by\n$$\\varphi(x) = \\begin{cases} \\frac{f(x) - f(c)}{x - c}, & x \\in I \\setminus \\{c\\}, \\\\ f'(c), & x = c. \\end{cases}$$\nAt $x = c$, $f(c) - f(c) = 0 = \\varphi(c)(c - c)$, and for $x \\neq c$, $\\varphi(x)(x - c) = f(x) - f(c)$ holds by definition. Moreover, $\\lim_{x \\to c} \\varphi(x) = \\lim_{x \\to c} \\frac{f(x) - f(c)}{x - c} = f'(c) = \\varphi(c)$, so $\\varphi$ is continuous at $c$.\n\n($\\Longleftarrow$) Conversely, suppose $f(x) - f(c) = \\varphi(x)(x - c)$ for all $x \\in I$ with $\\varphi$ continuous at $c$. Then for all $x \\in I \\setminus \\{c\\}$,\n$$\\frac{f(x) - f(c)}{x - c} = \\varphi(x).$$\nTaking the limit as $x \\to c$ gives $\\lim_{x \\to c} \\frac{f(x) - f(c)}{x - c} = \\lim_{x \\to c} \\varphi(x) = \\varphi(c)$, so $f$ is differentiable at $c$ with $f'(c) = \\varphi(c)$.",
+      "takeaway": "Carathéodory's theorem replaces division by $(x - c)$ with a continuous factor $\\varphi(x)$, eliminating $0/0$ hazards in the Chain Rule."
+    },
+    {
+      "id": "main-lv4-09",
+      "track": "main",
+      "level": 4,
+      "order": 9,
+      "title": "Linearity of the Derivative",
+      "tags": ["differentiation", "linearity", "limit-laws"],
+      "prerequisites": ["main-lv3-22"],
+      "statement": "Let $f, g: I \\to \\mathbb{R}$ be differentiable at an interior point $c \\in I$, and let $\\alpha, \\beta \\in \\mathbb{R}$. Prove that $\\alpha f + \\beta g$ is differentiable at $c$ and\n$$(\\alpha f + \\beta g)'(c) = \\alpha f'(c) + \\beta g'(c).$$",
+      "definitions": [
+        {
+          "term": "Difference Quotient Linearity",
+          "body": "For $x \\neq c$, $\\frac{(\\alpha f + \\beta g)(x) - (\\alpha f + \\beta g)(c)}{x - c} = \\alpha \\frac{f(x) - f(c)}{x - c} + \\beta \\frac{g(x) - g(c)}{x - c}$."
+        }
+      ],
+      "hints": [
+        "Write out the difference quotient for $\\alpha f + \\beta g$ at $c$.",
+        "Split the fraction into $\\alpha$ times the difference quotient of $f$ plus $\\beta$ times the difference quotient of $g$.",
+        "Apply the Sum and Scalar Multiple Limit Laws (Theorem 3.22)."
+      ],
+      "proof": "For all $x \\in I \\setminus \\{c\\}$,\n$$\\frac{(\\alpha f + \\beta g)(x) - (\\alpha f + \\beta g)(c)}{x - c} = \\alpha \\frac{f(x) - f(c)}{x - c} + \\beta \\frac{g(x) - g(c)}{x - c}.$$\nSince both difference quotients on the right converge to $f'(c)$ and $g'(c)$ as $x \\to c$, the Sum and Scalar Multiple Limit Laws (Theorem 3.22) yield\n$$(\\alpha f + \\beta g)'(c) = \\lim_{x \\to c} \\frac{(\\alpha f + \\beta g)(x) - (\\alpha f + \\beta g)(c)}{x - c} = \\alpha f'(c) + \\beta g'(c).$$",
+      "takeaway": "Differentiation inherits linearity directly from the linearity of difference-quotient limits."
+    },
+    {
+      "id": "main-lv4-10",
+      "track": "main",
+      "level": 4,
+      "order": 10,
+      "title": "The Product Rule",
+      "tags": ["differentiation", "product-rule", "limit-laws"],
+      "prerequisites": ["main-lv4-07", "main-lv3-22"],
+      "statement": "Let $f, g: I \\to \\mathbb{R}$ be differentiable at an interior point $c \\in I$. Prove that $fg$ is differentiable at $c$ and\n$$(fg)'(c) = f'(c)g(c) + f(c)g'(c).$$",
+      "definitions": [
+        {
+          "term": "Telescoping Product Difference",
+          "body": "$f(x)g(x) - f(c)g(c) = \\bigl(f(x) - f(c)\\bigr)g(x) + f(c)\\bigl(g(x) - g(c)\\bigr)$."
+        }
+      ],
+      "hints": [
+        "Insert $\\pm f(c)g(x)$ inside the numerator $f(x)g(x) - f(c)g(c)$.",
+        "Divide by $x - c$ to get $\\frac{f(x) - f(c)}{x - c} g(x) + f(c) \\frac{g(x) - g(c)}{x - c}$.",
+        "Use Theorem 4.7 to evaluate $\\lim_{x \\to c} g(x) = g(c)$, then apply Theorem 3.22."
+      ],
+      "proof": "For all $x \\in I \\setminus \\{c\\}$, adding and subtracting $f(c)g(x)$ gives\n$$\\begin{aligned}\n\\frac{(fg)(x) - (fg)(c)}{x - c} &= \\frac{f(x)g(x) - f(c)g(x) + f(c)g(x) - f(c)g(c)}{x - c} \\\\\n&= \\frac{f(x) - f(c)}{x - c} \\cdot g(x) + f(c) \\cdot \\frac{g(x) - g(c)}{x - c}.\n\\end{aligned}$$\nBecause $g$ is differentiable at $c$, Theorem 4.7 ensures $g$ is continuous at $c$, so $\\lim_{x \\to c} g(x) = g(c)$. Applying the Sum and Product Limit Laws (Theorem 3.22) as $x \\to c$ gives\n$$(fg)'(c) = f'(c)g(c) + f(c)g'(c).$$",
+      "takeaway": "Adding and subtracting the mixed term $f(c)g(x)$ separates the difference quotient into $f'g + fg'$, with continuity of $g$ evaluating $g(x) \\to g(c)$."
+    },
+    {
+      "id": "main-lv4-11",
+      "track": "main",
+      "level": 4,
+      "order": 11,
+      "title": "Reciprocal and Quotient Rules",
+      "tags": ["differentiation", "quotient-rule", "limit-laws"],
+      "prerequisites": ["main-lv4-10", "main-lv3-33"],
+      "statement": "Let $f, g: I \\to \\mathbb{R}$ be differentiable at an interior point $c \\in I$, and suppose $g(c) \\neq 0$. Prove that:\n1. $\\left(\\frac{1}{g}\\right)'(c) = -\\frac{g'(c)}{g(c)^2}$.\n2. $\\left(\\frac{f}{g}\\right)'(c) = \\frac{f'(c)g(c) - f(c)g'(c)}{g(c)^2}$.",
+      "definitions": [
+        {
+          "term": "Neighborhood Non-Vanishing",
+          "body": "Since $g$ is continuous at $c$ (Theorem 4.7) and $g(c) \\neq 0$, Theorem 3.33 implies $g(x) \\neq 0$ on an open interval around $c$."
+        }
+      ],
+      "hints": [
+        "First note $g(x) \\neq 0$ on a neighborhood $(c - \\delta, c + \\delta)$ by Theorems 4.7 and 3.33.",
+        "For (1), simplify $\\frac{1/g(x) - 1/g(c)}{x - c} = -\\frac{g(x) - g(c)}{x - c} \\cdot \\frac{1}{g(x)g(c)}$ and take $x \\to c$.",
+        "For (2), apply the Product Rule (Theorem 4.10) to $f \\cdot \\frac{1}{g}$."
+      ],
+      "proof": "Since $g$ is differentiable at $c$, it is continuous at $c$ (Theorem 4.7). Since $g(c) \\neq 0$, Theorem 3.33 guarantees an open neighborhood $(c - \\delta, c + \\delta) \\subseteq I$ on which $g(x) \\neq 0$, so $1/g$ and $f/g$ are defined near $c$.\n\n1. For $0 < |x - c| < \\delta$,\n$$\\frac{\\frac{1}{g(x)} - \\frac{1}{g(c)}}{x - c} = -\\frac{g(x) - g(c)}{x - c} \\cdot \\frac{1}{g(x)g(c)}.$$\nTaking $x \\to c$ and using $\\lim_{x \\to c} g(x) = g(c) \\neq 0$, the Limit Laws (Theorem 3.22) yield\n$$\\left(\\frac{1}{g}\\right)'(c) = -g'(c) \\cdot \\frac{1}{g(c)^2} = -\\frac{g'(c)}{g(c)^2}.$$\n\n2. Writing $\\frac{f}{g} = f \\cdot \\frac{1}{g}$ and applying the Product Rule (Theorem 4.10) together with part (1) gives\n$$\\left(\\frac{f}{g}\\right)'(c) = f'(c) \\cdot \\frac{1}{g(c)} + f(c) \\cdot \\left(-\\frac{g'(c)}{g(c)^2}\\right) = \\frac{f'(c)g(c) - f(c)g'(c)}{g(c)^2}.$$",
+      "takeaway": "Deriving the reciprocal rule $(1/g)' = -g'/g^2$ directly reduces the Quotient Rule to a one-line application of the Product Rule."
+    },
+    {
+      "id": "main-lv4-12",
+      "track": "main",
+      "level": 4,
+      "order": 12,
+      "title": "The Chain Rule",
+      "tags": ["differentiation", "chain-rule", "caratheodory"],
+      "prerequisites": ["main-lv4-08", "main-lv3-32"],
+      "statement": "Let $g: I \\to \\mathbb{R}$ be differentiable at an interior point $c \\in I$, and let $f: J \\to \\mathbb{R}$ satisfy $g(I) \\subseteq J$ and be differentiable at an interior point $g(c) \\in J$. Prove that $f \\circ g$ is differentiable at $c$ and\n$$(f \\circ g)'(c) = f'\\bigl(g(c)\\bigr)\\, g'(c).$$",
+      "definitions": [
+        {
+          "term": "Carathéodory Factor",
+          "body": "By Theorem 4.8, differentiability of $g$ at $c$ and $f$ at $g(c)$ gives $\\psi$ continuous at $c$ and $\\varphi$ continuous at $g(c)$ with $\\psi(c) = g'(c)$ and $\\varphi(g(c)) = f'(g(c))$."
+        }
+      ],
+      "hints": [
+        "Apply Carathéodory's theorem (Theorem 4.8) to both $g$ at $c$ and $f$ at $g(c)$ to avoid dividing by $g(x) - g(c)$ (which could be $0$!).",
+        "Write $f(g(x)) - f(g(c)) = \\varphi(g(x))(g(x) - g(c)) = \\varphi(g(x))\\psi(x)(x - c)$ for all $x \\in I$.",
+        "Verify that $\\Phi(x) := \\varphi(g(x))\\psi(x)$ is continuous at $c$ by Theorem 3.32 and invoke Theorem 4.8 backwards."
+      ],
+      "proof": "By Carathéodory's characterization (Theorem 4.8):\n- Because $g$ is differentiable at $c$, there exists $\\psi: I \\to \\mathbb{R}$ continuous at $c$ with $\\psi(c) = g'(c)$ and $g(x) - g(c) = \\psi(x)(x - c)$ for all $x \\in I$.\n- Because $f$ is differentiable at $g(c)$, there exists $\\varphi: J \\to \\mathbb{R}$ continuous at $g(c)$ with $\\varphi(g(c)) = f'(g(c))$ and $f(y) - f(g(c)) = \\varphi(y)(y - g(c))$ for all $y \\in J$.\n\nSetting $y = g(x) \\in J$ for any $x \\in I$ yields\n$$f\\bigl(g(x)\\bigr) - f\\bigl(g(c)\\bigr) = \\varphi\\bigl(g(x)\\bigr)\\bigl(g(x) - g(c)\\bigr) = \\bigl(\\varphi(g(x))\\psi(x)\\bigr)(x - c).$$\nDefine $\\Phi(x) := \\varphi(g(x))\\psi(x)$. Because $g$ is continuous at $c$ (Theorem 4.7) and $\\varphi$ is continuous at $g(c)$, the composition $\\varphi \\circ g$ is continuous at $c$ (Theorem 3.32). Since $\\psi$ is also continuous at $c$, the product $\\Phi$ is continuous at $c$ (Theorem 3.30). By the reverse direction of Theorem 4.8, $f \\circ g$ is differentiable at $c$ with\n$$(f \\circ g)'(c) = \\Phi(c) = \\varphi\\bigl(g(c)\\bigr)\\psi(c) = f'\\bigl(g(c)\\bigr)\\, g'(c).$$",
+      "takeaway": "Carathéodory's formulation makes the Chain Rule completely immune to $g(x) = g(c)$ zeros."
+    },
+    {
+      "id": "main-lv4-13",
+      "track": "main",
+      "level": 4,
+      "order": 13,
+      "title": "Inverse Function Derivative Theorem",
+      "tags": ["differentiation", "inverse-functions", "limits"],
+      "prerequisites": ["main-lv4-06", "main-lv3-25"],
+      "statement": "Let $f: I \\to \\mathbb{R}$ be continuous and injective on an interval $I$, let $J = f(I)$, and let $c \\in I$ be an interior point such that $f$ is differentiable at $c$ with $f'(c) \\neq 0$. Prove that $f^{-1}: J \\to I$ is differentiable at $d = f(c)$ and\n$$(f^{-1})'(d) = \\frac{1}{f'(c)}.$$",
+      "definitions": [
+        {
+          "term": "Continuity and Injectivity of $f^{-1}$",
+          "body": "By Theorem 4.6, $J = f(I)$ is an interval, $d = f(c)$ is an interior point of $J$, and $f^{-1}: J \\to I$ is continuous and injective."
+        }
+      ],
+      "hints": [
+        "By Theorem 4.6, $f$ is strictly monotone, $d = f(c)$ is interior to $J$, and $f^{-1}$ is continuous at $d$ (so $x := f^{-1}(y) \\to c$ as $y \\to d$).",
+        "For $y \\in J \\setminus \\{d\\}$, injectivity guarantees $f^{-1}(y) \\neq f^{-1}(d) = c$, so rewrite $\\frac{f^{-1}(y) - f^{-1}(d)}{y - d} = \\frac{1}{\\frac{f(x) - f(c)}{x - c}}$ with $x = f^{-1}(y)$.",
+        "Apply the Composition Limit Rule (Theorem 3.25) with $g(y) = f^{-1}(y) \\neq c$ for $y \\neq d$ and the Quotient Limit Law."
+      ],
+      "proof": "By Theorem 4.6, $f$ is strictly monotone, $J = f(I)$ is an interval, $d = f(c)$ is an interior point of $J$ (since $f$ maps open subintervals around $c$ onto open subintervals around $d$), and $f^{-1}$ is continuous at $d$.\n\nFor any $y \\in J \\setminus \\{d\\}$, let $x = f^{-1}(y)$. Because $f^{-1}$ is injective, $y \\neq d \\implies x \\neq c$. Thus $f(x) = y$ and $f(c) = d$, giving\n$$\\frac{f^{-1}(y) - f^{-1}(d)}{y - d} = \\frac{x - c}{f(x) - f(c)} = \\frac{1}{\\frac{f(x) - f(c)}{x - c}}.$$\nDefine $H(u) = \\frac{f(u) - f(c)}{u - c}$ for $u \\in I \\setminus \\{c\\}$; by assumption, $\\lim_{u \\to c} H(u) = f'(c) \\neq 0$. As $y \\to d$, continuity of $f^{-1}$ gives $\\lim_{y \\to d} f^{-1}(y) = c$ while $f^{-1}(y) \\neq c$ for $y \\neq d$. By the Composition Limit Rule (Theorem 3.25(2)) and Quotient Limit Law (Theorem 3.22),\n$$(f^{-1})'(d) = \\lim_{y \\to d} \\frac{1}{H(f^{-1}(y))} = \\frac{1}{f'(c)}.$$",
+      "takeaway": "Injectivity prevents $f^{-1}(y) = c$ near $d$, allowing composition of limits to invert the difference quotient."
+    },
+    {
+      "id": "main-lv4-14",
+      "track": "main",
+      "level": 4,
+      "order": 14,
+      "title": "Fermat's Interior Extremum Theorem",
+      "tags": ["differentiation", "extrema", "fermat"],
+      "prerequisites": ["main-lv3-21", "main-lv3-23"],
+      "statement": "Let $f: (a, b) \\to \\mathbb{R}$ attain a local maximum or local minimum at $c \\in (a, b)$. Prove that if $f$ is differentiable at $c$, then $f'(c) = 0$.",
+      "definitions": [
+        {
+          "term": "Local Extremum",
+          "body": "$f$ has a local maximum at $c$ if there exists $r > 0$ such that $f(x) \\le f(c)$ for all $x \\in (c - r, c + r)$ (and local minimum if $f(x) \\ge f(c)$ there)."
+        }
+      ],
+      "hints": [
+        "Assume without loss of generality that $f$ has a local maximum at $c$ (otherwise replace $f$ by $-f$).",
+        "Inspect the sign of $\\frac{f(x) - f(c)}{x - c}$ for $c < x < c + r$ (right-hand limit $\\le 0$) versus $c - r < x < c$ (left-hand limit $\\ge 0$).",
+        "Use Order Preservation (Theorem 3.23(2)) and equality of one-sided limits (Theorem 3.21) to trap $0 \\le f'(c) \\le 0$."
+      ],
+      "proof": "Assume $f$ has a local maximum at $c \\in (a, b)$ (if $f$ has a local minimum, apply the argument to $-f$). Then there exists $r > 0$ with $(c - r, c + r) \\subseteq (a, b)$ such that $f(x) - f(c) \\le 0$ for all $x \\in (c - r, c + r)$.\n\n- For $x \\in (c, c + r)$, we have $x - c > 0$ and $f(x) - f(c) \\le 0$, so $\\frac{f(x) - f(c)}{x - c} \\le 0$. Taking the right-hand limit and using Theorem 3.23(2) gives\n$$f'(c) = \\lim_{x \\to c^+} \\frac{f(x) - f(c)}{x - c} \\le 0.$$\n- For $x \\in (c - r, c)$, we have $x - c < 0$ and $f(x) - f(c) \\le 0$, so $\\frac{f(x) - f(c)}{x - c} \\ge 0$. Taking the left-hand limit gives\n$$f'(c) = \\lim_{x \\to c^-} \\frac{f(x) - f(c)}{x - c} \\ge 0.$$\n\nSince $0 \\le f'(c) \\le 0$, we conclude $f'(c) = 0$.",
+      "takeaway": "Approaching an interior extremum from left and right flips the sign of $(x - c)$ in the difference quotient, squeezing $f'(c)$ to zero."
+    },
+    {
+      "id": "main-lv4-15",
+      "track": "main",
+      "level": 4,
+      "order": 15,
+      "title": "Rolle's Theorem",
+      "tags": ["differentiation", "rolle", "mvt"],
+      "prerequisites": ["main-lv4-05", "main-lv4-14"],
+      "statement": "Let $f: [a, b] \\to \\mathbb{R}$ ($a < b$) be continuous on $[a, b]$, differentiable on $(a, b)$, and satisfy $f(a) = f(b)$. Prove that there exists $c \\in (a, b)$ such that $f'(c) = 0$.",
+      "definitions": [
+        {
+          "term": "Interior vs. Endpoint Extrema",
+          "body": "By EVT (Theorem 4.5), $f$ attains its absolute maximum $M$ and absolute minimum $m$ somewhere in $[a, b]$."
+        }
+      ],
+      "hints": [
+        "If $f$ is constant on $[a, b]$, every $c \\in (a, b)$ satisfies $f'(c) = 0$.",
+        "If $f$ is non-constant, since $f(a) = f(b)$, either $M > f(a)$ or $m < f(a)$.",
+        "Use EVT (Theorem 4.5) to find an interior extremum $c \\in (a, b)$ and apply Fermat's theorem (Theorem 4.14)."
+      ],
+      "proof": "By the Extreme Value Theorem (Theorem 4.5), $f$ attains an absolute maximum $M = f(x_{\\max})$ and an absolute minimum $m = f(x_{\\min})$ on $[a, b]$.\n\nCase 1: $M = m$. Then $f(x) = f(a)$ is constant on $[a, b]$, so $f'(c) = 0$ for every $c \\in (a, b)$ (for example, $c = \\frac{a + b}{2}$).\n\nCase 2: $M > m$. Since $f(a) = f(b)$, we cannot have both $M = f(a)$ and $m = f(a)$. Thus either $M > f(a)$ (so $x_{\\max} \\notin \\{a, b\\}$, giving $c := x_{\\max} \\in (a, b)$) or $m < f(a)$ (so $x_{\\min} \\notin \\{a, b\\}$, giving $c := x_{\\min} \\in (a, b)$). Since $c \\in (a, b)$ is an interior local extremum where $f$ is differentiable, Fermat's Theorem (Theorem 4.14) gives $f'(c) = 0$.",
+      "takeaway": "EVT plus $f(a) = f(b)$ forces at least one extremum off the endpoints whenever $f$ isn't constant, letting Fermat's theorem finish."
+    },
+    {
+      "id": "main-lv4-16",
+      "track": "main",
+      "level": 4,
+      "order": 16,
+      "title": "Lagrange's Mean Value Theorem (MVT)",
+      "tags": ["differentiation", "mvt", "rolle"],
+      "prerequisites": ["main-lv4-15"],
+      "statement": "Let $f: [a, b] \\to \\mathbb{R}$ ($a < b$) be continuous on $[a, b]$ and differentiable on $(a, b)$. Prove that there exists $c \\in (a, b)$ such that\n$$f'(c) = \\frac{f(b) - f(a)}{b - a}.$$",
+      "definitions": [
+        {
+          "term": "Secant-Line Tilt Function",
+          "body": "Subtracting the secant line $L(x) = f(a) + \\frac{f(b) - f(a)}{b - a}(x - a)$ creates a function $h(x) = f(x) - L(x)$ with $h(a) = h(b) = 0$."
+        }
+      ],
+      "hints": [
+        "Construct an auxiliary function $h(x)$ by subtracting the linear secant between $(a, f(a))$ and $(b, f(b))$ from $f(x)$.",
+        "Verify $h(x) = f(x) - \\frac{f(b) - f(a)}{b - a}(x - a)$ satisfies $h(a) = h(b) = f(a)$.",
+        "Apply Rolle's Theorem (Theorem 4.15) to $h$ on $[a, b]$."
+      ],
+      "proof": "Define $m = \\frac{f(b) - f(a)}{b - a}$ and set\n$$h(x) = f(x) - m(x - a) \\quad \\text{for } x \\in [a, b].$$\nBecause $f$ and linear functions are continuous on $[a, b]$ and differentiable on $(a, b)$, $h$ is continuous on $[a, b]$ and differentiable on $(a, b)$ with $h'(x) = f'(x) - m$ (Theorem 4.9). Furthermore,\n$$h(a) = f(a) - 0 = f(a) \\quad \\text{and} \\quad h(b) = f(b) - \\frac{f(b) - f(a)}{b - a}(b - a) = f(a).$$\nSince $h(a) = h(b)$, Rolle's Theorem (Theorem 4.15) gives $c \\in (a, b)$ such that $h'(c) = 0$, meaning\n$$f'(c) - m = 0 \\implies f'(c) = \\frac{f(b) - f(a)}{b - a}.$$",
+      "takeaway": "Tilting $f$ by subtracting the secant line reduces the Mean Value Theorem immediately to Rolle's Theorem."
+    },
+    {
+      "id": "main-lv4-17",
+      "track": "main",
+      "level": 4,
+      "order": 17,
+      "title": "Zero Derivative Criterion for Constant Functions",
+      "tags": ["differentiation", "mvt", "constant"],
+      "prerequisites": ["main-lv4-16"],
+      "statement": "Let $I$ be an interval and let $f: I \\to \\mathbb{R}$ be continuous on $I$ and differentiable on the interior of $I$. Prove that if $f'(x) = 0$ for all interior points $x \\in I$, then $f$ is constant on $I$.",
+      "definitions": [
+        {
+          "term": "Interval Connectedness",
+          "body": "Any two points $x_1 < x_2$ in an interval $I$ determine a closed subinterval $[x_1, x_2] \\subseteq I$ whose interior $(x_1, x_2)$ lies in the interior of $I$."
+        }
+      ],
+      "hints": [
+        "Pick any point $x_0 \\in I$ and any other point $x \\in I$.",
+        "Apply the Mean Value Theorem (Theorem 4.16) on the closed interval between $x_0$ and $x$.",
+        "Use $f'(c) = 0$ to conclude $f(x) - f(x_0) = 0$."
+      ],
+      "proof": "If $I$ contains at most one point, $f$ is trivially constant. Otherwise fix $x_0 \\in I$ and let $x \\in I$ be any other point. Without loss of generality assume $x > x_0$ (if $x < x_0$, swap $x$ and $x_0$). Since $I$ is an interval, $[x_0, x] \\subseteq I$, so $f$ is continuous on $[x_0, x]$ and differentiable on $(x_0, x)$. By the Mean Value Theorem (Theorem 4.16), there exists $c \\in (x_0, x)$ such that\n$$f(x) - f(x_0) = f'(c)(x - x_0) = 0 \\cdot (x - x_0) = 0.$$\nHence $f(x) = f(x_0)$ for every $x \\in I$, so $f$ is constant on $I$.",
+      "takeaway": "Why does $f' = 0$ imply $f$ is constant ONLY on intervals? Because MVT connects any two points via $[x_0, x] \\subseteq I$."
+    },
+    {
+      "id": "main-lv4-18",
+      "track": "main",
+      "level": 4,
+      "order": 18,
+      "title": "Derivative Monotonicity Test",
+      "tags": ["differentiation", "mvt", "monotonicity"],
+      "prerequisites": ["main-lv4-16", "main-lv3-23"],
+      "statement": "Let $f: I \\to \\mathbb{R}$ be differentiable on an open interval $I$. Prove that:\n1. $f$ is nondecreasing on $I$ if and only if $f'(x) \\ge 0$ for all $x \\in I$.\n2. If $f'(x) > 0$ for all $x \\in I$, then $f$ is strictly increasing on $I$.",
+      "definitions": [
+        {
+          "term": "Nondecreasing vs. Strictly Increasing",
+          "body": "$f$ is nondecreasing if $x_1 < x_2 \\implies f(x_1) \\le f(x_2)$, and strictly increasing if $x_1 < x_2 \\implies f(x_1) < f(x_2)$."
+        }
+      ],
+      "hints": [
+        "For (1) ($\\implies$), note that for $x \\neq c$, $\\frac{f(x) - f(c)}{x - c} \\ge 0$ because numerator and denominator have the same sign, then apply Theorem 3.23(2).",
+        "For (1) ($\\Longleftarrow$) and (2), take any $x_1 < x_2$ in $I$ and apply MVT (Theorem 4.16) on $[x_1, x_2]$.",
+        "Note $f(x_2) - f(x_1) = f'(c)(x_2 - x_1)$ inherits the sign of $f'(c)$ since $x_2 - x_1 > 0$."
+      ],
+      "proof": "1. ($\\implies$) Assume $f$ is nondecreasing on $I$, and let $c \\in I$. For any $x \\in I \\setminus \\{c\\}$:\n- If $x > c$, $f(x) - f(c) \\ge 0$ and $x - c > 0$, so $\\frac{f(x) - f(c)}{x - c} \\ge 0$.\n- If $x < c$, $f(x) - f(c) \\le 0$ and $x - c < 0$, so again $\\frac{f(x) - f(c)}{x - c} \\ge 0$.\nBy order preservation for limits (Theorem 3.23(2)), $f'(c) = \\lim_{x \\to c} \\frac{f(x) - f(c)}{x - c} \\ge 0$.\n\n($\\Longleftarrow$) Assume $f'(x) \\ge 0$ for all $x \\in I$, and take $x_1 < x_2$ in $I$. By MVT (Theorem 4.16) on $[x_1, x_2]$, there exists $c \\in (x_1, x_2)$ with\n$$f(x_2) - f(x_1) = f'(c)(x_2 - x_1) \\ge 0,$$\nsince $f'(c) \\ge 0$ and $x_2 - x_1 > 0$. Thus $f(x_1) \\le f(x_2)$.\n\n2. If $f'(x) > 0$ for all $x \\in I$, then for any $x_1 < x_2$ in $I$, MVT gives $c \\in (x_1, x_2)$ with $f(x_2) - f(x_1) = f'(c)(x_2 - x_1) > 0$, so $f(x_1) < f(x_2)$ strictly.",
+      "takeaway": "MVT converts local derivative sign bounds into global monotonicity across any interval."
+    },
+    {
+      "id": "main-lv4-19",
+      "track": "main",
+      "level": 4,
+      "order": 19,
+      "title": "Bounded Derivative Implies Lipschitz Continuity",
+      "tags": ["differentiation", "mvt", "lipschitz"],
+      "prerequisites": ["main-lv4-16", "main-lv3-38"],
+      "statement": "Let $f: I \\to \\mathbb{R}$ be differentiable on an interval $I$ (and continuous at endpoints if any), and suppose $|f'(x)| \\le M$ for all interior points $x \\in I$. Prove that $f$ is $M$-Lipschitz on $I$, hence uniformly continuous on $I$.",
+      "definitions": [
+        {
+          "term": "Uniform Continuity",
+          "body": "For every $\\varepsilon > 0$ there exists $\\delta > 0$ such that for all $x, y \\in I$, $|x - y| < \\delta \\implies |f(x) - f(y)| < \\varepsilon$."
+        }
+      ],
+      "hints": [
+        "Pick any $x, y \\in I$; if $x = y$, the bound $|f(x) - f(y)| \\le M|x - y|$ holds trivially.",
+        "If $x < y$, apply MVT (Theorem 4.16) on $[x, y]$ to write $f(y) - f(x) = f'(c)(y - x)$.",
+        "Take absolute values and invoke Theorem 3.38."
+      ],
+      "proof": "Let $x, y \\in I$. If $x = y$, then $|f(x) - f(y)| = 0 = M|x - y|$. If $x \\neq y$, assume without loss of generality $x < y$. Applying the Mean Value Theorem (Theorem 4.16) on $[x, y] \\subseteq I$ gives $c \\in (x, y)$ such that\n$$|f(y) - f(x)| = |f'(c)| |y - x| \\le M |x - y|.$$\nThus $f$ is $M$-Lipschitz on $I$, and by Theorem 3.38, $f$ is uniformly continuous on $I$.",
+      "takeaway": "MVT converts any uniform derivative bound $|f'| \\le M$ into a global Lipschitz constant $M$."
+    },
+    {
+      "id": "main-lv4-20",
+      "track": "main",
+      "level": 4,
+      "order": 20,
+      "title": "Cauchy's Mean Value Theorem",
+      "tags": ["differentiation", "cauchy-mvt", "rolle"],
+      "prerequisites": ["main-lv4-15"],
+      "statement": "Let $f, g: [a, b] \\to \\mathbb{R}$ ($a < b$) be continuous on $[a, b]$ and differentiable on $(a, b)$. Prove that there exists $c \\in (a, b)$ such that\n$$\\bigl(f(b) - f(a)\\bigr)g'(c) = \\bigl(g(b) - g(a)\\bigr)f'(c).$$",
+      "definitions": [
+        {
+          "term": "Determinant Auxiliary Function",
+          "body": "The function $h(x) = \\bigl(f(b) - f(a)\\bigr)g(x) - \\bigl(g(b) - g(a)\\bigr)f(x)$ satisfies $h(a) = h(b)$."
+        }
+      ],
+      "hints": [
+        "Avoid dividing by $g(b) - g(a)$ or $g'(c)$ directly; use the symmetric difference $h(x) = \\bigl(f(b) - f(a)\\bigr)g(x) - \\bigl(g(b) - g(a)\\bigr)f(x)$.",
+        "Compute $h(b) - h(a)$ to verify $h(a) = h(b)$.",
+        "Apply Rolle's Theorem (Theorem 4.15) to $h$ on $[a, b]$."
+      ],
+      "proof": "Define $h: [a, b] \\to \\mathbb{R}$ by\n$$h(x) = \\bigl(f(b) - f(a)\\bigr)g(x) - \\bigl(g(b) - g(a)\\bigr)f(x).$$\nSince $f$ and $g$ are continuous on $[a, b]$ and differentiable on $(a, b)$, so is $h$, with derivative\n$$h'(x) = \\bigl(f(b) - f(a)\\bigr)g'(x) - \\bigl(g(b) - g(a)\\bigr)f'(x).$$\nChecking the endpoints gives\n$$h(b) - h(a) = \\bigl(f(b) - f(a)\\bigr)\\bigl(g(b) - g(a)\\bigr) - \\bigl(g(b) - g(a)\\bigr)\\bigl(f(b) - f(a)\\bigr) = 0,$$\nso $h(a) = h(b)$. By Rolle's Theorem (Theorem 4.15), there exists $c \\in (a, b)$ with $h'(c) = 0$, which yields\n$$\\bigl(f(b) - f(a)\\bigr)g'(c) = \\bigl(g(b) - g(a)\\bigr)f'(c).$$",
+      "takeaway": "Writing Cauchy's MVT in product form avoids zero-denominator issues when $g(a) = g(b)$ or $g'(c) = 0$."
+    },
+    {
+      "id": "main-lv4-21",
+      "track": "main",
+      "level": 4,
+      "order": 21,
+      "title": "Darboux's Theorem (IVP for Derivatives)",
+      "tags": ["differentiation", "darboux", "extrema"],
+      "prerequisites": ["main-lv4-05", "main-lv4-14"],
+      "statement": "Let $f: [a, b] \\to \\mathbb{R}$ be differentiable on $[a, b]$ (with one-sided derivatives at $a$ and $b$). If $k \\in \\mathbb{R}$ lies strictly between $f'(a)$ and $f'(b)$, prove that there exists $c \\in (a, b)$ such that $f'(c) = k$.",
+      "definitions": [
+        {
+          "term": "Darboux Property",
+          "body": "A function has the intermediate value property if it maps intervals to intervals. Derivatives need not be continuous, yet they always satisfy the Darboux property."
+        }
+      ],
+      "hints": [
+        "Set $g(x) = f(x) - kx$ so $g'(a) = f'(a) - k$ and $g'(b) = f'(b) - k$ have opposite signs (say $g'(a) < 0 < g'(b)$).",
+        "Because $g$ is continuous on $[a, b]$, EVT (Theorem 4.5) guarantees $g$ attains its absolute minimum at some $c \\in [a, b]$.",
+        "Use $g'(a) < 0$ and $g'(b) > 0$ to prove $c$ cannot be $a$ or $b$, then invoke Fermat's Theorem (Theorem 4.14)."
+      ],
+      "proof": "Assume without loss of generality $f'(a) < k < f'(b)$ (otherwise apply the argument to $-f$ and $-k$). Define $g(x) = f(x) - kx$ on $[a, b]$. Then $g$ is differentiable (hence continuous) on $[a, b]$, and\n$$g'(a) = f'(a) - k < 0 < f'(b) - k = g'(b).$$\nBy the Extreme Value Theorem (Theorem 4.5), $g$ attains its minimum on $[a, b]$ at some point $c \\in [a, b]$.\n\nSince $g'(a) = \\lim_{x \\to a^+} \\frac{g(x) - g(a)}{x - a} < 0$, there exists $x_1 \\in (a, b)$ with $\\frac{g(x_1) - g(a)}{x_1 - a} < 0$, so $g(x_1) < g(a)$; thus $c \\neq a$. Similarly, since $g'(b) = \\lim_{x \\to b^-} \\frac{g(x) - g(b)}{x - b} > 0$, there exists $x_2 \\in (a, b)$ with $\\frac{g(x_2) - g(b)}{x_2 - b} > 0$ (and $x_2 - b < 0$), so $g(x_2) < g(b)$; thus $c \\neq b$.\n\nTherefore $c \\in (a, b)$ is an interior minimum of $g$, and Fermat's Theorem (Theorem 4.14) gives $g'(c) = 0$, i.e., $f'(c) = k$.",
+      "takeaway": "Even discontinuous derivatives obey IVT because minimizing $f(x) - kx$ forces an interior critical point whenever $g'(a)$ and $g'(b)$ have opposite signs."
+    },
+    {
+      "id": "main-lv4-22",
+      "track": "main",
+      "level": 4,
+      "order": 22,
+      "title": "First and Second Derivative Tests for Local Extrema",
+      "tags": ["differentiation", "extrema", "second-derivative"],
+      "prerequisites": ["main-lv4-18", "main-lv3-23"],
+      "statement": "Let $f$ be differentiable on an open interval $(a, b)$ containing $c$. Prove:\n1. (First Derivative Test) If $f'(x) \\ge 0$ on $(c - r, c)$ and $f'(x) \\le 0$ on $(c, c + r)$ for some $r > 0$, then $f$ has a local maximum at $c$ (and reversed signs give a local minimum).\n2. (Second Derivative Test) If $f'(c) = 0$ and $f''(c) < 0$, then $f$ has a strict local maximum at $c$ (and $f''(c) > 0$ gives a strict local minimum).",
+      "definitions": [
+        {
+          "term": "Strict Local Maximum",
+          "body": "$f$ has a strict local maximum at $c$ if there exists $r > 0$ such that $f(x) < f(c)$ for all $x$ with $0 < |x - c| < r$."
+        }
+      ],
+      "hints": [
+        "For (1), apply Theorem 4.18 (Monotonicity) separately to $(c - r, c]$ and $[c, c + r)$.",
+        "For (2), do NOT assume $f''$ is continuous everywhere! Use the definition $f''(c) = \\lim_{x \\to c} \\frac{f'(x) - 0}{x - c} < 0$.",
+        "By sign preservation (Theorem 3.23(1)), $\\frac{f'(x)}{x - c} < 0$ on a punctured neighborhood $0 < |x - c| < r$, so $f'(x) > 0$ on $(c - r, c)$ and $f'(x) < 0$ on $(c, c + r)$, then apply Theorem 4.18."
+      ],
+      "proof": "1. Assume $(c - r, c + r) \\subseteq (a, b)$ with $f'(x) \\ge 0$ on $(c - r, c)$ and $f'(x) \\le 0$ on $(c, c + r)$. For any $x \\in (c - r, c)$, MVT on $[x, c]$ gives $f(c) - f(x) = f'(\\xi)(c - x) \\ge 0$, so $f(x) \\le f(c)$. For any $x \\in (c, c + r)$, MVT on $[c, x]$ gives $f(x) - f(c) = f'(\\eta)(x - c) \\le 0$, so $f(x) \\le f(c)$. Hence $f$ has a local maximum at $c$. (The local minimum case follows symmetrically.)\n\n2. Assume $f'(c) = 0$ and $f''(c) < 0$. By definition of $f''(c)$,\n$$\\lim_{x \\to c} \\frac{f'(x) - f'(c)}{x - c} = \\lim_{x \\to c} \\frac{f'(x)}{x - c} = f''(c) < 0.$$\nBy Theorem 3.23(1) (sign preservation near a limit), there exists $r > 0$ such that $(c - r, c + r) \\subseteq (a, b)$ and $\\frac{f'(x)}{x - c} < 0$ for all $0 < |x - c| < r$. Consequently:\n- For $x \\in (c - r, c)$, $x - c < 0$ forces $f'(x) > 0$, so by Theorem 4.18(2), $f$ is strictly increasing on $(c - r, c]$ (using continuity at $c$ or MVT on $[x, c]$), giving $f(x) < f(c)$.\n- For $x \\in (c, c + r)$, $x - c > 0$ forces $f'(x) < 0$, so $f$ is strictly decreasing on $[c, c + r)$, giving $f(x) < f(c)$.\nThus $f$ has a strict local maximum at $c$. (Replacing $f$ by $-f$ yields the strict local minimum case when $f''(c) > 0$.)",
+      "takeaway": "The Second Derivative Test requires only existence of $f''(c)$ at the single point $c$, not continuity of $f''$ on an interval."
+    },
+    {
+      "id": "main-lv4-23",
+      "track": "main",
+      "level": 4,
+      "order": 23,
+      "title": "Derivative Characterization of Convexity",
+      "tags": ["convexity", "differentiation", "mvt"],
+      "prerequisites": ["main-lv4-16", "main-lv4-18"],
+      "statement": "Let $f: I \\to \\mathbb{R}$ be differentiable on an open interval $I$. Prove that:\n1. $f$ is convex on $I$ (meaning $f\\bigl((1-t)x + ty\\bigr) \\le (1-t)f(x) + tf(y)$ for all $x, y \\in I$ and $t \\in [0, 1]$) if and only if $f'$ is nondecreasing on $I$.\n2. If $f$ is twice differentiable on $I$ and $f''(x) \\ge 0$ for all $x \\in I$, then $f$ is convex on $I$.",
+      "definitions": [
+        {
+          "term": "Three-Slope Inequality",
+          "body": "Setting $z = (1 - t)x + ty$ for $x < z < y$ and $t = \\frac{z - x}{y - x}$, convexity $f(z) \\le (1 - t)f(x) + tf(y)$ is algebraically equivalent to $\\frac{f(z) - f(x)}{z - x} \\le \\frac{f(y) - f(z)}{y - z}$."
+        }
+      ],
+      "hints": [
+        "Verify the chord-slope equivalence: for $x < z < y$, $f(z) \\le \\frac{y-z}{y-x}f(x) + \\frac{z-x}{y-x}f(y) \\iff \\frac{f(z)-f(x)}{z-x} \\le \\frac{f(y)-f(z)}{y-z}$.",
+        "For ($\\implies$), take $x < y$ and apply the slope inequality for $x < z_1 < z_2 < y$: $\\frac{f(z_1)-f(x)}{z_1-x} \\le \\frac{f(y)-f(z_1)}{y-z_1} \\le \\frac{f(y)-f(z_2)}{y-z_2}$, then take $z_1 \\to x^+$ and $z_2 \\to y^-$.",
+        "For ($\\Longleftarrow$), apply MVT on $[x, z]$ and $[z, y]$ to get $f'(c_1) = \\frac{f(z)-f(x)}{z-x}$ and $f'(c_2) = \\frac{f(y)-f(z)}{y-z}$ with $c_1 < z < c_2$."
+      ],
+      "proof": "First observe that for any $x < z < y$ in $I$, writing $z = (1 - t)x + ty$ with $t = \\frac{z - x}{y - x} \\in (0, 1)$, rearranging gives\n$$f(z) \\le (1 - t)f(x) + tf(y) \\iff (y - x)f(z) \\le (y - z)f(x) + (z - x)f(y) \\iff \\frac{f(z) - f(x)}{z - x} \\le \\frac{f(y) - f(z)}{y - z}.$$\n(Similarly, both are equivalent to $\\frac{f(z)-f(x)}{z-x} \\le \\frac{f(y)-f(x)}{y-x} \\le \\frac{f(y)-f(z)}{y-z}$.)\n\n1. ($\\implies$) Suppose $f$ is convex on $I$, and let $x < y$ in $I$. For any $z_1, z_2$ with $x < z_1 < z_2 < y$, applying the chord-slope inequality to $(x, z_1, y)$ and $(z_1, z_2, y)$ gives\n$$\\frac{f(z_1) - f(x)}{z_1 - x} \\le \\frac{f(y) - f(z_1)}{y - z_1} \\le \\frac{f(y) - f(z_2)}{y - z_2}.$$\nLetting $z_1 \\to x^+$ and $z_2 \\to y^-$ (fixing the other variable first) and applying Theorem 3.23(2) yields $f'(x) \\le f'(y)$, so $f'$ is nondecreasing.\n\n($\\Longleftarrow$) Suppose $f'$ is nondecreasing on $I$, and let $x < z < y$ in $I$. By MVT (Theorem 4.16) on $[x, z]$ and $[z, y]$, there exist $c_1 \\in (x, z)$ and $c_2 \\in (z, y)$ such that\n$$\\frac{f(z) - f(x)}{z - x} = f'(c_1) \\le f'(c_2) = \\frac{f(y) - f(z)}{y - z},$$\nsince $c_1 < c_2$ and $f'$ is nondecreasing. By the equivalence above, $f$ is convex.\n\n2. If $f'' \\ge 0$ on $I$, Theorem 4.18(1) applied to $f'$ shows $f'$ is nondecreasing, so $f$ is convex by part (1).",
+      "takeaway": "Convexity means chord slopes increase from left to right; MVT bridges chord slopes directly to $f'(c_1) \\le f'(c_2)$."
+    },
+    {
+      "id": "main-lv4-24",
+      "track": "main",
+      "level": 4,
+      "order": 24,
+      "title": "Supporting Line Inequality for Differentiable Convex Functions",
+      "tags": ["convexity", "tangent-line", "mvt"],
+      "prerequisites": ["main-lv4-16", "main-lv4-23"],
+      "statement": "Let $f: I \\to \\mathbb{R}$ be differentiable and convex on an open interval $I$. Prove that for every $c, x \\in I$, the graph of $f$ lies above its tangent line at $c$:\n$$f(x) \\ge f(c) + f'(c)(x - c).$$",
+      "definitions": [
+        {
+          "term": "Tangent Line Approximation",
+          "body": "The affine function $T_c(x) = f(c) + f'(c)(x - c)$ is the tangent line to $y = f(x)$ at $c$."
+        }
+      ],
+      "hints": [
+        "Handle $x = c$, $x > c$, and $x < c$ cleanly.",
+        "Apply MVT (Theorem 4.16) between $c$ and $x$ to write $f(x) - f(c) = f'(\\xi)(x - c)$.",
+        "Use monotonicity of $f'$ (Theorem 4.23): if $x > c$ then $\\xi > c$ so $f'(\\xi) \\ge f'(c)$, and if $x < c$ then $\\xi < c$ so $f'(\\xi) \\le f'(c)$ while $x - c < 0$."
+      ],
+      "proof": "If $x = c$, equality $f(c) = f(c)$ holds. By Theorem 4.23(1), $f'$ is nondecreasing on $I$.\n- Case 1 ($x > c$): By MVT on $[c, x]$, there exists $\\xi \\in (c, x)$ with $f(x) - f(c) = f'(\\xi)(x - c)$. Since $\\xi > c$ and $f'$ is nondecreasing, $f'(\\xi) \\ge f'(c)$. Multiplying by $x - c > 0$ gives $f(x) - f(c) \\ge f'(c)(x - c)$.\n- Case 2 ($x < c$): By MVT on $[x, c]$, there exists $\\xi \\in (x, c)$ with $f(x) - f(c) = f'(\\xi)(x - c)$. Since $\\xi < c$, $f'(\\xi) \\le f'(c)$, and multiplying by $x - c < 0$ reverses the inequality to yield $f(x) - f(c) \\ge f'(c)(x - c)$.\n\nIn all cases, $f(x) \\ge f(c) + f'(c)(x - c)$.",
+      "takeaway": "Differentiable convex functions never dip below any of their tangent lines—making $f(x) \\ge f(c) + f'(c)(x-c)$ a fast generator of inequalities."
+    },
+    {
+      "id": "main-lv4-25",
+      "track": "main",
+      "level": 4,
+      "order": 25,
+      "title": "Discrete Jensen's Inequality",
+      "tags": ["convexity", "jensen", "induction"],
+      "prerequisites": ["main-lv4-23", "main-lv1-29"],
+      "statement": "Let $f: I \\to \\mathbb{R}$ be convex on an interval $I$. Prove by induction on $n \\ge 1$ that for any points $x_1, \\dots, x_n \\in I$ and weights $\\lambda_1, \\dots, \\lambda_n \\ge 0$ with $\\sum_{i=1}^n \\lambda_i = 1$,\n$$f\\left(\\sum_{i=1}^{n} \\lambda_i x_i\\right) \\le \\sum_{i=1}^{n} \\lambda_i f(x_i).$$",
+      "definitions": [
+        {
+          "term": "Convex Combination",
+          "body": "A weighted average $\\sum_{i=1}^n \\lambda_i x_i$ with $\\lambda_i \\ge 0$ and $\\sum_{i=1}^n \\lambda_i = 1$; every convex combination of points in an interval $I$ lies in $I$."
+        }
+      ],
+      "hints": [
+        "Base cases $n = 1$ (trivial) and $n = 2$ (definition of convexity).",
+        "In the inductive step from $n$ to $n + 1$, handle $\\lambda_{n+1} = 1$ separately so $1 - \\lambda_{n+1} > 0$.",
+        "Group the first $n$ terms as $(1 - \\lambda_{n+1}) \\bar{x}$ where $\\bar{x} = \\sum_{i=1}^n \\frac{\\lambda_i}{1 - \\lambda_{n+1}} x_i \\in I$, then apply 2-point convexity and the inductive hypothesis."
+      ],
+      "proof": "Base cases: For $n = 1$, $\\lambda_1 = 1$ gives $f(x_1) \\le f(x_1)$. For $n = 2$, $\\lambda_1 = 1 - \\lambda_2$ gives $f((1 - \\lambda_2)x_1 + \\lambda_2 x_2) \\le (1 - \\lambda_2)f(x_1) + \\lambda_2 f(x_2)$, which is the definition of convexity.\n\nInductive step: Assume the inequality holds for $n \\ge 2$ points, and take $x_1, \\dots, x_{n+1} \\in I$ with $\\lambda_1, \\dots, \\lambda_{n+1} \\ge 0$ summing to $1$. If $\\lambda_{n+1} = 1$, then $\\lambda_1 = \\cdots = \\lambda_n = 0$ and both sides equal $f(x_{n+1})$.\n\nAssume $\\lambda_{n+1} < 1$, so $S := 1 - \\lambda_{n+1} = \\sum_{i=1}^n \\lambda_i > 0$. Define normalized weights $\\mu_i = \\frac{\\lambda_i}{S} \\ge 0$ ($1 \\le i \\le n$), which satisfy $\\sum_{i=1}^n \\mu_i = 1$, and set $\\bar{x} = \\sum_{i=1}^n \\mu_i x_i$. Because $\\min x_i \\le \\bar{x} \\le \\max x_i$ and $I$ is an interval, $\\bar{x} \\in I$.\n\nWriting $\\sum_{i=1}^{n+1} \\lambda_i x_i = S \\bar{x} + \\lambda_{n+1} x_{n+1}$, applying $2$-point convexity first and then the $n$-point inductive hypothesis gives\n$$\\begin{aligned}\nf\\left(\\sum_{i=1}^{n+1} \\lambda_i x_i\\right) &= f(S \\bar{x} + \\lambda_{n+1} x_{n+1}) \\\\\n&\\le S f(\\bar{x}) + \\lambda_{n+1} f(x_{n+1}) \\\\\n&\\le S \\sum_{i=1}^n \\mu_i f(x_i) + \\lambda_{n+1} f(x_{n+1}) \\\\\n&= \\sum_{i=1}^{n+1} \\lambda_i f(x_i).\n\\end{aligned}$$\nBy induction, Jensen's inequality holds for all $n \\ge 1$.",
+      "takeaway": "Normalize the first $n$ weights by $1 - \\lambda_{n+1}$ to turn an $(n+1)$-point average into a $2$-point convex combination."
+    },
+    {
+      "id": "main-lv4-26",
+      "track": "main",
+      "level": 4,
+      "order": 26,
+      "title": "L'Hôpital's Rule ($0/0$ Form)",
+      "tags": ["differentiation", "limits", "lhopital"],
+      "prerequisites": ["main-lv4-20", "main-lv3-25"],
+      "statement": "Let $f, g$ be differentiable on a punctured interval $(a, b) \\setminus \\{c\\}$ (or on $(c, c + r)$ for the one-sided case) with $g'(x) \\neq 0$ there. Suppose $\\lim_{x \\to c} f(x) = \\lim_{x \\to c} g(x) = 0$ and $\\lim_{x \\to c} \\frac{f'(x)}{g'(x)} = L \\in \\mathbb{R}$. Prove that\n$$\\lim_{x \\to c} \\frac{f(x)}{g(x)} = L.$$",
+      "definitions": [
+        {
+          "term": "Continuous Extension at $c$",
+          "body": "Setting $\\tilde{f}(c) = \\tilde{g}(c) = 0$ makes $\\tilde{f}$ and $\\tilde{g}$ continuous at $c$ so Cauchy's MVT applies on $[c, x]$ (and $[x, c]$)."
+        }
+      ],
+      "hints": [
+        "Extend $f(c) := 0$ and $g(c) := 0$ so $f$ and $g$ become continuous on $[c, x]$ (or $[x, c]$).",
+        "Note $g(x) \\neq 0$ on $(c - r, c + r) \\setminus \\{c\\}$ by Rolle's theorem (Theorem 4.15), since $g'(t) \\neq 0$ there.",
+        "Apply Cauchy's Mean Value Theorem (Theorem 4.20) on $[c, x]$ to get $\\frac{f(x)}{g(x)} = \\frac{f'(\\xi_x)}{g'(\\xi_x)}$ for some $\\xi_x$ strictly between $c$ and $x$."
+      ],
+      "proof": "Extend $f$ and $g$ at $c$ by setting $f(c) = 0$ and $g(c) = 0$; since $\\lim_{x \\to c} f(x) = \\lim_{x \\to c} g(x) = 0$, both extended functions are continuous at $c$ and differentiable on $(c - r, c + r) \\setminus \\{c\\}$ for some $r > 0$ where $g' \\neq 0$. Note also $g(x) \\neq 0$ for $0 < |x - c| < r$ (if $g(x) = 0 = g(c)$, Rolle's Theorem on the interval between $c$ and $x$ would produce $t$ with $g'(t) = 0$, contradicting $g' \\neq 0$).\n\nNow let $\\varepsilon > 0$ be given. Since $\\lim_{t \\to c} \\frac{f'(t)}{g'(t)} = L$, choose $\\delta \\in (0, r)$ such that\n$$0 < |t - c| < \\delta \\implies \\left|\\frac{f'(t)}{g'(t)} - L\\right| < \\varepsilon.$$\nTake any $x$ with $0 < |x - c| < \\delta$. Applying Cauchy's Mean Value Theorem (Theorem 4.20) on the closed interval between $c$ and $x$ gives a point $\\xi_x$ strictly between $c$ and $x$ (so $0 < |\\xi_x - c| < |x - c| < \\delta$) such that\n$$\\bigl(f(x) - f(c)\\bigr)g'(\\xi_x) = \\bigl(g(x) - g(c)\\bigr)f'(\\xi_x) \\implies f(x) g'(\\xi_x) = g(x) f'(\\xi_x).$$\nSince $g(x) \\neq 0$ and $g'(\\xi_x) \\neq 0$, dividing gives\n$$\\frac{f(x)}{g(x)} = \\frac{f'(\\xi_x)}{g'(\\xi_x)},$$\nand therefore $\\left|\\frac{f(x)}{g(x)} - L\\right| = \\left|\\frac{f'(\\xi_x)}{g'(\\xi_x)} - L\\right| < \\varepsilon$. Thus $\\lim_{x \\to c} \\frac{f(x)}{g(x)} = L$.",
+      "takeaway": "Extending $f(c) = g(c) = 0$ turns $f(x)/g(x)$ into $\\frac{f(x) - f(c)}{g(x) - g(c)} = \\frac{f'(\\xi)}{g'(\\xi)}$ via Cauchy's MVT."
+    },
+    {
+      "id": "main-lv4-27",
+      "track": "main",
+      "level": 4,
+      "order": 27,
+      "title": "L'Hôpital's Rule ($\\infty/\\infty$ Form)",
+      "tags": ["differentiation", "limits", "lhopital"],
+      "prerequisites": ["main-lv4-20", "main-lv3-23"],
+      "statement": "Let $f, g$ be differentiable on $(c, c + r)$ ($r > 0$) with $g'(x) \\neq 0$ on $(c, c + r)$. Suppose $\\lim_{x \\to c^+} g(x) = \\infty$ (or $\\lim_{x \\to c^+} |g(x)| = \\infty$) and $\\lim_{x \\to c^+} \\frac{f'(x)}{g'(x)} = L \\in \\mathbb{R}$. Prove that\n$$\\lim_{x \\to c^+} \\frac{f(x)}{g(x)} = L.$$",
+      "definitions": [
+        {
+          "term": "Right-Hand Infinite Limit",
+          "body": "$\\lim_{x \\to c^+} g(x) = \\infty$ means for every $M > 0$ there exists $\\delta > 0$ such that $c < x < c + \\delta \\implies g(x) > M$."
+        }
+      ],
+      "hints": [
+        "Given $\\varepsilon > 0$, first fix $b \\in (c, c + r)$ close enough to $c$ that $\\left|\\frac{f'(\\xi)}{g'(\\xi)} - L\\right| < \\frac{\\varepsilon}{2}$ on $(c, b)$.",
+        "For $x \\in (c, b)$, apply Cauchy's MVT (Theorem 4.20) on $[x, b]$ to relate $\\frac{f(x) - f(b)}{g(x) - g(b)} = \\frac{f'(\\xi)}{g'(\\xi)}$.",
+        "Rewrite $\\frac{f(x)}{g(x)} = \\frac{f(b)}{g(x)} + \\left(1 - \\frac{g(b)}{g(x)}\\right)\\frac{f'(\\xi)}{g'(\\xi)}$ and shrink $x \\to c^+$ so $|g(x)|$ makes $\\frac{f(b)}{g(x)}$ and $\\frac{g(b)}{g(x)}$ arbitrarily small!"
+      ],
+      "proof": "Let $\\varepsilon > 0$ be given, and set $\\varepsilon_1 = \\frac{\\varepsilon}{2(|L| + 2)} > 0$ (also $\\le \\frac{\\varepsilon}{4}$). Since $\\lim_{t \\to c^+} \\frac{f'(t)}{g'(t)} = L$, choose $b \\in (c, c + r)$ such that for all $t \\in (c, b]$,\n$$\\left|\\frac{f'(t)}{g'(t)} - L\\right| < \\varepsilon_1,$$\nwhich also implies $\\left|\\frac{f'(t)}{g'(t)}\\right| < |L| + 1$. Keep $b$ fixed.\n\nBecause $\\lim_{x \\to c^+} g(x) = \\infty$, choose $\\delta \\in (0, b - c)$ such that for all $x \\in (c, c + \\delta)$ we have $g(x) > \\max\\bigl(1, 2|g(b)|\\bigr)$ (so $g(x) \\neq g(b)$ and $g(x) \\neq 0$), and furthermore\n$$\\left|\\frac{f(b)}{g(x)}\\right| < \\frac{\\varepsilon}{4} \\quad \\text{and} \\quad \\left|\\frac{g(b)}{g(x)}\\right|(|L| + 1) < \\frac{\\varepsilon}{4}.$$\nNow take any $x \\in (c, c + \\delta)$. By Cauchy's Mean Value Theorem (Theorem 4.20) on $[x, b]$, there exists $\\xi \\in (x, b) \\subseteq (c, b)$ such that\n$$\\frac{f(x) - f(b)}{g(x) - g(b)} = \\frac{f'(\\xi)}{g'(\\xi)}.$$\nMultiplying by $1 - \\frac{g(b)}{g(x)}$ and adding $\\frac{f(b)}{g(x)}$ gives the identity\n$$\\frac{f(x)}{g(x)} = \\frac{f(b)}{g(x)} + \\left(1 - \\frac{g(b)}{g(x)}\\right)\\frac{f'(\\xi)}{g'(\\xi)}.$$\nSubtracting $L$ and applying the Triangle Inequality yields\n$$\\begin{aligned}\n\\left|\\frac{f(x)}{g(x)} - L\\right| &\\le \\left|\\frac{f'(\\xi)}{g'(\\xi)} - L\\right| + \\left|\\frac{f(b)}{g(x)}\\right| + \\left|\\frac{g(b)}{g(x)}\\right|\\left|\\frac{f'(\\xi)}{g'(\\xi)}\\right| \\\\\n&< \\varepsilon_1 + \\frac{\\varepsilon}{4} + \\frac{\\varepsilon}{4} \\le \\frac{\\varepsilon}{4} + \\frac{\\varepsilon}{2} < \\varepsilon.\n\\end{aligned}$$\nHence $\\lim_{x \\to c^+} \\frac{f(x)}{g(x)} = L$.",
+      "takeaway": "In the $\\infty/\\infty$ proof, anchor an upper endpoint $b$ where $f'/g'$ is close to $L$, then let $g(x) \\to \\infty$ drown out the fixed boundary constants $f(b)$ and $g(b)$."
+    },
+    {
+      "id": "main-lv4-28",
+      "track": "main",
+      "level": 4,
+      "order": 28,
+      "title": "Taylor's Theorem with Lagrange Remainder",
+      "tags": ["differentiation", "taylor", "rolle"],
+      "prerequisites": ["main-lv4-15", "main-lv4-16"],
+      "statement": "Let $n \\ge 0$ be an integer, and let $f: [a, x] \\to \\mathbb{R}$ (with $a < x$, or $[x, a]$ if $x < a$) be $n$ times continuously differentiable on the closed interval and $(n + 1)$ times differentiable on the open interval. Define the $n$-th Taylor polynomial at $a$ by\n$$T_n(x) = \\sum_{k=0}^{n} \\frac{f^{(k)}(a)}{k!} (x - a)^k.$$\nProve that there exists $c$ strictly between $a$ and $x$ such that\n$$f(x) - T_n(x) = \\frac{f^{(n+1)}(c)}{(n + 1)!}(x - a)^{n+1}.$$",
+      "definitions": [
+        {
+          "term": "Remainder Auxiliary Function",
+          "body": "Fix $x \\neq a$, choose $M$ so that $f(x) - T_n(x) = M (x - a)^{n+1}$, and define $g(t) = f(x) - \\sum_{k=0}^n \\frac{f^{(k)}(t)}{k!}(x - t)^k - M(x - t)^{n+1}$."
+        }
+      ],
+      "hints": [
+        "Fix $x \\neq a$ and let $M \\in \\mathbb{R}$ be the unique number solving $f(x) - T_n(x) = M(x - a)^{n+1}$.",
+        "Define $g(t) = f(x) - \\sum_{k=0}^n \\frac{f^{(k)}(t)}{k!}(x - t)^k - M(x - t)^{n+1}$ for $t$ between $a$ and $x$, and verify $g(a) = 0$ and $g(x) = 0$.",
+        "Differentiate $g(t)$ using the Product Rule: notice the sum telescopes to $-\\frac{f^{(n+1)}(t)}{n!}(x - t)^n + M(n+1)(x - t)^n$, then apply Rolle's Theorem (Theorem 4.15)."
+      ],
+      "proof": "Fix $x \\neq a$ (assume $a < x$; the case $x < a$ is identical on $[x, a]$) and define $M \\in \\mathbb{R}$ by\n$$f(x) - T_n(x) = M(x - a)^{n+1}.$$\nConsider the auxiliary function $g: [a, x] \\to \\mathbb{R}$ defined by\n$$g(t) = f(x) - \\sum_{k=0}^{n} \\frac{f^{(k)}(t)}{k!}(x - t)^k - M(x - t)^{n+1}.$$\nAt $t = x$, only the $k = 0$ term is nonzero ($0^0 = 1$), so $g(x) = f(x) - f(x) - 0 = 0$. At $t = a$, the sum equals $T_n(x)$, so $g(a) = f(x) - T_n(x) - M(x - a)^{n+1} = 0$.\n\nBecause $f^{(0)}, \\dots, f^{(n)}$ are continuous on $[a, x]$ and differentiable on $(a, x)$, $g$ is continuous on $[a, x]$ and differentiable on $(a, x)$. Differentiating term-by-term with respect to $t$ via the Product Rule gives\n$$-\\frac{d}{dt}\\bigl[f(t)\\bigr] = -f'(t),$$\nand for $1 \\le k \\le n$,\n$$-\\frac{d}{dt}\\left[\\frac{f^{(k)}(t)}{k!}(x - t)^k\\right] = -\\frac{f^{(k+1)}(t)}{k!}(x - t)^k + \\frac{f^{(k)}(t)}{(k - 1)!}(x - t)^{k-1}.$$\nSumming over $k = 0, \\dots, n$, every consecutive pair cancels in a telescoping sum, leaving only the $k = n$ leading term:\n$$g'(t) = -\\frac{f^{(n+1)}(t)}{n!}(x - t)^n + M(n + 1)(x - t)^n.$$\nBy Rolle's Theorem (Theorem 4.15), there exists $c \\in (a, x)$ such that $g'(c) = 0$. Since $c \\neq x$, dividing by $(x - c)^n \\neq 0$ gives\n$$M(n + 1) = \\frac{f^{(n+1)}(c)}{n!} \\implies M = \\frac{f^{(n+1)}(c)}{(n + 1)!}.$$\nSubstituting $M$ back yields $f(x) - T_n(x) = \\frac{f^{(n+1)}(c)}{(n + 1)!}(x - a)^{n+1}$.",
+      "takeaway": "Differentiating the moving-base Taylor remainder $g(t)$ makes all intermediate derivatives telescope cleanly to the single $(n+1)$-th term."
+    },
+    {
+      "id": "main-lv4-29",
+      "track": "main",
+      "level": 4,
+      "order": 29,
+      "title": "Refinement Monotonicity of Darboux Sums",
+      "tags": ["integration", "darboux", "partitions"],
+      "prerequisites": [],
+      "statement": "Let $f: [a, b] \\to \\mathbb{R}$ be bounded, and let $P \\subseteq Q$ be partitions of $[a, b]$ ($Q$ refines $P$). Prove that\n$$L(f, P) \\le L(f, Q) \\le U(f, Q) \\le U(f, P).$$",
+      "definitions": [
+        {
+          "term": "Lower and Upper Darboux Sums",
+          "body": "For a partition $P = \\{x_0, x_1, \\dots, x_n\\}$ with $a = x_0 < x_1 < \\cdots < x_n = b$, let $m_i = \\inf_{[x_{i-1}, x_i]} f$ and $M_i = \\sup_{[x_{i-1}, x_i]} f$; then $L(f, P) = \\sum_{i=1}^n m_i (x_i - x_{i-1})$ and $U(f, P) = \\sum_{i=1}^n M_i (x_i - x_{i-1})$."
+        }
+      ],
+      "hints": [
+        "First verify $L(f, Q) \\le U(f, Q)$ directly from $m_i \\le M_i$ on every subinterval.",
+        "Prove the one-point refinement lemma: adding a single point $z \\in (x_{j-1}, x_j)$ to $P$ gives $L(f, P) \\le L(f, P \\cup \\{z\\})$ and $U(f, P \\cup \\{z\\}) \\le U(f, P)$.",
+        "Induct on the finite number of points in $Q \\setminus P$."
+      ],
+      "proof": "First, on every subinterval $[y_{j-1}, y_j]$ of any partition $Q$, $\\inf_{[y_{j-1}, y_j]} f \\le \\sup_{[y_{j-1}, y_j]} f$, and $y_j - y_{j-1} > 0$, so summing gives $L(f, Q) \\le U(f, Q)$.\n\nNext, consider adding a single new point $z$ to a partition $P = \\{x_0, \\dots, x_n\\}$, where $x_{j-1} < z < x_j$, to form $P' = P \\cup \\{z\\}$. Let $m_j = \\inf_{[x_{j-1}, x_j]} f$, $m'_1 = \\inf_{[x_{j-1}, z]} f$, and $m'_2 = \\inf_{[z, x_j]} f$. Because $[x_{j-1}, z] \\subseteq [x_{j-1}, x_j]$ and $[z, x_j] \\subseteq [x_{j-1}, x_j]$, we have $m_j \\le m'_1$ and $m_j \\le m'_2$. All other subintervals are unchanged, so\n$$\\begin{aligned}\nL(f, P') - L(f, P) &= m'_1(z - x_{j-1}) + m'_2(x_j - z) - m_j(x_j - x_{j-1}) \\\\\n&= (m'_1 - m_j)(z - x_{j-1}) + (m'_2 - m_j)(x_j - z) \\ge 0.\n\\end{aligned}$$\nSimilarly, for suprema $M'_1, M'_2 \\le M_j$,\n$$U(f, P') - U(f, P) = (M'_1 - M_j)(z - x_{j-1}) + (M'_2 - M_j)(x_j - z) \\le 0.$$\nSince $Q \\setminus P$ is finite, adding its points one at a time and inducting gives $L(f, P) \\le L(f, Q)$ and $U(f, Q) \\le U(f, P)$.",
+      "takeaway": "Refining a partition shrinks every subinterval, raising infima ($L$ increases) and lowering suprema ($U$ decreases)."
+    },
+    {
+      "id": "main-lv4-30",
+      "track": "main",
+      "level": 4,
+      "order": 30,
+      "title": "Every Lower Sum Is at Most Any Upper Sum",
+      "tags": ["integration", "darboux", "partitions"],
+      "prerequisites": ["main-lv4-29"],
+      "statement": "Let $f: [a, b] \\to \\mathbb{R}$ be bounded, and let $P_1, P_2$ be any two partitions of $[a, b]$. Prove that\n$$L(f, P_1) \\le U(f, P_2),$$\nand consequently the lower and upper Darboux integrals satisfy $\\underline{\\int_a^b} f \\le \\overline{\\int_a^b} f$.",
+      "definitions": [
+        {
+          "term": "Common Refinement and Darboux Integrals",
+          "body": "The union $Q = P_1 \\cup P_2$ refines both $P_1$ and $P_2$. Define $\\underline{\\int_a^b} f = \\sup_P L(f, P)$ and $\\overline{\\int_a^b} f = \\inf_P U(f, P)$."
+        }
+      ],
+      "hints": [
+        "Form the common refinement $Q = P_1 \\cup P_2$.",
+        "Apply Theorem 4.29 to chain $L(f, P_1) \\le L(f, Q) \\le U(f, Q) \\le U(f, P_2)$.",
+        "Take the supremum over $P_1$ first, then the infimum over $P_2$."
+      ],
+      "proof": "Let $Q = P_1 \\cup P_2$, which is a partition of $[a, b]$ refining both $P_1$ and $P_2$. Applying Theorem 4.29 twice gives\n$$L(f, P_1) \\le L(f, Q) \\le U(f, Q) \\le U(f, P_2).$$\nFixing $P_2$, $U(f, P_2)$ is an upper bound for all lower sums $L(f, P_1)$, so taking the supremum over $P_1$ yields\n$$\\underline{\\int_a^b} f = \\sup_{P_1} L(f, P_1) \\le U(f, P_2).$$\nBecause this holds for every partition $P_2$, $\\underline{\\int_a^b} f$ is a lower bound for all upper sums $U(f, P_2)$, and taking the infimum over $P_2$ gives $\\underline{\\int_a^b} f \\le \\overline{\\int_a^b} f$.",
+      "takeaway": "Taking the common refinement $P_1 \\cup P_2$ bridges any two independent partitions cleanly."
+    },
+    {
+      "id": "main-lv4-31",
+      "track": "main",
+      "level": 4,
+      "order": 31,
+      "title": "Darboux Integrability Criterion",
+      "tags": ["integration", "darboux", "epsilon"],
+      "prerequisites": ["main-lv4-30"],
+      "statement": "Let $f: [a, b] \\to \\mathbb{R}$ be bounded. Prove that $f$ is Darboux/Riemann integrable on $[a, b]$ (meaning $\\underline{\\int_a^b} f = \\overline{\\int_a^b} f$) if and only if for every $\\varepsilon > 0$ there exists a partition $P$ of $[a, b]$ such that\n$$U(f, P) - L(f, P) < \\varepsilon.$$",
+      "definitions": [
+        {
+          "term": "Darboux Integrability",
+          "body": "A bounded function $f$ on $[a, b]$ is integrable if $\\underline{\\int_a^b} f = \\overline{\\int_a^b} f$, and this common value is denoted $\\int_a^b f(x)\\,dx$."
+        }
+      ],
+      "hints": [
+        "($\\implies$) Assume $\\underline{\\int} f = \\overline{\\int} f = I$. Use $\\varepsilon / 2$ definitions of $\\sup$ and $\\inf$ to find partitions $P_1, P_2$ with $L(f, P_1) > I - \\varepsilon/2$ and $U(f, P_2) < I + \\varepsilon/2$, then take $P = P_1 \\cup P_2$.",
+        "($\\Longleftarrow$) For any $\\varepsilon > 0$, pick $P$ with $U(f, P) - L(f, P) < \\varepsilon$.",
+        "Use $L(f, P) \\le \\underline{\\int} f \\le \\overline{\\int} f \\le U(f, P)$ to show $0 \\le \\overline{\\int} f - \\underline{\\int} f < \\varepsilon$."
+      ],
+      "proof": "($\\implies$) Assume $I := \\underline{\\int_a^b} f = \\overline{\\int_a^b} f$. Given $\\varepsilon > 0$, since $I = \\sup_P L(f, P)$ and $I = \\inf_P U(f, P)$, there exist partitions $P_1$ and $P_2$ of $[a, b]$ with\n$$L(f, P_1) > I - \\frac{\\varepsilon}{2} \\quad \\text{and} \\quad U(f, P_2) < I + \\frac{\\varepsilon}{2}.$$\nLet $P = P_1 \\cup P_2$. By Theorem 4.29, $L(f, P) \\ge L(f, P_1) > I - \\frac{\\varepsilon}{2}$ and $U(f, P) \\le U(f, P_2) < I + \\frac{\\varepsilon}{2}$, so\n$$U(f, P) - L(f, P) < \\left(I + \\frac{\\varepsilon}{2}\\right) - \\left(I - \\frac{\\varepsilon}{2}\\right) = \\varepsilon.$$\n\n($\\Longleftarrow$) Conversely, suppose for every $\\varepsilon > 0$ there exists a partition $P$ with $U(f, P) - L(f, P) < \\varepsilon$. By Theorem 4.30,\n$$L(f, P) \\le \\underline{\\int_a^b} f \\le \\overline{\\int_a^b} f \\le U(f, P),$$\nso $0 \\le \\overline{\\int_a^b} f - \\underline{\\int_a^b} f \\le U(f, P) - L(f, P) < \\varepsilon$. Since this holds for every $\\varepsilon > 0$, we must have $\\underline{\\int_a^b} f = \\overline{\\int_a^b} f$, so $f$ is integrable.",
+      "takeaway": "Darboux's criterion replaces computing exact suprema and infima over all partitions with exhibiting a single partition satisfying $U(f, P) - L(f, P) < \\varepsilon$."
+    },
+    {
+      "id": "main-lv4-32",
+      "track": "main",
+      "level": 4,
+      "order": 32,
+      "title": "Integrability of Monotone Functions on $[a, b]$",
+      "tags": ["integration", "monotone", "darboux"],
+      "prerequisites": ["main-lv4-31"],
+      "statement": "Let $f: [a, b] \\to \\mathbb{R}$ ($a < b$) be monotone on $[a, b]$. Prove that $f$ is Riemann integrable on $[a, b]$.",
+      "definitions": [
+        {
+          "term": "Uniform Partition of Mesh $(b - a)/n$",
+          "body": "The partition $P_n = \\{x_0, x_1, \\dots, x_n\\}$ with $x_k = a + k \\frac{b - a}{n}$ has equal subinterval lengths $\\Delta x_k = \\frac{b - a}{n}$."
+        }
+      ],
+      "hints": [
+        "Assume $f$ is nondecreasing (if nonincreasing, replace $f$ by $-f$). Note $f(a) \\le f(x) \\le f(b)$, so $f$ is bounded.",
+        "On a uniform partition $P_n$ into $n$ equal pieces of width $\\frac{b-a}{n}$, note $m_k = f(x_{k-1})$ and $M_k = f(x_k)$.",
+        "Telescope $U(f, P_n) - L(f, P_n) = \\frac{b-a}{n}\\sum_{k=1}^n (f(x_k) - f(x_{k-1})) = \\frac{(b-a)(f(b) - f(a))}{n} < \\varepsilon$."
+      ],
+      "proof": "Assume $f$ is nondecreasing on $[a, b]$ (if nonincreasing, apply the proof to $-f$). Then $f(a) \\le f(x) \\le f(b)$ for all $x \\in [a, b]$, so $f$ is bounded.\n\nIf $f(a) = f(b)$, $f$ is constant and $U(f, P) - L(f, P) = 0 < \\varepsilon$ for every partition. Suppose $f(b) > f(a)$. Given $\\varepsilon > 0$, choose $n \\in \\mathbb{N}$ such that\n$$n > \\frac{(b - a)(f(b) - f(a))}{\\varepsilon},$$\nand let $P_n$ be the uniform partition $x_k = a + k \\frac{b - a}{n}$ ($0 \\le k \\le n$). Since $f$ is nondecreasing, on each subinterval $[x_{k-1}, x_k]$ we have $m_k = f(x_{k-1})$ and $M_k = f(x_k)$. Hence\n$$\\begin{aligned}\nU(f, P_n) - L(f, P_n) &= \\sum_{k=1}^n (M_k - m_k)\\frac{b - a}{n} \\\\\n&= \\frac{b - a}{n} \\sum_{k=1}^n \\bigl(f(x_k) - f(x_{k-1})\\bigr) \\\\\n&= \\frac{(b - a)\\bigl(f(b) - f(a)\\bigr)}{n} < \\varepsilon.\n\\end{aligned}$$\nBy Darboux's criterion (Theorem 4.31), $f$ is integrable on $[a, b]$.",
+      "takeaway": "For monotone functions, local oscillations $M_k - m_k = f(x_k) - f(x_{k-1})$ telescope globally across uniform partitions."
+    },
+    {
+      "id": "main-lv4-33",
+      "track": "main",
+      "level": 4,
+      "order": 33,
+      "title": "Uniform Continuity and Integrability of Continuous Functions",
+      "tags": ["integration", "uniform-continuity", "compactness"],
+      "prerequisites": ["main-lv4-04", "main-lv4-31"],
+      "statement": "Let $f: [a, b] \\to \\mathbb{R}$ ($a < b$) be continuous on $[a, b]$. Prove that:\n1. $f$ is uniformly continuous on $[a, b]$.\n2. $f$ is Riemann integrable on $[a, b]$.",
+      "definitions": [
+        {
+          "term": "Heine-Cantor Uniform Continuity",
+          "body": "For every $\\varepsilon > 0$ there exists $\\delta > 0$ such that for ALL $x, y \\in [a, b]$, $|x - y| < \\delta \\implies |f(x) - f(y)| < \\varepsilon$."
+        }
+      ],
+      "hints": [
+        "For (1), argue by contradiction: if uniform continuity fails, pick $\\varepsilon_0 > 0$ and sequences $x_n, y_n \\in [a, b]$ with $|x_n - y_n| < 1/n$ and $|f(x_n) - f(y_n)| \\ge \\varepsilon_0$.",
+        "Extract a convergent subsequence $x_{n_k} \\to c \\in [a, b]$ (Theorem 4.4); deduce $y_{n_k} \\to c$ too, contradicting continuity of $f$ at $c$.",
+        "For (2), choose a uniform partition with mesh $\\frac{b-a}{n} < \\delta$ corresponding to $\\frac{\\varepsilon}{2(b-a)}$ and bound $M_k - m_k \\le \\frac{\\varepsilon}{2(b-a)}$."
+      ],
+      "proof": "1. Suppose for contradiction that $f$ is not uniformly continuous on $[a, b]$. Then there exists $\\varepsilon_0 > 0$ such that for every $n \\ge 1$, there exist $x_n, y_n \\in [a, b]$ satisfying\n$$|x_n - y_n| < \\frac{1}{n} \\quad \\text{and} \\quad |f(x_n) - f(y_n)| \\ge \\varepsilon_0.$$\nBy the Bolzano-Weierstrass bisection property on $[a, b]$ (Theorem 4.4), extract a subsequence $x_{n_k} \\to c \\in [a, b]$. Since $|y_{n_k} - x_{n_k}| < \\frac{1}{n_k} \\to 0$, we also have $y_{n_k} \\to c$. By sequential continuity of $f$ at $c$ (Theorem 3.29), $f(x_{n_k}) \\to f(c)$ and $f(y_{n_k}) \\to f(c)$, so $|f(x_{n_k}) - f(y_{n_k})| \\to 0$, contradicting $|f(x_{n_k}) - f(y_{n_k})| \\ge \\varepsilon_0$. Hence $f$ is uniformly continuous on $[a, b]$.\n\n2. By Theorem 4.4, $f$ is bounded. Given $\\varepsilon > 0$, set $\\eta = \\frac{\\varepsilon}{2(b - a)} > 0$. By part (1), choose $\\delta > 0$ so that $x, y \\in [a, b]$ and $|x - y| < \\delta \\implies |f(x) - f(y)| < \\eta$. Pick $n \\in \\mathbb{N}$ with $\\frac{b - a}{n} < \\delta$ and form the uniform partition $P_n$ of mesh $\\frac{b-a}{n}$. On each subinterval $[x_{k-1}, x_k]$, any $x, y \\in [x_{k-1}, x_k]$ satisfy $|x - y| \\le \\frac{b - a}{n} < \\delta$, so $f(x) - f(y) < \\eta$; taking sup over $x$ and inf over $y$ gives $M_k - m_k \\le \\eta$. Therefore\n$$U(f, P_n) - L(f, P_n) = \\sum_{k=1}^n (M_k - m_k)\\frac{b - a}{n} \\le \\eta (b - a) = \\frac{\\varepsilon}{2} < \\varepsilon.$$\nBy Theorem 4.31, $f$ is integrable on $[a, b]$.",
+      "takeaway": "Compactness of $[a, b]$ upgrades continuity to uniform continuity, ensuring every mesh-$\\delta$ subinterval has uniformly small oscillation."
+    },
+    {
+      "id": "main-lv4-34",
+      "track": "main",
+      "level": 4,
+      "order": 34,
+      "title": "Linearity of the Riemann Integral",
+      "tags": ["integration", "linearity", "darboux"],
+      "prerequisites": ["main-lv4-31"],
+      "statement": "Let $f, g: [a, b] \\to \\mathbb{R}$ be integrable on $[a, b]$ and let $\\alpha, \\beta \\in \\mathbb{R}$. Prove that $\\alpha f + \\beta g$ is integrable on $[a, b]$ and\n$$\\int_a^b \\bigl(\\alpha f(x) + \\beta g(x)\\bigr)\\,dx = \\alpha \\int_a^b f(x)\\,dx + \\beta \\int_a^b g(x)\\,dx.$$",
+      "definitions": [
+        {
+          "term": "Sup/Inf Subadditivity on Subintervals",
+          "body": "For any bounded $f, g$ on a set $E$, $\\sup_E(f + g) \\le \\sup_E f + \\sup_E g$ and $\\inf_E(f + g) \\ge \\inf_E f + \\inf_E g$. Also for $c < 0$, $\\sup_E(cf) = c \\inf_E f$ and $\\inf_E(cf) = c \\sup_E f$."
+        }
+      ],
+      "hints": [
+        "Prove scalar multiplication $\\int (c f) = c \\int f$ and addition $\\int (f + g) = \\int f + \\int g$ separately.",
+        "For $c < 0$, use $U(cf, P) = c L(f, P)$ and $L(cf, P) = c U(f, P)$ so $U(cf, P) - L(cf, P) = |c|(U(f, P) - L(f, P))$.",
+        "For $f + g$, check $L(f, P) + L(g, P) \\le L(f+g, P) \\le U(f+g, P) \\le U(f, P) + U(g, P)$ on a common refinement $P = P_1 \\cup P_2$."
+      ],
+      "proof": "Scalar multiplication: If $c = 0$, $cf = 0$ and $\\int 0 = 0 = 0\\int f$. If $c > 0$, $L(cf, P) = c L(f, P)$ and $U(cf, P) = c U(f, P)$ for every $P$; if $c < 0$, $L(cf, P) = c U(f, P)$ and $U(cf, P) = c L(f, P)$. In both cases, $U(cf, P) - L(cf, P) = |c|\\bigl(U(f, P) - L(f, P)\\bigr)$ can be made $< \\varepsilon$ via Theorem 4.31, and taking $\\sup$/$\\inf$ gives $\\int_a^b c f = c \\int_a^b f$.\n\nAddition: For any partition $P$, $\\inf(f + g) \\ge \\inf f + \\inf g$ and $\\sup(f + g) \\le \\sup f + \\sup g$ on each subinterval give\n$$L(f, P) + L(g, P) \\le L(f + g, P) \\le U(f + g, P) \\le U(f, P) + U(g, P).$$\nGiven $\\varepsilon > 0$, use Theorem 4.31 to choose partitions $P_1, P_2$ with $U(f, P_1) - L(f, P_1) < \\varepsilon / 2$ and $U(g, P_2) - L(g, P_2) < \\varepsilon / 2$. On the common refinement $P = P_1 \\cup P_2$ (Theorem 4.29),\n$$U(f + g, P) - L(f + g, P) \\le \\bigl(U(f, P) - L(f, P)\\bigr) + \\bigl(U(g, P) - L(g, P)\\bigr) < \\frac{\\varepsilon}{2} + \\frac{\\varepsilon}{2} = \\varepsilon,$$\nso $f + g$ is integrable. Moreover, $L(f, P) + L(g, P) \\le \\int_a^b (f + g) \\le U(f, P) + U(g, P)$ and $L(f, P) + L(g, P) \\le \\int_a^b f + \\int_a^b g \\le U(f, P) + U(g, P)$, so $\\left|\\int_a^b (f + g) - \\left(\\int_a^b f + \\int_a^b g\\right)\\right| < \\varepsilon$ for every $\\varepsilon > 0$, forcing equality.",
+      "takeaway": "Subadditivity of upper/lower sums on a common refinement $P_1 \\cup P_2$ proves both integrability and linearity of $\\int (f + g)$."
+    },
+    {
+      "id": "main-lv4-35",
+      "track": "main",
+      "level": 4,
+      "order": 35,
+      "title": "Domain Additivity of the Integral",
+      "tags": ["integration", "additivity", "partitions"],
+      "prerequisites": ["main-lv4-31"],
+      "statement": "Let $a < c < b$, and let $f: [a, b] \\to \\mathbb{R}$ be bounded. Prove that $f$ is integrable on $[a, b]$ if and only if $f$ is integrable on both $[a, c]$ and $[c, b]$, in which case\n$$\\int_a^b f(x)\\,dx = \\int_a^c f(x)\\,dx + \\int_c^b f(x)\\,dx.$$",
+      "definitions": [
+        {
+          "term": "Splitting Partitions at $c$",
+          "body": "Any partition $P$ of $[a, b]$ containing $c$ splits as $P = P_- \\cup P_+$, where $P_- = P \\cap [a, c]$ and $P_+ = P \\cap [c, b]$."
+        }
+      ],
+      "hints": [
+        "Notice that for any partition $P$ of $[a, b]$ containing $c$, $L(f, P) = L(f|_{[a,c]}, P_-) + L(f|_{[c,b]}, P_+)$ and similarly for $U$.",
+        "($\\implies$) Given $\\varepsilon > 0$, take $P_0$ on $[a, b]$ with $U - L < \\varepsilon$, refine $P = P_0 \\cup \\{c\\}$, and split $U - L$ into $[a, c]$ and $[c, b]$ parts.",
+        "($\\Longleftarrow$) Take partitions $P_-$ on $[a, c]$ and $P_+$ on $[c, b]$ with $U - L < \\varepsilon / 2$ each, and join $P = P_- \\cup P_+$."
+      ],
+      "proof": "First note that for any partition $P$ of $[a, b]$ containing $c$, letting $P_- = P \\cap [a, c]$ and $P_+ = P \\cap [c, b]$, we have\n$$L(f, P) = L_{[a,c]}(f, P_-) + L_{[c,b]}(f, P_+) \\quad \\text{and} \\quad U(f, P) = U_{[a,c]}(f, P_-) + U_{[c,b]}(f, P_+).$$\n\n($\\implies$) Assume $f$ is integrable on $[a, b]$. Given $\\varepsilon > 0$, pick a partition $P_0$ of $[a, b]$ with $U(f, P_0) - L(f, P_0) < \\varepsilon$, and refine to $P = P_0 \\cup \\{c\\}$ (so $U(f, P) - L(f, P) < \\varepsilon$ by Theorem 4.29). Then\n$$\\bigl(U_{[a,c]}(f, P_-) - L_{[a,c]}(f, P_-)\\bigr) + \\bigl(U_{[c,b]}(f, P_+) - L_{[c,b]}(f, P_+)\\bigr) = U(f, P) - L(f, P) < \\varepsilon.$$\nSince both terms on the left are nonnegative, each is $< \\varepsilon$, proving integrability on $[a, c]$ and $[c, b]$ via Theorem 4.31.\n\n($\\Longleftarrow$) Conversely, assume $f$ is integrable on $[a, c]$ and $[c, b]$. Given $\\varepsilon > 0$, pick $P_-$ on $[a, c]$ and $P_+$ on $[c, b]$ with $U - L < \\varepsilon / 2$ on each. Setting $P = P_- \\cup P_+$ gives $U(f, P) - L(f, P) < \\varepsilon$, so $f$ is integrable on $[a, b]$.\n\nFinally, for any partition $P$ containing $c$, both $\\int_a^b f$ and $\\int_a^c f + \\int_c^b f$ lie inside $[L(f, P), U(f, P)]$, whose width can be made $< \\varepsilon$ for every $\\varepsilon > 0$; thus $\\int_a^b f = \\int_a^c f + \\int_c^b f$.",
+      "takeaway": "Inserting the cut point $c$ into any partition splits Darboux sums additively across $[a, c]$ and $[c, b]$."
+    },
+    {
+      "id": "main-lv4-36",
+      "track": "main",
+      "level": 4,
+      "order": 36,
+      "title": "Monotonicity and Triangle Inequality for Integrals",
+      "tags": ["integration", "inequalities", "absolute-value"],
+      "prerequisites": ["main-lv4-31", "main-lv4-34"],
+      "statement": "Let $f, g: [a, b] \\to \\mathbb{R}$ be integrable on $[a, b]$. Prove that:\n1. If $f(x) \\le g(x)$ for all $x \\in [a, b]$, then $\\int_a^b f(x)\\,dx \\le \\int_a^b g(x)\\,dx$.\n2. $|f|$ is integrable on $[a, b]$ and $\\left|\\int_a^b f(x)\\,dx\\right| \\le \\int_a^b |f(x)|\\,dx$.",
+      "definitions": [
+        {
+          "term": "Oscillation Bound for $|f|$",
+          "body": "By the Reverse Triangle Inequality, $\\bigl||f(x)| - |f(y)|\\bigr| \\le |f(x) - f(y)|$, so $\\sup_E |f| - \\inf_E |f| \\le \\sup_E f - \\inf_E f$ on every subinterval $E$."
+        }
+      ],
+      "hints": [
+        "For (1), show $\\int (g - f) \\ge 0$ by noting every lower sum $L(g - f, P) \\ge 0$, then use Linearity (Theorem 4.34).",
+        "For (2), on any subinterval $E_k$, notice $\\sup_{E_k}|f| - \\inf_{E_k}|f| = \\sup_{x, y \\in E_k} \\bigl||f(x)| - |f(y)|\\bigr| \\le \\sup_{x,y \\in E_k} |f(x) - f(y)| = M_k(f) - m_k(f)$.",
+        "Deduct $-|f| \\le f \\le |f|$ and apply part (1) together with Linearity."
+      ],
+      "proof": "1. Set $h = g - f \\ge 0$ on $[a, b]$, which is integrable by Theorem 4.34. For the trivial partition $P = \\{a, b\\}$, $L(h, P) = \\bigl(\\inf_{[a,b]} h\\bigr)(b - a) \\ge 0$, so $\\int_a^b (g - f) \\ge L(h, P) \\ge 0$. By Linearity (Theorem 4.34), $\\int_a^b g - \\int_a^b f \\ge 0$, i.e., $\\int_a^b f \\le \\int_a^b g$.\n\n2. On any subinterval $E \\subseteq [a, b]$ and any $x, y \\in E$, the Reverse Triangle Inequality (Theorem 2.3) gives\n$$|f(x)| - |f(y)| \\le |f(x) - f(y)| \\le \\sup_E f - \\inf_E f.$$\nTaking the supremum over $x \\in E$ and infimum over $y \\in E$ yields $\\sup_E |f| - \\inf_E |f| \\le \\sup_E f - \\inf_E f$. Summing over any partition $P$ gives\n$$0 \\le U(|f|, P) - L(|f|, P) \\le U(f, P) - L(f, P),$$\nso $|f|$ is integrable by Theorem 4.31. Finally, since $-|f(x)| \\le f(x) \\le |f(x)|$ for all $x \\in [a, b]$, applying part (1) and Linearity gives\n$$-\\int_a^b |f| \\le \\int_a^b f \\le \\int_a^b |f|,$$\nwhich means $\\left|\\int_a^b f(x)\\,dx\\right| \\le \\int_a^b |f(x)|\\,dx$.",
+      "takeaway": "Subinterval oscillation of $|f|$ never exceeds that of $f$, and $-|f| \\le f \\le |f|$ yields the integral triangle inequality instantly."
+    },
+    {
+      "id": "main-lv4-37",
+      "track": "main",
+      "level": 4,
+      "order": 37,
+      "title": "Integrability of Squares and Products",
+      "tags": ["integration", "products", "darboux"],
+      "prerequisites": ["main-lv4-31", "main-lv4-34"],
+      "statement": "Let $f, g: [a, b] \\to \\mathbb{R}$ be integrable on $[a, b]$. Prove that $f^2$ and $fg$ are integrable on $[a, b]$.",
+      "definitions": [
+        {
+          "term": "Polarization Identity",
+          "body": "For all real numbers $u, v$, $uv = \\frac{1}{4}\\bigl((u + v)^2 - (u - v)^2\\bigr)$."
+        }
+      ],
+      "hints": [
+        "First show $f^2$ is integrable: let $B = \\sup_{[a,b]} |f|$, so $|f(x)^2 - f(y)^2| = |f(x) + f(y)||f(x) - f(y)| \\le 2B |f(x) - f(y)|$.",
+        "Deduce $U(f^2, P) - L(f^2, P) \\le 2B\\bigl(U(f, P) - L(f, P)\\bigr)$ and apply Theorem 4.31.",
+        "Use the polarization identity $fg = \\frac{1}{4}\\bigl((f + g)^2 - (f - g)^2\\bigr)$ together with Linearity (Theorem 4.34)."
+      ],
+      "proof": "First suppose $f$ is integrable on $[a, b]$, hence bounded: choose $B > 0$ with $|f(x)| \\le B$ for all $x \\in [a, b]$. On any subinterval $E \\subseteq [a, b]$ and any $x, y \\in E$,\n$$f(x)^2 - f(y)^2 = \\bigl(f(x) + f(y)\\bigr)\\bigl(f(x) - f(y)\\bigr) \\le 2B |f(x) - f(y)| \\le 2B\\bigl(\\sup_E f - \\inf_E f\\bigr).$$\nTaking the supremum over $x \\in E$ and infimum over $y \\in E$ gives $\\sup_E(f^2) - \\inf_E(f^2) \\le 2B\\bigl(\\sup_E f - \\inf_E f\\bigr)$. Summing over any partition $P$ yields\n$$U(f^2, P) - L(f^2, P) \\le 2B\\bigl(U(f, P) - L(f, P)\\bigr).$$\nGiven $\\varepsilon > 0$, choosing $P$ with $U(f, P) - L(f, P) < \\frac{\\varepsilon}{2B}$ via Theorem 4.31 makes $U(f^2, P) - L(f^2, P) < \\varepsilon$, so $f^2$ is integrable.\n\nNow let $f$ and $g$ both be integrable. By Linearity (Theorem 4.34), $f + g$ and $f - g$ are integrable, so by the result just proved, $(f + g)^2$ and $(f - g)^2$ are integrable. Applying Linearity to the polarization identity\n$$fg = \\frac{1}{4}\\bigl((f + g)^2 - (f - g)^2\\bigr)$$\nproves that $fg$ is integrable on $[a, b]$.",
+      "takeaway": "Bounding $f^2$ oscillation by $2B \\cdot \\mathrm{osc}(f)$ and writing $fg = \\frac{1}{4}((f+g)^2 - (f-g)^2)$ avoids casework on signs of $f$ and $g$."
+    },
+    {
+      "id": "main-lv4-38",
+      "track": "main",
+      "level": 4,
+      "order": 38,
+      "title": "Weighted Mean Value Theorem for Integrals",
+      "tags": ["integration", "mvt", "ivt"],
+      "prerequisites": ["main-lv4-01", "main-lv4-05", "main-lv4-36", "main-lv4-37"],
+      "statement": "Let $f: [a, b] \\to \\mathbb{R}$ be continuous and let $g: [a, b] \\to \\mathbb{R}$ be integrable with $g(x) \\ge 0$ for all $x \\in [a, b]$. Prove that there exists $c \\in [a, b]$ such that\n$$\\int_a^b f(x) g(x)\\,dx = f(c) \\int_a^b g(x)\\,dx.$$",
+      "definitions": [
+        {
+          "term": "Average Value Special Case",
+          "body": "When $g(x) = 1$, this gives $\\int_a^b f(x)\\,dx = f(c)(b - a)$."
+        }
+      ],
+      "hints": [
+        "Note $f$ is integrable (Theorem 4.33), so $fg$ is integrable (Theorem 4.37).",
+        "By EVT (Theorem 4.5), $f$ attains its minimum $m$ and maximum $M$ on $[a, b]$, so $m g(x) \\le f(x)g(x) \\le M g(x)$ (since $g \\ge 0$).",
+        "Integrate using Monotonicity (Theorem 4.36); handle $\\int_a^b g = 0$ separately, and otherwise divide and apply IVT (Theorem 4.1)."
+      ],
+      "proof": "Since $f$ is continuous on $[a, b]$, it is integrable (Theorem 4.33), so $fg$ is integrable (Theorem 4.37). By the Extreme Value Theorem (Theorem 4.5), there exist $x_{\\min}, x_{\\max} \\in [a, b]$ where $f$ attains its minimum $m = f(x_{\\min})$ and maximum $M = f(x_{\\max})$.\n\nSince $g(x) \\ge 0$ on $[a, b]$, multiplying $m \\le f(x) \\le M$ by $g(x)$ preserves order:\n$$m g(x) \\le f(x) g(x) \\le M g(x) \\quad \\text{for all } x \\in [a, b].$$\nBy Monotonicity and Linearity of the integral (Theorems 4.36 and 4.34),\n$$m \\int_a^b g(x)\\,dx \\le \\int_a^b f(x)g(x)\\,dx \\le M \\int_a^b g(x)\\,dx.$$\nIf $\\int_a^b g(x)\\,dx = 0$, the inequalities force $\\int_a^b f(x)g(x)\\,dx = 0$, so any $c \\in [a, b]$ works. If $\\int_a^b g(x)\\,dx > 0$, dividing gives\n$$f(x_{\\min}) = m \\le \\frac{\\int_a^b f(x)g(x)\\,dx}{\\int_a^b g(x)\\,dx} \\le M = f(x_{\\max}).$$\nBy IVT (Theorem 4.1) applied to $f$ on the interval between $x_{\\min}$ and $x_{\\max}$, there exists $c \\in [a, b]$ with $f(c)$ equal to this quotient, completing the proof.",
+      "takeaway": "Sandwiching $mg \\le fg \\le Mg$ and invoking EVT + IVT produces the weighted integral mean value without differentiating."
+    },
+    {
+      "id": "main-lv4-39",
+      "track": "main",
+      "level": 4,
+      "order": 39,
+      "title": "Finite Modification Invariance of Integrals",
+      "tags": ["integration", "darboux", "discontinuities"],
+      "prerequisites": ["main-lv4-31", "main-lv4-34"],
+      "statement": "Let $f: [a, b] \\to \\mathbb{R}$ be integrable on $[a, b]$, and suppose $g: [a, b] \\to \\mathbb{R}$ agrees with $f$ at all but finitely many points of $[a, b]$. Prove that $g$ is integrable on $[a, b]$ and\n$$\\int_a^b g(x)\\,dx = \\int_a^b f(x)\\,dx.$$",
+      "definitions": [
+        {
+          "term": "Spike Function",
+          "body": "The difference $h = g - f$ is $0$ everywhere except at finitely many points $c_1, \\dots, c_m \\in [a, b]$."
+        }
+      ],
+      "hints": [
+        "By Linearity (Theorem 4.34), it suffices to show that if $h: [a, b] \\to \\mathbb{R}$ equals $0$ except at finitely many points (first prove for a single point $c \\in [a, b]$), then $h$ is integrable with $\\int_a^b h = 0$.",
+        "For a single nonzero point $c$ with $|h(c)| = K > 0$, build a partition trapping $c$ inside subinterval(s) of total width $< \\frac{\\varepsilon}{2K}$.",
+        "Then $L(h, P) \\ge -\\varepsilon / 2$ and $U(h, P) \\le \\varepsilon / 2$! Sum finitely many single-point spikes by Linearity."
+      ],
+      "proof": "By Linearity (Theorem 4.34), writing $g = f + (g - f)$, it suffices to show that any function $h: [a, b] \\to \\mathbb{R}$ that vanishes everywhere on $[a, b]$ except at finitely many points is integrable with $\\int_a^b h = 0$. Moreover, decomposing $h$ into a finite sum of functions each nonzero at a single point reduces the claim to the case where $h(x) = 0$ for all $x \\neq c$, for a single $c \\in [a, b]$.\n\nIf $h(c) = 0$, the claim is trivial. Suppose $|h(c)| = K > 0$, and let $\\varepsilon > 0$ be given. Choose $\\delta > 0$ with $\\delta < \\min\\left(\\frac{b - a}{2}, \\frac{\\varepsilon}{4K}\\right)$. Form a partition $P$ of $[a, b]$ whose subintervals containing $c$ have total length at most $2\\delta < \\frac{\\varepsilon}{2K}$ (e.g. $P = \\{a, c - \\delta, c + \\delta, b\\} \\cap [a, b]$, omitting points outside $(a, b)$).\n\nOn every subinterval of $P$ not containing $c$, $h$ is identically $0$. On the at most two subintervals containing $c$, $-K \\le h(x) \\le K$ and their total width is at most $2\\delta$, so\n$$-2K\\delta \\le L(h, P) \\le U(h, P) \\le 2K\\delta.$$\nHence $U(h, P) - L(h, P) \\le 4K\\delta < \\varepsilon$, proving $h$ is integrable (Theorem 4.31). Since $-\\frac{\\varepsilon}{2} < L(h, P) \\le \\int_a^b h \\le U(h, P) < \\frac{\\varepsilon}{2}$ for every $\\varepsilon > 0$, we must have $\\int_a^b h(x)\\,dx = 0$.",
+      "takeaway": "Each isolated spike at $c$ can be trapped inside a subinterval of arbitrarily small width $\\delta$, contributing $0$ to the integral."
+    },
+    {
+      "id": "main-lv4-40",
+      "track": "main",
+      "level": 4,
+      "order": 40,
+      "title": "Continuity (Lipschitz Property) of the Indefinite Integral",
+      "tags": ["integration", "ftc", "lipschitz"],
+      "prerequisites": ["main-lv4-35", "main-lv4-36", "main-lv3-38"],
+      "statement": "Let $f: [a, b] \\to \\mathbb{R}$ be integrable on $[a, b]$, and define the indefinite integral $F: [a, b] \\to \\mathbb{R}$ by\n$$F(x) = \\int_a^x f(t)\\,dt \\quad \\text{(with } F(a) = 0\\text{)}.$$\nProve that $F$ is Lipschitz continuous (and hence uniformly continuous) on $[a, b]$.",
+      "definitions": [
+        {
+          "term": "Boundedness of Integrable Functions",
+          "body": "Every Darboux-integrable function on $[a, b]$ is bounded by definition: there exists $M > 0$ such that $|f(t)| \\le M$ for all $t \\in [a, b]$."
+        }
+      ],
+      "hints": [
+        "Choose $M > 0$ such that $|f(t)| \\le M$ for all $t \\in [a, b]$.",
+        "For $a \\le x < y \\le b$, use Domain Additivity (Theorem 4.35) to write $F(y) - F(x) = \\int_x^y f(t)\\,dt$.",
+        "Apply the Integral Triangle Inequality and Monotonicity (Theorem 4.36) to get $|F(y) - F(x)| \\le M|y - x|$, then cite Theorem 3.38."
+      ],
+      "proof": "Since $f$ is integrable on $[a, b]$, $f$ is bounded: choose $M > 0$ with $|f(t)| \\le M$ for all $t \\in [a, b]$. Let $x, y \\in [a, b]$. If $x = y$, $|F(y) - F(x)| = 0 = M|y - x|$. Otherwise assume $x < y$; by Domain Additivity (Theorem 4.35),\n$$F(y) - F(x) = \\int_a^y f(t)\\,dt - \\int_a^x f(t)\\,dt = \\int_x^y f(t)\\,dt.$$\nApplying Theorem 4.36(2) and (1) gives\n$$|F(y) - F(x)| = \\left|\\int_x^y f(t)\\,dt\\right| \\le \\int_x^y |f(t)|\\,dt \\le \\int_x^y M\\,dt = M(y - x) = M|y - x|.$$\nThus $F$ is $M$-Lipschitz on $[a, b]$, and therefore uniformly continuous on $[a, b]$ by Theorem 3.38.",
+      "takeaway": "Integration smooths bounded functions into Lipschitz continuous functions because $|F(y) - F(x)| \\le \\|f\\|_\\infty |y - x|$."
+    },
+    {
+      "id": "main-lv4-41",
+      "track": "main",
+      "level": 4,
+      "order": 41,
+      "title": "Fundamental Theorem of Calculus, Part I",
+      "tags": ["ftc", "differentiation", "integration"],
+      "prerequisites": ["main-lv4-35", "main-lv4-36", "main-lv4-40"],
+      "statement": "Let $f: [a, b] \\to \\mathbb{R}$ be integrable on $[a, b]$, and define $F(x) = \\int_a^x f(t)\\,dt$. Prove that if $f$ is continuous at $x_0 \\in (a, b)$ (or one-sided continuous at $a$ or $b$), then $F$ is differentiable at $x_0$ and\n$$F'(x_0) = f(x_0).$$",
+      "definitions": [
+        {
+          "term": "Oriented Integral Convention",
+          "body": "For $x < x_0$, $\\int_{x_0}^x f(t)\\,dt := -\\int_x^{x_0} f(t)\\,dt$, so $F(x) - F(x_0) = \\int_{x_0}^x f(t)\\,dt$ holds for both $x > x_0$ and $x < x_0$."
+        }
+      ],
+      "hints": [
+        "Write $\\frac{F(x) - F(x_0)}{x - x_0} - f(x_0) = \\frac{1}{x - x_0}\\int_{x_0}^x \\bigl(f(t) - f(x_0)\\bigr)\\,dt$ (for both $x > x_0$ and $x < x_0$).",
+        "Given $\\varepsilon > 0$, pick $\\delta > 0$ from continuity of $f$ at $x_0$ so $|f(t) - f(x_0)| < \\frac{\\varepsilon}{2}$ whenever $|t - x_0| < \\delta$.",
+        "Bound the integral by $\\frac{\\varepsilon}{2}|x - x_0|$ using Theorem 4.36 and divide by $|x - x_0|$."
+      ],
+      "proof": "Fix $x_0 \\in (a, b)$ and let $\\varepsilon > 0$ be given (the one-sided cases at $a$ and $b$ are identical). Since $f$ is continuous at $x_0$, choose $\\delta > 0$ such that $(x_0 - \\delta, x_0 + \\delta) \\subseteq [a, b]$ and\n$$|t - x_0| < \\delta \\implies |f(t) - f(x_0)| < \\frac{\\varepsilon}{2}.$$\nNow let $x$ satisfy $0 < |x - x_0| < \\delta$. Note that $f(x_0) = \\frac{1}{x - x_0}\\int_{x_0}^x f(x_0)\\,dt$. Using Domain Additivity (Theorem 4.35) and Linearity (Theorem 4.34),\n$$\\frac{F(x) - F(x_0)}{x - x_0} - f(x_0) = \\frac{1}{x - x_0} \\int_{x_0}^x \\bigl(f(t) - f(x_0)\\bigr)\\,dt.$$\nIf $x > x_0$, every $t \\in [x_0, x]$ satisfies $|t - x_0| \\le x - x_0 < \\delta$, so Theorem 4.36 gives\n$$\\left|\\frac{F(x) - F(x_0)}{x - x_0} - f(x_0)\\right| \\le \\frac{1}{x - x_0}\\int_{x_0}^x |f(t) - f(x_0)|\\,dt \\le \\frac{1}{x - x_0} \\cdot \\frac{\\varepsilon}{2}(x - x_0) = \\frac{\\varepsilon}{2} < \\varepsilon.$$\nIf $x < x_0$, flipping the integral bounds gives $\\left|\\int_{x_0}^x (f(t) - f(x_0))\\,dt\\right| = \\left|\\int_x^{x_0} (f(t) - f(x_0))\\,dt\\right| \\le \\frac{\\varepsilon}{2}(x_0 - x)$, and dividing by $|x - x_0| = x_0 - x$ again yields $< \\varepsilon$. Hence $F'(x_0) = f(x_0)$.",
+      "takeaway": "Writing $f(x_0)$ as the average $\\frac{1}{x-x_0}\\int_{x_0}^x f(x_0)\\,dt$ puts $f(t) - f(x_0)$ inside the integral where continuity bounds it below $\\varepsilon$."
+    },
+    {
+      "id": "main-lv4-42",
+      "track": "main",
+      "level": 4,
+      "order": 42,
+      "title": "Fundamental Theorem of Calculus, Part II (Newton-Leibniz)",
+      "tags": ["ftc", "integration", "mvt"],
+      "prerequisites": ["main-lv4-16", "main-lv4-31"],
+      "statement": "Let $f: [a, b] \\to \\mathbb{R}$ be Riemann integrable on $[a, b]$, and suppose $G: [a, b] \\to \\mathbb{R}$ is continuous on $[a, b]$, differentiable on $(a, b)$, and satisfies $G'(x) = f(x)$ for all $x \\in (a, b)$ (or on all $[a, b]$). Prove that\n$$\\int_a^b f(x)\\,dx = G(b) - G(a).$$",
+      "definitions": [
+        {
+          "term": "Antiderivative",
+          "body": "A function $G$ continuous on $[a, b]$ and differentiable on $(a, b)$ with $G'(x) = f(x)$ for all $x \\in (a, b)$."
+        }
+      ],
+      "hints": [
+        "Note that $f$ is NOT assumed continuous, so do not just differentiate $F(x) = \\int_a^x f$ and use Zero Derivative!",
+        "Take any partition $P = \\{x_0, \\dots, x_n\\}$ of $[a, b]$, telescope $G(b) - G(a) = \\sum_{k=1}^n (G(x_k) - G(x_{k-1}))$, and apply Lagrange MVT (Theorem 4.16) on each $[x_{k-1}, x_k]$!",
+        "Show $G(b) - G(a) = \\sum_{k=1}^n f(c_k)(x_k - x_{k-1})$ lies between $L(f, P)$ and $U(f, P)$ for EVERY partition $P$!"
+      ],
+      "proof": "Let $P = \\{x_0, x_1, \\dots, x_n\\}$ be any partition of $[a, b]$. By telescoping,\n$$G(b) - G(a) = \\sum_{k=1}^{n} \\bigl(G(x_k) - G(x_{k-1})\\bigr).$$\nOn each subinterval $[x_{k-1}, x_k]$, $G$ is continuous on $[x_{k-1}, x_k]$ and differentiable on $(x_{k-1}, x_k)$. By the Mean Value Theorem (Theorem 4.16), there exists $c_k \\in (x_{k-1}, x_k)$ such that\n$$G(x_k) - G(x_{k-1}) = G'(c_k)(x_k - x_{k-1}) = f(c_k)(x_k - x_{k-1}).$$\nSince $c_k \\in [x_{k-1}, x_k]$, we have $m_k := \\inf_{[x_{k-1}, x_k]} f \\le f(c_k) \\le \\sup_{[x_{k-1}, x_k]} f =: M_k$. Multiplying by $(x_k - x_{k-1}) > 0$ and summing over $k = 1, \\dots, n$ yields\n$$L(f, P) \\le G(b) - G(a) \\le U(f, P) \\quad \\text{for EVERY partition } P \\text{ of } [a, b].$$\nBecause $f$ is integrable, $\\int_a^b f(x)\\,dx$ is also trapped between $L(f, P)$ and $U(f, P)$. Given any $\\varepsilon > 0$, choosing $P$ via Theorem 4.31 with $U(f, P) - L(f, P) < \\varepsilon$ forces $\\left|\\int_a^b f(x)\\,dx - \\bigl(G(b) - G(a)\\bigr)\\right| < \\varepsilon$, whence\n$$\\int_a^b f(x)\\,dx = G(b) - G(a).$$",
+      "takeaway": "Applying MVT to $G$ on every subinterval traps $G(b) - G(a)$ between $L(f, P)$ and $U(f, P)$—proving Newton-Leibniz without requiring continuity of $f$."
+    },
+    {
+      "id": "main-lv4-43",
+      "track": "main",
+      "level": 4,
+      "order": 43,
+      "title": "Integration by Parts",
+      "tags": ["integration", "ftc", "product-rule"],
+      "prerequisites": ["main-lv4-10", "main-lv4-37", "main-lv4-42"],
+      "statement": "Let $f, g: [a, b] \\to \\mathbb{R}$ be differentiable on $[a, b]$ with integrable derivatives $f', g'$ on $[a, b]$. Prove that\n$$\\int_a^b f(x)g'(x)\\,dx = f(b)g(b) - f(a)g(a) - \\int_a^b f'(x)g(x)\\,dx.$$",
+      "definitions": [
+        {
+          "term": "Integrability of $fg'$ and $f'g$",
+          "body": "Since $f, g$ are continuous (Theorem 4.7, hence integrable by Theorem 4.33) and $f', g'$ are integrable, Theorem 4.37 ensures $fg'$ and $f'g$ are integrable."
+        }
+      ],
+      "hints": [
+        "Apply the Product Rule (Theorem 4.10) to $H(x) = f(x)g(x)$: $H'(x) = f'(x)g(x) + f(x)g'(x)$.",
+        "Explain why $H'$ is integrable on $[a, b]$ (using Theorems 4.7, 4.33, 4.37, and 4.34).",
+        "Integrate $H'$ over $[a, b]$ using FTC Part II (Theorem 4.42) and Linearity."
+      ],
+      "proof": "Because $f$ and $g$ are differentiable on $[a, b]$, they are continuous (Theorem 4.7) and therefore integrable on $[a, b]$ (Theorem 4.33). Since $f'$ and $g'$ are integrable by hypothesis, Theorem 4.37 guarantees that $f'g$ and $fg'$ are integrable on $[a, b]$, and hence their sum $f'g + fg'$ is integrable by Linearity (Theorem 4.34).\n\nBy the Product Rule (Theorem 4.10), $H(x) := f(x)g(x)$ is continuous on $[a, b]$ and differentiable on $[a, b]$ with $H'(x) = f'(x)g(x) + f(x)g'(x)$. Applying FTC Part II (Theorem 4.42) to $H$ and Linearity (Theorem 4.34) gives\n$$f(b)g(b) - f(a)g(a) = H(b) - H(a) = \\int_a^b H'(x)\\,dx = \\int_a^b f'(x)g(x)\\,dx + \\int_a^b f(x)g'(x)\\,dx.$$\nRearranging yields\n$$\\int_a^b f(x)g'(x)\\,dx = f(b)g(b) - f(a)g(a) - \\int_a^b f'(x)g(x)\\,dx.$$",
+      "takeaway": "Integration by parts is simply the Product Rule integrated via FTC Part II."
+    },
+    {
+      "id": "main-lv4-44",
+      "track": "main",
+      "level": 4,
+      "order": 44,
+      "title": "Change of Variables ($u$-Substitution)",
+      "tags": ["integration", "ftc", "chain-rule"],
+      "prerequisites": ["main-lv4-12", "main-lv4-41", "main-lv4-42"],
+      "statement": "Let $g: [a, b] \\to \\mathbb{R}$ have continuous derivative $g'$ on $[a, b]$, and let $f: J \\to \\mathbb{R}$ be continuous on an interval $J$ containing $g([a, b])$. Prove that\n$$\\int_a^b f\\bigl(g(t)\\bigr)\\, g'(t)\\,dt = \\int_{g(a)}^{g(b)} f(u)\\,du.$$",
+      "definitions": [
+        {
+          "term": "Signed Bounds Convention",
+          "body": "For any $u_1, u_2 \\in J$, $\\int_{u_1}^{u_2} f(u)\\,du := F(u_2) - F(u_1)$ where $F(u) = \\int_c^u f(s)\\,ds$ for a fixed $c \\in J$ (with $\\int_{u_1}^{u_2} = -\\int_{u_2}^{u_1}$ when $u_2 < u_1$)."
+        }
+      ],
+      "hints": [
+        "Pick an anchor $c \\in J$ and define $F(u) = \\int_c^u f(s)\\,ds$ for $u \\in J$; by FTC Part I (Theorem 4.41), $F'(u) = f(u)$.",
+        "Consider the composite function $H(t) = F\\bigl(g(t)\\bigr)$ on $[a, b]$ and differentiate using the Chain Rule (Theorem 4.12).",
+        "Integrate $H'(t) = f(g(t))g'(t)$ over $[a, b]$ via FTC Part II (Theorem 4.42)."
+      ],
+      "proof": "Fix any anchor $c \\in J$ and define $F: J \\to \\mathbb{R}$ by $F(u) = \\int_c^u f(s)\\,ds$ (defined as $-\\int_u^c f(s)\\,ds$ when $u < c$). Because $f$ is continuous on $J$, FTC Part I (Theorem 4.41) guarantees that $F$ is differentiable on $J$ with $F'(u) = f(u)$.\n\nNow define $H(t) = F\\bigl(g(t)\\bigr)$ on $[a, b]$. By the Chain Rule (Theorem 4.12), $H$ is differentiable on $[a, b]$ with\n$$H'(t) = F'\\bigl(g(t)\\bigr)g'(t) = f\\bigl(g(t)\\bigr)g'(t).$$\nSince $g$ and $f$ are continuous, $f \\circ g$ is continuous (Theorem 3.32), and $g'$ is continuous by hypothesis; hence $H' = (f \\circ g) \\cdot g'$ is continuous and thus integrable on $[a, b]$ (Theorem 4.33). Applying FTC Part II (Theorem 4.42) to $H$ gives\n$$\\int_a^b f\\bigl(g(t)\\bigr)g'(t)\\,dt = H(b) - H(a) = F\\bigl(g(b)\\bigr) - F\\bigl(g(a)\\bigr) = \\int_{g(a)}^{g(b)} f(u)\\,du.$$",
+      "takeaway": "Substitution is the Chain Rule integrated via FTC Part I and Part II—valid even when $g$ is non-monotone."
+    },
+    {
+      "id": "main-lv4-45",
+      "track": "main",
+      "level": 4,
+      "order": 45,
+      "title": "Integral Form of Taylor's Remainder",
+      "tags": ["integration", "taylor", "induction"],
+      "prerequisites": ["main-lv4-42", "main-lv4-43", "main-lv1-29"],
+      "statement": "Let $n \\ge 0$ be an integer, and let $f$ have $n + 1$ continuous derivatives on an interval containing $a$ and $x$. Prove by induction on $n \\ge 0$ that\n$$f(x) = \\sum_{k=0}^{n} \\frac{f^{(k)}(a)}{k!}(x - a)^k + \\frac{1}{n!}\\int_a^x (x - t)^n f^{(n+1)}(t)\\,dt.$$",
+      "definitions": [
+        {
+          "term": "Taylor Remainder",
+          "body": "The error $R_n(x) = f(x) - \\sum_{k=0}^n \\frac{f^{(k)}(a)}{k!}(x - a)^k$ represents the exact difference between $f(x)$ and its degree-$n$ Taylor polynomial."
+        }
+      ],
+      "hints": [
+        "Base case ($n = 0$): apply FTC Part II (Theorem 4.42) directly to $\\int_a^x f'(t)\\,dt = f(x) - f(a)$.",
+        "Inductive step: assume the formula holds for $n$ (requiring $f^{(n+2)}$ continuous for the $n + 1$ statement).",
+        "Integrate $R_n(x) = \\frac{1}{n!}\\int_a^x (x - t)^n f^{(n+1)}(t)\\,dt$ by parts (Theorem 4.43) with $u = f^{(n+1)}(t)$ and $dv = \\frac{(x - t)^n}{n!}\\,dt = -d\\!\\left(\\frac{(x - t)^{n+1}}{(n + 1)!}\\right)$."
+      ],
+      "proof": "We proceed by induction on $n \\ge 0$ (handling $a \\le x$ and $x < a$ symmetrically since FTC Part II and Integration by Parts hold for signed endpoints).\n\nBase case ($n = 0$): Because $f'$ is continuous, FTC Part II (Theorem 4.42) yields\n$$f(x) = f(a) + \\int_a^x f'(t)\\,dt = \\frac{f^{(0)}(a)}{0!}(x - a)^0 + \\frac{1}{0!}\\int_a^x (x - t)^0 f^{(1)}(t)\\,dt.$$\n\nInductive step: Assume the formula holds for some $n \\ge 0$, and suppose $f^{(n+2)}$ is continuous. Apply Integration by Parts (Theorem 4.43) to the remainder term\n$$R_n(x) = \\frac{1}{n!}\\int_a^x (x - t)^n f^{(n+1)}(t)\\,dt$$\nwith $u(t) = f^{(n+1)}(t)$ and $v(t) = -\\frac{(x - t)^{n+1}}{(n + 1)!}$ (noting $v'(t) = \\frac{(x - t)^n}{n!}$ by the Chain Rule, and $u'(t) = f^{(n+2)}(t)$). This gives\n$$\\begin{aligned}\nR_n(x) &= \\left[-\\frac{(x - t)^{n+1}}{(n + 1)!} f^{(n+1)}(t)\\right]_{t=a}^{t=x} - \\int_a^x \\left(-\\frac{(x - t)^{n+1}}{(n + 1)!}\\right) f^{(n+2)}(t)\\,dt \\\\\n&= \\frac{f^{(n+1)}(a)}{(n + 1)!}(x - a)^{n+1} + \\frac{1}{(n + 1)!}\\int_a^x (x - t)^{n+1} f^{(n+2)}(t)\\,dt.\n\\end{aligned}$$\nSubstituting this into $f(x) = \\sum_{k=0}^n \\frac{f^{(k)}(a)}{k!}(x - a)^k + R_n(x)$ yields the exact formula for $n + 1$. By induction, the integral remainder formula holds for all $n \\ge 0$.",
+      "takeaway": "Repeatedly integrating $R_n(x)$ by parts peels off one Taylor term $\\frac{f^{(n+1)}(a)}{(n+1)!}(x - a)^{n+1}$ at a time and raises the remainder power by $1$."
+    }
+  ]
+}
