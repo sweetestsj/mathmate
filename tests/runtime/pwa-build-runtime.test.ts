@@ -64,12 +64,24 @@ describe('real-runtime Vite PWA builds & deployment config', () => {
 
   it('ships valid GitHub Pages deploy workflow and Cloudflare Pages _headers', () => {
     const deployPath = path.join(repoRoot, '.github', 'workflows', 'deploy.yml');
-    expect(fs.existsSync(deployPath)).toBe(true);
-    const deployYml = fs.readFileSync(deployPath, 'utf8');
-    expect(deployYml).toContain('npm run validate:packs');
-    expect(deployYml).toContain('VITE_BASE_PATH: /mathmate/');
-    expect(deployYml).toContain('actions/upload-pages-artifact@v3');
-    expect(deployYml).toContain('actions/deploy-pages@v4');
+    const hasRepoMetadata =
+      fs.existsSync(path.join(repoRoot, '.git')) ||
+      fs.existsSync(path.join(repoRoot, '.github')) ||
+      process.env.GITHUB_ACTIONS === 'true';
+
+    if (hasRepoMetadata) {
+      expect(fs.existsSync(deployPath)).toBe(true);
+      const deployYml = fs.readFileSync(deployPath, 'utf8');
+      expect(deployYml).toContain('npm run validate:packs');
+      expect(deployYml).toContain('VITE_BASE_PATH: /mathmate/');
+      expect(deployYml).toContain('actions/upload-pages-artifact@v3');
+      expect(deployYml).toContain('actions/deploy-pages@v4');
+    } else {
+      // Inside a .dockerignore-filtered container build, .git and .github are intentionally omitted.
+      const dockerignorePath = path.join(repoRoot, '.dockerignore');
+      expect(fs.existsSync(dockerignorePath)).toBe(true);
+      expect(fs.readFileSync(dockerignorePath, 'utf8')).toMatch(/^\.github$/m);
+    }
 
     const headersPath = path.join(repoRoot, 'public', '_headers');
     expect(fs.existsSync(headersPath)).toBe(true);

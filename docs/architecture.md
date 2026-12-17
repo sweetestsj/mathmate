@@ -121,3 +121,23 @@ The hint state machine operates over discrete tiers `HintTier = 0 | 1 | 2 | 3 | 
 - **Curriculum Map, Review Queue & Backup (`src/components/CurriculumDrawer.tsx`)**: Slide-over modal with `Escape` / backdrop close and body scroll lock, displaying all 8 Main Levels + 4 Side Tracks (expanding to individual theorems or graceful `Coming soon · 0 theorems`), optional manual `Review Queue`, and 1-tap JSON Export / Import controls.
 - **Screen Wake Lock (`src/hooks/useWakeLock.ts`)**: `createWakeLockController` guards `navigator.wakeLock.request('screen')` with `gen++` so rapid toggle-offs or superseded requests immediately release stale sentinels; automatically re-acquires on `visibilitychange` (`visible`) and degrades gracefully when unsupported or denied.
 - **PWA assets & end-to-end audit (`public/`, `vite.config.ts`, `scripts/verify-pwa.mjs`, `scripts/verify-pwa-browser.py`)**: Standalone manifest (`display: 'standalone'`, `orientation: 'portrait-primary'`) with `icon.svg`, `pwa-192x192.png`, `pwa-512x512.png`, and `apple-touch-icon.png` precached offline by Workbox (`68` unique entries), verified in real headless Chrome at mobile viewport (`390x844`, DPR 2) across online and `offline: true` reload scenarios.
+
+## 9. Reproducible Docker & Docker Compose Workflow
+
+Static hosting on GitHub Pages (`.github/workflows/deploy.yml`) and Cloudflare Pages (`public/_headers`) remains unchanged; Docker provides an optional reproducible container workflow for local serving, HMR development, and isolated verification:
+
+- **`.dockerignore`**: Excludes `node_modules`, `dist`, `.git`, `.github`, `coverage`, `playwright-report`, `test-results`, `.vite`, `*.local`, and `.DS_Store` from the Docker build context.
+- **Multi-stage [`Dockerfile`](../Dockerfile)**:
+  - `deps` (`node:22-alpine`): installs exact locked dependencies (`npm ci`) in `/app`.
+  - `dev`: exposes Vite HMR dev server on port `5173` (`--host 0.0.0.0 --port 5173`).
+  - `test`: installs `python3` for `scripts/verify-pwa.mjs` signal-handling tests and runs `npm run typecheck && npm run validate:packs && npm run test && npm run build`.
+  - `builder`: validates packs and runs `npm run build` with configurable `ARG VITE_BASE_PATH=./`.
+  - `prod` (`nginx:1.27-alpine`): serves `/app/dist` from `/usr/share/nginx/html` on port `8080` with `HEALTHCHECK` polling `http://127.0.0.1:8080/healthz` via `wget -qO-`.
+- **Nginx configuration (`docker/nginx.conf`)**:
+  - Listens on port `8080` (compatible with both `nginx:1.27-alpine` and unprivileged Nginx), enables gzip across text/CSS/JS/JSON/SVG/webmanifest assets, serves `/manifest.webmanifest` as `application/manifest+json`, exposes `/healthz` (`200 ok\n`, `text/plain`), and provides SPA fallback `try_files $uri $uri/ /index.html;` for root navigation.
+  - Maintains exact PWA cache-header parity with `public/_headers` (`Cache-Control: no-cache` on `/sw.js`, `/registerSW.js`, `/manifest.webmanifest`, `/index.html`; `Cache-Control: public, max-age=31536000, immutable` on `/assets/`) while repeating `X-Content-Type-Options: nosniff` and `Referrer-Policy: strict-origin-when-cross-origin` inside every `location` block that sets `add_header`.
+- **Compose orchestration (`docker-compose.yml`)**:
+  - `app` (default service): builds `target: prod`, maps `${MATHMATE_PORT:-8080}:8080`, and defines the `/healthz` healthcheck (`docker compose up --build`).
+  - `dev` (`profiles: ["dev"]`): builds `target: dev`, maps `${MATHMATE_DEV_PORT:-5173}:5173`, and bind-mounts `.:/app` alongside an isolated `/app/node_modules` volume (`docker compose --profile dev up`).
+  - `test` (`profiles: ["test"]`): builds `target: test` and executes the full verification suite (`docker compose run --rm test` or `docker compose --profile test run --rm test`).
+
