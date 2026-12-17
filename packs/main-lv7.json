@@ -1,0 +1,813 @@
+{
+  "packId": "main-lv7",
+  "track": "main",
+  "level": 7,
+  "title": "Multivariable Analysis & Metric Spaces",
+  "theorems": [
+    {
+      "id": "main-lv7-01",
+      "track": "main",
+      "level": 7,
+      "order": 1,
+      "title": "Open Balls Are Open and Closed Balls Are Closed",
+      "tags": ["metric-spaces", "open-balls", "topology"],
+      "prerequisites": ["main-lv6-05"],
+      "statement": "Let $(X, d)$ be a metric space, let $x_0 \\in X$, and let $r > 0$. Define $U \\subseteq X$ to be open if for every $y \\in U$ there exists $\\rho > 0$ such that $B(y, \\rho) \\subseteq U$, where $B(y, \\rho) = \\{z \\in X : d(y, z) < \\rho\\}$.\n1. Prove that every open ball $B(x_0, r)$ is open in $(X, d)$.\n2. Prove that for every $r \\ge 0$, the closed ball $\\overline{B}(x_0, r) = \\{x \\in X : d(x_0, x) \\le r\\}$ has an open complement $X \\setminus \\overline{B}(x_0, r)$ (i.e., $\\overline{B}(x_0, r)$ is closed).",
+      "definitions": [
+        {
+          "term": "Metric Space $(X, d)$",
+          "body": "A set $X$ equipped with $d: X \\times X \\to [0, \\infty)$ satisfying positive definiteness ($d(x, y) = 0 \\iff x = y$), symmetry ($d(x, y) = d(y, x)$), and the triangle inequality ($d(x, z) \\le d(x, y) + d(y, z)$)."
+        }
+      ],
+      "hints": [
+        "For (1), given $y \\in B(x_0, r)$, we have $d(x_0, y) < r$, so there is positive slack $\\rho = r - d(x_0, y) > 0$.",
+        "Check that for any $z \\in B(y, \\rho)$, the triangle inequality gives $d(x_0, z) \\le d(x_0, y) + d(y, z) < r$.",
+        "For (2), if $y \\in X \\setminus \\overline{B}(x_0, r)$, then $d(x_0, y) > r$; take $\\rho = d(x_0, y) - r > 0$ and apply the triangle inequality in reverse: $d(x_0, y) \\le d(x_0, z) + d(z, y)$."
+      ],
+      "proof": "1. Let $y \\in B(x_0, r)$. By definition, $d(x_0, y) < r$, so $\\rho := r - d(x_0, y) > 0$. Take any $z \\in B(y, \\rho)$, so $d(y, z) < \\rho$. By the triangle inequality,\n$$d(x_0, z) \\le d(x_0, y) + d(y, z) < d(x_0, y) + (r - d(x_0, y)) = r,$$\nso $z \\in B(x_0, r)$. Thus $B(y, \\rho) \\subseteq B(x_0, r)$, proving $B(x_0, r)$ is open.\n\n2. Let $y \\in X \\setminus \\overline{B}(x_0, r)$, so $d(x_0, y) > r$. Set $\\rho := d(x_0, y) - r > 0$. For any $z \\in B(y, \\rho)$, we have $d(y, z) < \\rho$, and the triangle inequality $d(x_0, y) \\le d(x_0, z) + d(z, y)$ yields\n$$d(x_0, z) \\ge d(x_0, y) - d(y, z) > d(x_0, y) - (d(x_0, y) - r) = r.$$\nHence $z \\notin \\overline{B}(x_0, r)$, so $B(y, \\rho) \\subseteq X \\setminus \\overline{B}(x_0, r)$. Therefore $X \\setminus \\overline{B}(x_0, r)$ is open, meaning $\\overline{B}(x_0, r)$ is closed.",
+      "takeaway": "In any metric space, radial slack $r - d(x_0, y) > 0$ (or $d(x_0, y) - r > 0$) embeds a smaller open ball inside $B(x_0, r)$ (or outside $\\overline{B}(x_0, r)$) via the triangle inequality."
+    },
+    {
+      "id": "main-lv7-02",
+      "track": "main",
+      "level": 7,
+      "order": 2,
+      "title": "Hausdorff Separation in Metric Spaces",
+      "tags": ["metric-spaces", "hausdorff", "uniqueness-of-limits"],
+      "prerequisites": ["main-lv7-01"],
+      "statement": "Let $(X, d)$ be a metric space. Prove that:\n1. $(X, d)$ is Hausdorff: for any two distinct points $x, y \\in X$ ($x \\neq y$), there exist disjoint open sets $U, V \\subseteq X$ with $x \\in U$, $y \\in V$, and $U \\cap V = \\emptyset$.\n2. Every singleton $\\{x\\}$ ($x \\in X$) is closed, and limits of convergent sequences in $(X, d)$ are unique.",
+      "definitions": [
+        {
+          "term": "Convergence in a Metric Space",
+          "body": "A sequence $(x_n)_{n=1}^{\\infty}$ in $(X, d)$ converges to $x \\in X$ ($x_n \\to x$) if $\\lim_{n \\to \\infty} d(x_n, x) = 0$, i.e., for every $\\varepsilon > 0$ there exists $N$ such that $n \\ge N \\implies x_n \\in B(x, \\varepsilon)$."
+        }
+      ],
+      "hints": [
+        "Because $x \\neq y$, positive definiteness guarantees $d(x, y) > 0$; take $U = B(x, r)$ and $V = B(y, r)$ with $r = d(x, y) / 2$.",
+        "If $z \\in B(x, r) \\cap B(y, r)$, use the triangle inequality to reach $d(x, y) < 2r = d(x, y)$, a contradiction.",
+        "Notice $\\{x\\} = \\overline{B}(x, 0)$ (Theorem 7.1), and for uniqueness of limits, suppose $x_n \\to x$ and $x_n \\to y$ with $x \\neq y$ and trap $x_n$ inside $U \\cap V = \\emptyset$."
+      ],
+      "proof": "1. Let $x, y \\in X$ with $x \\neq y$. By positive definiteness of $d$, we have $d(x, y) > 0$. Set $r := \\frac{1}{2} d(x, y) > 0$, $U := B(x, r)$, and $V := B(y, r)$. By Theorem 7.1, both $U$ and $V$ are open with $x \\in U$ and $y \\in V$. Suppose for contradiction that there exists $z \\in U \\cap V$. Then $d(x, z) < r$ and $d(z, y) < r$, so the triangle inequality gives\n$$d(x, y) \\le d(x, z) + d(z, y) < r + r = d(x, y),$$\na contradiction. Hence $U \\cap V = \\emptyset$.\n\n2. For any $x \\in X$, $\\{x\\} = \\{z \\in X : d(x, z) \\le 0\\} = \\overline{B}(x, 0)$ is closed by Theorem 7.1(2) (alternatively, for every $y \\neq x$, $B(y, d(x, y)) \\subseteq X \\setminus \\{x\\}$). Finally, suppose $x_n \\to x$ and $x_n \\to y$ in $(X, d)$. If $x \\neq y$, choose disjoint open balls $U = B(x, r)$ and $V = B(y, r)$ as in part (1). There exist $N_1, N_2$ such that $n \\ge N_1 \\implies x_n \\in U$ and $n \\ge N_2 \\implies x_n \\in V$. For $n = \\max(N_1, N_2)$, we obtain $x_n \\in U \\cap V = \\emptyset$, a contradiction. Thus $x = y$.",
+      "takeaway": "Positive definiteness separates distinct points by balls of radius $d(x, y)/2$, giving closed singletons and uniqueness of sequential limits in every metric space."
+    },
+    {
+      "id": "main-lv7-03",
+      "track": "main",
+      "level": 7,
+      "order": 3,
+      "title": "Axioms of Open Sets in a Metric Space",
+      "tags": ["metric-spaces", "open-sets", "topology"],
+      "prerequisites": ["main-lv7-01", "main-lv6-05"],
+      "statement": "Let $(X, d)$ be a metric space and let $\\mathcal{T}$ be the collection of all open subsets of $(X, d)$. Prove that:\n1. $\\emptyset \\in \\mathcal{T}$ and $X \\in \\mathcal{T}$.\n2. For any arbitrary index set $\\Lambda$ and family $\\{U_\\alpha\\}_{\\alpha \\in \\Lambda} \\subseteq \\mathcal{T}$, the union $\\bigcup_{\\alpha \\in \\Lambda} U_\\alpha$ is open.\n3. For any finitely many $U_1, \\dots, U_m \\in \\mathcal{T}$ ($m \\ge 1$), the intersection $\\bigcap_{k=1}^{m} U_k$ is open (whereas an infinite intersection of open sets need not be open).",
+      "definitions": [
+        {
+          "term": "Metric Topology $\\mathcal{T}_d$",
+          "body": "The family $\\mathcal{T}_d$ of all open subsets of $(X, d)$ makes $(X, \\mathcal{T}_d)$ a topological space whose basis consists of the open balls $B(x, r)$ ($x \\in X$, $r > 0$)."
+        }
+      ],
+      "hints": [
+        "Verify $\\emptyset$ vacuously and $X$ via $B(x, 1) \\subseteq X$.",
+        "For $x \\in \\bigcup_{\\alpha \\in \\Lambda} U_\\alpha$, choose a single $\\alpha_0$ with $x \\in U_{\\alpha_0}$ and reuse the ball $B(x, r) \\subseteq U_{\\alpha_0}$.",
+        "For $x \\in \\bigcap_{k=1}^m U_k$, take $r = \\min(r_1, \\dots, r_m) > 0$ where $B(x, r_k) \\subseteq U_k$, and recall $\\bigcap_{n=1}^{\\infty} (-1/n, 1/n) = \\{0\\}$ in $\\mathbb{R}$."
+      ],
+      "proof": "1. The empty set $\\emptyset$ satisfies the openness condition vacuously (it contains no points). For $X$, every $x \\in X$ satisfies $B(x, 1) \\subseteq X$, so $X$ is open.\n\n2. Let $U = \\bigcup_{\\alpha \\in \\Lambda} U_\\alpha$ where each $U_\\alpha$ is open. If $x \\in U$, then $x \\in U_{\\alpha_0}$ for at least one $\\alpha_0 \\in \\Lambda$. Because $U_{\\alpha_0}$ is open, there exists $r > 0$ such that $B(x, r) \\subseteq U_{\\alpha_0} \\subseteq U$. Therefore $U$ is open.\n\n3. Let $U = \\bigcap_{k=1}^{m} U_k$ where $U_1, \\dots, U_m$ are open ($m \\ge 1$). Take any $x \\in U$. Then $x \\in U_k$ for every $k \\in \\{1, \\dots, m\\}$, so there exist radii $r_1, \\dots, r_m > 0$ such that $B(x, r_k) \\subseteq U_k$ for each $k$. Setting $r := \\min(r_1, \\dots, r_m) > 0$, we have $B(x, r) \\subseteq B(x, r_k) \\subseteq U_k$ for all $k = 1, \\dots, m$, whence $B(x, r) \\subseteq U$. Thus $U$ is open.\n\nInfinite intersections need not be open: in $(\\mathbb{R}, |\\cdot|)$, each $B(0, 1/n) = (-1/n, 1/n)$ is open (Theorem 7.1), yet $\\bigcap_{n=1}^{\\infty} (-1/n, 1/n) = \\{0\\}$ contains no open ball around $0$ and is not open.",
+      "takeaway": "Arbitrary unions need only one witnessing ball, while finite intersections take the minimum of finitely many positive radii to stay strictly positive."
+    },
+    {
+      "id": "main-lv7-04",
+      "track": "main",
+      "level": 7,
+      "order": 4,
+      "title": "Closed Sets, Complements, and Sequential Characterization of Closure",
+      "tags": ["metric-spaces", "closed-sets", "closure"],
+      "prerequisites": ["main-lv7-03", "main-lv6-08"],
+      "statement": "In a metric space $(X, d)$, call $F \\subseteq X$ closed if $X \\setminus F$ is open, and define the closure $\\overline{A}$ of $A \\subseteq X$ as the intersection of all closed subsets of $X$ containing $A$. Prove that:\n1. $\\emptyset$ and $X$ are closed, and arbitrary intersections and finite unions of closed sets are closed.\n2. For $A \\subseteq X$ and $x \\in X$, the following are equivalent: (a) $x \\in \\overline{A}$, (b) $B(x, r) \\cap A \\neq \\emptyset$ for every $r > 0$, and (c) there exists a sequence $(a_n)_{n=1}^{\\infty}$ in $A$ with $a_n \\to x$.\n3. $F \\subseteq X$ is closed if and only if every convergent sequence in $F$ has its limit in $F$.",
+      "definitions": [
+        {
+          "term": "Closure $\\overline{A}$",
+          "body": "$\\overline{A} = \\bigcap \\{F \\subseteq X : F \\text{ is closed and } A \\subseteq F\\}$ is the smallest closed set containing $A$."
+        }
+      ],
+      "hints": [
+        "For (1), combine De Morgan's Laws (Theorem 1.23) with Theorem 7.3.",
+        "For (2), define $C = \\{x \\in X : \\forall r > 0,\\ B(x, r) \\cap A \\neq \\emptyset\\}$; show $X \\setminus C$ is open (hence $C$ is closed with $A \\subseteq C$), and show every closed $F \\supseteq A$ contains $C$, giving $C = \\overline{A}$.",
+        "Relate (b) and (c) via $a_n \\in B(x, 1/n) \\cap A$, and deduce (3) from $F \\text{ closed} \\iff F = \\overline{F}$."
+      ],
+      "proof": "1. Since $X \\setminus \\emptyset = X$ and $X \\setminus X = \\emptyset$ are open (Theorem 7.3), $\\emptyset$ and $X$ are closed. By De Morgan's Laws (Theorem 1.23), $X \\setminus \\bigcap_\\alpha F_\\alpha = \\bigcup_\\alpha (X \\setminus F_\\alpha)$ and $X \\setminus \\bigcup_{k=1}^m F_k = \\bigcap_{k=1}^m (X \\setminus F_k)$; by Theorem 7.3, these complements are open whenever each $F_\\alpha$ or $F_k$ is closed, so arbitrary intersections and finite unions of closed sets are closed.\n\n2. Let $C := \\{x \\in X : B(x, r) \\cap A \\neq \\emptyset \\text{ for all } r > 0\\}$. Notice $A \\subseteq C$ since $a \\in B(a, r) \\cap A$ for every $a \\in A$ and $r > 0$. Moreover, $X \\setminus C$ is open: if $y \\in X \\setminus C$, there exists $r > 0$ with $B(y, r) \\cap A = \\emptyset$; by Theorem 7.1, every $z \\in B(y, r)$ admits $\\rho > 0$ with $B(z, \\rho) \\subseteq B(y, r)$, so $B(z, \\rho) \\cap A = \\emptyset$ and $z \\in X \\setminus C$. Thus $C$ is closed and $A \\subseteq C$, which gives $\\overline{A} \\subseteq C$ (since $\\overline{A}$ is the intersection of all closed supersets of $A$, and by part (1) $\\overline{A}$ is closed). Conversely, if $F \\supseteq A$ is closed and $x \\notin F$, then $X \\setminus F$ is open, so some $B(x, r) \\subseteq X \\setminus F$ satisfies $B(x, r) \\cap A = \\emptyset$, meaning $x \\notin C$. Hence $C \\subseteq F$ for every closed $F \\supseteq A$, so $C \\subseteq \\overline{A}$ and therefore $\\overline{A} = C$, proving (a) $\\iff$ (b).\n\nFor (b) $\\implies$ (c), if $B(x, r) \\cap A \\neq \\emptyset$ for all $r > 0$, choose for each $n \\ge 1$ a point $a_n \\in B(x, 1/n) \\cap A$; then $0 \\le d(a_n, x) < 1/n \\to 0$, so $a_n \\to x$. Conversely, if $(a_n)$ in $A$ satisfies $a_n \\to x$, then for every $r > 0$ there exists $N$ with $d(a_N, x) < r$, so $a_N \\in B(x, r) \\cap A \\neq \\emptyset$. Thus (a) $\\iff$ (b) $\\iff$ (c).\n\n3. Since $\\overline{F}$ is the smallest closed superset of $F$, $F$ is closed iff $F = \\overline{F}$ iff $\\overline{F} \\subseteq F$. By part (2), $\\overline{F} \\subseteq F$ holds iff every limit of a sequence in $F$ lies in $F$.",
+      "takeaway": "In metric spaces, topological closure, neighborhood contact ($B(x, r) \\cap A \\neq \\emptyset$), and sequential limits from $A$ coincide."
+    },
+    {
+      "id": "main-lv7-05",
+      "track": "main",
+      "level": 7,
+      "order": 5,
+      "title": "Equivalence of Topological, $\\varepsilon$-$\\delta$, and Sequential Continuity",
+      "tags": ["metric-spaces", "continuity", "topology"],
+      "prerequisites": ["main-lv7-04", "main-lv3-29"],
+      "statement": "Let $f: (X, d_X) \\to (Y, d_Y)$ be a map between metric spaces. Prove that the following four conditions are equivalent:\n1. ($\\varepsilon$-$\\delta$ continuity) For every $x_0 \\in X$ and $\\varepsilon > 0$, there exists $\\delta > 0$ such that $d_X(x, x_0) < \\delta \\implies d_Y(f(x), f(x_0)) < \\varepsilon$.\n2. (Open preimages) For every open set $V \\subseteq Y$, the preimage $f^{-1}(V) = \\{x \\in X : f(x) \\in V\\}$ is open in $X$.\n3. (Closed preimages) For every closed set $F \\subseteq Y$, $f^{-1}(F)$ is closed in $X$.\n4. (Sequential continuity) For every $x_0 \\in X$ and every sequence $(x_n)_{n=1}^{\\infty}$ in $X$ with $x_n \\to x_0$, we have $f(x_n) \\to f(x_0)$.",
+      "definitions": [
+        {
+          "term": "Preimage Complement Identity",
+          "body": "For any function $f: X \\to Y$ and subset $S \\subseteq Y$, $f^{-1}(Y \\setminus S) = X \\setminus f^{-1}(S)$."
+        }
+      ],
+      "hints": [
+        "For (1) $\\implies$ (2), take $x_0 \\in f^{-1}(V)$, get $B_Y(f(x_0), \\varepsilon) \\subseteq V$ since $V$ is open, and use $\\delta$ to place $B_X(x_0, \\delta) \\subseteq f^{-1}(V)$.",
+        "For (2) $\\implies$ (1), apply (2) to the open ball $V = B_Y(f(x_0), \\varepsilon)$ (Theorem 7.1).",
+        "Prove (2) $\\iff$ (3) using $f^{-1}(Y \\setminus S) = X \\setminus f^{-1}(S)$, and (1) $\\iff$ (4) via $x_n \\in B_X(x_0, 1/n)$ on the contrapositive."
+      ],
+      "proof": "(1) $\\implies$ (2): Let $V \\subseteq Y$ be open and let $x_0 \\in f^{-1}(V)$, so $f(x_0) \\in V$. Since $V$ is open, there exists $\\varepsilon > 0$ such that $B_Y(f(x_0), \\varepsilon) \\subseteq V$. By (1), there exists $\\delta > 0$ such that $x \\in B_X(x_0, \\delta) \\implies f(x) \\in B_Y(f(x_0), \\varepsilon) \\subseteq V$, hence $B_X(x_0, \\delta) \\subseteq f^{-1}(V)$. Thus $f^{-1}(V)$ is open.\n\n(2) $\\implies$ (1): Let $x_0 \\in X$ and $\\varepsilon > 0$. By Theorem 7.1, $V := B_Y(f(x_0), \\varepsilon)$ is open in $Y$, so by (2), $f^{-1}(V)$ is open in $X$ and contains $x_0$. Hence there exists $\\delta > 0$ with $B_X(x_0, \\delta) \\subseteq f^{-1}(V)$, i.e., $d_X(x, x_0) < \\delta \\implies d_Y(f(x), f(x_0)) < \\varepsilon$.\n\n(2) $\\iff$ (3): Using $f^{-1}(Y \\setminus S) = X \\setminus f^{-1}(S)$, $f^{-1}(F)$ is closed iff $X \\setminus f^{-1}(F) = f^{-1}(Y \\setminus F)$ is open, and $F$ is closed in $Y$ iff $Y \\setminus F$ is open in $Y$.\n\n(1) $\\implies$ (4): Suppose $x_n \\to x_0$ and let $\\varepsilon > 0$. Pick $\\delta > 0$ from (1), then $N$ such that $n \\ge N \\implies d_X(x_n, x_0) < \\delta$; then $d_Y(f(x_n), f(x_0)) < \\varepsilon$ for all $n \\ge N$, so $f(x_n) \\to f(x_0)$.\n\n(4) $\\implies$ (1): Suppose (1) fails at some $x_0 \\in X$; then there exists $\\varepsilon_0 > 0$ such that for every $n \\ge 1$, some $x_n \\in B_X(x_0, 1/n)$ satisfies $d_Y(f(x_n), f(x_0)) \\ge \\varepsilon_0$. Then $d_X(x_n, x_0) < 1/n \\to 0$ so $x_n \\to x_0$, yet $f(x_n) \\not\\to f(x_0)$, contradicting (4).",
+      "takeaway": "Open preimages give a global coordinate-free criterion for continuity, while $\\varepsilon$-$\\delta$ and sequential continuity provide local and sequential tools."
+    },
+    {
+      "id": "main-lv7-06",
+      "track": "main",
+      "level": 7,
+      "order": 6,
+      "title": "Product Metric and Continuity of Coordinate Projections",
+      "tags": ["metric-spaces", "product-metric", "projections"],
+      "prerequisites": ["main-lv7-05", "main-lv2-19"],
+      "statement": "Let $(X_1, d_1)$ and $(X_2, d_2)$ be metric spaces. On $X_1 \\times X_2$, define\n$$d_\\infty\\bigl((x_1, x_2), (y_1, y_2)\\bigr) = \\max\\bigl(d_1(x_1, y_1), d_2(x_2, y_2)\\bigr), \\qquad d_2\\bigl((x_1, x_2), (y_1, y_2)\\bigr) = \\sqrt{d_1(x_1, y_1)^2 + d_2(x_2, y_2)^2}.$$\nProve that:\n1. Both $d_\\infty$ and $d_2$ are metrics on $X_1 \\times X_2$, and $d_\\infty \\le d_2 \\le \\sqrt{2}\\, d_\\infty$.\n2. A sequence $(x_1^{(k)}, x_2^{(k)})$ converges to $(x_1, x_2)$ in $(X_1 \\times X_2, d_\\infty)$ (or $d_2$) iff $x_1^{(k)} \\to x_1$ and $x_2^{(k)} \\to x_2$.\n3. Both projections $\\pi_i: X_1 \\times X_2 \\to X_i$ ($i = 1, 2$) are $1$-Lipschitz (hence continuous), and a map $f = (f_1, f_2): Z \\to X_1 \\times X_2$ from any metric space $(Z, d_Z)$ is continuous iff both $f_1, f_2$ are continuous.",
+      "definitions": [
+        {
+          "term": "$L$-Lipschitz Map",
+          "body": "A map $g: (A, d_A) \\to (B, d_B)$ is $L$-Lipschitz ($L \\ge 0$) if $d_B(g(a), g(a')) \\le L\\, d_A(a, a')$ for all $a, a' \\in A$; every Lipschitz map is uniformly continuous."
+        }
+      ],
+      "hints": [
+        "Verify the triangle inequality for $d_2$ by combining the triangle inequalities of $d_1, d_2$ with $\\ell_2$ Minkowski in $\\mathbb{R}^2$ (Theorem 2.19).",
+        "Use $d_i(\\pi_i(x), \\pi_i(y)) \\le d_\\infty(x, y) \\le d_2(x, y)$ to show $\\pi_1, \\pi_2$ are $1$-Lipschitz.",
+        "For $f = (f_1, f_2)$, check both directions via sequential continuity (Theorem 7.5) or open $\\varepsilon$-balls."
+      ],
+      "proof": "1. Nonnegativity, symmetry, and positive definiteness ($d_\\infty(x, y) = 0 \\iff d_1(x_1, y_1) = d_2(x_2, y_2) = 0 \\iff x = y$, and likewise for $d_2$) follow immediately from the metric axioms for $d_1$ and $d_2$. For $x = (x_1, x_2)$, $y = (y_1, y_2)$, $z = (z_1, z_2)$:\n- For $d_\\infty$: $d_i(x_i, z_i) \\le d_i(x_i, y_i) + d_i(y_i, z_i) \\le d_\\infty(x, y) + d_\\infty(y, z)$ for $i = 1, 2$; taking the maximum over $i = 1, 2$ gives $d_\\infty(x, z) \\le d_\\infty(x, y) + d_\\infty(y, z)$.\n- For $d_2$: let $u = (d_1(x_1, y_1), d_2(x_2, y_2))$ and $v = (d_1(y_1, z_1), d_2(y_2, z_2))$ in $\\mathbb{R}^2$. Since $0 \\le d_i(x_i, z_i) \\le u_i + v_i$, $\\ell_2$ Minkowski's inequality in $\\mathbb{R}^2$ (Theorem 2.19) gives\n$$d_2(x, z) \\le \\sqrt{(u_1 + v_1)^2 + (u_2 + v_2)^2} \\le \\sqrt{u_1^2 + u_2^2} + \\sqrt{v_1^2 + v_2^2} = d_2(x, y) + d_2(y, z).$$\nMoreover, letting $M = d_\\infty(x, y) = \\max(d_1(x_1, y_1), d_2(x_2, y_2))$, we have $M^2 \\le d_1(x_1, y_1)^2 + d_2(x_2, y_2)^2 \\le 2M^2$, so $d_\\infty \\le d_2 \\le \\sqrt{2}\\, d_\\infty$.\n\n2. Because $d_i(x_i^{(k)}, x_i) \\le d_\\infty((x_1^{(k)}, x_2^{(k)}), (x_1, x_2)) \\le d_2((x_1^{(k)}, x_2^{(k)}), (x_1, x_2))$ and $d_\\infty \\le d_2 \\le \\sqrt{2}\\, d_\\infty$, $d_\\infty \\to 0$ iff $d_2 \\to 0$ iff both $d_1(x_1^{(k)}, x_1) \\to 0$ and $d_2(x_2^{(k)}, x_2) \\to 0$.\n\n3. For $i \\in \\{1, 2\\}$ and any $x, y \\in X_1 \\times X_2$, $d_i(\\pi_i(x), \\pi_i(y)) = d_i(x_i, y_i) \\le d_\\infty(x, y) \\le d_2(x, y)$, so $\\pi_i$ is $1$-Lipschitz (hence continuous, since $\\delta = \\varepsilon$ works). Finally, if $f$ is continuous, then $f_i = \\pi_i \\circ f$ is continuous as a composition of continuous maps (or sequentially by Theorem 7.5); conversely, if $f_1, f_2$ are continuous and $z_k \\to z$ in $Z$, then $f_1(z_k) \\to f_1(z)$ and $f_2(z_k) \\to f_2(z)$, so $f(z_k) \\to f(z)$ by part (2), proving $f$ is continuous by Theorem 7.5.",
+      "takeaway": "Equivalent product metrics $d_\\infty \\le d_2 \\le \\sqrt{2}d_\\infty$ make convergence and continuity into $X_1 \\times X_2$ reduce cleanly to individual coordinates."
+    },
+    {
+      "id": "main-lv7-07",
+      "track": "main",
+      "level": 7,
+      "order": 7,
+      "title": "Isometries Preserve Cauchy Sequences and Completeness",
+      "tags": ["metric-spaces", "isometry", "completeness"],
+      "prerequisites": ["main-lv7-04", "main-lv7-05", "main-lv6-13"],
+      "statement": "A map $\\Phi: (X, d_X) \\to (Y, d_Y)$ between metric spaces is an isometry if $d_Y(\\Phi(x), \\Phi(x')) = d_X(x, x')$ for all $x, x' \\in X$. Prove that:\n1. Every isometry is injective and $1$-Lipschitz (hence uniformly continuous).\n2. A sequence $(x_n)_{n=1}^{\\infty}$ in $X$ is Cauchy if and only if $(\\Phi(x_n))_{n=1}^{\\infty}$ is Cauchy in $Y$.\n3. If $\\Phi$ is a surjective isometry (an isometric isomorphism), then $(X, d_X)$ is complete if and only if $(Y, d_Y)$ is complete.",
+      "definitions": [
+        {
+          "term": "Cauchy Sequence and Complete Metric Space",
+          "body": "$(x_n)$ is Cauchy in $(X, d_X)$ if $\\forall \\varepsilon > 0,\\ \\exists N$ such that $m, n \\ge N \\implies d_X(x_n, x_m) < \\varepsilon$. $(X, d_X)$ is complete if every Cauchy sequence in $X$ converges to a point in $X$."
+        }
+      ],
+      "hints": [
+        "For injectivity, $\\Phi(x) = \\Phi(x') \\implies d_X(x, x') = d_Y(\\Phi(x), \\Phi(x')) = 0$.",
+        "Since $d_Y(\\Phi(x_n), \\Phi(x_m)) = d_X(x_n, x_m)$ identically for all $m, n$, the Cauchy condition on $(x_n)$ and $(\\Phi(x_n))$ is the exact same inequality!",
+        "When $\\Phi$ is bijective, check $\\Phi^{-1}$ is also an isometry and preserves convergence."
+      ],
+      "proof": "1. If $\\Phi(x) = \\Phi(x')$, then $d_X(x, x') = d_Y(\\Phi(x), \\Phi(x')) = 0$, so $x = x'$ by positive definiteness; hence $\\Phi$ is injective. Also $d_Y(\\Phi(x), \\Phi(x')) \\le 1 \\cdot d_X(x, x')$ for all $x, x' \\in X$, so taking $\\delta = \\varepsilon$ shows $\\Phi$ is uniformly continuous.\n\n2. Because $d_Y(\\Phi(x_n), \\Phi(x_m)) = d_X(x_n, x_m)$ for every $n, m \\ge 1$, the condition \"$\\forall \\varepsilon > 0,\\ \\exists N \\text{ such that } m, n \\ge N \\implies d_X(x_n, x_m) < \\varepsilon$\" is identical to the Cauchy condition for $(\\Phi(x_n))$ in $(Y, d_Y)$.\n\n3. Suppose $\\Phi$ is a surjective isometry. By part (1), $\\Phi$ is bijective, and its inverse $\\Phi^{-1}: Y \\to X$ satisfies $d_X(\\Phi^{-1}(y), \\Phi^{-1}(y')) = d_Y(y, y')$ and is therefore also a surjective isometry. By symmetry, it suffices to prove ($\\implies$). Assume $(X, d_X)$ is complete and let $(y_n)$ be Cauchy in $Y$. Setting $x_n = \\Phi^{-1}(y_n)$, part (2) applied to $\\Phi^{-1}$ shows $(x_n)$ is Cauchy in $X$. Completeness of $X$ gives $x \\in X$ with $x_n \\to x$. Then $d_Y(y_n, \\Phi(x)) = d_Y(\\Phi(x_n), \\Phi(x)) = d_X(x_n, x) \\to 0$, so $y_n \\to \\Phi(x) \\in Y$. Thus $(Y, d_Y)$ is complete.",
+      "takeaway": "Isometries preserve every metric property—Cauchy sequences, uniform continuity, and completeness—exactly because distances are unaltered."
+    },
+    {
+      "id": "main-lv7-08",
+      "track": "main",
+      "level": 7,
+      "order": 8,
+      "title": "Extension of Uniformly Continuous Maps and Uniqueness of Metric Completion",
+      "tags": ["metric-spaces", "completeness", "completion", "uniform-continuity"],
+      "prerequisites": ["main-lv7-07", "main-lv6-25"],
+      "statement": "Let $D$ be a dense subset of a metric space $(X, d_X)$ (so $\\overline{D} = X$), let $(Y, d_Y)$ be a complete metric space, and let $f: D \\to Y$ be uniformly continuous.\n1. Prove that $f$ admits a unique continuous extension $\\tilde{f}: X \\to Y$, and $\\tilde{f}$ is uniformly continuous.\n2. Deduce that any two completions $(\\widehat{X}_1, \\hat{d}_1)$ and $(\\widehat{X}_2, \\hat{d}_2)$ of a metric space $(X, d)$ (complete spaces containing $X$ isometrically as a dense subspace via $i_k: X \\to \\widehat{X}_k$) are isometrically isomorphic via a unique isometry fixing $X$.",
+      "definitions": [
+        {
+          "term": "Uniformly Continuous Map",
+          "body": "$f: D \\to Y$ is uniformly continuous if $\\forall \\varepsilon > 0,\\ \\exists \\delta > 0$ such that $u, v \\in D$ and $d_X(u, v) < \\delta \\implies d_Y(f(u), f(v)) < \\varepsilon$."
+        }
+      ],
+      "hints": [
+        "For $x \\in X$, Theorem 7.4 picks a sequence $a_n \\in D$ with $a_n \\to x$; show $(a_n)$ is Cauchy, $(f(a_n))$ is Cauchy in complete $Y$ (using uniform continuity of $f$), and verify the limit $\\tilde{f}(x) = \\lim f(a_n)$ is independent of the choice of $(a_n)$ by interleaving two sequences $a_n, b_n \\to x$.",
+        "Prove uniform continuity of $\\tilde{f}$ by picking $\\delta > 0$ for $\\varepsilon / 3$ in $f$, approximating $x, x' \\in X$ by $a_n \\to x$ and $b_n \\to x'$, and passing $n \\to \\infty$ (giving $\\le \\varepsilon/3 < \\varepsilon$).",
+        "For (2), extend $i_2 \\circ i_1^{-1}: i_1(X) \\to \\widehat{X}_2$ and $i_1 \\circ i_2^{-1}: i_2(X) \\to \\widehat{X}_1$ using part (1), and pass distances and compositions to the limit by density."
+      ],
+      "proof": "1. Fix $x \\in X$. Since $\\overline{D} = X$, Theorem 7.4 provides a sequence $(a_n)$ in $D$ with $a_n \\to x$. Since $(a_n)$ converges, it is Cauchy in $D$ (if $m, n \\ge N$ give $d_X(a_n, x) < \\eta/2$, then $d_X(a_n, a_m) < \\eta$). Because $f$ is uniformly continuous, $(f(a_n))$ is Cauchy in $Y$: given $\\varepsilon > 0$, choose $\\delta > 0$ for $f$, then $N$ such that $m, n \\ge N \\implies d_X(a_n, a_m) < \\delta \\implies d_Y(f(a_n), f(a_m)) < \\varepsilon$. Since $Y$ is complete, $\\lim_{n \\to \\infty} f(a_n)$ exists in $Y$.\n\nTo check independence of $(a_n)$, suppose $(b_n)$ in $D$ also satisfies $b_n \\to x$. The interleaved sequence $c_{2k-1} = a_k, c_{2k} = b_k$ in $D$ converges to $x$, so $(f(c_n))$ converges in $Y$; hence its subsequences $(f(a_n))$ and $(f(b_n))$ share the same limit. Define $\\tilde{f}(x) := \\lim_{n \\to \\infty} f(a_n)$. For $x \\in D$, choosing $a_n \\equiv x$ shows $\\tilde{f}(x) = f(x)$, so $\\tilde{f}$ extends $f$.\n\nTo prove uniform continuity of $\\tilde{f}$, let $\\varepsilon > 0$ and choose $\\delta > 0$ such that $u, v \\in D$ with $d_X(u, v) < \\delta$ satisfy $d_Y(f(u), f(v)) < \\frac{\\varepsilon}{2}$. Now take any $x, x' \\in X$ with $d_X(x, x') < \\frac{\\delta}{2}$, and choose sequences $a_n \\to x$, $b_n \\to x'$ in $D$. For all large $n$, $d_X(a_n, x) < \\frac{\\delta}{4}$ and $d_X(b_n, x') < \\frac{\\delta}{4}$, so $d_X(a_n, b_n) < \\delta$ and thus $d_Y(f(a_n), f(b_n)) < \\frac{\\varepsilon}{2}$. Passing to the limit $n \\to \\infty$ via continuity of $d_Y$ (if $y_n \\to y, z_n \\to z$, $|d_Y(y_n, z_n) - d_Y(y, z)| \\le d_Y(y_n, y) + d_Y(z_n, z) \\to 0$) gives $d_Y(\\tilde{f}(x), \\tilde{f}(x')) \\le \\frac{\\varepsilon}{2} < \\varepsilon$. Uniqueness: if $g: X \\to Y$ is any continuous extension of $f$, then for every $x \\in X$ and $a_n \\in D$ with $a_n \\to x$, Theorem 7.5 gives $g(x) = \\lim g(a_n) = \\lim f(a_n) = \\tilde{f}(x)$.\n\n2. Let $i_k: X \\to \\widehat{X}_k$ ($k = 1, 2$) be isometric embeddings with dense ranges $D_k = i_k(X)$. The map $\\phi_0 = i_2 \\circ i_1^{-1}: D_1 \\to \\widehat{X}_2$ is an isometry, hence uniformly continuous (Theorem 7.7). By part (1), $\\phi_0$ extends uniquely to a continuous map $\\Phi: \\widehat{X}_1 \\to \\widehat{X}_2$, and symmetrically $\\psi_0 = i_1 \\circ i_2^{-1}: D_2 \\to \\widehat{X}_1$ extends uniquely to a continuous map $\\Psi: \\widehat{X}_2 \\to \\widehat{X}_1$. For any $u, v \\in \\widehat{X}_1$, choosing $u_n, v_n \\in D_1$ with $u_n \\to u$, $v_n \\to v$ gives $\\hat{d}_2(\\Phi(u), \\Phi(v)) = \\lim \\hat{d}_2(\\phi_0(u_n), \\phi_0(v_n)) = \\lim \\hat{d}_1(u_n, v_n) = \\hat{d}_1(u, v)$, so $\\Phi$ is an isometry. Since $\\Psi \\circ \\Phi$ is continuous and equals $\\operatorname{id}$ on dense $D_1$, $\\Psi \\circ \\Phi = \\operatorname{id}_{\\widehat{X}_1}$ (and similarly $\\Phi \\circ \\Psi = \\operatorname{id}_{\\widehat{X}_2}$), so $\\Phi$ is the unique isometric isomorphism satisfying $\\Phi \\circ i_1 = i_2$.",
+      "takeaway": "Uniform continuity preserves Cauchy sequences, letting any map on a dense subset $D$ extend uniquely to $X$ when the target $Y$ is complete."
+    },
+    {
+      "id": "main-lv7-09",
+      "track": "main",
+      "level": 7,
+      "order": 9,
+      "title": "Closed Subsets of Complete Metric Spaces Are Complete",
+      "tags": ["metric-spaces", "completeness", "closed-sets"],
+      "prerequisites": ["main-lv7-04", "main-lv7-07"],
+      "statement": "Let $(X, d)$ be a metric space and let $F \\subseteq X$ be equipped with the restricted metric $d|_{F \\times F}$. Prove that:\n1. If $(F, d)$ is complete, then $F$ is closed in $X$.\n2. If $(X, d)$ is complete and $F$ is closed in $X$, then $(F, d)$ is complete.",
+      "definitions": [
+        {
+          "term": "Metric Subspace",
+          "body": "For any $F \\subseteq X$, $(F, d|_{F \\times F})$ is a metric space; a sequence in $F$ converges in $(F, d)$ iff it converges in $(X, d)$ to a limit lying in $F$."
+        }
+      ],
+      "hints": [
+        "Recall Theorem 7.4(3): a subset $F \\subseteq X$ is closed iff every $X$-convergent sequence in $F$ has its limit in $F$.",
+        "For (1), take any sequence $(x_n)$ in $F$ converging to $x \\in X$, observe $(x_n)$ is Cauchy, and use completeness of $F$ + uniqueness of limits (Theorem 7.2) to conclude $x \\in F$.",
+        "For (2), take any Cauchy sequence $(x_n)$ in $F$; view it in complete $X$ to obtain $x \\in X$ with $x_n \\to x$, then invoke closedness of $F$ (Theorem 7.4(3)) to conclude $x \\in F$."
+      ],
+      "proof": "1. Assume $(F, d)$ is complete. Let $(x_n)$ be a sequence in $F$ converging in $(X, d)$ to some $x \\in X$. For any $\\varepsilon > 0$, choose $N$ such that $n \\ge N \\implies d(x_n, x) < \\varepsilon/2$; then $m, n \\ge N \\implies d(x_n, x_m) \\le d(x_n, x) + d(x, x_m) < \\varepsilon$, so $(x_n)$ is Cauchy in $F$. Because $(F, d)$ is complete, $(x_n)$ converges to some $y \\in F$. By uniqueness of limits in $(X, d)$ (Theorem 7.2), $x = y \\in F$. By Theorem 7.4(3), $F$ is closed in $X$.\n\n2. Assume $(X, d)$ is complete and $F$ is closed in $X$. Let $(x_n)$ be a Cauchy sequence in $(F, d)$. Then $(x_n)$ is also Cauchy in $(X, d)$, so completeness of $X$ produces a limit $x \\in X$ with $x_n \\to x$. Because $F$ is closed and $x_n \\in F$ for all $n$, Theorem 7.4(3) gives $x \\in F$. Hence $(x_n)$ converges in $(F, d)$, proving $(F, d)$ is complete.",
+      "takeaway": "Inside a complete ambient space, completeness of a subset is equivalent to closedness."
+    },
+    {
+      "id": "main-lv7-10",
+      "track": "main",
+      "level": 7,
+      "order": 10,
+      "title": "Cantor's Intersection Theorem in Complete Metric Spaces",
+      "tags": ["metric-spaces", "completeness", "cantor-intersection"],
+      "prerequisites": ["main-lv7-09", "main-lv6-03"],
+      "statement": "Let $(X, d)$ be a complete metric space, and let $(F_n)_{n=1}^{\\infty}$ be a nested sequence of nonempty closed subsets of $X$ ($F_1 \\supseteq F_2 \\supseteq \\cdots$) such that $\\lim_{n \\to \\infty} \\operatorname{diam}(F_n) = 0$, where $\\operatorname{diam}(F) = \\sup\\{d(x, y) : x, y \\in F\\}$. Prove that $\\bigcap_{n=1}^{\\infty} F_n$ consists of exactly one point. Give counterexamples showing that both closedness and $\\operatorname{diam}(F_n) \\to 0$ are necessary.",
+      "definitions": [
+        {
+          "term": "Diameter $\\operatorname{diam}(F)$",
+          "body": "For a nonempty set $F \\subseteq X$, $\\operatorname{diam}(F) = \\sup\\{d(x, y) : x, y \\in F\\} \\in [0, \\infty]$."
+        }
+      ],
+      "hints": [
+        "Pick one point $x_n \\in F_n$ for each $n \\ge 1$; for $m \\ge n$, both $x_n, x_m \\in F_n$ imply $d(x_n, x_m) \\le \\operatorname{diam}(F_n)$.",
+        "Show $(x_n)$ is Cauchy and converges to $x \\in X$; since $x_k \\in F_n$ for all $k \\ge n$ and $F_n$ is closed, conclude $x \\in F_n$ for every $n$.",
+        "If $x, y \\in \\bigcap_{n=1}^{\\infty} F_n$, check $0 \\le d(x, y) \\le \\operatorname{diam}(F_n) \\to 0$."
+      ],
+      "proof": "Because each $F_n$ is nonempty, choose a point $x_n \\in F_n$ for every $n \\ge 1$. For any $m \\ge n \\ge 1$, the nesting $F_m \\subseteq F_n$ implies $x_m, x_n \\in F_n$, so\n$$d(x_n, x_m) \\le \\operatorname{diam}(F_n).$$\nGiven $\\varepsilon > 0$, since $\\operatorname{diam}(F_n) \\to 0$, choose $N$ such that $\\operatorname{diam}(F_N) < \\varepsilon$. Then for all $m, n \\ge N$, letting $k = \\min(m, n) \\ge N$, both $x_m, x_n \\in F_N$, so $d(x_n, x_m) \\le \\operatorname{diam}(F_N) < \\varepsilon$. Thus $(x_n)$ is Cauchy in $X$.\n\nSince $(X, d)$ is complete, $(x_n)$ converges to some $x \\in X$. Fix any $n \\ge 1$. The shifted sequence $(x_k)_{k \\ge n}$ takes values in $F_n$ and converges to $x$; because $F_n$ is closed, Theorem 7.4(3) forces $x \\in F_n$. As $n \\ge 1$ was arbitrary, $x \\in \\bigcap_{n=1}^{\\infty} F_n$.\n\nFor uniqueness, suppose $x, y \\in \\bigcap_{n=1}^{\\infty} F_n$. Then for every $n \\ge 1$, $0 \\le d(x, y) \\le \\operatorname{diam}(F_n)$. Letting $n \\to \\infty$ gives $d(x, y) = 0$, hence $x = y$. Thus $\\bigcap_{n=1}^{\\infty} F_n = \\{x\\}$.\n\nCounterexamples in $(\\mathbb{R}, |\\cdot|)$: $F_n = (0, 1/n)$ is nested with $\\operatorname{diam}(F_n) = 1/n \\to 0$ but not closed, and $\\bigcap F_n = \\emptyset$; $F_n = [n, \\infty)$ is nested and closed with $\\operatorname{diam}(F_n) = \\infty$, and $\\bigcap F_n = \\emptyset$.",
+      "takeaway": "Shrinking diameters turn any sequence of witnesses $x_n \\in F_n$ into a Cauchy sequence whose limit cannot escape any closed $F_n$."
+    },
+    {
+      "id": "main-lv7-11",
+      "track": "main",
+      "level": 7,
+      "order": 11,
+      "title": "Baire Category Theorem in Complete Metric Spaces",
+      "tags": ["metric-spaces", "baire-category", "completeness"],
+      "prerequisites": ["main-lv7-10", "main-lv6-43"],
+      "statement": "Let $(X, d)$ be a complete metric space, and let $(U_n)_{n=1}^{\\infty}$ be a sequence of open, dense subsets of $X$. Prove that $\\bigcap_{n=1}^{\\infty} U_n$ is dense in $X$. Deduce that if $X \\neq \\emptyset$ and $X = \\bigcup_{n=1}^{\\infty} F_n$ with each $F_n$ closed, then at least one $F_n$ has nonempty interior.",
+      "definitions": [
+        {
+          "term": "Dense and Nowhere Dense Subsets",
+          "body": "$U \\subseteq X$ is dense if $\\overline{U} = X$ (equivalently $U \\cap W \\neq \\emptyset$ for every nonempty open $W \\subseteq X$). $E \\subseteq X$ is nowhere dense if $(\\overline{E})^{\\circ} = \\emptyset$."
+        }
+      ],
+      "hints": [
+        "If $X = \\emptyset$, the claim is vacuous; otherwise take any nonempty open set $W \\subseteq X$ and seek $x \\in W \\cap \\bigcap_{n=1}^{\\infty} U_n$.",
+        "Since $U_1$ is dense and open, $W \\cap U_1$ is nonempty and open, so pick $x_1 \\in W \\cap U_1$ and $r_1 \\in (0, 1)$ with $\\overline{B}(x_1, r_1) \\subseteq W \\cap U_1$ (check any $0 < r_1 < \\rho_1/2$ when $B(x_1, \\rho_1) \\subseteq W \\cap U_1$).",
+        "Inductively build nested closed balls $F_n = \\overline{B}(x_n, r_n) \\subseteq B(x_{n-1}, r_{n-1}) \\cap U_n$ with $0 < r_n < 1/n$, and apply Cantor's Intersection Theorem (Theorem 7.10)."
+      ],
+      "proof": "If $X = \\emptyset$, $\\emptyset$ is vacuously dense in $X$. Assume $X \\neq \\emptyset$ and let $W \\subseteq X$ be any nonempty open set; we must show $W \\cap \\bigcap_{n=1}^{\\infty} U_n \\neq \\emptyset$.\n\nBecause $U_1$ is dense, $W \\cap U_1 \\neq \\emptyset$, and by Theorem 7.3, $W \\cap U_1$ is open. Pick $x_1 \\in W \\cap U_1$; there exists $\\rho_1 > 0$ such that $B(x_1, \\rho_1) \\subseteq W \\cap U_1$. Choose $r_1 = \\min(1/2, \\rho_1 / 2) > 0$, so $\\overline{B}(x_1, r_1) \\subseteq B(x_1, \\rho_1) \\subseteq W \\cap U_1$.\n\nInductively, suppose $x_{n-1} \\in X$ and $r_{n-1} \\in (0, 1/(n-1))$ have been chosen. Because $B(x_{n-1}, r_{n-1})$ is nonempty and open (Theorem 7.1) and $U_n$ is dense and open, the intersection $B(x_{n-1}, r_{n-1}) \\cap U_n$ is nonempty and open. Pick $x_n \\in B(x_{n-1}, r_{n-1}) \\cap U_n$, find $\\rho_n > 0$ with $B(x_n, \\rho_n) \\subseteq B(x_{n-1}, r_{n-1}) \\cap U_n$, and set $r_n := \\min\\bigl(\\frac{1}{n+1}, \\frac{\\rho_n}{2}\\bigr) > 0$. Then\n$$F_n := \\overline{B}(x_n, r_n) \\subseteq B(x_n, \\rho_n) \\subseteq B(x_{n-1}, r_{n-1}) \\cap U_n \\subseteq F_{n-1} \\cap U_n.$$\nEach $F_n$ is nonempty ($x_n \\in F_n$) and closed (Theorem 7.1), $F_1 \\supseteq F_2 \\supseteq \\cdots$, and $\\operatorname{diam}(F_n) \\le 2r_n \\le \\frac{2}{n+1} \\to 0$ (since $y, z \\in \\overline{B}(x_n, r_n) \\implies d(y, z) \\le d(y, x_n) + d(x_n, z) \\le 2r_n$). By Cantor's Intersection Theorem (Theorem 7.10), there exists $x \\in \\bigcap_{n=1}^{\\infty} F_n$. Then $x \\in F_1 \\subseteq W$ and $x \\in F_n \\subseteq U_n$ for every $n \\ge 1$, so $x \\in W \\cap \\bigcap_{n=1}^{\\infty} U_n$. Hence $\\bigcap_{n=1}^{\\infty} U_n$ is dense in $X$.\n\nFor the dual form, suppose $X = \\bigcup_{n=1}^{\\infty} F_n$ with each $F_n$ closed and $F_n^\\circ = \\emptyset$. Then each $U_n := X \\setminus F_n$ is open and dense (since any nonempty open $W$ cannot lie in $F_n$, so $W \\cap U_n \\neq \\emptyset$). By the theorem, $\\bigcap_{n=1}^{\\infty} U_n = X \\setminus \\bigcup_{n=1}^{\\infty} F_n = \\emptyset$ would be dense in $X \\neq \\emptyset$, impossible.",
+      "takeaway": "Shrinking closed balls inside open dense intersections reduces Baire Category in any complete metric space directly to Cantor's Intersection Theorem."
+    },
+    {
+      "id": "main-lv7-12",
+      "track": "main",
+      "level": 7,
+      "order": 12,
+      "title": "Banach Fixed-Point Theorem (Contraction Mapping Principle)",
+      "tags": ["metric-spaces", "completeness", "fixed-point", "contraction"],
+      "prerequisites": ["main-lv7-07", "main-lv5-01"],
+      "statement": "Let $(X, d)$ be a nonempty complete metric space and let $T: X \\to X$ be a contraction with constant $c \\in [0, 1)$, meaning $d(T(x), T(y)) \\le c\\, d(x, y)$ for all $x, y \\in X$. Prove that:\n1. $T$ has a unique fixed point $x^* \\in X$ (i.e., $T(x^*) = x^*$).\n2. For any initial point $x_0 \\in X$, the Picard iteration $x_{n+1} = T(x_n)$ ($n \\ge 0$) converges to $x^*$ with the error bounds\n$$d(x_n, x^*) \\le \\frac{c^n}{1 - c} d(x_1, x_0) \\quad (n \\ge 0), \\qquad d(x_n, x^*) \\le \\frac{c}{1 - c} d(x_n, x_{n-1}) \\quad (n \\ge 1).$$",
+      "definitions": [
+        {
+          "term": "Contraction Mapping",
+          "body": "$T: (X, d) \\to (X, d)$ is a contraction if there exists $c \\in [0, 1)$ such that $d(T(x), T(y)) \\le c\\, d(x, y)$ for all $x, y \\in X$; in particular, $T$ is $c$-Lipschitz and hence continuous."
+        }
+      ],
+      "hints": [
+        "Handle $c = 0$ directly ($T$ is constant!), and for $c \\in (0, 1)$ prove by induction that $d(x_{k+1}, x_k) \\le c^k d(x_1, x_0)$ for all $k \\ge 0$.",
+        "Sum the geometric series (Theorem 5.1) for $m > n$: $d(x_n, x_m) \\le \\sum_{k=n}^{m-1} d(x_{k+1}, x_k) \\le \\frac{c^n}{1 - c} d(x_1, x_0)$ to prove $(x_n)$ is Cauchy.",
+        "Pass $x_{n+1} = T(x_n)$ to the limit using continuity of $T$, pass $m \\to \\infty$ in $d(x_n, x_m)$ for the error bounds, and verify uniqueness via $d(x^*, y^*) \\le c\\, d(x^*, y^*)$."
+      ],
+      "proof": "First note the boundary case $c = 0$: then $d(T(x), T(y)) \\le 0$ forces $T(x) = T(y)$ for all $x, y \\in X$, so $T$ is a constant map $T(x) \\equiv x_1$. Hence $x^* = x_1$ is the unique fixed point, $x_n = x^*$ for all $n \\ge 1$, and both error bounds hold with $0 \\le 0$ (using $0^0 := 1$ for $n = 0$, where $d(x_0, x_1) \\le d(x_1, x_0)$).\n\nNow assume $c \\in (0, 1)$. Fix $x_0 \\in X$ and define $x_{n+1} = T(x_n)$ for $n \\ge 0$. By induction on $k \\ge 0$,\n$$d(x_{k+1}, x_k) \\le c^k d(x_1, x_0),$$\nsince the base case $k = 0$ is $d(x_1, x_0) \\le d(x_1, x_0)$ and the inductive step gives $d(x_{k+2}, x_{k+1}) = d(T(x_{k+1}), T(x_k)) \\le c\\, d(x_{k+1}, x_k) \\le c^{k+1} d(x_1, x_0)$.\n\nFor any integers $m > n \\ge 0$, the triangle inequality and geometric series formula (Theorem 5.1) give\n$$d(x_n, x_m) \\le \\sum_{k=n}^{m-1} d(x_{k+1}, x_k) \\le d(x_1, x_0) \\sum_{k=n}^{m-1} c^k \\le \\frac{c^n}{1 - c} d(x_1, x_0).$$\nBecause $c^n \\to 0$ as $n \\to \\infty$, for any $\\varepsilon > 0$ choosing $N$ with $\\frac{c^N}{1 - c} d(x_1, x_0) < \\varepsilon$ (when $d(x_1, x_0) = 0$, $x_n = x_0$ for all $n$ so $d(x_n, x_m) = 0 < \\varepsilon$ for $N = 0$) shows $(x_n)$ is Cauchy. Since $(X, d)$ is complete, $x^* := \\lim_{n \\to \\infty} x_n$ exists in $X$. Because $T$ is $c$-Lipschitz, $T$ is continuous, so Theorem 7.5 gives\n$$T(x^*) = T\\left(\\lim_{n \\to \\infty} x_n\\right) = \\lim_{n \\to \\infty} T(x_n) = \\lim_{n \\to \\infty} x_{n+1} = x^*.$$\nFor uniqueness, if $y^* \\in X$ also satisfies $T(y^*) = y^*$, then $d(x^*, y^*) = d(T(x^*), T(y^*)) \\le c\\, d(x^*, y^*)$, so $(1 - c) d(x^*, y^*) \\le 0$, forcing $d(x^*, y^*) = 0$ and $x^* = y^*$.\n\nFinally, fixing $n \\ge 0$ and letting $m \\to \\infty$ in $d(x_n, x_m) \\le \\frac{c^n}{1 - c} d(x_1, x_0)$ (using continuity of $d(x_n, \\cdot)$) yields $d(x_n, x^*) \\le \\frac{c^n}{1 - c} d(x_1, x_0)$. Applying this bound starting at $x_{n-1}$ (shifting indices by $n - 1$ for $n \\ge 1$) gives $d(x_n, x^*) \\le \\frac{c^1}{1 - c} d(x_n, x_{n-1})$.",
+      "takeaway": "Geometric contraction shrinks step lengths exponentially, guaranteeing a Cauchy Picard sequence, a unique fixed point, and explicit geometric error bounds."
+    },
+    {
+      "id": "main-lv7-13",
+      "track": "main",
+      "level": 7,
+      "order": 13,
+      "title": "Compactness Equals Sequential Compactness in Metric Spaces",
+      "tags": ["metric-spaces", "compactness", "lebesgue-number"],
+      "prerequisites": ["main-lv7-03", "main-lv6-23"],
+      "statement": "Let $(K, d)$ be a metric space. Prove that $K$ is compact (every open cover of $K$ admits a finite subcover) if and only if $K$ is sequentially compact (every sequence in $K$ has a convergent subsequence in $K$), proving the Lebesgue Number Lemma for sequentially compact spaces along the way.",
+      "definitions": [
+        {
+          "term": "Lebesgue Number",
+          "body": "Given an open cover $\\mathcal{U}$ of $K$, a number $\\lambda > 0$ is a Lebesgue number for $\\mathcal{U}$ if every subset $A \\subseteq K$ with $\\operatorname{diam}(A) < \\lambda$ is contained in some $U \\in \\mathcal{U}$."
+        }
+      ],
+      "hints": [
+        "($\\implies$) Assume $K$ is compact and suppose $(x_n)$ has no convergent subsequence: show every $y \\in K$ has an open ball $B(y, r_y)$ containing $x_n$ for at most finitely many indices $n$, then extract a finite subcover of $K$ for a contradiction.",
+        "($\\Longleftarrow$) First prove every sequentially compact $K$ is totally bounded (for $\\varepsilon > 0$, if no finite $\\varepsilon$-net exists, inductively pick $x_k$ with $d(x_k, x_j) \\ge \\varepsilon$ for $j < k$ — no Cauchy subsequence!).",
+        "Next prove the Lebesgue Number Lemma by contradiction (pick $x_n$ with $B(x_n, 1/n)$ in no $U \\in \\mathcal{U}$, pass to $x_{n_k} \\to x \\in U_0$), and cover $K$ by finitely many balls of radius $\\lambda / 3$ (diameter $\\le 2\\lambda / 3 < \\lambda$)."
+      ],
+      "proof": "If $K = \\emptyset$, both compactness and sequential compactness hold vacuously. Assume $K \\neq \\emptyset$.\n\n($\\implies$) Suppose $K$ is compact, and assume for contradiction that a sequence $(x_n)_{n=1}^{\\infty}$ in $K$ has no convergent subsequence. Then for each $y \\in K$, there exists $r_y > 0$ such that $B(y, r_y)$ contains $x_n$ for only finitely many indices $n$ (otherwise, for every $k \\ge 1$ we could inductively choose $n_k > n_{k-1}$ with $x_{n_k} \\in B(y, 1/k)$, giving $x_{n_k} \\to y$). The open cover $\\{B(y, r_y) : y \\in K\\}$ of $K$ admits a finite subcover $B(y_1, r_{y_1}), \\dots, B(y_m, r_{y_m})$. Thus $K$ contains $x_n$ for only finitely many indices $n$, contradicting that $x_n \\in K$ for all $n \\ge 1$.\n\n($\\Longleftarrow$) Assume $K$ is sequentially compact.\nStep 1 (Total boundedness): Fix $\\varepsilon > 0$. Suppose for contradiction that $K$ cannot be covered by finitely many balls of radius $\\varepsilon$. Pick $x_1 \\in K$; having chosen $x_1, \\dots, x_{k-1}$, since $K \\neq \\bigcup_{j=1}^{k-1} B(x_j, \\varepsilon)$, pick $x_k \\in K$ with $d(x_k, x_j) \\ge \\varepsilon$ for all $1 \\le j < k$. Then every two distinct terms of $(x_k)$ are at distance $\\ge \\varepsilon$, so $(x_k)$ cannot have a Cauchy (hence convergent) subsequence, contradiction. Thus for every $\\varepsilon > 0$, $K$ is covered by finitely many balls of radius $\\varepsilon$.\n\nStep 2 (Lebesgue Number Lemma): Let $\\mathcal{U}$ be an open cover of $K$. Suppose for contradiction that $\\mathcal{U}$ has no Lebesgue number; then for each $n \\ge 1$, there exists a nonempty set $A_n \\subseteq K$ with $\\operatorname{diam}(A_n) < 1/n$ contained in no $U \\in \\mathcal{U}$. Pick $x_n \\in A_n$ (so $A_n \\subseteq B(x_n, 1/n)$). By sequential compactness, a subsequence $x_{n_k} \\to x \\in K$. Since $\\mathcal{U}$ covers $K$, choose $U_0 \\in \\mathcal{U}$ with $x \\in U_0$, and choose $\\delta > 0$ such that $B(x, \\delta) \\subseteq U_0$. Choose $k$ large enough that $d(x_{n_k}, x) < \\delta / 2$ and $1/n_k < \\delta / 2$. Then for any $z \\in A_{n_k}$, $d(z, x) \\le d(z, x_{n_k}) + d(x_{n_k}, x) < 1/n_k + \\delta/2 < \\delta$, so $A_{n_k} \\subseteq B(x, \\delta) \\subseteq U_0$, contradicting the choice of $A_{n_k}$. Hence $\\mathcal{U}$ has a Lebesgue number $\\lambda > 0$.\n\nStep 3 (Finite subcover): Applying Step 1 with $\\varepsilon = \\lambda / 3$, cover $K$ by finitely many balls $B(y_1, \\lambda / 3), \\dots, B(y_m, \\lambda / 3)$. Since $\\operatorname{diam}(B(y_i, \\lambda / 3)) \\le 2\\lambda / 3 < \\lambda$, the Lebesgue number property yields $U_i \\in \\mathcal{U}$ with $B(y_i, \\lambda / 3) \\subseteq U_i$ for each $i = 1, \\dots, m$. Therefore $K = \\bigcup_{i=1}^{m} U_i$, so $K$ is compact.",
+      "takeaway": "In metric spaces, compactness and sequential compactness are identical because sequential compactness forces both total boundedness and a Lebesgue number for every open cover."
+    },
+    {
+      "id": "main-lv7-14",
+      "track": "main",
+      "level": 7,
+      "order": 14,
+      "title": "Compactness Equals Completeness Plus Total Boundedness",
+      "tags": ["metric-spaces", "compactness", "completeness", "totally-bounded"],
+      "prerequisites": ["main-lv7-13", "main-lv7-07"],
+      "statement": "Prove that a metric space $(K, d)$ is compact if and only if $(K, d)$ is complete and totally bounded (for every $\\varepsilon > 0$, $K$ is covered by finitely many balls of radius $\\varepsilon$).",
+      "definitions": [
+        {
+          "term": "Totally Bounded Metric Space",
+          "body": "$(K, d)$ is totally bounded if for every $\\varepsilon > 0$ there exist finitely many points $y_1, \\dots, y_m \\in K$ (an $\\varepsilon$-net) such that $K \\subseteq \\bigcup_{i=1}^{m} B(y_i, \\varepsilon)$."
+        }
+      ],
+      "hints": [
+        "($\\implies$) Total boundedness follows from Theorem 7.13 (or covering $K$ by all $\\varepsilon$-balls); for completeness, extract a convergent subsequence of a Cauchy sequence and note a Cauchy sequence with a convergent subsequence converges.",
+        "($\\Longleftarrow$) By Theorem 7.13, it suffices to prove sequential compactness: given $(x_n)$, use finite $(1/k)$-nets and pigeonhole to refine nested subsequences $(S_k)$ trapped in balls of radius $1/k$.",
+        "Take the diagonal subsequence $y_k = x_{n_k}$ with $n_k \\in S_k$ strictly increasing: for $j, \\ell \\ge k$, $y_j, y_\\ell$ lie in the same $(1/k)$-ball, so $d(y_j, y_\\ell) < 2/k$ (Cauchy!), hence convergent by completeness."
+      ],
+      "proof": "If $K = \\emptyset$, both sides hold vacuously. Assume $K \\neq \\emptyset$.\n\n($\\implies$) Assume $K$ is compact. Given $\\varepsilon > 0$, the open cover $\\{B(y, \\varepsilon) : y \\in K\\}$ has a finite subcover $B(y_1, \\varepsilon), \\dots, B(y_m, \\varepsilon)$, so $K$ is totally bounded. To prove completeness, let $(x_n)$ be Cauchy in $K$. By Theorem 7.13, $K$ is sequentially compact, so some subsequence $x_{n_k} \\to x \\in K$. Given $\\varepsilon > 0$, choose $N$ such that $m, n \\ge N \\implies d(x_n, x_m) < \\varepsilon/2$, and pick $k$ with $n_k \\ge N$ and $d(x_{n_k}, x) < \\varepsilon/2$. Then for all $n \\ge N$, $d(x_n, x) \\le d(x_n, x_{n_k}) + d(x_{n_k}, x) < \\varepsilon$. Hence $x_n \\to x$, so $K$ is complete.\n\n($\\Longleftarrow$) Assume $K$ is complete and totally bounded; by Theorem 7.13, it suffices to show every sequence $(x_n)_{n=1}^{\\infty}$ in $K$ has a convergent subsequence. Set $I_0 = \\mathbb{N}$. Since $K$ is totally bounded, cover $K$ by finitely many balls of radius $1$; by the pigeonhole principle, at least one ball $B_1$ contains $x_n$ for infinitely many $n \\in I_0$. Let $I_1 = \\{n \\in I_0 : x_n \\in B_1\\}$, an infinite subset of $\\mathbb{N}$.\n\nInductively, given an infinite index set $I_{k-1} \\subseteq \\mathbb{N}$, cover $K$ by finitely many balls of radius $1/k$; at least one ball $B_k$ contains $x_n$ for infinitely many $n \\in I_{k-1}$, so set $I_k = \\{n \\in I_{k-1} : x_n \\in B_k\\}$ (still infinite). Now select $n_1 \\in I_1$, and inductively choose $n_k \\in I_k$ with $n_k > n_{k-1}$ (possible since $I_k$ is infinite). For any $j, \\ell \\ge k$, the nesting $I_j, I_\\ell \\subseteq I_k$ implies $x_{n_j}, x_{n_\\ell} \\in B_k$, a ball of radius $1/k$, so\n$$d(x_{n_j}, x_{n_\\ell}) < \\frac{2}{k}.$$\nThus $(x_{n_k})_{k=1}^{\\infty}$ is a Cauchy subsequence in $K$. By completeness of $K$, $(x_{n_k})$ converges in $K$, proving $K$ is sequentially compact and hence compact by Theorem 7.13.",
+      "takeaway": "Total boundedness enables a finite-net pigeonhole extraction of a Cauchy subsequence, and completeness turns that Cauchy subsequence into a convergent one."
+    },
+    {
+      "id": "main-lv7-15",
+      "track": "main",
+      "level": 7,
+      "order": 15,
+      "title": "Heine–Cantor Theorem and Continuous Images of Compact Spaces",
+      "tags": ["metric-spaces", "compactness", "uniform-continuity", "extreme-value"],
+      "prerequisites": ["main-lv7-13", "main-lv7-05", "main-lv6-24"],
+      "statement": "Let $(K, d_K)$ be a compact metric space, $(Y, d_Y)$ be a metric space, and $f: K \\to Y$ be continuous. Prove that:\n1. $f(K)$ is compact in $Y$; in particular, if $Y = \\mathbb{R}$ and $K \\neq \\emptyset$, then $f$ is bounded and attains its maximum and minimum on $K$.\n2. (Heine–Cantor Theorem) $f$ is uniformly continuous on $K$.",
+      "definitions": [
+        {
+          "term": "Uniform Continuity on Metric Spaces",
+          "body": "$f: K \\to Y$ is uniformly continuous if $\\forall \\varepsilon > 0,\\ \\exists \\delta > 0$ such that $u, v \\in K$ with $d_K(u, v) < \\delta$ satisfy $d_Y(f(u), f(v)) < \\varepsilon$."
+        }
+      ],
+      "hints": [
+        "For (1), pull back any open cover $\\{V_\\alpha\\}$ of $f(K)$ via Theorem 7.5 to an open cover $\\{f^{-1}(V_\\alpha)\\}$ of $K$; for $Y = \\mathbb{R}$, use compactness of $f(K) \\subseteq \\mathbb{R}$ (bounded and closed, Theorem 6.17).",
+        "For (2), either use sequential compactness (Theorem 7.13) on a contradicting pair $u_n, v_n$ with $d_K(u_n, v_n) < 1/n$ and $d_Y(f(u_n), f(v_n)) \\ge \\varepsilon_0$,",
+        "OR cover $K$ by balls $B_K(x, \\delta_x)$ where $f(B_K(x, \\delta_x)) \\subseteq B_Y(f(x), \\varepsilon/2)$ and apply the Lebesgue Number Lemma (Theorem 7.13)."
+      ],
+      "proof": "1. Let $\\{V_\\alpha\\}_{\\alpha \\in \\Lambda}$ be an open cover of $f(K)$ in $Y$. By Theorem 7.5, each preimage $U_\\alpha := f^{-1}(V_\\alpha)$ is open in $K$, and since $f(K) \\subseteq \\bigcup_{\\alpha} V_\\alpha$, we have $K = \\bigcup_{\\alpha} U_\\alpha$. By compactness of $K$, finitely many sets $U_{\\alpha_1}, \\dots, U_{\\alpha_m}$ cover $K$, whence $V_{\\alpha_1}, \\dots, V_{\\alpha_m}$ cover $f(K)$. Thus $f(K)$ is compact. When $Y = \\mathbb{R}$ and $K \\neq \\emptyset$, $f(K) \\subseteq \\mathbb{R}$ is nonempty and compact, hence closed and bounded in $\\mathbb{R}$ (covering by $(-n, n)$ bounds $f(K)$, so $\\sup f(K)$ and $\\inf f(K)$ are finite and lie in $\\overline{f(K)} = f(K)$ by Theorem 7.4).\n\n2. If $K = \\emptyset$, uniform continuity holds vacuously. Assume $K \\neq \\emptyset$ and let $\\varepsilon > 0$. By continuity of $f$, for each $x \\in K$ there exists $\\delta_x > 0$ such that $y \\in B_K(x, \\delta_x) \\implies d_Y(f(y), f(x)) < \\frac{\\varepsilon}{2}$. The family $\\mathcal{U} = \\{B_K(x, \\delta_x) : x \\in K\\}$ is an open cover of $K$ (Theorem 7.1). By the Lebesgue Number Lemma for compact metric spaces (Theorem 7.13), $\\mathcal{U}$ has a Lebesgue number $\\lambda > 0$.\n\nTake any $u, v \\in K$ with $d_K(u, v) < \\lambda$. Then $\\operatorname{diam}(\\{u, v\\}) = d_K(u, v) < \\lambda$, so there exists $x \\in K$ such that $\\{u, v\\} \\subseteq B_K(x, \\delta_x)$. By the triangle inequality,\n$$d_Y(f(u), f(v)) \\le d_Y(f(u), f(x)) + d_Y(f(x), f(v)) < \\frac{\\varepsilon}{2} + \\frac{\\varepsilon}{2} = \\varepsilon.$$\nHence $f$ is uniformly continuous on $K$ (with $\\delta = \\lambda$).",
+      "takeaway": "A Lebesgue number $\\lambda$ for the open cover $\\{B(x, \\delta_x)\\}$ turns local $\\delta_x$-continuity into a single global $\\delta = \\lambda$."
+    },
+    {
+      "id": "main-lv7-16",
+      "track": "main",
+      "level": 7,
+      "order": 16,
+      "title": "Arzelà–Ascoli Theorem on Compact Metric Spaces",
+      "tags": ["metric-spaces", "arzela-ascoli", "equicontinuity", "compactness"],
+      "prerequisites": ["main-lv7-14", "main-lv7-15", "main-lv6-36"],
+      "statement": "Let $(K, d)$ be a compact metric space, and equip $C(K, \\mathbb{R})$ with the supremum metric $d_\\infty(f, g) = \\sup_{x \\in K} |f(x) - g(x)|$ (setting $d_\\infty = 0$ if $K = \\emptyset$). Let $\\mathcal{F} \\subseteq C(K, \\mathbb{R})$ be:\n- pointwise bounded: for each $x \\in K$, $\\sup_{f \\in \\mathcal{F}} |f(x)| < \\infty$; and\n- equicontinuous: for each $x \\in K$ and $\\varepsilon > 0$, there exists $\\delta > 0$ such that $d(x, y) < \\delta \\implies |f(x) - f(y)| < \\varepsilon$ for all $f \\in \\mathcal{F}$.\nProve that every sequence $(f_n)_{n=1}^{\\infty}$ in $\\mathcal{F}$ has a subsequence converging uniformly on $K$ to a continuous function $g \\in C(K, \\mathbb{R})$.",
+      "definitions": [
+        {
+          "term": "Separability of Compact Metric Spaces",
+          "body": "For each $m \\ge 1$, total boundedness (Theorem 7.14) covers $K$ by finitely many balls of radius $1/m$; the union $D$ of their centers over all $m \\ge 1$ is at most countable and dense in $K$."
+        }
+      ],
+      "hints": [
+        "Construct an at-most-countable dense set $D \\subseteq K$ using finite $(1/m)$-nets (Theorem 7.14), and use Bolzano–Weierstrass (Theorem 6.9) + Cantor diagonalization to extract a subsequence $(g_k)$ converging pointwise at every $q \\in D$.",
+        "Given $\\varepsilon > 0$, use equicontinuity at each $y \\in K$ to pick $\\delta_y > 0$ with $|f(y) - f(z)| < \\varepsilon/5$ on $B(y, \\delta_y)$ for all $f \\in \\mathcal{F}$, then extract a finite subcover $B(y_1, \\delta_{y_1}/2), \\dots, B(y_R, \\delta_{y_R}/2)$ of $K$ and pick one $q_i \\in D \\cap B(y_i, \\delta_{y_i}/2)$ in each ball.",
+        "Show $(g_k)$ is uniformly Cauchy via $|g_m(x) - g_k(x)| \\le |g_m(x) - g_m(y_i)| + |g_m(y_i) - g_m(q_i)| + |g_m(q_i) - g_k(q_i)| + |g_k(q_i) - g_k(y_i)| + |g_k(y_i) - g_k(x)| < \\varepsilon$, and verify the uniform limit $g$ is continuous."
+      ],
+      "proof": "If $K = \\emptyset$, $C(\\emptyset, \\mathbb{R})$ has a single function, so every sequence converges. Assume $K \\neq \\emptyset$.\n\nStep 1 (Dense countable subset and diagonalization): By Theorem 7.14, for each $m \\ge 1$ there exists a finite $(1/m)$-net $D_m \\subseteq K$ whose $1/m$-balls cover $K$. Then $D := \\bigcup_{m=1}^{\\infty} D_m$ is nonempty, at most countable, and dense in $K$ (any $B(x, r)$ contains a point of $D_m$ whenever $1/m < r$). Enumerate $D$ as $q_1, q_2, \\dots$ (either finite $q_1, \\dots, q_N$ or countably infinite). Because $(f_n(q_j))_{n=1}^{\\infty}$ is bounded in $\\mathbb{R}$ for each $j$, Bolzano–Weierstrass (Theorem 6.9) lets us extract nested subsequences $(f_{j, k})_{k \\ge 1}$ converging at $q_1, \\dots, q_j$. If $D$ is finite of size $N$, set $g_k := f_{N, k}$; if $D$ is infinite, set $g_k := f_{k, k}$. In both cases, $(g_k)_{k=1}^{\\infty}$ is a subsequence of $(f_n)$ such that $(g_k(q))_{k=1}^{\\infty}$ converges in $\\mathbb{R}$ for every $q \\in D$.\n\nStep 2 (Uniform Cauchy property): Let $\\varepsilon > 0$. By equicontinuity, for each $y \\in K$ choose $\\delta_y > 0$ such that $d(y, z) < \\delta_y \\implies |f(y) - f(z)| < \\frac{\\varepsilon}{5}$ for all $f \\in \\mathcal{F}$. The open cover $\\{B(y, \\delta_y / 2) : y \\in K\\}$ of compact $K$ has a finite subcover $B(y_1, \\delta_{y_1}/2), \\dots, B(y_R, \\delta_{y_R}/2)$. Since $D$ is dense in $K$, for each $i \\in \\{1, \\dots, R\\}$ pick a point $p_i \\in D \\cap B(y_i, \\delta_{y_i}/2)$. Because each of the finitely many sequences $(g_k(p_i))_{k=1}^{\\infty}$ converges and is thus Cauchy, choose $K_0 \\in \\mathbb{N}$ such that $|g_m(p_i) - g_k(p_i)| < \\frac{\\varepsilon}{5}$ for all $m, k \\ge K_0$ and all $1 \\le i \\le R$.\n\nNow take any $x \\in K$ and $m, k \\ge K_0$. Choose $i \\in \\{1, \\dots, R\\}$ with $x \\in B(y_i, \\delta_{y_i}/2)$. Since both $x$ and $p_i$ lie in $B(y_i, \\delta_{y_i})$, equicontinuity applies to both $g_m$ and $g_k$ at $y_i$:\n$$\\begin{aligned}\n|g_m(x) - g_k(x)| &\\le |g_m(x) - g_m(y_i)| + |g_m(y_i) - g_m(p_i)| + |g_m(p_i) - g_k(p_i)| \\\\\n&\\quad + |g_k(p_i) - g_k(y_i)| + |g_k(y_i) - g_k(x)| \\\\\n&< \\frac{\\varepsilon}{5} + \\frac{\\varepsilon}{5} + \\frac{\\varepsilon}{5} + \\frac{\\varepsilon}{5} + \\frac{\\varepsilon}{5} = \\varepsilon.\n\\end{aligned}$$\nTaking the supremum over $x \\in K$ gives $d_\\infty(g_m, g_k) \\le \\varepsilon$ for all $m, k \\ge K_0$.\n\nStep 3 (Completeness of $C(K, \\mathbb{R})$): For each $x \\in K$, $(g_k(x))$ is Cauchy in complete $\\mathbb{R}$, so $g(x) := \\lim_{k \\to \\infty} g_k(x)$ exists. Letting $m \\to \\infty$ in $|g_m(x) - g_k(x)| \\le \\varepsilon$ shows $\\sup_{x \\in K} |g(x) - g_k(x)| \\le \\varepsilon$ for $k \\ge K_0$, so $g_k \\to g$ uniformly on $K$. Finally, $g$ is continuous: given $x_0 \\in K$ and $\\eta > 0$, pick $k$ with $d_\\infty(g, g_k) < \\eta/3$ and $\\delta > 0$ such that $d(x, x_0) < \\delta \\implies |g_k(x) - g_k(x_0)| < \\eta/3$; then $|g(x) - g(x_0)| \\le |g(x) - g_k(x)| + |g_k(x) - g_k(x_0)| + |g_k(x_0) - g(x_0)| < \\eta$. Thus $g \\in C(K, \\mathbb{R})$ and $d_\\infty(g_k, g) \\to 0$.",
+      "takeaway": "Total boundedness supplies a countable dense set $D$ for diagonalization, while compactness turns equicontinuity into a finite net propagating convergence from $D$ uniformly across $K$."
+    },
+    {
+      "id": "main-lv7-17",
+      "track": "main",
+      "level": 7,
+      "order": 17,
+      "title": "Norms Induce Metrics and Vector Space Operations Are Continuous",
+      "tags": ["normed-spaces", "metric-spaces", "continuity"],
+      "prerequisites": ["main-lv7-06", "main-lv2-03"],
+      "statement": "Let $(V, \\|\\cdot\\|)$ be a real normed vector space.\n1. Prove that $d(x, y) := \\|x - y\\|$ defines a metric on $V$ satisfying translation invariance ($d(x + z, y + z) = d(x, y)$) and homogeneity ($d(\\lambda x, \\lambda y) = |\\lambda|\\, d(x, y)$).\n2. Prove the reverse triangle inequality $|\\|x\\| - \\|y\\|| \\le \\|x - y\\|$, so the norm map $x \\mapsto \\|x\\|$ is $1$-Lipschitz (hence continuous).\n3. Prove that vector addition $(x, y) \\mapsto x + y$ ($V \\times V \\to V$) and scalar multiplication $(\\lambda, x) \\mapsto \\lambda x$ ($\\mathbb{R} \\times V \\to V$) are continuous.",
+      "definitions": [
+        {
+          "term": "Norm on a Real Vector Space",
+          "body": "$\\|\\cdot\\|: V \\to [0, \\infty)$ satisfies: (i) $\\|x\\| = 0 \\iff x = 0$, (ii) $\\|\\lambda x\\| = |\\lambda|\\|x\\|$ for $\\lambda \\in \\mathbb{R}$, and (iii) $\\|x + y\\| \\le \\|x\\| + \\|y\\|$."
+        }
+      ],
+      "hints": [
+        "Verify the metric axioms for $d(x, y) = \\|x - y\\|$ directly from the three norm axioms, writing $x - z = (x - y) + (y - z)$ for the triangle inequality.",
+        "For the reverse triangle inequality, write $\\|x\\| = \\|(x - y) + y\\| \\le \\|x - y\\| + \\|y\\|$ and swap $x, y$.",
+        "For scalar multiplication near $(\\lambda_0, x_0)$, bound $\\|\\lambda x - \\lambda_0 x_0\\| \\le |\\lambda|\\|x - x_0\\| + |\\lambda - \\lambda_0|\\|x_0\\|$ and use the product metric (Theorem 7.6)."
+      ],
+      "proof": "1. For all $x, y, z \\in V$ and $\\lambda \\in \\mathbb{R}$:\n- Nonnegativity & positive definiteness: $d(x, y) = \\|x - y\\| \\ge 0$, and $\\|x - y\\| = 0 \\iff x - y = 0 \\iff x = y$.\n- Symmetry: $d(y, x) = \\|y - x\\| = \\|(-1)(x - y)\\| = |-1|\\|x - y\\| = d(x, y)$.\n- Triangle inequality: $d(x, z) = \\|(x - y) + (y - z)\\| \\le \\|x - y\\| + \\|y - z\\| = d(x, y) + d(y, z)$.\nMoreover, $d(x + z, y + z) = \\|(x + z) - (y + z)\\| = \\|x - y\\| = d(x, y)$ and $d(\\lambda x, \\lambda y) = \\|\\lambda(x - y)\\| = |\\lambda|\\|x - y\\| = |\\lambda|\\, d(x, y)$.\n\n2. By the norm triangle inequality, $\\|x\\| = \\|(x - y) + y\\| \\le \\|x - y\\| + \\|y\\|$, so $\\|x\\| - \\|y\\| \\le \\|x - y\\|$. Swapping $x$ and $y$ gives $\\|y\\| - \\|x\\| \\le \\|y - x\\| = \\|x - y\\|$. Hence $|\\|x\\| - \\|y\\|| \\le \\|x - y\\| = d(x, y)$, showing $x \\mapsto \\|x\\|$ is $1$-Lipschitz and therefore continuous.\n\n3. Equip $V \\times V$ and $\\mathbb{R} \\times V$ with the product metric $d_\\infty$ (Theorem 7.6). If $(x_n, y_n) \\to (x, y)$ in $V \\times V$, then $x_n \\to x$ and $y_n \\to y$, so $\\|(x_n + y_n) - (x + y)\\| \\le \\|x_n - x\\| + \\|y_n - y\\| \\to 0$; by Theorem 7.5, addition is continuous. Similarly, if $(\\lambda_n, x_n) \\to (\\lambda, x)$ in $\\mathbb{R} \\times V$, then $|\\lambda_n|$ is bounded by some $M > 0$ (say $|\\lambda_n| \\le |\\lambda| + 1$ for large $n$), so\n$$\\|\\lambda_n x_n - \\lambda x\\| = \\|\\lambda_n(x_n - x) + (\\lambda_n - \\lambda)x\\| \\le |\\lambda_n|\\|x_n - x\\| + |\\lambda_n - \\lambda|\\|x\\| \\to 0.$$\nBy Theorem 7.5, scalar multiplication is continuous.",
+      "takeaway": "Every norm induces a translation-invariant, homogeneous metric in which the norm itself is $1$-Lipschitz and vector operations are continuous."
+    },
+    {
+      "id": "main-lv7-18",
+      "track": "main",
+      "level": 7,
+      "order": 18,
+      "title": "Cauchy–Schwarz and Minkowski Inequalities in Inner Product Spaces",
+      "tags": ["inner-product", "cauchy-schwarz", "minkowski", "norms"],
+      "prerequisites": ["main-lv7-17", "main-lv2-15"],
+      "statement": "Let $(V, \\langle \\cdot, \\cdot \\rangle)$ be a real inner product space, and define $\\|x\\| = \\sqrt{\\langle x, x \\rangle}$. Prove that:\n1. (Cauchy–Schwarz Inequality) $|\\langle x, y \\rangle| \\le \\|x\\|\\|y\\|$ for all $x, y \\in V$, with equality if and only if $x$ and $y$ are linearly dependent.\n2. (Minkowski / Triangle Inequality) $\\|x + y\\| \\le \\|x\\| + \\|y\\|$ for all $x, y \\in V$, so $\\|\\cdot\\|$ is a norm on $V$ and $\\langle \\cdot, \\cdot \\rangle: V \\times V \\to \\mathbb{R}$ is continuous.",
+      "definitions": [
+        {
+          "term": "Real Inner Product",
+          "body": "$\\langle \\cdot, \\cdot \\rangle: V \\times V \\to \\mathbb{R}$ is bilinear, symmetric ($\\langle x, y \\rangle = \\langle y, x \\rangle$), and positive definite ($\\langle x, x \\rangle \\ge 0$, with $\\langle x, x \\rangle = 0 \\iff x = 0$)."
+        }
+      ],
+      "hints": [
+        "For (1), handle $y = 0$ explicitly, then for $y \\neq 0$ expand $0 \\le \\|x - ty\\|^2 = \\|x\\|^2 - 2t\\langle x, y \\rangle + t^2\\|y\\|^2$ at $t = \\langle x, y \\rangle / \\|y\\|^2$.",
+        "Check equality holds iff $\\|x - ty\\|^2 = 0$ for that $t$ (or $y = 0$), which means $x$ and $y$ are linearly dependent.",
+        "For (2), expand $\\|x + y\\|^2 = \\|x\\|^2 + 2\\langle x, y \\rangle + \\|y\\|^2 \\le (\\|x\\| + \\|y\\|)^2$, and prove continuity of $\\langle x, y \\rangle$ via $|\\langle x_n, y_n \\rangle - \\langle x, y \\rangle| \\le \\|x_n\\|\\|y_n - y\\| + \\|x_n - x\\|\\|y\\|$."
+      ],
+      "proof": "1. If $y = 0$, then $\\langle x, y \\rangle = 0$ and $\\|x\\|\\|y\\| = 0$, so equality holds and $x, 0$ are linearly dependent. Now assume $y \\neq 0$, so $\\|y\\|^2 = \\langle y, y \\rangle > 0$. For every $t \\in \\mathbb{R}$, positive definiteness and bilinearity give\n$$0 \\le \\langle x - ty, x - ty \\rangle = \\|x\\|^2 - 2t\\langle x, y \\rangle + t^2\\|y\\|^2.$$\nSubstituting $t = \\frac{\\langle x, y \\rangle}{\\|y\\|^2}$ yields\n$$0 \\le \\|x\\|^2 - \\frac{\\langle x, y \\rangle^2}{\\|y\\|^2} \\implies \\langle x, y \\rangle^2 \\le \\|x\\|^2\\|y\\|^2 \\implies |\\langle x, y \\rangle| \\le \\|x\\|\\|y\\|.$$\nEquality holds when $y \\neq 0$ iff $0 = \\langle x - ty, x - ty \\rangle$ at $t = \\langle x, y \\rangle / \\|y\\|^2$, iff $x = ty$ (linear dependence of $x, y$); conversely, if $x = cy$ for some $c \\in \\mathbb{R}$, $|\\langle cy, y \\rangle| = |c|\\|y\\|^2 = \\|cy\\|\\|y\\|$.\n\n2. For all $x, y \\in V$, part (1) gives\n$$\\|x + y\\|^2 = \\langle x + y, x + y \\rangle = \\|x\\|^2 + 2\\langle x, y \\rangle + \\|y\\|^2 \\le \\|x\\|^2 + 2\\|x\\|\\|y\\| + \\|y\\|^2 = (\\|x\\| + \\|y\\|)^2.$$\nTaking nonnegative square roots yields $\\|x + y\\| \\le \\|x\\| + \\|y\\|$. Combined with $\\|x\\| = 0 \\iff \\langle x, x \\rangle = 0 \\iff x = 0$ and $\\|\\lambda x\\| = \\sqrt{\\lambda^2 \\langle x, x \\rangle} = |\\lambda|\\|x\\|$, $\\|\\cdot\\|$ is a norm on $V$. Finally, if $(x_n, y_n) \\to (x, y)$ in $V \\times V$, then $(x_n)$ is bounded ($\\|x_n\\| \\le M$) and Cauchy–Schwarz gives\n$$|\\langle x_n, y_n \\rangle - \\langle x, y \\rangle| = |\\langle x_n, y_n - y \\rangle + \\langle x_n - x, y \\rangle| \\le \\|x_n\\|\\|y_n - y\\| + \\|x_n - x\\|\\|y\\| \\to 0,$$\nso $\\langle \\cdot, \\cdot \\rangle$ is continuous by Theorem 7.5.",
+      "takeaway": "Evaluating $\\|x - ty\\|^2 \\ge 0$ at the orthogonal projection scalar $t = \\langle x, y\\rangle / \\|y\\|^2$ unlocks Cauchy–Schwarz, the triangle inequality, and continuity of the inner product."
+    },
+    {
+      "id": "main-lv7-19",
+      "track": "main",
+      "level": 7,
+      "order": 19,
+      "title": "The Parallelogram Law",
+      "tags": ["inner-product", "parallelogram-law", "norms"],
+      "prerequisites": ["main-lv7-18"],
+      "statement": "Let $(V, \\langle \\cdot, \\cdot \\rangle)$ be a real inner product space with induced norm $\\|x\\| = \\sqrt{\\langle x, x \\rangle}$.\n1. Prove the Parallelogram Law: for all $x, y \\in V$,\n$$\\|x + y\\|^2 + \\|x - y\\|^2 = 2\\|x\\|^2 + 2\\|y\\|^2.$$\n2. Give explicit examples showing that $(\\mathbb{R}^2, \\|\\cdot\\|_1)$ and $(\\mathbb{R}^2, \\|\\cdot\\|_\\infty)$ fail the Parallelogram Law and therefore cannot arise from any inner product.",
+      "definitions": [
+        {
+          "term": "$\\ell_1$ and $\\ell_\\infty$ Norms on $\\mathbb{R}^2$",
+          "body": "For $x = (x_1, x_2) \\in \\mathbb{R}^2$, $\\|x\\|_1 = |x_1| + |x_2|$ and $\\|x\\|_\\infty = \\max(|x_1|, |x_2|)$."
+        }
+      ],
+      "hints": [
+        "Write $\\|x \\pm y\\|^2 = \\langle x \\pm y, x \\pm y \\rangle$ and expand via bilinearity and symmetry of the inner product.",
+        "Add $\\|x + y\\|^2 = \\|x\\|^2 + 2\\langle x, y \\rangle + \\|y\\|^2$ and $\\|x - y\\|^2 = \\|x\\|^2 - 2\\langle x, y \\rangle + \\|y\\|^2$ to cancel the cross terms.",
+        "For (2), test the standard basis vectors $x = (1, 0)$ and $y = (0, 1)$ in $(\\mathbb{R}^2, \\|\\cdot\\|_\\infty)$ and $(\\mathbb{R}^2, \\|\\cdot\\|_1)$ and compare $\\|x+y\\|^2 + \\|x-y\\|^2$ against $2\\|x\\|^2 + 2\\|y\\|^2$."
+      ],
+      "proof": "1. Expanding the squared norms using bilinearity and symmetry of $\\langle \\cdot, \\cdot \\rangle$,\n$$\\|x + y\\|^2 = \\langle x + y, x + y \\rangle = \\|x\\|^2 + 2\\langle x, y \\rangle + \\|y\\|^2,$$\n$$\\|x - y\\|^2 = \\langle x - y, x - y \\rangle = \\|x\\|^2 - 2\\langle x, y \\rangle + \\|y\\|^2.$$\nAdding the two equations cancels the cross terms $\\pm 2\\langle x, y \\rangle$, giving\n$$\\|x + y\\|^2 + \\|x - y\\|^2 = 2\\|x\\|^2 + 2\\|y\\|^2.$$\n\n2. In $\\mathbb{R}^2$, take $x = (1, 0)$ and $y = (0, 1)$, so $x + y = (1, 1)$ and $x - y = (1, -1)$.\n- Under $\\|\\cdot\\|_\\infty$: $\\|x\\|_\\infty = \\|y\\|_\\infty = 1$ and $\\|x + y\\|_\\infty = \\|x - y\\|_\\infty = 1$, so\n$$\\|x + y\\|_\\infty^2 + \\|x - y\\|_\\infty^2 = 1 + 1 = 2 \\neq 4 = 2\\|x\\|_\\infty^2 + 2\\|y\\|_\\infty^2.$$\n- Under $\\|\\cdot\\|_1$: $\\|x\\|_1 = \\|y\\|_1 = 1$ and $\\|x + y\\|_1 = \\|x - y\\|_1 = 2$, so\n$$\\|x + y\\|_1^2 + \\|x - y\\|_1^2 = 4 + 4 = 8 \\neq 4 = 2\\|x\\|_1^2 + 2\\|y\\|_1^2.$$\nBy part (1), neither norm is induced by any inner product on $\\mathbb{R}^2$.",
+      "takeaway": "The Parallelogram Law is the exact geometric signature separating Hilbert/inner-product norms from general Banach norms."
+    },
+    {
+      "id": "main-lv7-20",
+      "track": "main",
+      "level": 7,
+      "order": 20,
+      "title": "Polarization Identity and Jordan–von Neumann Theorem",
+      "tags": ["inner-product", "polarization", "jordan-von-neumann"],
+      "prerequisites": ["main-lv7-19", "main-lv7-17", "main-lv6-02"],
+      "statement": "1. In any real inner product space $(V, \\langle \\cdot, \\cdot \\rangle)$ with induced norm $\\|x\\| = \\sqrt{\\langle x, x \\rangle}$, prove the Polarization Identity:\n$$\\langle x, y \\rangle = \\frac{1}{4}\\bigl(\\|x + y\\|^2 - \\|x - y\\|^2\\bigr) = \\frac{1}{2}\\bigl(\\|x + y\\|^2 - \\|x\\|^2 - \\|y\\|^2\\bigr).$$\n2. (Jordan–von Neumann) Conversely, prove that if a real normed space $(V, \\|\\cdot\\|)$ satisfies the Parallelogram Law $\\|x + y\\|^2 + \\|x - y\\|^2 = 2\\|x\\|^2 + 2\\|y\\|^2$ for all $x, y \\in V$, then $\\langle x, y \\rangle := \\frac{1}{4}(\\|x + y\\|^2 - \\|x - y\\|^2)$ is an inner product on $V$ inducing $\\|\\cdot\\|$.",
+      "definitions": [
+        {
+          "term": "Jordan–von Neumann Criterion",
+          "body": "A real norm comes from an inner product if and only if it satisfies the Parallelogram Law."
+        }
+      ],
+      "hints": [
+        "For (1), subtract $\\|x - y\\|^2$ from $\\|x + y\\|^2$ (or subtract $\\|x\\|^2 + \\|y\\|^2$ from $\\|x + y\\|^2$).",
+        "For (2), symmetry and $\\langle x, x \\rangle = \\|x\\|^2$ are immediate; for additivity, use the Parallelogram Law on $(x + z) \\pm y$ and $(x - z) \\pm y$ to prove $\\langle x + z, y \\rangle + \\langle x - z, y \\rangle = 2\\langle x, y \\rangle$.",
+        "Put $z = x$ to obtain $\\langle 2x, y \\rangle = 2\\langle x, y \\rangle$, then substitute $x = \\frac{u+v}{2}, z = \\frac{u-v}{2}$ for additivity $\\langle u + v, y \\rangle = \\langle u, y \\rangle + \\langle v, y \\rangle$; upgrade $\\mathbb{N} \\to \\mathbb{Z} \\to \\mathbb{Q} \\to \\mathbb{R}$ via norm continuity (Theorem 7.17)."
+      ],
+      "proof": "1. Subtracting $\\|x - y\\|^2 = \\|x\\|^2 - 2\\langle x, y \\rangle + \\|y\\|^2$ from $\\|x + y\\|^2 = \\|x\\|^2 + 2\\langle x, y \\rangle + \\|y\\|^2$ gives $4\\langle x, y \\rangle = \\|x + y\\|^2 - \\|x - y\\|^2$, and rearranging $\\|x + y\\|^2$ gives $2\\langle x, y \\rangle = \\|x + y\\|^2 - \\|x\\|^2 - \\|y\\|^2$.\n\n2. Assume $(V, \\|\\cdot\\|)$ satisfies the Parallelogram Law, and define $\\langle x, y \\rangle := \\frac{1}{4}(\\|x + y\\|^2 - \\|x - y\\|^2)$.\n- Symmetry & positive definiteness: Since $\\|y - x\\| = \\|x - y\\|$, $\\langle y, x \\rangle = \\langle x, y \\rangle$. Also $\\langle x, x \\rangle = \\frac{1}{4}(\\|2x\\|^2 - 0) = \\|x\\|^2 \\ge 0$, with $\\langle x, x \\rangle = 0 \\iff x = 0$.\n- Additivity: For any $x, y, z \\in V$, applying the Parallelogram Law to $(x + y, z)$ and $(x - y, z)$ gives\n$$\\|(x + z) + y\\|^2 + \\|(x - z) + y\\|^2 = 2\\|x + y\\|^2 + 2\\|z\\|^2,$$\n$$\\|(x + z) - y\\|^2 + \\|(x - z) - y\\|^2 = 2\\|x - y\\|^2 + 2\\|z\\|^2.$$\nSubtracting the second identity from the first and dividing by $4$ yields\n$$\\langle x + z, y \\rangle + \\langle x - z, y \\rangle = 2\\langle x, y \\rangle.$$\nTaking $z = x$ (and noting $\\langle 0, y \\rangle = \\frac{1}{4}(\\|y\\|^2 - \\|-y\\|^2) = 0$) gives $\\langle 2x, y \\rangle = 2\\langle x, y \\rangle$. Now for any $u, v \\in V$, setting $x = \\frac{u + v}{2}$ and $z = \\frac{u - v}{2}$ gives\n$$\\langle u, y \\rangle + \\langle v, y \\rangle = 2\\left\\langle \\frac{u + v}{2}, y \\right\\rangle = \\langle u + v, y \\rangle.$$\n- Homogeneity: By induction from additivity, $\\langle nx, y \\rangle = n\\langle x, y \\rangle$ for all $n \\in \\mathbb{N}$. Moreover $\\langle -x, y \\rangle = \\frac{1}{4}(\\|y - x\\|^2 - \\|-(x + y)\\|^2) = -\\langle x, y \\rangle$, so $\\langle mx, y \\rangle = m\\langle x, y \\rangle$ for all $m \\in \\mathbb{Z}$. For any rational $r = m / n$ ($n \\in \\mathbb{N}$), $n\\langle r x, y \\rangle = \\langle mx, y \\rangle = m\\langle x, y \\rangle$, so $\\langle rx, y \\rangle = r\\langle x, y \\rangle$. Finally, for any $\\lambda \\in \\mathbb{R}$, choose rationals $r_k \\to \\lambda$ (Theorem 6.2). By continuity of scalar multiplication and the norm (Theorem 7.17), $t \\mapsto \\langle tx, y \\rangle$ is continuous on $\\mathbb{R}$, so $\\langle \\lambda x, y \\rangle = \\lim_{k \\to \\infty} \\langle r_k x, y \\rangle = \\lim_{k \\to \\infty} r_k \\langle x, y \\rangle = \\lambda \\langle x, y \\rangle$. By symmetry, $\\langle \\cdot, \\cdot \\rangle$ is bilinear and hence an inner product with $\\sqrt{\\langle x, x \\rangle} = \\|x\\|$.",
+      "takeaway": "The Polarization Identity reconstructs the inner product uniquely from the norm, and the Parallelogram Law is both necessary and sufficient for linearity."
+    },
+    {
+      "id": "main-lv7-21",
+      "track": "main",
+      "level": 7,
+      "order": 21,
+      "title": "Equivalence of All Norms on $\\mathbb{R}^n$",
+      "tags": ["norms", "finite-dimensional", "compactness", "euclidean-space"],
+      "prerequisites": ["main-lv7-15", "main-lv7-18", "main-lv6-09"],
+      "statement": "Let $n \\ge 1$, and let $\\|\\cdot\\|_2$ denote the Euclidean norm on $\\mathbb{R}^n$. Two norms $\\|\\cdot\\|_a$ and $\\|\\cdot\\|_b$ on $\\mathbb{R}^n$ are equivalent if there exist constants $0 < c \\le C < \\infty$ such that $c\\|x\\|_a \\le \\|x\\|_b \\le C\\|x\\|_a$ for all $x \\in \\mathbb{R}^n$. Prove that:\n1. The Euclidean unit sphere $S^{n-1} = \\{x \\in \\mathbb{R}^n : \\|x\\|_2 = 1\\}$ is compact in $(\\mathbb{R}^n, \\|\\cdot\\|_2)$.\n2. Every norm $\\|\\cdot\\|$ on $\\mathbb{R}^n$ is equivalent to $\\|\\cdot\\|_2$, and consequently any two norms on $\\mathbb{R}^n$ are equivalent (and induce the same open sets, convergent sequences, and Cauchy sequences).",
+      "definitions": [
+        {
+          "term": "Equivalent Norms",
+          "body": "Two norms $\\|\\cdot\\|_a, \\|\\cdot\\|_b$ on $V$ are equivalent if $\\exists c, C > 0$ with $c\\|x\\|_a \\le \\|x\\|_b \\le C\\|x\\|_a$ for all $x \\in V$; equivalence is an equivalence relation on norms."
+        }
+      ],
+      "hints": [
+        "For (1), show $S^{n-1}$ is sequentially compact (Theorem 7.13) by extracting convergent subsequences coordinate by coordinate ($n$ times) using 1D Bolzano–Weierstrass (Theorem 6.9), then using continuity of $\\|\\cdot\\|_2$ (Theorem 7.17) to verify the limit lies on $S^{n-1}$.",
+        "For (2), bound $\\|x\\| = \\|\\sum_{j=1}^n x_j e_j\\| \\le M \\|x\\|_2$ with $M = \\bigl(\\sum_{j=1}^n \\|e_j\\|^2\\bigr)^{1/2}$ via Cauchy–Schwarz (Theorem 7.18), showing $x \\mapsto \\|x\\|$ is Lipschitz continuous on $(\\mathbb{R}^n, \\|\\cdot\\|_2)$.",
+        "Minimize the continuous positive function $u \\mapsto \\|u\\|$ on compact $S^{n-1}$ (Theorem 7.15) to obtain $m = \\min_{u \\in S^{n-1}} \\|u\\| > 0$, then rescale $u = x / \\|x\\|_2$ for $x \\neq 0$."
+      ],
+      "proof": "1. Let $(x^{(k)})_{k=1}^{\\infty}$ be any sequence in $S^{n-1}$. Since $|x_j^{(k)}| \\le \\|x^{(k)}\\|_2 = 1$ for every coordinate $1 \\le j \\le n$ and every $k \\ge 1$, applying 1D Bolzano–Weierstrass (Theorem 6.9) inductively across coordinates $j = 1, 2, \\dots, n$ extracts a single subsequence $(x^{(k_r)})_{r=1}^{\\infty}$ such that $\\lim_{r \\to \\infty} x_j^{(k_r)} = x_j \\in [-1, 1]$ exists for every $1 \\le j \\le n$. Setting $x = (x_1, \\dots, x_n) \\in \\mathbb{R}^n$, we have $\\|x^{(k_r)} - x\\|_2 = \\bigl(\\sum_{j=1}^n (x_j^{(k_r)} - x_j)^2\\bigr)^{1/2} \\to 0$ (Theorem 7.6). By continuity of $\\|\\cdot\\|_2$ (Theorem 7.17), $\\|x\\|_2 = \\lim_{r \\to \\infty} \\|x^{(k_r)}\\|_2 = 1$, so $x \\in S^{n-1}$. Thus $S^{n-1}$ is sequentially compact, hence compact by Theorem 7.13.\n\n2. Let $\\|\\cdot\\|$ be any norm on $\\mathbb{R}^n$, and let $e_1, \\dots, e_n$ be the standard basis. For any $x = \\sum_{j=1}^n x_j e_j \\in \\mathbb{R}^n$, the triangle inequality, homogeneity, and Cauchy–Schwarz (Theorem 2.15 / 7.18) give\n$$\\|x\\| \\le \\sum_{j=1}^{n} |x_j|\\,\\|e_j\\| \\le \\left(\\sum_{j=1}^{n} \\|e_j\\|^2\\right)^{1/2} \\left(\\sum_{j=1}^{n} x_j^2\\right)^{1/2} = M\\|x\\|_2,$$\nwhere $M := \\bigl(\\sum_{j=1}^n \\|e_j\\|^2\\bigr)^{1/2} > 0$ (since $e_1 \\neq 0 \\implies \\|e_1\\| > 0$). Consequently, by the reverse triangle inequality (Theorem 7.17), for all $x, y \\in \\mathbb{R}^n$,\n$$|\\|x\\| - \\|y\\|| \\le \\|x - y\\| \\le M\\|x - y\\|_2,$$\nso $x \\mapsto \\|x\\|$ is $M$-Lipschitz (hence continuous) on $(\\mathbb{R}^n, \\|\\cdot\\|_2)$.\n\nBecause $S^{n-1}$ is nonempty and compact in $(\\mathbb{R}^n, \\|\\cdot\\|_2)$, Theorem 7.15 guarantees that $u \\mapsto \\|u\\|$ attains its minimum on $S^{n-1}$ at some $u_0 \\in S^{n-1}$. Since $\\|u_0\\|_2 = 1$, $u_0 \\neq 0$, so $m := \\|u_0\\| > 0$. For $x = 0$, $m\\|0\\|_2 = 0 = \\|0\\| = M\\|0\\|_2$. For any $x \\neq 0$, setting $u = x / \\|x\\|_2 \\in S^{n-1}$ gives $m \\le \\|u\\| = \\|x\\| / \\|x\\|_2$, whence\n$$m\\|x\\|_2 \\le \\|x\\| \\le M\\|x\\|_2 \\quad \\text{for all } x \\in \\mathbb{R}^n.$$\nIf $\\|\\cdot\\|_a$ and $\\|\\cdot\\|_b$ are any two norms on $\\mathbb{R}^n$, each satisfies $m_k\\|\\cdot\\|_2 \\le \\|\\cdot\\|_k \\le M_k\\|\\cdot\\|_2$ ($k = a, b$), yielding $\\frac{m_b}{M_a}\\|x\\|_a \\le \\|x\\|_b \\le \\frac{M_b}{m_a}\\|x\\|_a$. Hence all norms on $\\mathbb{R}^n$ are equivalent and determine identical open balls up to scaling, open sets, convergent sequences, and Cauchy sequences.",
+      "takeaway": "Compactness of the Euclidean unit sphere $S^{n-1}$ gives a positive lower bound $m = \\min_{S^{n-1}} \\|u\\| > 0$, forcing every norm on $\\mathbb{R}^n$ to sandwich $\\|\\cdot\\|_2$."
+    },
+    {
+      "id": "main-lv7-22",
+      "track": "main",
+      "level": 7,
+      "order": 22,
+      "title": "Completeness of $\\mathbb{R}^n$ and the Heine–Borel Theorem in $\\mathbb{R}^n$",
+      "tags": ["euclidean-space", "completeness", "heine-borel", "compactness"],
+      "prerequisites": ["main-lv7-21", "main-lv7-14", "main-lv7-09", "main-lv6-14", "main-lv6-17"],
+      "statement": "Let $\\|\\cdot\\|$ be any norm on $\\mathbb{R}^n$ ($n \\ge 1$).\n1. Prove that $(\\mathbb{R}^n, \\|\\cdot\\|)$ is complete.\n2. (Heine–Borel Theorem in $\\mathbb{R}^n$) Prove that a subset $K \\subseteq \\mathbb{R}^n$ is compact if and only if $K$ is closed and bounded (i.e., $K \\subseteq \\overline{B}(0, R)$ for some $R > 0$).",
+      "definitions": [
+        {
+          "term": "Bounded Subset of a Metric Space",
+          "body": "$A \\subseteq (X, d)$ is bounded if $A = \\emptyset$ or $\\operatorname{diam}(A) < \\infty$ (equivalently in a normed space, $\\exists R > 0$ with $\\|x\\| \\le R$ for all $x \\in A$)."
+        }
+      ],
+      "hints": [
+        "By Theorem 7.21, completeness, closedness, boundedness, and compactness are identical for all norms on $\\mathbb{R}^n$, so first work with $\\|\\cdot\\|_2$ or $\\|\\cdot\\|_\\infty$.",
+        "For (1), a Cauchy sequence $(x^{(k)})$ in $(\\mathbb{R}^n, \\|\\cdot\\|_2)$ has $|x_j^{(k)} - x_j^{(\\ell)}| \\le \\|x^{(k)} - x^{(\\ell)}\\|_2$, so each coordinate converges in complete $\\mathbb{R}$ (Theorem 6.14).",
+        "For (2), ($\\implies$) follows from completeness + total boundedness (Theorem 7.14) and Theorem 7.9; ($\\Longleftarrow$) follows from coordinatewise 1D Bolzano–Weierstrass (Theorem 6.9) + closedness + Theorem 7.13 (or total boundedness inside $[-R, R]^n$ + completeness via Theorem 7.14)."
+      ],
+      "proof": "By Theorem 7.21, any norm $\\|\\cdot\\|$ on $\\mathbb{R}^n$ is equivalent to $\\|\\cdot\\|_2$ ($m\\|x\\|_2 \\le \\|x\\| \\le M\\|x\\|_2$ for constants $0 < m \\le M$), so a sequence is Cauchy or convergent in $\\|\\cdot\\|$ iff it is in $\\|\\cdot\\|_2$, and a subset is closed, bounded, or compact in $\\|\\cdot\\|$ iff it is in $\\|\\cdot\\|_2$.\n\n1. Let $(x^{(k)})_{k=1}^{\\infty}$ be Cauchy in $(\\mathbb{R}^n, \\|\\cdot\\|_2)$. For each coordinate $j \\in \\{1, \\dots, n\\}$, $|x_j^{(k)} - x_j^{(\\ell)}| \\le \\|x^{(k)} - x^{(\\ell)}\\|_2$, so $(x_j^{(k)})_{k=1}^{\\infty}$ is Cauchy in $\\mathbb{R}$. By Cauchy completeness of $\\mathbb{R}$ (Theorem 6.14), $x_j := \\lim_{k \\to \\infty} x_j^{(k)}$ exists for each $j$. Setting $x = (x_1, \\dots, x_n) \\in \\mathbb{R}^n$, we have $\\|x^{(k)} - x\\|_2 = \\bigl(\\sum_{j=1}^n (x_j^{(k)} - x_j)^2\\bigr)^{1/2} \\to 0$ (Theorem 7.6). Hence $(\\mathbb{R}^n, \\|\\cdot\\|_2)$, and therefore $(\\mathbb{R}^n, \\|\\cdot\\|)$, is complete.\n\n2. ($\\implies$) Suppose $K \\subseteq \\mathbb{R}^n$ is compact. By Theorem 7.14, $K$ is complete and totally bounded. By Theorem 7.9(1), completeness of $K$ inside $\\mathbb{R}^n$ implies $K$ is closed. By total boundedness (for $\\varepsilon = 1$), $K$ is covered by finitely many balls $B(y_1, 1), \\dots, B(y_s, 1)$, so every $x \\in K$ satisfies $\\|x\\| \\le \\max_{1 \\le i \\le s} \\|y_i\\| + 1$; hence $K$ is bounded.\n\n($\\Longleftarrow$) Conversely, suppose $K \\subseteq \\mathbb{R}^n$ is closed and bounded (if $K = \\emptyset$, it is vacuously compact). Choose $R > 0$ such that $\\|x\\|_2 \\le R$ for all $x \\in K$, so $|x_j| \\le R$ for every $x \\in K$ and $1 \\le j \\le n$. Let $(x^{(k)})_{k=1}^{\\infty}$ be any sequence in $K$. Extracting convergent subsequences coordinatewise $n$ times via 1D Bolzano–Weierstrass (Theorem 6.9) yields a subsequence $(x^{(k_r)})$ converging coordinatewise (hence in $\\|\\cdot\\|_2$, Theorem 7.6) to some $x \\in \\mathbb{R}^n$. Because $K$ is closed, Theorem 7.4(3) gives $x \\in K$. Thus $K$ is sequentially compact, and Theorem 7.13 implies $K$ is compact.",
+      "takeaway": "Coordinatewise completeness and Bolzano–Weierstrass, combined with norm equivalence, extend completeness and Heine–Borel from $\\mathbb{R}$ to $(\\mathbb{R}^n, \\|\\cdot\\|)$ for every norm."
+    },
+    {
+      "id": "main-lv7-23",
+      "track": "main",
+      "level": 7,
+      "order": 23,
+      "title": "Operator Norm and Continuity of Linear Maps",
+      "tags": ["linear-maps", "operator-norm", "boundedness", "continuity"],
+      "prerequisites": ["main-lv7-21", "main-lv7-17"],
+      "statement": "Let $(V, \\|\\cdot\\|_V)$ and $(W, \\|\\cdot\\|_W)$ be real normed spaces with $V \\neq \\{0\\}$, and let $T: V \\to W$ be linear. Define\n$$\\|T\\|_{\\mathrm{op}} = \\sup_{x \\neq 0} \\frac{\\|T(x)\\|_W}{\\|x\\|_V} = \\sup_{\\|u\\|_V = 1} \\|T(u)\\|_W \\in [0, \\infty].$$\nProve that:\n1. $T$ is continuous on $V$ iff $T$ is continuous at $0$ iff $T$ is Lipschitz iff $\\|T\\|_{\\mathrm{op}} < \\infty$ (bounded), in which case $\\|T(x)\\|_W \\le \\|T\\|_{\\mathrm{op}}\\|x\\|_V$ for all $x \\in V$.\n2. If $V = \\mathbb{R}^n$ and $W = \\mathbb{R}^m$ ($n, m \\ge 1$), then EVERY linear map $T: \\mathbb{R}^n \\to \\mathbb{R}^m$ is bounded (continuous).\n3. On the space $B(V, W)$ of bounded linear maps, $\\|\\cdot\\|_{\\mathrm{op}}$ is a norm, and $\\|S \\circ T\\|_{\\mathrm{op}} \\le \\|S\\|_{\\mathrm{op}}\\|T\\|_{\\mathrm{op}}$ whenever $S \\in B(W, Z)$.",
+      "definitions": [
+        {
+          "term": "Bounded Linear Map",
+          "body": "A linear map $T: V \\to W$ is bounded if there exists $M \\ge 0$ such that $\\|T(x)\\|_W \\le M\\|x\\|_V$ for all $x \\in V$; $\\|T\\|_{\\mathrm{op}}$ is the smallest such constant $M$."
+        }
+      ],
+      "hints": [
+        "Verify $\\sup_{x \\neq 0} \\|T(x)\\|_W / \\|x\\|_V = \\sup_{\\|u\\|_V = 1} \\|T(u)\\|_W$ by homogeneity $u = x / \\|x\\|_V$.",
+        "To go from continuity at $0$ to boundedness, apply $\\varepsilon = 1$ at $0$ to get $\\delta > 0$ with $\\|x\\|_V < \\delta \\implies \\|T(x)\\|_W < 1$, then rescale any $u$ with $\\|u\\|_V = 1$ by $\\delta / 2$.",
+        "For $T: \\mathbb{R}^n \\to \\mathbb{R}^m$, use norm equivalence (Theorem 7.21) to switch to Euclidean norms, or apply Theorem 7.15 to the continuous map $u \\mapsto \\|T(u)\\|_W$ on compact $S^{n-1}$!"
+      ],
+      "proof": "First note that for any $x \\neq 0$, $u := x / \\|x\\|_V$ satisfies $\\|u\\|_V = 1$ and $\\|T(x)\\|_W / \\|x\\|_V = \\|T(u)\\|_W$ by linearity and norm homogeneity, so the two suprema in the definition of $\\|T\\|_{\\mathrm{op}}$ coincide.\n\n1. Clearly Lipschitz $\\implies$ continuous on $V$ $\\implies$ continuous at $0$. Suppose $T$ is continuous at $0$. With $\\varepsilon = 1$, there exists $\\delta > 0$ such that $\\|z\\|_V < \\delta \\implies \\|T(z)\\|_W < 1$. For any $u \\in V$ with $\\|u\\|_V = 1$, setting $z = \\frac{\\delta}{2} u$ gives $\\|z\\|_V = \\frac{\\delta}{2} < \\delta$, so $\\frac{\\delta}{2}\\|T(u)\\|_W = \\|T(z)\\|_W < 1$, whence $\\|T(u)\\|_W < \\frac{2}{\\delta}$. Taking the supremum over $\\|u\\|_V = 1$ yields $\\|T\\|_{\\mathrm{op}} \\le \\frac{2}{\\delta} < \\infty$.\n\nFinally, if $\\|T\\|_{\\mathrm{op}} < \\infty$, then for $x = 0$, $\\|T(0)\\|_W = 0 = \\|T\\|_{\\mathrm{op}}\\|0\\|_V$, and for $x \\neq 0$, the supremum definition gives $\\|T(x)\\|_W \\le \\|T\\|_{\\mathrm{op}}\\|x\\|_V$. By linearity, $\\|T(x) - T(y)\\|_W = \\|T(x - y)\\|_W \\le \\|T\\|_{\\mathrm{op}}\\|x - y\\|_V$, so $T$ is $\\|T\\|_{\\mathrm{op}}$-Lipschitz.\n\n2. For linear $T: (\\mathbb{R}^n, \\|\\cdot\\|_V) \\to (\\mathbb{R}^m, \\|\\cdot\\|_W)$, by Theorem 7.21 there exist $c, C > 0$ such that $\\|x\\|_2 \\le c^{-1}\\|x\\|_V$ and $\\|y\\|_W \\le C\\|y\\|_2$. Writing $x = \\sum_{j=1}^n x_j e_j$, Cauchy–Schwarz (Theorem 7.18) gives\n$$\\|T(x)\\|_W \\le \\sum_{j=1}^{n} |x_j|\\,\\|T(e_j)\\|_W \\le \\left(\\sum_{j=1}^{n} \\|T(e_j)\\|_W^2\\right)^{1/2} \\|x\\|_2 \\le \\frac{1}{c}\\left(\\sum_{j=1}^{n} \\|T(e_j)\\|_W^2\\right)^{1/2} \\|x\\|_V,$$\nso $\\|T\\|_{\\mathrm{op}} < \\infty$ and $T$ is bounded (hence continuous by part (1)).\n\n3. On $B(V, W)$: $\\|T\\|_{\\mathrm{op}} = 0 \\iff \\|T(u)\\|_W = 0$ for all $\\|u\\|_V = 1 \\iff T(x) = 0$ for all $x \\in V$ ($T = 0$); homogeneity $\\|\\lambda T\\|_{\\mathrm{op}} = |\\lambda|\\|T\\|_{\\mathrm{op}}$ is immediate; and $\\|(T_1 + T_2)(u)\\|_W \\le \\|T_1(u)\\|_W + \\|T_2(u)\\|_W \\le \\|T_1\\|_{\\mathrm{op}} + \\|T_2\\|_{\\mathrm{op}}$ for $\\|u\\|_V = 1$ gives $\\|T_1 + T_2\\|_{\\mathrm{op}} \\le \\|T_1\\|_{\\mathrm{op}} + \\|T_2\\|_{\\mathrm{op}}$. For $T \\in B(V, W)$ and $S \\in B(W, Z)$, any $x \\in V$ satisfies $\\|S(T(x))\\|_Z \\le \\|S\\|_{\\mathrm{op}}\\|T(x)\\|_W \\le \\|S\\|_{\\mathrm{op}}\\|T\\|_{\\mathrm{op}}\\|x\\|_V$, so $\\|S \\circ T\\|_{\\mathrm{op}} \\le \\|S\\|_{\\mathrm{op}}\\|T\\|_{\\mathrm{op}}$.",
+      "takeaway": "For linear operators, boundedness, Lipschitz continuity, global continuity, and continuity at $0$ are all equivalent—and in finite dimensions they hold automatically."
+    },
+    {
+      "id": "main-lv7-24",
+      "track": "main",
+      "level": 7,
+      "order": 24,
+      "title": "Uniqueness of the Fréchet Total Derivative",
+      "tags": ["multivariable-calculus", "frechet-derivative", "uniqueness"],
+      "prerequisites": ["main-lv7-23", "main-lv7-01"],
+      "statement": "Let $U \\subseteq \\mathbb{R}^n$ be open, $a \\in U$, and $f: U \\to \\mathbb{R}^m$ ($n, m \\ge 1$). Say $f$ is (Fréchet) differentiable at $a$ if there exists a linear map $L \\in L(\\mathbb{R}^n, \\mathbb{R}^m)$ such that\n$$\\lim_{h \\to 0} \\frac{\\|f(a + h) - f(a) - L(h)\\|_2}{\\|h\\|_2} = 0.$$\nProve that such a linear map $L$ (denoted $Df(a)$) is unique.",
+      "definitions": [
+        {
+          "term": "Fréchet Derivative $Df(a)$",
+          "body": "A linear map $L: \\mathbb{R}^n \\to \\mathbb{R}^m$ satisfying $f(a + h) = f(a) + L(h) + R(h)$ with $\\|R(h)\\|_2 / \\|h\\|_2 \\to 0$ as $h \\to 0$; by Theorem 7.21, the definition is independent of the choice of norms on $\\mathbb{R}^n$ and $\\mathbb{R}^m$."
+        }
+      ],
+      "hints": [
+        "Assume $L_1, L_2 \\in L(\\mathbb{R}^n, \\mathbb{R}^m)$ both satisfy the Fréchet limit at $a$.",
+        "Fix any unit vector $v \\in \\mathbb{R}^n$ ($\\|v\\|_2 = 1$) and set $h = tv$ for sufficiently small $t > 0$ (so $a + tv \\in U$, as $U$ is open).",
+        "Use the triangle inequality to bound $\\|(L_1 - L_2)(v)\\|_2 = \\frac{\\|L_1(tv) - L_2(tv)\\|_2}{t}$ by the two remainder quotients, and let $t \\to 0^+$."
+      ],
+      "proof": "Suppose $L_1, L_2: \\mathbb{R}^n \\to \\mathbb{R}^m$ are both linear maps satisfying the differentiability limit at $a$. Since $U$ is open and $a \\in U$, there exists $r > 0$ such that $B(a, r) \\subseteq U$.\n\nFix any unit vector $v \\in \\mathbb{R}^n$ ($\\|v\\|_2 = 1$). For every $t \\in (0, r)$, we have $\\|tv\\|_2 = t < r$, so $a + tv \\in U$. By linearity of $L_1 - L_2$ and the triangle inequality,\n$$\\begin{aligned}\n\\|(L_1 - L_2)(v)\\|_2 &= \\frac{\\|L_1(tv) - L_2(tv)\\|_2}{\\|tv\\|_2} \\\\\n&\\le \\frac{\\|f(a + tv) - f(a) - L_1(tv)\\|_2}{\\|tv\\|_2} + \\frac{\\|f(a + tv) - f(a) - L_2(tv)\\|_2}{\\|tv\\|_2}.\n\\end{aligned}$$\nAs $t \\to 0^+$, we have $tv \\to 0$, so both terms on the right-hand side converge to $0$ by hypothesis. Hence $\\|(L_1 - L_2)(v)\\|_2 = 0$, i.e., $L_1(v) = L_2(v)$ for every unit vector $v \\in \\mathbb{R}^n$.\n\nFor an arbitrary $x \\in \\mathbb{R}^n$: if $x = 0$, linearity gives $L_1(0) = 0 = L_2(0)$; if $x \\neq 0$, then $v = x / \\|x\\|_2$ is a unit vector, so $L_1(x) = \\|x\\|_2 L_1(v) = \\|x\\|_2 L_2(v) = L_2(x)$. Therefore $L_1 = L_2$.",
+      "takeaway": "Two linear approximations whose difference is $o(\\|h\\|)$ must coincide on every ray $h = tv$, forcing $L_1 = L_2$ everywhere."
+    },
+    {
+      "id": "main-lv7-25",
+      "track": "main",
+      "level": 7,
+      "order": 25,
+      "title": "Differentiability Implies Continuity in $\\mathbb{R}^n$",
+      "tags": ["multivariable-calculus", "differentiability", "continuity"],
+      "prerequisites": ["main-lv7-24", "main-lv4-07"],
+      "statement": "Let $U \\subseteq \\mathbb{R}^n$ be open and let $f: U \\to \\mathbb{R}^m$ be differentiable at $a \\in U$. Prove that $f$ is locally Lipschitz at $a$ (there exist $r > 0$ and $C > 0$ such that $\\|f(x) - f(a)\\|_2 \\le C\\|x - a\\|_2$ for all $x \\in B(a, r)$), and in particular $f$ is continuous at $a$.",
+      "definitions": [
+        {
+          "term": "Remainder $R(h)$",
+          "body": "Writing $R(h) = f(a + h) - f(a) - Df(a)h$ for $a + h \\in U$, differentiability at $a$ means $\\lim_{h \\to 0} \\|R(h)\\|_2 / \\|h\\|_2 = 0$."
+        }
+      ],
+      "hints": [
+        "Use the Fréchet limit with $\\varepsilon = 1$ to obtain $r > 0$ (with $B(a, r) \\subseteq U$) such that $\\|R(h)\\|_2 \\le \\|h\\|_2$ whenever $\\|h\\|_2 < r$.",
+        "Bound $\\|Df(a)h\\|_2 \\le \\|Df(a)\\|_{\\mathrm{op}}\\|h\\|_2$ using Theorem 7.23.",
+        "Combine via the triangle inequality to obtain $\\|f(a + h) - f(a)\\|_2 \\le (\\|Df(a)\\|_{\\mathrm{op}} + 1)\\|h\\|_2$."
+      ],
+      "proof": "Let $L = Df(a) \\in L(\\mathbb{R}^n, \\mathbb{R}^m)$ and set $R(h) = f(a + h) - f(a) - L(h)$ for $a + h \\in U$. Since $U$ is open, choose $r_0 > 0$ with $B(a, r_0) \\subseteq U$. By differentiability at $a$ (applied with $\\varepsilon = 1$), there exists $r \\in (0, r_0]$ such that for all $h \\in \\mathbb{R}^n$ with $0 < \\|h\\|_2 < r$, we have $\\|R(h)\\|_2 / \\|h\\|_2 < 1$, and hence $\\|R(h)\\|_2 \\le \\|h\\|_2$ for all $\\|h\\|_2 < r$ (including $h = 0$, where $R(0) = 0$).\n\nBy Theorem 7.23, $L$ is bounded with $\\|L(h)\\|_2 \\le \\|L\\|_{\\mathrm{op}}\\|h\\|_2$. Therefore, for every $x \\in B(a, r)$, writing $h = x - a$ gives\n$$\\|f(x) - f(a)\\|_2 = \\|L(h) + R(h)\\|_2 \\le \\|L\\|_{\\mathrm{op}}\\|h\\|_2 + \\|h\\|_2 = C\\|x - a\\|_2,$$\nwhere $C := \\|L\\|_{\\mathrm{op}} + 1 > 0$. Consequently, as $x \\to a$, $\\|f(x) - f(a)\\|_2 \\le C\\|x - a\\|_2 \\to 0$, so $f$ is continuous at $a$.",
+      "takeaway": "Differentiability at $a$ controls $f(x) - f(a)$ linearly by $(\\|Df(a)\\|_{\\mathrm{op}} + 1)\\|x - a\\|_2$ in a neighborhood of $a$, forcing continuity."
+    },
+    {
+      "id": "main-lv7-26",
+      "track": "main",
+      "level": 7,
+      "order": 26,
+      "title": "Directional Derivatives and the Jacobian Matrix Formula",
+      "tags": ["multivariable-calculus", "directional-derivative", "jacobian"],
+      "prerequisites": ["main-lv7-24"],
+      "statement": "Let $U \\subseteq \\mathbb{R}^n$ be open and $f = (f_1, \\dots, f_m): U \\to \\mathbb{R}^m$ be differentiable at $a \\in U$. Prove that:\n1. For every direction vector $v \\in \\mathbb{R}^n$, the directional derivative $D_v f(a) := \\lim_{t \\to 0} \\frac{f(a + tv) - f(a)}{t}$ exists and equals $Df(a)v$.\n2. Every partial derivative $\\frac{\\partial f_i}{\\partial x_j}(a)$ ($1 \\le i \\le m$, $1 \\le j \\le n$) exists, and the matrix representing $Df(a)$ in the standard bases of $\\mathbb{R}^n$ and $\\mathbb{R}^m$ is the $m \\times n$ Jacobian matrix $J_f(a) = \\left(\\frac{\\partial f_i}{\\partial x_j}(a)\\right)_{1 \\le i \\le m,\\ 1 \\le j \\le n}$ (with $Df(a)e_j = \\frac{\\partial f}{\\partial x_j}(a)$).",
+      "definitions": [
+        {
+          "term": "Partial Derivatives and Jacobian Matrix",
+          "body": "For $f = (f_1, \\dots, f_m)$, $\\frac{\\partial f_i}{\\partial x_j}(a) = \\lim_{t \\to 0} \\frac{f_i(a + t e_j) - f_i(a)}{t}$ is the $j$-th partial derivative of the $i$-th component, and $J_f(a)$ has $(i, j)$-entry $\\frac{\\partial f_i}{\\partial x_j}(a)$."
+        }
+      ],
+      "hints": [
+        "Handle $v = 0$ directly ($D_0 f(a) = 0 = Df(a)0$); for $v \\neq 0$ and $t \\neq 0$ small, rewrite $\\frac{f(a + tv) - f(a)}{t} - Df(a)v = \\frac{f(a + tv) - f(a) - Df(a)(tv)}{t}$.",
+        "Take norms and pull out $|t| = \\|tv\\|_2 / \\|v\\|_2$, noting $tv \\to 0$ as $t \\to 0$.",
+        "Apply part (1) to the standard basis vectors $v = e_j$, and read off the $i$-th coordinate using $|\\pi_i(w)| \\le \\|w\\|_2$."
+      ],
+      "proof": "1. If $v = 0$, then $\\frac{f(a + t \\cdot 0) - f(a)}{t} = 0$ for all $t \\neq 0$, so $D_0 f(a) = 0 = Df(a)0$. Now assume $v \\neq 0$. Choose $r > 0$ such that $B(a, r) \\subseteq U$. For any $t \\in \\mathbb{R}$ with $0 < |t| < r / \\|v\\|_2$, we have $a + tv \\in B(a, r) \\subseteq U$, and by linearity of $Df(a)$,\n$$\\left\\|\\frac{f(a + tv) - f(a)}{t} - Df(a)v\\right\\|_2 = \\frac{\\|f(a + tv) - f(a) - Df(a)(tv)\\|_2}{|t|} = \\|v\\|_2 \\cdot \\frac{\\|f(a + tv) - f(a) - Df(a)(tv)\\|_2}{\\|tv\\|_2}.$$\nAs $t \\to 0$, we have $tv \\to 0$ (with $tv \\neq 0$ for $t \\neq 0$), so by differentiability of $f$ at $a$, the right-hand side converges to $\\|v\\|_2 \\cdot 0 = 0$. Therefore $D_v f(a) = \\lim_{t \\to 0} \\frac{f(a + tv) - f(a)}{t} = Df(a)v$.\n\n2. Taking $v = e_j$ ($1 \\le j \\le n$) in part (1) shows $\\frac{\\partial f}{\\partial x_j}(a) := D_{e_j} f(a)$ exists and equals $Df(a)e_j$. Because the coordinate projections $\\pi_i: \\mathbb{R}^m \\to \\mathbb{R}$ ($1 \\le i \\le m$) are continuous (Theorem 7.6), the $i$-th coordinate of $\\frac{f(a + t e_j) - f(a)}{t} \\to Df(a)e_j$ gives\n$$\\frac{\\partial f_i}{\\partial x_j}(a) = \\lim_{t \\to 0} \\frac{f_i(a + t e_j) - f_i(a)}{t} = \\bigl(Df(a)e_j\\bigr)_i.$$\nHence the $j$-th column of the standard matrix of $Df(a)$ is $\\bigl(\\frac{\\partial f_1}{\\partial x_j}(a), \\dots, \\frac{\\partial f_m}{\\partial x_j}(a)\\bigr)^T$, so the matrix of $Df(a)$ is $J_f(a)$.",
+      "takeaway": "Total differentiability forces all directional and partial derivatives to exist and turns $Df(a)v$ into the linear action of the Jacobian matrix $J_f(a)v$."
+    },
+    {
+      "id": "main-lv7-27",
+      "track": "main",
+      "level": 7,
+      "order": 27,
+      "title": "$C^1$ Sufficiency for Fréchet Differentiability",
+      "tags": ["multivariable-calculus", "differentiability", "partial-derivatives"],
+      "prerequisites": ["main-lv7-26", "main-lv4-16"],
+      "statement": "Let $U \\subseteq \\mathbb{R}^n$ be open and let $f = (f_1, \\dots, f_m): U \\to \\mathbb{R}^m$. Prove that if all first-order partial derivatives $\\frac{\\partial f_i}{\\partial x_j}$ ($1 \\le i \\le m$, $1 \\le j \\le n$) exist on $U$ and are continuous at $a \\in U$, then $f$ is Fréchet differentiable at $a$ (with $Df(a)h = J_f(a)h$).",
+      "definitions": [
+        {
+          "term": "Componentwise Differentiability",
+          "body": "A map $f = (f_1, \\dots, f_m): U \\to \\mathbb{R}^m$ is Fréchet differentiable at $a$ with derivative $L = (L_1, \\dots, L_m)$ iff each scalar component $f_i: U \\to \\mathbb{R}$ is Fréchet differentiable at $a$ with derivative $L_i$."
+        }
+      ],
+      "hints": [
+        "First reduce to scalar functions $m = 1$ using $\\|R(h)\\|_2 = \\bigl(\\sum_{i=1}^m |R_i(h)|^2\\bigr)^{1/2}$.",
+        "For $f: U \\to \\mathbb{R}$ and $B(a, r) \\subseteq U$, write $f(a + h) - f(a)$ as a telescoping sum along the axis-aligned path $p_0 = a$, $p_j = p_{j-1} + h_j e_j$ ($1 \\le j \\le n$), noting $\\|p_j - a\\|_2 \\le \\|h\\|_2 < r$.",
+        "Apply 1D Lagrange MVT (Theorem 4.16) on each segment (handling $h_j = 0$ cleanly!) to get $f(p_j) - f(p_{j-1}) = \\partial_j f(c_j) h_j$, then bound the error by Cauchy–Schwarz and continuity of $\\partial_j f$ at $a$."
+      ],
+      "proof": "First observe that if each component $f_i: U \\to \\mathbb{R}$ ($1 \\le i \\le m$) is differentiable at $a$ with derivative $L_i(h) = \\sum_{j=1}^n \\partial_j f_i(a) h_j$, then setting $L(h) = (L_1(h), \\dots, L_m(h))$ gives\n$$\\frac{\\|f(a + h) - f(a) - L(h)\\|_2}{\\|h\\|_2} = \\left(\\sum_{i=1}^{m} \\left(\\frac{|f_i(a + h) - f_i(a) - L_i(h)|}{\\|h\\|_2}\\right)^2\\right)^{1/2} \\to 0 \\quad \\text{as } h \\to 0.$$\nThus it suffices to prove the theorem for scalar functions $f: U \\to \\mathbb{R}$ ($m = 1$).\n\nChoose $r > 0$ such that $B(a, r) \\subseteq U$, and let $L(h) = \\sum_{j=1}^n \\partial_j f(a) h_j$ (which is linear in $h \\in \\mathbb{R}^n$). For any $h = (h_1, \\dots, h_n) \\in B(0, r) \\setminus \\{0\\}$, define the intermediate points\n$$p_0 = a, \\qquad p_j = a + \\sum_{k=1}^{j} h_k e_k \\quad (1 \\le j \\le n),$$\nso $p_n = a + h$. For every point $x$ on the line segment between $p_{j-1}$ and $p_j$, we have $\\|x - a\\|_2 \\le \\bigl(\\sum_{k=1}^j h_k^2\\bigr)^{1/2} \\le \\|h\\|_2 < r$, so the entire segment lies inside $B(a, r) \\subseteq U$.\n\nFor each $j \\in \\{1, \\dots, n\\}$: if $h_j = 0$, then $p_j = p_{j-1}$ and $f(p_j) - f(p_{j-1}) = 0 = \\partial_j f(p_{j-1}) h_j$ (setting $c_j := p_{j-1}$). If $h_j \\neq 0$, the 1D function $t \\mapsto f(p_{j-1} + t e_j)$ on the closed interval between $0$ and $h_j$ is differentiable (since $\\partial_j f$ exists on $U$) and hence continuous (Theorem 4.7), so Lagrange's Mean Value Theorem (Theorem 4.16) gives a point $c_j = p_{j-1} + \\theta_j h_j e_j$ ($\\theta_j \\in (0, 1)$) such that $f(p_j) - f(p_{j-1}) = \\partial_j f(c_j) h_j$.\n\nSumming over $j = 1, \\dots, n$ telescopes $f(a + h) - f(a) = \\sum_{j=1}^n (f(p_j) - f(p_{j-1})) = \\sum_{j=1}^n \\partial_j f(c_j) h_j$. By Cauchy–Schwarz (Theorem 7.18),\n$$\\begin{aligned}\n|f(a + h) - f(a) - L(h)| &= \\left|\\sum_{j=1}^{n} \\bigl(\\partial_j f(c_j) - \\partial_j f(a)\\bigr) h_j\\right| \\\\\n&\\le \\left(\\sum_{j=1}^{n} \\bigl|\\partial_j f(c_j) - \\partial_j f(a)\\bigr|^2\\right)^{1/2} \\|h\\|_2.\n\\end{aligned}$$\nDividing by $\\|h\\|_2 > 0$, note that $\\|c_j - a\\|_2 \\le \\|h\\|_2 \\to 0$ as $h \\to 0$. Since each $\\partial_j f$ is continuous at $a$, $|\\partial_j f(c_j) - \\partial_j f(a)| \\to 0$ for each $j = 1, \\dots, n$. Hence the remainder quotient tends to $0$, proving $f$ is Fréchet differentiable at $a$.",
+      "takeaway": "Telescoping along coordinate axes reduces multivariable total differentiability to $n$ applications of 1D Mean Value Theorem plus continuity of the partials."
+    },
+    {
+      "id": "main-lv7-28",
+      "track": "main",
+      "level": 7,
+      "order": 28,
+      "title": "Multivariable Chain Rule",
+      "tags": ["multivariable-calculus", "chain-rule", "frechet-derivative"],
+      "prerequisites": ["main-lv7-25", "main-lv4-12"],
+      "statement": "Let $U \\subseteq \\mathbb{R}^n$ and $V \\subseteq \\mathbb{R}^m$ be open. Suppose $f: U \\to \\mathbb{R}^m$ satisfies $f(U) \\subseteq V$ and is differentiable at $a \\in U$, and $g: V \\to \\mathbb{R}^p$ is differentiable at $b = f(a) \\in V$. Prove that $g \\circ f: U \\to \\mathbb{R}^p$ is differentiable at $a$ and\n$$D(g \\circ f)(a) = Dg(f(a)) \\circ Df(a)$$\n(equivalently, $J_{g \\circ f}(a) = J_g(f(a)) J_f(a)$).",
+      "definitions": [
+        {
+          "term": "Normalized Remainder Function",
+          "body": "Writing $g(b + k) - g(b) = B k + r_2(k)$ ($B = Dg(b)$), defining $\\eta(k) = \\|r_2(k)\\|_2 / \\|k\\|_2$ for $k \\neq 0$ and $\\eta(0) = 0$ gives $\\|r_2(k)\\|_2 = \\eta(k)\\|k\\|_2$ for all $b + k \\in V$ with $\\lim_{k \\to 0} \\eta(k) = 0$."
+        }
+      ],
+      "hints": [
+        "Set $A = Df(a)$, $B = Dg(b)$, $k(h) = f(a + h) - f(a)$, and write $f(a + h) - f(a) = Ah + r_1(h)$ and $g(b + k) - g(b) = Bk + r_2(k)$.",
+        "Check $g(f(a + h)) - g(f(a)) - B(Ah) = B(r_1(h)) + r_2(k(h))$, and bound $\\|B(r_1(h))\\|_2 \\le \\|B\\|_{\\mathrm{op}}\\|r_1(h)\\|_2$ (Theorem 7.23).",
+        "Use Theorem 7.25 to get $\\|k(h)\\|_2 \\le C\\|h\\|_2$ for small $h$ and $k(h) \\to 0$, so $\\|r_2(k(h))\\|_2 = \\eta(k(h))\\|k(h)\\|_2 \\le C\\eta(k(h))\\|h\\|_2$ without dividing by $k(h)$!"
+      ],
+      "proof": "Let $A := Df(a) \\in L(\\mathbb{R}^n, \\mathbb{R}^m)$ and $B := Dg(b) \\in L(\\mathbb{R}^m, \\mathbb{R}^p)$. Note that $B \\circ A \\in L(\\mathbb{R}^n, \\mathbb{R}^p)$ is linear. For $a + h \\in U$, define\n$$k(h) := f(a + h) - f(a), \\qquad r_1(h) := f(a + h) - f(a) - A(h),$$\nand for $b + k \\in V$, define $r_2(k) := g(b + k) - g(b) - B(k)$. Also define $\\eta: \\{k : b + k \\in V\\} \\to [0, \\infty)$ by\n$$\\eta(k) = \\begin{cases} \\frac{\\|r_2(k)\\|_2}{\\|k\\|_2}, & k \\neq 0, \\\\ 0, & k = 0. \\end{cases}$$\nBecause $g$ is differentiable at $b$, $\\lim_{k \\to 0} \\eta(k) = 0$, and $\\|r_2(k)\\|_2 = \\eta(k)\\|k\\|_2$ holds for all $k$ (including $k = 0$).\n\nSince $f(a + h) = b + k(h) \\in V$, substituting $k = k(h) = A(h) + r_1(h)$ into the expansion of $g$ yields\n$$\\begin{aligned}\n(g \\circ f)(a + h) - (g \\circ f)(a) - (B \\circ A)(h) &= g(b + k(h)) - g(b) - B(A(h)) \\\\\n&= B(k(h)) + r_2(k(h)) - B(A(h)) \\\\\n&= B(r_1(h)) + r_2(k(h)).\n\\end{aligned}$$\nBy Theorem 7.25, there exist $r > 0$ (with $B(a, r) \\subseteq U$) and $C > 0$ such that $\\|k(h)\\|_2 \\le C\\|h\\|_2$ whenever $\\|h\\|_2 < r$. In particular, $k(h) \\to 0$ as $h \\to 0$, so $\\eta(k(h)) \\to 0$ as $h \\to 0$ (note $\\eta$ is continuous at $0$ since $\\eta(0) = 0$). Using Theorem 7.23 to bound $\\|B(r_1(h))\\|_2 \\le \\|B\\|_{\\mathrm{op}}\\|r_1(h)\\|_2$, we obtain for $0 < \\|h\\|_2 < r$:\n$$\\frac{\\|(g \\circ f)(a + h) - (g \\circ f)(a) - (B \\circ A)(h)\\|_2}{\\|h\\|_2} \\le \\|B\\|_{\\mathrm{op}} \\frac{\\|r_1(h)\\|_2}{\\|h\\|_2} + C\\, \\eta(k(h)).$$\nAs $h \\to 0$, both $\\|r_1(h)\\|_2 / \\|h\\|_2 \\to 0$ and $\\eta(k(h)) \\to 0$, so the entire quotient converges to $0$. Therefore $g \\circ f$ is differentiable at $a$ with $D(g \\circ f)(a) = B \\circ A = Dg(f(a)) \\circ Df(a)$.",
+      "takeaway": "Writing $r_2(k) = \\eta(k)\\|k\\|$ (with $\\eta(0) = 0$) avoids dividing by $k(h) = f(a+h) - f(a)$ and pairs cleanly with local Lipschitzness $\\|k(h)\\| \\le C\\|h\\|$."
+    },
+    {
+      "id": "main-lv7-29",
+      "track": "main",
+      "level": 7,
+      "order": 29,
+      "title": "Mean Value Inequality in $\\mathbb{R}^n$",
+      "tags": ["multivariable-calculus", "mean-value-inequality", "estimates"],
+      "prerequisites": ["main-lv7-28", "main-lv7-18", "main-lv4-16"],
+      "statement": "Let $U \\subseteq \\mathbb{R}^n$ be open, let $a, b \\in U$ be such that the closed line segment $[a, b] = \\{(1 - t)a + tb : t \\in [0, 1]\\}$ lies in $U$, and suppose $f: U \\to \\mathbb{R}^m$ is differentiable on $U$ with $\\|Df(x)\\|_{\\mathrm{op}} \\le M$ for all $x \\in [a, b]$. Prove the Mean Value Inequality:\n$$\\|f(b) - f(a)\\|_2 \\le M\\|b - a\\|_2.$$",
+      "definitions": [
+        {
+          "term": "Euclidean Operator Norm",
+          "body": "For $L \\in L(\\mathbb{R}^n, \\mathbb{R}^m)$, $\\|L\\|_{\\mathrm{op}} = \\sup_{\\|u\\|_2 = 1} \\|L(u)\\|_2$, so $\\|L(h)\\|_2 \\le \\|L\\|_{\\mathrm{op}}\\|h\\|_2$."
+        }
+      ],
+      "hints": [
+        "If $f(b) = f(a)$, the inequality $0 \\le M\\|b - a\\|_2$ holds trivially; otherwise set $v = f(b) - f(a) \\neq 0$.",
+        "Define $\\varphi: [0, 1] \\to \\mathbb{R}$ by $\\varphi(t) = \\langle v, f((1 - t)a + tb) \\rangle$; check $\\varphi$ is continuous on $[0, 1]$ (Theorem 7.25) and differentiable on $(0, 1)$ by the Chain Rule (Theorem 7.28).",
+        "Apply 1D Lagrange MVT (Theorem 4.16) to $\\varphi$ to get $\\|v\\|_2^2 = \\varphi(1) - \\varphi(0) = \\langle v, Df(c)(b - a) \\rangle$, then apply Cauchy–Schwarz (Theorem 7.18) and divide by $\\|v\\|_2 > 0$."
+      ],
+      "proof": "If $f(b) = f(a)$, then $\\|f(b) - f(a)\\|_2 = 0 \\le M\\|b - a\\|_2$ holds immediately (as $M \\ge \\|Df(a)\\|_{\\mathrm{op}} \\ge 0$). Assume $v := f(b) - f(a) \\neq 0$.\n\nConsider the path $\\gamma(t) = (1 - t)a + tb = a + t(b - a)$ for $t \\in \\mathbb{R}$. Since $[a, b] \\subseteq U$ is compact and $U$ is open, there exists $\\delta > 0$ such that $\\gamma(t) \\in U$ for all $t \\in (-\\delta, 1 + \\delta)$ (for instance, $\\delta$ can be found by covering $[0, 1]$ by finitely many balls in $\\gamma^{-1}(U)$, or simply notice $\\gamma$ is differentiable on $(0, 1)$ and continuous on $[0, 1]$). Define $\\varphi: [0, 1] \\to \\mathbb{R}$ by\n$$\\varphi(t) = \\langle v, f(\\gamma(t)) \\rangle.$$\nSince $f$ is continuous on $U$ (Theorem 7.25) and $y \\mapsto \\langle v, y \\rangle$ is linear (with derivative itself, $D\\langle v, \\cdot \\rangle(y)w = \\langle v, w \\rangle$), $\\varphi$ is continuous on $[0, 1]$. For any $t \\in (0, 1)$, $\\gamma$ is differentiable at $t$ with $\\gamma'(t) = b - a$, so the Chain Rule (Theorem 7.28) shows $\\varphi$ is differentiable at $t$ with\n$$\\varphi'(t) = \\langle v, Df(\\gamma(t))(b - a) \\rangle.$$\nBy Lagrange's Mean Value Theorem (Theorem 4.16), there exists $\\theta \\in (0, 1)$ such that $\\varphi(1) - \\varphi(0) = \\varphi'(\\theta)$. Let $c = \\gamma(\\theta) \\in [a, b]$. Then by Cauchy–Schwarz (Theorem 7.18) and Theorem 7.23,\n$$\\|v\\|_2^2 = \\langle v, f(b) - f(a) \\rangle = \\varphi(1) - \\varphi(0) = \\langle v, Df(c)(b - a) \\rangle \\le \\|v\\|_2\\, \\|Df(c)(b - a)\\|_2 \\le \\|v\\|_2\\, \\|Df(c)\\|_{\\mathrm{op}}\\|b - a\\|_2 \\le M\\|v\\|_2\\|b - a\\|_2.$$\nDividing both sides by $\\|v\\|_2 > 0$ gives $\\|f(b) - f(a)\\|_2 \\le M\\|b - a\\|_2$.",
+      "takeaway": "Pairing $f(b) - f(a)$ with $v = f(b) - f(a)$ projects a vector-valued problem onto a 1D scalar function $\\varphi(t)$, avoiding the failure of exact vector MVT ($f(b) - f(a) = Df(c)(b-a)$)."
+    },
+    {
+      "id": "main-lv7-30",
+      "track": "main",
+      "level": 7,
+      "order": 30,
+      "title": "Zero Derivative on a Connected Open Set Implies Constant",
+      "tags": ["multivariable-calculus", "connectedness", "constant-functions"],
+      "prerequisites": ["main-lv7-29", "main-lv4-17"],
+      "statement": "Let $U \\subseteq \\mathbb{R}^n$ be a connected open set (meaning $U$ cannot be written as $A \\cup B$ where $A, B$ are nonempty, disjoint, and open in $\\mathbb{R}^n$), and let $f: U \\to \\mathbb{R}^m$ be differentiable on $U$ with $Df(x) = 0$ for all $x \\in U$. Prove that $f$ is constant on $U$.",
+      "definitions": [
+        {
+          "term": "Connected Open Set (Domain)",
+          "body": "An open set $U \\subseteq \\mathbb{R}^n$ is connected if whenever $U = A \\cup B$ with $A, B$ open and $A \\cap B = \\emptyset$, either $A = \\emptyset$ or $B = \\emptyset$."
+        }
+      ],
+      "hints": [
+        "If $U = \\emptyset$, the statement is vacuous; otherwise fix $x_0 \\in U$ and define $A = \\{x \\in U : f(x) = f(x_0)\\}$ and $B = U \\setminus A$.",
+        "Note every open ball $B(y, r) \\subseteq U$ is convex, so $[y, z] \\subseteq B(y, r) \\subseteq U$ for every $z \\in B(y, r)$.",
+        "Apply the Mean Value Inequality (Theorem 7.29) with $M = 0$ on $[y, z]$ to show $f$ is constant on $B(y, r)$, proving both $A$ and $B$ are open; deduce $B = \\emptyset$."
+      ],
+      "proof": "If $U = \\emptyset$, $f$ is vacuously constant. Assume $U \\neq \\emptyset$ and fix $x_0 \\in U$. Define\n$$A = \\{x \\in U : f(x) = f(x_0)\\}, \\qquad B = \\{x \\in U : f(x) \\neq f(x_0)\\}.$$\nClearly $U = A \\cup B$, $A \\cap B = \\emptyset$, and $x_0 \\in A$ (so $A \\neq \\emptyset$).\n\nFirst observe that for any $y \\in U$, since $U$ is open there exists $r > 0$ with $B(y, r) \\subseteq U$. Because any open ball in $\\mathbb{R}^n$ is convex (if $\\|z - y\\|_2 < r$ and $t \\in [0, 1]$, then $\\|((1-t)y + tz) - y\\|_2 = t\\|z - y\\|_2 < r$), the segment $[y, z]$ lies in $B(y, r) \\subseteq U$ for every $z \\in B(y, r)$. Since $\\|Df(x)\\|_{\\mathrm{op}} = 0$ for all $x \\in U$, the Mean Value Inequality (Theorem 7.29) with $M = 0$ gives\n$$\\|f(z) - f(y)\\|_2 \\le 0 \\cdot \\|z - y\\|_2 = 0,$$\nso $f(z) = f(y)$ for all $z \\in B(y, r)$.\n\nConsequently, if $y \\in A$ then $B(y, r) \\subseteq A$, and if $y \\in B$ then $B(y, r) \\subseteq B$. Thus both $A$ and $B$ are open in $\\mathbb{R}^n$. Since $U$ is connected and $A \\neq \\emptyset$, we must have $B = \\emptyset$. Hence $A = U$, i.e., $f(x) = f(x_0)$ for all $x \\in U$.",
+      "takeaway": "Convexity of open balls makes $f$ locally constant via the Mean Value Inequality, and connectedness forces local constancy to become global."
+    },
+    {
+      "id": "main-lv7-31",
+      "track": "main",
+      "level": 7,
+      "order": 31,
+      "title": "Clairaut–Schwarz Theorem (Symmetry of Mixed Partial Derivatives)",
+      "tags": ["multivariable-calculus", "mixed-partials", "clairaut-schwarz"],
+      "prerequisites": ["main-lv7-26", "main-lv4-16"],
+      "statement": "Let $U \\subseteq \\mathbb{R}^n$ ($n \\ge 2$) be open, $a \\in U$, and $f: U \\to \\mathbb{R}$. Suppose the partial derivatives $\\partial_i f, \\partial_j f, \\partial_i \\partial_j f, \\partial_j \\partial_i f$ ($1 \\le i < j \\le n$) exist on $U$ and that $\\partial_i \\partial_j f$ and $\\partial_j \\partial_i f$ are continuous at $a$. Prove Clairaut–Schwarz's Theorem:\n$$\\partial_i \\partial_j f(a) = \\partial_j \\partial_i f(a) \\qquad \\text{i.e., } \\frac{\\partial^2 f}{\\partial x_i \\partial x_j}(a) = \\frac{\\partial^2 f}{\\partial x_j \\partial x_i}(a).$$",
+      "definitions": [
+        {
+          "term": "Mixed Second Partial Derivative",
+          "body": "$\\partial_i \\partial_j f(a) := \\frac{\\partial}{\\partial x_i}\\left(\\frac{\\partial f}{\\partial x_j}\\right)(a) = \\lim_{h \\to 0} \\frac{\\partial_j f(a + h e_i) - \\partial_j f(a)}{h}$."
+        }
+      ],
+      "hints": [
+        "Choose $r > 0$ with $B(a, r) \\subseteq U$, and for $0 < |h| < r / 2$ form the symmetric second difference $\\Delta(h) = f(a + h e_i + h e_j) - f(a + h e_i) - f(a + h e_j) + f(a)$.",
+        "Define $\\phi(s) = f(a + s e_i + h e_j) - f(a + s e_i)$ so $\\Delta(h) = \\phi(h) - \\phi(0)$, apply 1D MVT (Theorem 4.16) to $\\phi$ on $[0, h]$ (or $[h, 0]$), and apply 1D MVT again to $\\partial_i f$ in the $e_j$ variable to write $\\Delta(h) = h^2 \\partial_j \\partial_i f(c_1)$.",
+        "Repeat with $\\psi(t) = f(a + h e_i + t e_j) - f(a + t e_j)$ to write $\\Delta(h) = h^2 \\partial_i \\partial_j f(c_2)$, divide by $h^2 > 0$, and let $h \\to 0$."
+      ],
+      "proof": "Pick $r > 0$ such that $B(a, r) \\subseteq U$. For any $h \\in \\mathbb{R}$ with $0 < |h| < r / 2$, every point $a + s e_i + t e_j$ with $|s| \\le |h|$ and $|t| \\le |h|$ satisfies $\\|s e_i + t e_j\\|_2 = \\sqrt{s^2 + t^2} \\le \\sqrt{2}|h| < r$ and therefore lies in $U$. Define the second difference\n$$\\Delta(h) := f(a + h e_i + h e_j) - f(a + h e_i) - f(a + h e_j) + f(a).$$\n\nFirst, consider the 1D function $\\phi(s) := f(a + s e_i + h e_j) - f(a + s e_i)$ for $s$ between $0$ and $h$. Since $\\partial_i f$ exists on $U$, $\\phi$ is differentiable with $\\phi'(s) = \\partial_i f(a + s e_i + h e_j) - \\partial_i f(a + s e_i)$ (and continuous, Theorem 4.7). By Lagrange's Mean Value Theorem (Theorem 4.16), there exists $s_1$ strictly between $0$ and $h$ such that\n$$\\Delta(h) = \\phi(h) - \\phi(0) = h\\bigl(\\partial_i f(a + s_1 e_i + h e_j) - \\partial_i f(a + s_1 e_i)\\bigr).$$\nNext, applying Lagrange's Mean Value Theorem to $t \\mapsto \\partial_i f(a + s_1 e_i + t e_j)$ between $0$ and $h$ (since $\\partial_j \\partial_i f$ exists on $U$) produces $t_1$ strictly between $0$ and $h$ such that\n$$\\Delta(h) = h^2 \\partial_j \\partial_i f(a + s_1 e_i + t_1 e_j).$$\n\nSymmetrically, setting $\\psi(t) := f(a + h e_i + t e_j) - f(a + t e_j)$ and applying Theorem 4.16 twice (first in $t$, then in $s$) yields points $s_2, t_2$ strictly between $0$ and $h$ such that\n$$\\Delta(h) = \\psi(h) - \\psi(0) = h^2 \\partial_i \\partial_j f(a + s_2 e_i + t_2 e_j).$$\n\nSince $h \\neq 0$, dividing by $h^2 > 0$ gives\n$$\\partial_j \\partial_i f(a + s_1 e_i + t_1 e_j) = \\partial_i \\partial_j f(a + s_2 e_i + t_2 e_j).$$\nAs $h \\to 0$, both $a + s_1 e_i + t_1 e_j \\to a$ and $a + s_2 e_i + t_2 e_j \\to a$. By continuity of $\\partial_j \\partial_i f$ and $\\partial_i \\partial_j f$ at $a$, taking $h \\to 0$ yields $\\partial_j \\partial_i f(a) = \\partial_i \\partial_j f(a)$.",
+      "takeaway": "Applying the 1D Mean Value Theorem twice in opposite orders to the symmetric difference $\\Delta(h)$ proves $f_{xy}(a) = f_{yx}(a)$ whenever the mixed partials are continuous at $a$."
+    },
+    {
+      "id": "main-lv7-32",
+      "track": "main",
+      "level": 7,
+      "order": 32,
+      "title": "Second-Order Taylor Expansion and Hessian Test for Local Extrema",
+      "tags": ["multivariable-calculus", "taylor-theorem", "hessian", "extrema"],
+      "prerequisites": ["main-lv7-31", "main-lv7-28", "main-lv7-21", "main-lv4-28"],
+      "statement": "Let $U \\subseteq \\mathbb{R}^n$ be open ($n \\ge 1$) and $f \\in C^2(U, \\mathbb{R})$, with Hessian matrix $H_f(a) = \\bigl(\\partial_i \\partial_j f(a)\\bigr)_{1 \\le i, j \\le n}$ (symmetric by Theorem 7.31).\n1. (Second-Order Taylor Formula) For $a \\in U$ and $B(a, r) \\subseteq U$, prove that for all $h \\in B(0, r)$,\n$$f(a + h) = f(a) + \\nabla f(a) \\cdot h + \\frac{1}{2} h^T H_f(a) h + R_2(h), \\qquad \\lim_{h \\to 0} \\frac{R_2(h)}{\\|h\\|_2^2} = 0.$$\n2. (Hessian Test) Suppose $\\nabla f(a) = 0$. Prove that if $H_f(a)$ is positive definite ($v^T H_f(a) v > 0$ for all $v \\neq 0$), $a$ is a strict local minimum; if $H_f(a)$ is negative definite, $a$ is a strict local maximum; and if $H_f(a)$ is indefinite (takes both positive and negative values), $a$ is a saddle point (not a local extremum).",
+      "definitions": [
+        {
+          "term": "Definiteness of a Symmetric Matrix",
+          "body": "Symmetric $A \\in \\mathbb{R}^{n \\times n}$ is positive definite if $v^T A v > 0$ for all $v \\neq 0$, negative definite if $v^T A v < 0$ for all $v \\neq 0$, and indefinite if $u_+^T A u_+ > 0$ and $u_-^T A u_- < 0$ for some $u_+, u_- \\in \\mathbb{R}^n$."
+        }
+      ],
+      "hints": [
+        "For (1), fix $h \\in B(0, r)$ and apply 1D Taylor's Theorem (Theorem 4.28) to $g(t) = f(a + th)$ on $[0, 1]$, computing $g'(t)$ and $g''(t)$ via the Chain Rule (Theorem 7.28).",
+        "Write $R_2(h) = \\frac{1}{2} h^T (H_f(a + \\theta h) - H_f(a)) h$ and bound $|R_2(h)|$ using Cauchy–Schwarz by $\\frac{1}{2} \\|h\\|_2^2 \\bigl(\\sum_{i,j} |\\partial_i \\partial_j f(a + \\theta h) - \\partial_i \\partial_j f(a)|^2\\bigr)^{1/2}$.",
+        "For (2), minimize the continuous map $u \\mapsto u^T H_f(a) u$ on the compact unit sphere $S^{n-1}$ (Theorems 7.15 and 7.21) to obtain $\\lambda > 0$ so $h^T H_f(a) h \\ge \\lambda \\|h\\|_2^2$, dominating $|R_2(h)|$ near $0$."
+      ],
+      "proof": "1. Fix $h \\in B(0, r)$ (if $h = 0$, $R_2(0) = 0$). Since $B(a, r)$ is convex, there is $\\delta > 0$ such that $a + th \\in B(a, r) \\subseteq U$ for all $t \\in (-\\delta, 1 + \\delta)$. Define $g(t) = f(a + th)$. Because $f \\in C^2(U, \\mathbb{R})$ (hence $C^1$, Theorem 7.27), the Chain Rule (Theorem 7.28) gives\n$$g'(t) = \\sum_{i=1}^{n} \\partial_i f(a + th) h_i = \\nabla f(a + th) \\cdot h, \\qquad g''(t) = \\sum_{i, j=1}^{n} \\partial_i \\partial_j f(a + th) h_i h_j = h^T H_f(a + th) h.$$\nBy 1D Taylor's Theorem with Lagrange remainder (Theorem 4.28), there exists $\\theta \\in (0, 1)$ such that\n$$f(a + h) = g(1) = g(0) + g'(0) + \\frac{1}{2} g''(\\theta) = f(a) + \\nabla f(a) \\cdot h + \\frac{1}{2} h^T H_f(a) h + R_2(h),$$\nwhere $R_2(h) = \\frac{1}{2} h^T \\bigl(H_f(a + \\theta h) - H_f(a)\\bigr) h$. For $h \\neq 0$, Cauchy–Schwarz (applied in $\\mathbb{R}^{n^2}$) yields\n$$\\frac{|R_2(h)|}{\\|h\\|_2^2} \\le \\frac{1}{2\\|h\\|_2^2} \\sum_{i,j=1}^{n} |\\partial_i \\partial_j f(a + \\theta h) - \\partial_i \\partial_j f(a)|\\,|h_i h_j| \\le \\frac{1}{2} \\left(\\sum_{i,j=1}^{n} |\\partial_i \\partial_j f(a + \\theta h) - \\partial_i \\partial_j f(a)|^2\\right)^{1/2}.$$\nSince $\\|\\theta h\\|_2 \\le \\|h\\|_2 \\to 0$ and each $\\partial_i \\partial_j f$ is continuous at $a$, we obtain $\\lim_{h \\to 0} R_2(h) / \\|h\\|_2^2 = 0$.\n\n2. Assume $\\nabla f(a) = 0$. If $H_f(a)$ is positive definite, the continuous quadratic form $q(u) = u^T H_f(a) u$ is strictly positive on the compact Euclidean unit sphere $S^{n-1}$ (Theorem 7.21), so by Theorem 7.15 it attains a minimum $\\lambda := \\min_{u \\in S^{n-1}} q(u) > 0$. By homogeneity, $h^T H_f(a) h \\ge \\lambda \\|h\\|_2^2$ for all $h \\in \\mathbb{R}^n$. Using part (1), choose $\\rho \\in (0, r]$ such that $0 < \\|h\\|_2 < \\rho \\implies |R_2(h)| < \\frac{\\lambda}{4}\\|h\\|_2^2$. Then for all $h \\in B(0, \\rho) \\setminus \\{0\\}$,\n$$f(a + h) - f(a) = \\frac{1}{2} h^T H_f(a) h + R_2(h) > \\frac{\\lambda}{2}\\|h\\|_2^2 - \\frac{\\lambda}{4}\\|h\\|_2^2 = \\frac{\\lambda}{4}\\|h\\|_2^2 > 0,$$\nso $a$ is a strict local minimum. Applying the positive-definite case to $-f$ yields the negative-definite case (strict local maximum).\n\nFinally, if $H_f(a)$ is indefinite, pick unit vectors $u_+, u_- \\in S^{n-1}$ with $c_+ := u_+^T H_f(a) u_+ > 0$ and $c_- := u_-^T H_f(a) u_- < 0$. By part (1), as $t \\to 0^+$, $\\frac{f(a + t u_+) - f(a)}{t^2} = \\frac{1}{2} c_+ + \\frac{R_2(t u_+)}{t^2} \\to \\frac{1}{2} c_+ > 0$ and $\\frac{f(a + t u_-) - f(a)}{t^2} \\to \\frac{1}{2} c_- < 0$. Thus every neighborhood of $a$ contains points with $f(x) > f(a)$ and points with $f(x) < f(a)$, so $a$ is a saddle point.",
+      "takeaway": "Restricting $f$ to radial rays $a + th$ brings 1D Taylor remainder into $\\mathbb{R}^n$, where compactness of $S^{n-1}$ turns positive definiteness into a strict quadratic lower bound."
+    },
+    {
+      "id": "main-lv7-33",
+      "track": "main",
+      "level": 7,
+      "order": 33,
+      "title": "Picard–Lindelöf Theorem (Local Existence and Uniqueness for ODEs)",
+      "tags": ["differential-equations", "banach-fixed-point", "picard-lindelof", "completeness"],
+      "prerequisites": ["main-lv7-12", "main-lv7-22", "main-lv4-41", "main-lv4-42"],
+      "statement": "Let $a, b > 0$, $(t_0, y_0) \\in \\mathbb{R} \\times \\mathbb{R}^n$, and $R = [t_0 - a, t_0 + a] \\times \\overline{B}(y_0, b) \\subseteq \\mathbb{R} \\times \\mathbb{R}^n$. Suppose $f: R \\to \\mathbb{R}^n$ is continuous, bounded ($\\|f(t, y)\\|_2 \\le M$ on $R$ for some $M \\ge 0$), and uniformly Lipschitz in $y$: $\\|f(t, y_1) - f(t, y_2)\\|_2 \\le L\\|y_1 - y_2\\|_2$ on $R$ ($L \\ge 0$). Set $\\alpha = \\min\\bigl(a, \\frac{b}{M + 1}, \\frac{1}{2(L + 1)}\\bigr) > 0$. Prove that the initial value problem\n$$y'(t) = f\\bigl(t, y(t)\\bigr), \\qquad y(t_0) = y_0$$\nhas a unique continuously differentiable solution $y: [t_0 - \\alpha, t_0 + \\alpha] \\to \\overline{B}(y_0, b)$.",
+      "definitions": [
+        {
+          "term": "Vector-Valued Riemann Integral",
+          "body": "For continuous $\\phi = (\\phi_1, \\dots, \\phi_n): I \\to \\mathbb{R}^n$, $\\int_{t_0}^t \\phi(s)\\,ds := \\bigl(\\int_{t_0}^t \\phi_1(s)\\,ds, \\dots, \\int_{t_0}^t \\phi_n(s)\\,ds\\bigr)$ satisfies $\\|\\int_{t_0}^t \\phi(s)\\,ds\\|_2 \\le \\bigl|\\int_{t_0}^t \\|\\phi(s)\\|_2\\,ds\\bigr|$."
+        }
+      ],
+      "hints": [
+        "Using FTC Parts I and II componentwise (Theorems 4.41 and 4.42), show $y \\in C^1(I, \\overline{B}(y_0, b))$ solves the IVP iff $y \\in C(I, \\overline{B}(y_0, b))$ solves $y(t) = y_0 + \\int_{t_0}^t f(s, y(s))\\,ds$.",
+        "Let $X = \\{y \\in C(I, \\mathbb{R}^n) : \\sup_{t \\in I} \\|y(t) - y_0\\|_2 \\le b\\}$ with $d_\\infty(y, z) = \\sup_{t \\in I} \\|y(t) - z(t)\\|_2$; prove $X$ is nonempty and complete (closed in complete $C(I, \\mathbb{R}^n)$, Theorem 7.9).",
+        "Verify the Picard operator $T(y)(t) = y_0 + \\int_{t_0}^t f(s, y(s))\\,ds$ maps $X$ into $X$ ($M\\alpha < b$) and is a contraction with $c = L\\alpha \\le \\frac{1}{2} < 1$, then invoke Banach Fixed-Point (Theorem 7.12)."
+      ],
+      "proof": "Let $I = [t_0 - \\alpha, t_0 + \\alpha]$. First verify the vector integral inequality: for any continuous $\\phi: I \\to \\mathbb{R}^n$ and $t \\in I$, set $v = \\int_{t_0}^t \\phi(s)\\,ds$. If $v = 0$, $\\|v\\|_2 = 0 \\le \\bigl|\\int_{t_0}^t \\|\\phi(s)\\|_2\\,ds\\bigr|$. If $v \\neq 0$, setting $u = v / \\|v\\|_2$ ($\\|u\\|_2 = 1$) and using linearity of the integral and Cauchy–Schwarz (Theorem 7.18) gives\n$$\\|v\\|_2 = \\langle u, v \\rangle = \\int_{t_0}^{t} \\langle u, \\phi(s) \\rangle\\,ds \\le \\left|\\int_{t_0}^{t} |\\langle u, \\phi(s) \\rangle|\\,ds\\right| \\le \\left|\\int_{t_0}^{t} \\|\\phi(s)\\|_2\\,ds\\right|.$$\n\nStep 1 (Integral equation equivalence): If $y \\in C^1(I, \\overline{B}(y_0, b))$ satisfies $y'(t) = f(t, y(t))$ and $y(t_0) = y_0$, applying FTC Part II (Theorem 4.42) to each component gives $y(t) = y_0 + \\int_{t_0}^t f(s, y(s))\\,ds$. Conversely, if $y \\in C(I, \\overline{B}(y_0, b))$ satisfies this integral equation, then $s \\mapsto f(s, y(s))$ is continuous on $I$, so FTC Part I (Theorem 4.41) applied componentwise shows $y$ is differentiable with $y'(t) = f(t, y(t))$ (hence $C^1$) and $y(t_0) = y_0$.\n\nStep 2 (Complete metric space): On $C(I, \\mathbb{R}^n)$, equip $d_\\infty(y, z) = \\sup_{t \\in I} \\|y(t) - z(t)\\|_2$. As in Theorem 7.16 Step 3 (using completeness of $\\mathbb{R}^n$, Theorem 7.22), $C(I, \\mathbb{R}^n)$ is complete. The subset $X = \\{y \\in C(I, \\mathbb{R}^n) : d_\\infty(y, y_0) \\le b\\}$ (where $y_0$ denotes the constant function $t \\mapsto y_0$) is a closed ball in $C(I, \\mathbb{R}^n)$, hence nonempty ($y_0 \\in X$) and closed (Theorem 7.1), so $(X, d_\\infty)$ is complete (Theorem 7.9).\n\nStep 3 (Self-map and contraction): For $y \\in X$, define $(Ty)(t) = y_0 + \\int_{t_0}^t f(s, y(s))\\,ds$. By FTC Part I, $Ty$ is continuous on $I$, and for all $t \\in I$,\n$$\\|(Ty)(t) - y_0\\|_2 = \\left\\|\\int_{t_0}^{t} f(s, y(s))\\,ds\\right\\|_2 \\le \\left|\\int_{t_0}^{t} \\|f(s, y(s))\\|_2\\,ds\\right| \\le M |t - t_0| \\le M \\alpha \\le \\frac{M}{M + 1} b < b,$$\nso $Ty \\in X$. Moreover, for any $y, z \\in X$ and $t \\in I$,\n$$\\|(Ty)(t) - (Tz)(t)\\|_2 = \\left\\|\\int_{t_0}^{t} \\bigl(f(s, y(s)) - f(s, z(s))\\bigr)\\,ds\\right\\|_2 \\le \\left|\\int_{t_0}^{t} L\\|y(s) - z(s)\\|_2\\,ds\\right| \\le L\\alpha\\, d_\\infty(y, z).$$\nTaking the supremum over $t \\in I$ yields $d_\\infty(Ty, Tz) \\le c\\, d_\\infty(y, z)$ where $c := L\\alpha \\le \\frac{L}{2(L + 1)} < \\frac{1}{2} < 1$. By the Banach Fixed-Point Theorem (Theorem 7.12), $T$ has a unique fixed point $y \\in X$, which by Step 1 is the unique $C^1$ solution of the initial value problem on $I$ taking values in $\\overline{B}(y_0, b)$.",
+      "takeaway": "Rewriting an ODE as an integral equation turns local existence and uniqueness into a contraction mapping on $C([t_0 - \\alpha, t_0 + \\alpha], \\overline{B}(y_0, b))$."
+    },
+    {
+      "id": "main-lv7-34",
+      "track": "main",
+      "level": 7,
+      "order": 34,
+      "title": "Inverse Function Theorem in $\\mathbb{R}^n$",
+      "tags": ["multivariable-calculus", "inverse-function-theorem", "banach-fixed-point"],
+      "prerequisites": ["main-lv7-12", "main-lv7-27", "main-lv7-28", "main-lv7-29"],
+      "statement": "Let $U \\subseteq \\mathbb{R}^n$ ($n \\ge 1$) be open, let $f \\in C^1(U, \\mathbb{R}^n)$, and let $a \\in U$ be such that $Df(a) \\in L(\\mathbb{R}^n, \\mathbb{R}^n)$ is invertible. Prove that there exist open neighborhoods $V \\subseteq U$ of $a$ and $W \\subseteq \\mathbb{R}^n$ of $b = f(a)$ such that:\n1. $f|_V: V \\to W$ is a bijection with a continuously differentiable inverse $f^{-1}: W \\to V$, and\n2. $D(f^{-1})(f(x)) = \\bigl(Df(x)\\bigr)^{-1}$ for all $x \\in V$.",
+      "definitions": [
+        {
+          "term": "Local $C^1$ Diffeomorphism",
+          "body": "$f|_V: V \\to W$ is a $C^1$ diffeomorphism if it is a bijection between open sets $V, W \\subseteq \\mathbb{R}^n$ and both $f|_V$ and $(f|_V)^{-1}$ are $C^1$."
+        }
+      ],
+      "hints": [
+        "Set $A = Df(a)$ and $g(x) = x - A^{-1}f(x)$. Choose $r > 0$ with $\\overline{B}(a, r) \\subseteq U$ so small that $\\|I - A^{-1}Df(x)\\|_{\\mathrm{op}} \\le \\frac{1}{2}$ on $\\overline{B}(a, r)$.",
+        "Prove $Df(x)$ stays invertible with $\\|Df(x)^{-1}\\|_{\\mathrm{op}} \\le 2\\|A^{-1}\\|_{\\mathrm{op}}$ on $\\overline{B}(a, r)$, and apply the Mean Value Inequality (Theorem 7.29) to $g$ to show $\\|g(x_1) - g(x_2)\\|_2 \\le \\frac{1}{2}\\|x_1 - x_2\\|_2$ (hence injectivity and bi-Lipschitz bound $\\|x_1 - x_2\\|_2 \\le 2\\|A^{-1}\\|_{\\mathrm{op}}\\|f(x_1) - f(x_2)\\|_2$).",
+        "For $y \\in W = B(b, \\delta)$ with $\\delta = \\frac{r}{2(\\|A^{-1}\\|_{\\mathrm{op}} + 1)}$, apply Banach Fixed-Point (Theorem 7.12) to $T_y(x) = g(x) + A^{-1}y$ on $\\overline{B}(a, r)$, set $V = B(a, r) \\cap f^{-1}(W)$, verify differentiability of $f^{-1}$, and prove $C^1$ continuity via $B^{-1} - C^{-1} = B^{-1}(C - B)C^{-1}$."
+      ],
+      "proof": "Let $A = Df(a)$. Because $f \\in C^1(U, \\mathbb{R}^n)$, $x \\mapsto Df(x)$ is continuous on $U$ in the operator norm (since all partial derivatives are continuous and $\\|L\\|_{\\mathrm{op}} \\le (\\sum_{i,j} L_{ij}^2)^{1/2}$). Define $g(x) = x - A^{-1}f(x)$ for $x \\in U$; then $Dg(x) = I - A^{-1}Df(x)$ vanishes at $a$. Choose $r > 0$ such that $\\overline{B}(a, r) \\subseteq U$ and\n$$\\|I - A^{-1}Df(x)\\|_{\\mathrm{op}} \\le \\frac{1}{2} \\quad \\text{for all } x \\in \\overline{B}(a, r).$$\n\nStep 1 (Uniform invertibility and contraction of $g$): For any $x \\in \\overline{B}(a, r)$ and $v \\in \\mathbb{R}^n$, writing $E = I - A^{-1}Df(x)$ gives $A^{-1}Df(x)v = v - Ev$, so\n$$\\|A^{-1}Df(x)v\\|_2 \\ge \\|v\\|_2 - \\|Ev\\|_2 \\ge \\frac{1}{2}\\|v\\|_2.$$\nHence $A^{-1}Df(x)$, and thus $Df(x)$, is injective; since $Df(x): \\mathbb{R}^n \\to \\mathbb{R}^n$ is linear between finite-dimensional spaces of equal dimension, $Df(x)$ is invertible. Setting $v = Df(x)^{-1}w$ yields $\\|Df(x)^{-1}w\\|_2 \\le 2\\|A^{-1}w\\|_2 \\le 2\\|A^{-1}\\|_{\\mathrm{op}}\\|w\\|_2$, so $\\|Df(x)^{-1}\\|_{\\mathrm{op}} \\le 2\\|A^{-1}\\|_{\\mathrm{op}}$ on $\\overline{B}(a, r)$.\n\nSince $\\overline{B}(a, r)$ is convex and $\\|Dg(x)\\|_{\\mathrm{op}} \\le \\frac{1}{2}$ there, the Mean Value Inequality (Theorem 7.29) yields\n$$\\|g(x_1) - g(x_2)\\|_2 \\le \\frac{1}{2}\\|x_1 - x_2\\|_2 \\quad \\text{for all } x_1, x_2 \\in \\overline{B}(a, r).$$\nRearranging $x_1 - x_2 = A^{-1}(f(x_1) - f(x_2)) + (g(x_1) - g(x_2))$ gives $\\|x_1 - x_2\\|_2 \\le \\|A^{-1}\\|_{\\mathrm{op}}\\|f(x_1) - f(x_2)\\|_2 + \\frac{1}{2}\\|x_1 - x_2\\|_2$, hence\n$$\\|x_1 - x_2\\|_2 \\le 2\\|A^{-1}\\|_{\\mathrm{op}}\\|f(x_1) - f(x_2)\\|_2 \\quad \\text{for all } x_1, x_2 \\in \\overline{B}(a, r).$$\nIn particular, $f$ is injective on $\\overline{B}(a, r)$.\n\nStep 2 (Local surjectivity via Banach Fixed-Point): Set $\\delta := \\frac{r}{2(\\|A^{-1}\\|_{\\mathrm{op}} + 1)} > 0$ and $W := B(b, \\delta)$. Note $\\overline{B}(a, r)$ is closed in complete $\\mathbb{R}^n$ (Theorem 7.22), hence complete (Theorem 7.9). Fix any $y \\in W$ and define $T_y: \\overline{B}(a, r) \\to \\mathbb{R}^n$ by $T_y(x) = g(x) + A^{-1}y$. For $x_1, x_2 \\in \\overline{B}(a, r)$, $\\|T_y(x_1) - T_y(x_2)\\|_2 = \\|g(x_1) - g(x_2)\\|_2 \\le \\frac{1}{2}\\|x_1 - x_2\\|_2$. Moreover, using $T_y(a) - a = A^{-1}(y - b)$,\n$$\\|T_y(x) - a\\|_2 \\le \\|T_y(x) - T_y(a)\\|_2 + \\|A^{-1}(y - b)\\|_2 \\le \\frac{1}{2}\\|x - a\\|_2 + \\|A^{-1}\\|_{\\mathrm{op}}\\|y - b\\|_2 < \\frac{r}{2} + \\frac{r}{2} = r.$$\nThus $T_y$ maps $\\overline{B}(a, r)$ into $B(a, r) \\subseteq \\overline{B}(a, r)$ and is a $\\frac{1}{2}$-contraction. By the Banach Fixed-Point Theorem (Theorem 7.12), $T_y$ has a unique fixed point $x \\in \\overline{B}(a, r)$, which actually lies in $B(a, r)$ (since $\\|T_y(x) - a\\|_2 < r$) and satisfies $x = x - A^{-1}f(x) + A^{-1}y \\iff f(x) = y$.\n\nDefine $V := B(a, r) \\cap f^{-1}(W)$. Since $f$ is continuous (Theorem 7.25) and $B(a, r), W$ are open, $V$ is open (Theorems 7.3 and 7.5), $a \\in V$, and $f|_V: V \\to W$ is a bijection whose inverse $f^{-1}: W \\to V$ satisfies $\\|f^{-1}(y_1) - f^{-1}(y_2)\\|_2 \\le 2\\|A^{-1}\\|_{\\mathrm{op}}\\|y_1 - y_2\\|_2$ (so $f^{-1}$ is continuous).\n\nStep 3 (Differentiability and $C^1$ regularity of $f^{-1}$): Fix $y \\in W$ and let $x = f^{-1}(y) \\in V$. For $k \\neq 0$ with $y + k \\in W$, set $h = f^{-1}(y + k) - f^{-1}(y)$. Since $f^{-1}$ is injective, $h \\neq 0$, $f(x + h) - f(x) = k$, and $\\|h\\|_2 \\le 2\\|A^{-1}\\|_{\\mathrm{op}}\\|k\\|_2$ (so $h \\to 0$ as $k \\to 0$). Writing $k = Df(x)h + R(h)$ with $\\|R(h)\\|_2 / \\|h\\|_2 \\to 0$, we apply $Df(x)^{-1}$ to obtain $h - Df(x)^{-1}k = -Df(x)^{-1}R(h)$, whence\n$$\\frac{\\|f^{-1}(y + k) - f^{-1}(y) - Df(x)^{-1}k\\|_2}{\\|k\\|_2} = \\frac{\\|Df(x)^{-1}R(h)\\|_2}{\\|k\\|_2} \\le 2\\|A^{-1}\\|_{\\mathrm{op}} \\cdot \\frac{\\|R(h)\\|_2}{\\|h\\|_2} \\cdot \\frac{\\|h\\|_2}{\\|k\\|_2} \\le 4\\|A^{-1}\\|_{\\mathrm{op}}^2 \\frac{\\|R(h)\\|_2}{\\|h\\|_2} \\to 0$$\nas $k \\to 0$. Thus $D(f^{-1})(y) = Df(f^{-1}(y))^{-1}$. Finally, for $y_1, y_2 \\in W$ with $x_i = f^{-1}(y_i)$, the resolvent identity $B^{-1} - C^{-1} = B^{-1}(C - B)C^{-1}$ gives\n$$\\|D(f^{-1})(y_1) - D(f^{-1})(y_2)\\|_{\\mathrm{op}} \\le 4\\|A^{-1}\\|_{\\mathrm{op}}^2 \\|Df(x_2) - Df(x_1)\\|_{\\mathrm{op}} \\to 0 \\quad \\text{as } y_2 \\to y_1,$$\nbecause $f^{-1}$ and $Df$ are continuous. Hence $f^{-1} \\in C^1(W, V)$.",
+      "takeaway": "Banach Fixed-Point applied to $T_y(x) = x + Df(a)^{-1}(y - f(x))$ inverts $f$ locally, and the $2\\|Df(a)^{-1}\\|_{\\mathrm{op}}$ Lipschitz bound transfers $o(\\|h\\|)$ directly into $o(\\|k\\|)$."
+    },
+    {
+      "id": "main-lv7-35",
+      "track": "main",
+      "level": 7,
+      "order": 35,
+      "title": "Implicit Function Theorem in $\\mathbb{R}^n$",
+      "tags": ["multivariable-calculus", "implicit-function-theorem", "diffeomorphism"],
+      "prerequisites": ["main-lv7-34", "main-lv7-28"],
+      "statement": "Let $U \\subseteq \\mathbb{R}^n \\times \\mathbb{R}^m$ ($n, m \\ge 1$) be open and let $F \\in C^1(U, \\mathbb{R}^m)$. Suppose $(a, b) \\in U$ satisfies $F(a, b) = 0$ and the partial derivative $D_y F(a, b) \\in L(\\mathbb{R}^m, \\mathbb{R}^m)$ (the $m \\times m$ block $\\bigl(\\frac{\\partial F_i}{\\partial y_j}(a, b)\\bigr)$) is invertible. Prove that there exist open neighborhoods $V \\subseteq \\mathbb{R}^n$ of $a$ and $W \\subseteq \\mathbb{R}^m$ of $b$ with $V \\times W \\subseteq U$ and a unique function $g: V \\to W$ such that for all $(x, y) \\in V \\times W$,\n$$F(x, y) = 0 \\iff y = g(x).$$\nMoreover, $g \\in C^1(V, \\mathbb{R}^m)$ and for every $x \\in V$,\n$$Dg(x) = -\\bigl(D_y F(x, g(x))\\bigr)^{-1} D_x F(x, g(x)).$$",
+      "definitions": [
+        {
+          "term": "Partial Differentials $D_x F$ and $D_y F$",
+          "body": "Writing $DF(x, y)(h, k) = D_x F(x, y)h + D_y F(x, y)k$ for $(h, k) \\in \\mathbb{R}^n \\times \\mathbb{R}^m$, $D_x F(x, y) \\in L(\\mathbb{R}^n, \\mathbb{R}^m)$ and $D_y F(x, y) \\in L(\\mathbb{R}^m, \\mathbb{R}^m)$ are the differentials holding the other variable fixed."
+        }
+      ],
+      "hints": [
+        "Define the auxiliary map $\\Phi: U \\to \\mathbb{R}^n \\times \\mathbb{R}^m$ by $\\Phi(x, y) = (x, F(x, y))$ and compute $D\\Phi(a, b)(h, k) = (h, D_x F(a, b)h + D_y F(a, b)k)$.",
+        "Prove $D\\Phi(a, b)$ is invertible by constructing its explicit inverse $(u, w) \\mapsto \\bigl(u, D_y F(a, b)^{-1}(w - D_x F(a, b)u)\\bigr)$, and apply the Inverse Function Theorem (Theorem 7.34) to $\\Phi$.",
+        "Shrink the domain to an open product box $V_1 \\times W \\subseteq U_0$ around $(a, b)$, then shrink $V \\subseteq V_1$ so $V \\times \\{0\\} \\subseteq \\Phi(V_1 \\times W)$; set $g(x) = \\pi_2(\\Phi^{-1}(x, 0))$ and differentiate $F(x, g(x)) = 0$ via the Chain Rule (Theorem 7.28)."
+      ],
+      "proof": "Define $\\Phi: U \\to \\mathbb{R}^n \\times \\mathbb{R}^m$ by $\\Phi(x, y) = (x, F(x, y))$. Because $F \\in C^1$, we have $\\Phi \\in C^1(U, \\mathbb{R}^n \\times \\mathbb{R}^m)$ and $\\Phi(a, b) = (a, 0)$. For any $(h, k) \\in \\mathbb{R}^n \\times \\mathbb{R}^m$,\n$$D\\Phi(a, b)(h, k) = \\bigl(h,\\ D_x F(a, b)h + D_y F(a, b)k\\bigr).$$\nSince $D_y F(a, b)$ is invertible, $D\\Phi(a, b)$ is invertible with explicit linear inverse\n$$\\bigl(D\\Phi(a, b)\\bigr)^{-1}(u, w) = \\Bigl(u,\\ \\bigl(D_y F(a, b)\\bigr)^{-1}\\bigl(w - D_x F(a, b)u\\bigr)\\Bigr).$$\n\nBy the Inverse Function Theorem (Theorem 7.34), there exist open neighborhoods $U_0 \\subseteq U$ of $(a, b)$ and $\\Omega \\subseteq \\mathbb{R}^n \\times \\mathbb{R}^m$ of $(a, 0)$ such that $\\Phi|_{U_0}: U_0 \\to \\Omega$ is a $C^1$ diffeomorphism with $C^1$ inverse $\\Psi := (\\Phi|_{U_0})^{-1}: \\Omega \\to U_0$.\n\nSince $U_0$ is open around $(a, b)$, choose open neighborhoods $V_1 \\subseteq \\mathbb{R}^n$ of $a$ and $W \\subseteq \\mathbb{R}^m$ of $b$ such that $V_1 \\times W \\subseteq U_0$. Because $\\Phi|_{U_0}$ is a homeomorphism onto $\\Omega$, $\\Phi(V_1 \\times W)$ is an open subset of $\\Omega$ (and hence open in $\\mathbb{R}^n \\times \\mathbb{R}^m$) containing $\\Phi(a, b) = (a, 0)$. Choose an open neighborhood $V \\subseteq V_1$ of $a$ such that $V \\times \\{0\\} \\subseteq \\Phi(V_1 \\times W)$ (for example, $V = B(a, \\rho) \\cap V_1$ where $B((a, 0), \\rho) \\subseteq \\Phi(V_1 \\times W)$). Notice $V \\times W \\subseteq V_1 \\times W \\subseteq U_0 \\subseteq U$.\n\nSince $\\Psi$ has the form $\\Psi(x, w) = (x, \\psi(x, w))$ (as $\\Phi(x, y) = (x, F(x, y))$ preserves the first coordinate), define $g: V \\to \\mathbb{R}^m$ by $g(x) = \\psi(x, 0) = \\pi_2(\\Psi(x, 0))$. For every $x \\in V$, $(x, 0) \\in \\Phi(V_1 \\times W)$, so $(x, g(x)) = \\Psi(x, 0) \\in V_1 \\times W$, meaning $g(x) \\in W$ and $\\Phi(x, g(x)) = (x, 0)$, i.e., $F(x, g(x)) = 0$. Conversely, if $(x, y) \\in V \\times W$ satisfies $F(x, y) = 0$, then $(x, y) \\in U_0$ and $\\Phi(x, y) = (x, 0) = \\Phi(x, g(x))$; injectivity of $\\Phi$ on $U_0$ forces $y = g(x)$ (which also establishes uniqueness of $g$).\n\nFinally, since $g(x) = \\pi_2(\\Psi(x, 0))$ is a composition of $C^1$ maps ($x \\mapsto (x, 0)$, $\\Psi$, and $\\pi_2$), we have $g \\in C^1(V, \\mathbb{R}^m)$. Differentiating the identity $F(x, g(x)) = 0$ on $V$ via the Multivariable Chain Rule (Theorem 7.28) gives\n$$D_x F(x, g(x)) + D_y F(x, g(x))\\, Dg(x) = 0.$$\nNote $D_y F(x, g(x))$ is invertible for every $x \\in V$: indeed, $(x, g(x)) \\in U_0$ means $D\\Phi(x, g(x))$ is invertible (since $D\\Psi(\\Phi(z)) D\\Phi(z) = I$), so $D_y F(x, g(x))$ is invertible as well. Multiplying on the left by $(D_y F(x, g(x)))^{-1}$ yields\n$$Dg(x) = -\\bigl(D_y F(x, g(x))\\bigr)^{-1} D_x F(x, g(x)).$$",
+      "takeaway": "Augmenting $F(x, y)$ to $\\Phi(x, y) = (x, F(x, y))$ turns solving $F(x, y) = 0$ into slicing the $C^1$ inverse diffeomorphism $\\Phi^{-1}(x, 0) = (x, g(x))$."
+    }
+  ]
+}

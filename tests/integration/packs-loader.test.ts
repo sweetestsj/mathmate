@@ -17,15 +17,15 @@ import { loadAllTheorems, loadCurriculumPacks } from '../../src/data/packs';
 describe('packs-loader integration', () => {
   it('loads packs eagerly via Vite glob and passes curriculum validator', () => {
     const packs = loadCurriculumPacks();
-    expect(packs).toHaveLength(6);
+    expect(packs).toHaveLength(8);
 
     const validation = validateCurriculum(packs);
     expect(validation.ok).toBe(true);
     expect(validation.errors).toEqual([]);
-    expect(validation.theoremCount).toBe(235);
+    expect(validation.theoremCount).toBe(305);
 
     const theorems = loadAllTheorems();
-    expect(theorems).toHaveLength(235);
+    expect(theorems).toHaveLength(305);
     expect(theorems[0]?.id).toBe('main-lv1-01');
 
     const lv1 = theorems.filter((t) => t.track === 'main' && t.level === 1);
@@ -34,21 +34,29 @@ describe('packs-loader integration', () => {
     const lv4 = theorems.filter((t) => t.track === 'main' && t.level === 4);
     const lv5 = theorems.filter((t) => t.track === 'main' && t.level === 5);
     const lv6 = theorems.filter((t) => t.track === 'main' && t.level === 6);
+    const lv7 = theorems.filter((t) => t.track === 'main' && t.level === 7);
+    const lv8 = theorems.filter((t) => t.track === 'main' && t.level === 8);
     expect(lv1).toHaveLength(35);
     expect(lv2).toHaveLength(35);
     expect(lv3).toHaveLength(40);
     expect(lv4).toHaveLength(45);
     expect(lv5).toHaveLength(35);
     expect(lv6).toHaveLength(45);
+    expect(lv7).toHaveLength(35);
+    expect(lv8).toHaveLength(35);
     expect(lv5[0]?.id).toBe('main-lv5-01');
     expect(lv5[lv5.length - 1]?.id).toBe('main-lv5-35');
     expect(lv6[0]?.id).toBe('main-lv6-01');
     expect(lv6[lv6.length - 1]?.id).toBe('main-lv6-45');
+    expect(lv7[0]?.id).toBe('main-lv7-01');
+    expect(lv7[lv7.length - 1]?.id).toBe('main-lv7-35');
+    expect(lv8[0]?.id).toBe('main-lv8-01');
+    expect(lv8[lv8.length - 1]?.id).toBe('main-lv8-35');
   }, 30_000);
 
   it('wires curriculum, hints, review queue, and backup end-to-end', () => {
     const theorems = loadAllTheorems();
-    expect(theorems).toHaveLength(235);
+    expect(theorems).toHaveLength(305);
 
     const first = theorems[0]!;
     const second = theorems[1]!;
