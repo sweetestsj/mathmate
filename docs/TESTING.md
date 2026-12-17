@@ -24,6 +24,7 @@ Fast, isolated, deterministic tests exercising `src/core/` (and build-manifest p
 - `tests/unit/store.test.ts`: Monotonic `gen++` concurrency race tests (slow hydration resolving after user status/theme/theorem/wakeLock/import actions, pre-hydration cross-tab delta merging without wiping DB state, out-of-order persistence resolution, cache-hit fast paths, no-op `gen` stability), monotonic hint depth, pre-paint dark-theme preservation with non-empty progress, idempotent listener notifications, fail-closed backup import, and React `useMathmateStore` wiring.
 - `tests/unit/wakelock.test.ts`: Monotonic `gen++` Wake Lock race safety (rapid toggle-off releasing stale sentinel on late resolution, `true -> false -> true` ordering), `visibilitychange` re-acquisition after OS release, and unsupported/denied fallbacks.
 - `tests/unit/pwa-audit.test.ts`: Unit tests for `extractPrecacheEntries` and `auditDistDirectory` (`scripts/verify-pwa.mjs`), verifying detection of missing main JS bundles, missing KaTeX `.woff2` fonts, duplicate precache entries, precached `_headers`, and subpath manifest validation.
+- `tests/unit/docker-config.test.ts`: Pure unit tests validating `.dockerignore` exclusions, multi-stage `Dockerfile` (`deps`, `dev`, `test`, `builder`, `prod`), `docker-compose.yml` service/profile/port/healthcheck wiring, and `docker/nginx.conf` PWA cache-header parity with `public/_headers` (plus security-header preservation across Nginx `location` blocks).
 
 ## Tier 2 — Integration Tests (`tests/integration/`)
 
@@ -60,3 +61,28 @@ Every pull request and push to `main` executes:
 3. `npm run test`
 4. `npm run validate:packs`
 5. `npm run build`
+
+## Docker Compose Isolated Test & Runtime Verification
+
+To validate the full suite and production Nginx PWA headers inside clean containers:
+
+```bash
+# 1. Validate Compose configuration schema
+docker compose config --quiet
+
+# 2. Run typecheck + pack validation + 3-tier Vitest suite + production build inside the isolated test container
+docker compose run --rm --build test
+
+# 3. Boot production Nginx container and wait for /healthz
+docker compose up -d --build --wait app
+
+# 4. Verify endpoints and PWA cache headers
+curl -i http://127.0.0.1:8080/healthz
+curl -i http://127.0.0.1:8080/
+curl -i http://127.0.0.1:8080/sw.js
+curl -i http://127.0.0.1:8080/manifest.webmanifest
+
+# 5. Clean up containers
+docker compose down --remove-orphans
+```
+

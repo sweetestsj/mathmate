@@ -69,6 +69,24 @@ VITE_BASE_PATH=/mathmate/ npm run build
 npm run verify:pwa
 ```
 
+### Docker Compose (Reproducible Local Bring-Up & Isolated Tests)
+
+Static GitHub Pages and Cloudflare Pages deployments are unchanged. If you have Docker & Docker Compose installed, you can also build, test, and serve Mathmate in isolated containers:
+
+```bash
+# Serve the production offline-capable PWA via Nginx at http://localhost:8080
+# (override host port via MATHMATE_PORT=9090 docker compose up --build)
+docker compose up --build
+
+# Run the isolated test + pack validation + build container
+docker compose run --rm test
+# (equivalent with explicit profile: docker compose --profile test run --rm test)
+
+# Run the Vite HMR dev server at http://localhost:5173
+# (override host port via MATHMATE_DEV_PORT=5174 docker compose --profile dev up)
+docker compose --profile dev up
+```
+
 ---
 
 ## Install on Android Home Screen (PWA)
