@@ -119,4 +119,45 @@ describe('packs-loader integration', () => {
       }
     }
   });
+
+  it('forbids forward Theorem L.O citations across Main-track theorem prose', () => {
+    const theorems = loadAllTheorems();
+    const mainTheorems = theorems.filter((t) => t.track === 'main');
+    const mainKeys = new Set(mainTheorems.map((t) => `${t.level}.${t.order}`));
+
+    for (const theorem of mainTheorems) {
+      const fields = [
+        theorem.title,
+        theorem.statement,
+        ...theorem.definitions.flatMap((d) => [d.term, d.body]),
+        ...theorem.hints,
+        theorem.proof,
+        theorem.takeaway,
+      ];
+
+      for (const text of fields) {
+        const citationGroups = text.matchAll(
+          /Theorems?\s+([0-9]+\.[0-9]+(?:\s*(?:,|and)\s*[0-9]+\.[0-9]+)*)/g,
+        );
+        for (const group of citationGroups) {
+          const refs = group[1]!.matchAll(/([0-9]+)\.([0-9]+)/g);
+          for (const ref of refs) {
+            const refLevel = Number(ref[1]);
+            const refOrder = Number(ref[2]);
+            expect(
+              mainKeys.has(`${refLevel}.${refOrder}`),
+              `${theorem.id} references nonexistent Theorem ${refLevel}.${refOrder}`,
+            ).toBe(true);
+            const isPriorTheorem =
+              refLevel < theorem.level ||
+              (refLevel === theorem.level && refOrder < theorem.order);
+            expect(
+              isPriorTheorem,
+              `${theorem.id} contains forward or self citation Theorem ${refLevel}.${refOrder}`,
+            ).toBe(true);
+          }
+        }
+      }
+    }
+  });
 });
