@@ -50,8 +50,8 @@ Modules under `src/core/` contain **zero** DOM (`window`, `document`), storage (
   7. Multivariable & Metric Spaces (35 theorems, `packs/main-lv7.json`)
   8. Entry-Level Grad Analysis (35 theorems, `packs/main-lv8.json`)
 - **4 Side Tracks (`level: 1`)**:
-  - Linear Algebra (`linear-algebra`, target 45)
-  - Number Theory (`number-theory`, target 40)
+  - Linear Algebra (`linear-algebra`, 45 theorems, `packs/side-linear-algebra.json`)
+  - Number Theory (`number-theory`, 40 theorems, `packs/side-number-theory.json`)
   - Abstract Algebra (`abstract-algebra`, target 45)
   - General Topology (`topology`, target 40)
 

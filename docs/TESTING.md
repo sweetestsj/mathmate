@@ -26,8 +26,8 @@ Fast, isolated, deterministic tests exercising `src/core/` with zero DOM, storag
 ## Tier 2 — Integration Tests (`tests/integration/`)
 
 - `tests/integration/packs-loader.test.ts`:
-  - Exercises `src/data/packs.ts` eager Vite glob loading (`import.meta.glob`) combined with `validateCurriculum` (asserting 8 packs and 305 theorems: 35 in `main-lv1`, 35 in `main-lv2`, 40 in `main-lv3`, 45 in `main-lv4`, 35 in `main-lv5`, 45 in `main-lv6`, 35 in `main-lv7`, and 35 in `main-lv8`) and `src/core/` progression/hints/backup modules.
-  - Enforces zero forward or nonexistent `Theorem L.O` citations across all Main-track theorem prose fields (`title`, `statement`, `definitions`, `hints`, `proof`, `takeaway`).
+  - Exercises `src/data/packs.ts` eager Vite glob loading (`import.meta.glob`) combined with `validateCurriculum` (asserting 10 packs and 390 theorems: 305 across `main-lv1`–`main-lv8`, 45 in `side-linear-algebra`, and 40 in `side-number-theory`) and `src/core/` progression/hints/backup modules.
+  - Enforces zero forward, self, or nonexistent `Theorem L.O` (Main-track) and `LA · k` / `NT · k` (Side-track) citations across all theorem prose fields (`title`, `statement`, `definitions`, `hints`, `proof`, `takeaway`), plus self-contained prerequisites on side tracks.
   - Enforces the `src/core/` purity boundary statically by verifying no core module references DOM (`window`, `document`), storage (`localStorage`, `sessionStorage`, `indexedDB`), network (`fetch`, `XMLHttpRequest`), or Node (`node:*`) APIs.
 - `tests/integration/storage-sync.test.ts`:
   - Real `fake-indexeddb` persistence round-trips across DB close/reopen, dark-mode reload preservation with progress and no persisted settings, atomic backup replacement, cross-tab `BroadcastChannel` sync with `tabId` self-echo filtering, `localStorage` `storage` event fallback, and private-mode/unavailable IndexedDB fallback.
@@ -37,7 +37,7 @@ Fast, isolated, deterministic tests exercising `src/core/` with zero DOM, storag
 ## Tier 3 — Real-Runtime Tests (`tests/runtime/`)
 
 - `tests/runtime/katex-runtime.test.ts`:
-  - Reads every real `.json` pack file from `packs/` on disk (all 305 theorems across `main-lv1.json` through `main-lv8.json`) and validates them with `validateCurriculumPacks` (which includes strict KaTeX validation).
+  - Reads every real `.json` pack file from `packs/` on disk (all 390 theorems across `main-lv1.json`–`main-lv8.json`, `side-linear-algebra.json`, and `side-number-theory.json`) and validates them with `validateCurriculumPacks` (which includes strict KaTeX validation).
   - Runs the real KaTeX engine (`renderMathTextToHtml`) across every field of every theorem on disk plus nested `\text{...}` `$...$` and malformed-brace regression cases, confirming zero `katex-error` nodes, zero unrendered visible `$` outside `<annotation>`, and valid `.katex` markup output (with `30_000 ms` timeout headroom for full-curriculum scaling).
   - Spawns `scripts/validate-packs.ts` via `tsx` as a real subprocess, verifying exit code `0` on `packs/` and exit code `1` with clear `stderr` diagnostics on a temporary invalid-pack fixture (with `30_000 ms` timeout headroom).
 - `tests/runtime/indexeddb-runtime.test.ts`:
