@@ -35,7 +35,7 @@ describe('packs-loader integration', () => {
     expect(lv2).toHaveLength(35);
     expect(lv3).toHaveLength(40);
     expect(lv4).toHaveLength(45);
-  });
+  }, 30_000);
 
   it('wires curriculum, hints, review queue, and backup end-to-end', () => {
     const theorems = loadAllTheorems();

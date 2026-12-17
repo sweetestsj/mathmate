@@ -36,9 +36,9 @@ Fast, isolated, deterministic tests exercising `src/core/` with zero DOM, storag
 ## Tier 3 — Real-Runtime Tests (`tests/runtime/`)
 
 - `tests/runtime/katex-runtime.test.ts`:
-  - Reads every real `.json` pack file from `packs/` on disk (all 155 theorems across `main-lv1.json` through `main-lv4.json`) and validates them with `validateCurriculumPacks`.
-  - Runs the real KaTeX engine (`renderMathTextToHtml` and `validateMathTextStrict`) across every field of every theorem on disk plus nested `\text{...}` `$...$` and malformed-brace regression cases, confirming zero `katex-error` nodes and valid `.katex` markup output.
-  - Spawns `scripts/validate-packs.ts` via `tsx` as a real subprocess, verifying exit code `0` on `packs/` and exit code `1` with clear `stderr` diagnostics on a temporary invalid-pack fixture.
+  - Reads every real `.json` pack file from `packs/` on disk (all 155 theorems across `main-lv1.json` through `main-lv4.json`) and validates them with `validateCurriculumPacks` (which includes strict KaTeX validation).
+  - Runs the real KaTeX engine (`renderMathTextToHtml`) across every field of every theorem on disk plus nested `\text{...}` `$...$` and malformed-brace regression cases, confirming zero `katex-error` nodes and valid `.katex` markup output (with `30_000 ms` timeout headroom for full-curriculum scaling).
+  - Spawns `scripts/validate-packs.ts` via `tsx` as a real subprocess, verifying exit code `0` on `packs/` and exit code `1` with clear `stderr` diagnostics on a temporary invalid-pack fixture (with `30_000 ms` timeout headroom).
 - `tests/runtime/indexeddb-runtime.test.ts`:
   - Verifies atomic IndexedDB transaction rollback when `replaceAllState` aborts mid-transaction, upgrade transaction rollback when `onUpgrade` throws, legacy persisted record migration + `onUpgrade` hook execution, and real JSDOM execution of the synchronous `<head>` anti-flash script in `index.html` across explicit stored theme, OS `prefers-color-scheme: dark`, and throwing `localStorage` modes.
 
