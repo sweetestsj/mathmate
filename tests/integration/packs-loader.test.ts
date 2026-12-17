@@ -1,0 +1,103 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { parseBackup, serializeBackup } from '../../src/core/backup';
+import {
+  getHeaderLabel,
+  getNextTheorem,
+  getReviewQueue,
+  getSectionsSummary,
+  getTheoremNumberLabel,
+} from '../../src/core/curriculum';
+import { computeMaxHintTier, revealNextHint } from '../../src/core/hints';
+import { validateCurriculum } from '../../src/core/validator';
+import type { AppSettings, ProgressMap } from '../../src/core/types';
+import { loadAllTheorems, loadCurriculumPacks } from '../../src/data/packs';
+
+describe('packs-loader integration', () => {
+  it('loads packs eagerly via Vite glob and passes curriculum validator', () => {
+    const packs = loadCurriculumPacks();
+    expect(packs.length).toBeGreaterThanOrEqual(1);
+
+    const validation = validateCurriculum(packs);
+    expect(validation.ok).toBe(true);
+    expect(validation.errors).toEqual([]);
+
+    const theorems = loadAllTheorems();
+    expect(theorems.length).toBe(validation.theoremCount);
+    expect(theorems[0]?.id).toBe('main-lv1-01');
+  });
+
+  it('wires curriculum, hints, review queue, and backup end-to-end', () => {
+    const theorems = loadAllTheorems();
+    expect(theorems.length).toBeGreaterThanOrEqual(3);
+
+    const first = theorems[0]!;
+    const second = theorems[1]!;
+
+    expect(getTheoremNumberLabel(first)).toBe('THEOREM 1.1');
+    expect(getHeaderLabel(first, theorems.length)).toBe(`Main · Lv. 1 · 1/${theorems.length}`);
+
+    let tier = revealNextHint(0);
+    tier = revealNextHint(tier);
+    const maxTier = computeMaxHintTier(0, tier);
+    expect(maxTier).toBe(2);
+
+    const progress: ProgressMap = {
+      [first.id]: { status: 'with-hints', maxHintTier: maxTier, updatedAt: 100 },
+      [second.id]: { status: 'revisit', maxHintTier: 1, updatedAt: 200 },
+    };
+
+    const next = getNextTheorem(theorems, progress, first.id);
+    expect(next?.id).toBe(second.id);
+
+    const review = getReviewQueue(theorems, progress);
+    expect(review.map((t) => t.id)).toEqual([first.id, second.id]);
+
+    const summaries = getSectionsSummary(theorems, progress);
+    const lv1 = summaries.find((s) => s.meta.key === 'main-1')!;
+    expect(lv1.withHints).toBe(1);
+    expect(lv1.revisit).toBe(1);
+    expect(lv1.attempted).toBe(2);
+
+    const settings: AppSettings = {
+      theme: 'light',
+      currentTheoremId: next?.id ?? null,
+      wakeLockPreferred: false,
+    };
+    const serialized = serializeBackup({ settings, progress, exportedAt: 12345 });
+    const restored = parseBackup(serialized, {
+      knownTheoremIds: new Set(theorems.map((t) => t.id)),
+    });
+    expect(restored.ok).toBe(true);
+    if (restored.ok) {
+      expect(restored.payload.progress).toEqual(progress);
+      expect(restored.payload.settings.currentTheoremId).toBe(second.id);
+    }
+  });
+
+  it('keeps src/core/ strictly free of DOM, network, storage, and Node side effects', () => {
+    const coreDir = path.resolve(process.cwd(), 'src/core');
+    const files = fs.readdirSync(coreDir).filter((f) => f.endsWith('.ts'));
+    expect(files.length).toBeGreaterThanOrEqual(6);
+
+    const forbiddenPatterns = [
+      /\bwindow\b/,
+      /\bdocument\b/,
+      /\blocalStorage\b/,
+      /\bsessionStorage\b/,
+      /\bindexedDB\b/,
+      /\bfetch\s*\(/,
+      /\bXMLHttpRequest\b/,
+      /\bnavigator\b/,
+      /['"]node:/,
+    ];
+
+    for (const file of files) {
+      const content = fs.readFileSync(path.join(coreDir, file), 'utf8');
+      for (const pattern of forbiddenPatterns) {
+        expect(content).not.toMatch(pattern);
+      }
+    }
+  });
+});

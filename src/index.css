@@ -1,0 +1,21 @@
+@import "tailwindcss";
+@import "katex/dist/katex.min.css";
+
+:root {
+  color-scheme: light;
+  --paper-bg: #fbf8f1;
+  --paper-card: #f4efe4;
+  --paper-ink: #241e17;
+  --paper-border: #e4dac8;
+  --paper-accent: #8c3b2b;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--paper-bg);
+  color: var(--paper-ink);
+  font-family: Georgia, "Times New Roman", serif;
+  -webkit-font-smoothing: antialiased;
+}

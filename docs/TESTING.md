@@ -1,0 +1,45 @@
+# Mathmate Testing Strategy
+
+Mathmate follows a **three-tier testing strategy** designed for deterministic execution across both local environments and CI runners.
+
+## Test Commands
+
+| Command | Purpose |
+| --- | --- |
+| `npm run typecheck` | Strict TypeScript type checking (`tsc --noEmit`) |
+| `npm run test` | Runs all 3 tiers via Vitest (`tests/**/*.test.ts`) |
+| `npm run validate:packs` | Runs `scripts/validate-packs.ts` against `packs/*.json` |
+| `npm run build` | Typecheck + production Vite bundle + Workbox PWA precache manifest |
+
+## Tier 1 — Pure Unit Tests (`tests/unit/`)
+
+Fast, isolated, deterministic tests exercising `src/core/` with zero DOM, storage, or network dependencies:
+
+- `tests/unit/curriculum.test.ts`: Section metadata completeness (8 Main Levels + 4 Side Tracks), strict multi-track/level/order sorting, deduplication, `getNextTheorem` advancement & end clamping, non-blocking `getNextUnfinishedTheorem`, `getReviewQueue`, label formatting (failing closed on out-of-range levels/orders), and fail-closed lookups.
+- `tests/unit/hints.test.ts`: `0 → 1 → 2 → 3 → 4` ladder transitions, ceiling clamping, monotonic `computeMaxHintTier`, and fail-closed tier normalization.
+- `tests/unit/math.test.ts`: Inline `$...$`, display `$$...$$`, adjacent expressions, escaped `\$` in prose vs. inside math, nested `$...$` inside `\text{...}` and sibling text-mode commands, unclosed delimiters/braces isolation, XSS-safe HTML escaping on invalid LaTeX fallback, and strict-mode KaTeX error location reporting.
+- `tests/unit/backup.test.ts`: Roundtrip serialization, invalid JSON/non-object/future-version rejection, stripping unknown/corrupt statuses, prototype-pollution & `Object.prototype` key protection, `-0` normalization, untrimmed key collision safety, and legacy `v0`/shorthand migration.
+- `tests/unit/validator.test.ts`: Pack schema validation, safe slug & reserved-key ID checks, duplicate IDs, non-contiguous ordering, track/level mismatches, self-referential/missing/forward prerequisites, cross-pack prerequisite cycles, and strict KaTeX field diagnostics.
+
+## Tier 2 — Integration Tests (`tests/integration/`)
+
+- `tests/integration/packs-loader.test.ts`:
+  - Exercises `src/data/packs.ts` eager Vite glob loading (`import.meta.glob`) combined with `validateCurriculum` and `src/core/` progression/hints/backup modules.
+  - Enforces the `src/core/` purity boundary statically by verifying no core module references DOM (`window`, `document`), storage (`localStorage`, `sessionStorage`, `indexedDB`), network (`fetch`, `XMLHttpRequest`), or Node (`node:*`) APIs.
+
+## Tier 3 — Real-Runtime Tests (`tests/runtime/`)
+
+- `tests/runtime/katex-runtime.test.ts`:
+  - Reads every real `.json` pack file from `packs/` on disk and validates them with `validateCurriculumPacks`.
+  - Runs the real KaTeX engine (`renderMathTextToHtml` and `validateMathTextStrict`) across every field of every theorem on disk plus nested `\text{...}` `$...$` and malformed-brace regression cases, confirming zero `katex-error` nodes and valid `.katex` markup output.
+  - Spawns `scripts/validate-packs.ts` via `tsx` as a real subprocess, verifying exit code `0` on `packs/` and exit code `1` with clear `stderr` diagnostics on a temporary invalid-pack fixture.
+
+## CI Pipeline (`.github/workflows/ci.yml`)
+
+Every pull request and push to `main` executes:
+
+1. `npm ci`
+2. `npm run typecheck`
+3. `npm run test`
+4. `npm run validate:packs`
+5. `npm run build`
