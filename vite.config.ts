@@ -13,6 +13,12 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       injectRegister: 'auto',
+      includeAssets: [
+        'icon.svg',
+        'apple-touch-icon.png',
+        'pwa-192x192.png',
+        'pwa-512x512.png',
+      ],
       manifest: {
         name: 'Mathmate',
         short_name: 'Mathmate',
@@ -21,9 +27,27 @@ export default defineConfig({
         theme_color: '#FBF8F1',
         background_color: '#FBF8F1',
         display: 'standalone',
+        orientation: 'portrait-primary',
         start_url: '.',
         scope: '.',
-        icons: [],
+        icons: [
+          {
+            src: 'pwa-192x192.png',
+            sizes: '192x192',
+            type: 'image/png',
+          },
+          {
+            src: 'pwa-512x512.png',
+            sizes: '512x512',
+            type: 'image/png',
+          },
+          {
+            src: 'pwa-512x512.png',
+            sizes: '512x512',
+            type: 'image/png',
+            purpose: 'any maskable',
+          },
+        ],
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,woff,woff2,ttf,svg,png,json,webmanifest}'],
