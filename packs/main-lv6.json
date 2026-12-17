@@ -1,0 +1,1043 @@
+{
+  "packId": "main-lv6",
+  "track": "main",
+  "level": 6,
+  "title": "Undergrad Real Analysis",
+  "theorems": [
+    {
+      "id": "main-lv6-01",
+      "track": "main",
+      "level": 6,
+      "order": 1,
+      "title": "Uniqueness and $\\varepsilon$-Characterization of Supremum",
+      "tags": ["completeness", "supremum", "real-numbers"],
+      "prerequisites": [],
+      "statement": "Let $S \\subseteq \\mathbb{R}$ be a nonempty set bounded above.\n1. Prove that its least upper bound (supremum) is unique.\n2. Prove that an upper bound $u$ of $S$ equals $\\sup S$ if and only if for every $\\varepsilon > 0$ there exists $s \\in S$ such that $s > u - \\varepsilon$.",
+      "definitions": [
+        {
+          "term": "Supremum (Least Upper Bound)",
+          "body": "A real number $u$ is a supremum of $S$ if (i) $s \\le u$ for all $s \\in S$, and (ii) for every upper bound $v$ of $S$, $u \\le v$."
+        }
+      ],
+      "hints": [
+        "For (1), if both $u_1$ and $u_2$ are suprema of $S$, apply condition (ii) in both directions to get $u_1 \\le u_2$ and $u_2 \\le u_1$.",
+        "For (2) ($\\implies$), observe $u - \\varepsilon < u$ cannot be an upper bound of $S$, so some $s \\in S$ must exceed $u - \\varepsilon$.",
+        "For (2) ($\\Longleftarrow$), prove by contradiction that no $v < u$ can be an upper bound of $S$ by choosing $\\varepsilon = u - v > 0$."
+      ],
+      "proof": "1. Suppose $u_1$ and $u_2$ are both suprema of $S$. Because $u_1$ is a least upper bound and $u_2$ is an upper bound, $u_1 \\le u_2$. Symmetrically, $u_2 \\le u_1$. Hence $u_1 = u_2$.\n\n2. ($\\implies$) Assume $u = \\sup S$ and let $\\varepsilon > 0$. Since $u - \\varepsilon < u$ and $u$ is the least upper bound of $S$, $u - \\varepsilon$ is not an upper bound of $S$. Therefore there exists $s \\in S$ with $s > u - \\varepsilon$.\n\n($\\Longleftarrow$) Conversely, let $u$ be an upper bound of $S$ satisfying the $\\varepsilon$-condition, and suppose $v$ is any upper bound of $S$. Assume for contradiction that $v < u$, and set $\\varepsilon = u - v > 0$. By hypothesis, there exists $s \\in S$ with $s > u - \\varepsilon = v$, contradicting that $v$ is an upper bound of $S$. Thus $u \\le v$ for every upper bound $v$, so $u = \\sup S$.",
+      "takeaway": "The $\\varepsilon$-characterization turns the global minimality of $\\sup S$ into an actionable witness $s \\in S$ strictly above $u - \\varepsilon$."
+    },
+    {
+      "id": "main-lv6-02",
+      "track": "main",
+      "level": 6,
+      "order": 2,
+      "title": "Archimedean Property and Density of $\\mathbb{Q}$ in $\\mathbb{R}$",
+      "tags": ["completeness", "archimedean", "density"],
+      "prerequisites": ["main-lv6-01"],
+      "statement": "Using the Completeness Axiom of $\\mathbb{R}$, prove:\n1. (Archimedean Property) For any $x \\in \\mathbb{R}$, there exists $n \\in \\mathbb{N}$ such that $n > x$.\n2. (Density of $\\mathbb{Q}$) For any real numbers $a < b$, there exists $r \\in \\mathbb{Q}$ with $a < r < b$.",
+      "definitions": [
+        {
+          "term": "Well-Ordering / Ceiling Integer",
+          "body": "For any bounded-above nonempty set of integers $T \\subseteq \\mathbb{Z}$, $T$ has a greatest element."
+        }
+      ],
+      "hints": [
+        "For (1), suppose for contradiction that $\\mathbb{N}$ is bounded above by $x$, let $u = \\sup \\mathbb{N}$, and pick $m \\in \\mathbb{N}$ with $m > u - 1$ (Theorem 6.1) so $m + 1 > u$!",
+        "For (2), choose $q \\in \\mathbb{N}$ with $q > \\frac{1}{b - a}$ by (1), so $qb - qa > 1$.",
+        "Let $p$ be the least integer strictly greater than $qa$ (so $p - 1 \\le qa < p$), and verify $qa < p < qb$."
+      ],
+      "proof": "1. Suppose for contradiction that there exists $x \\in \\mathbb{R}$ with $n \\le x$ for all $n \\in \\mathbb{N}$. Then $\\mathbb{N}$ is nonempty and bounded above, so $u := \\sup \\mathbb{N}$ exists in $\\mathbb{R}$. By Theorem 6.1(2) with $\\varepsilon = 1$, there exists $m \\in \\mathbb{N}$ such that $m > u - 1$. Then $m + 1 \\in \\mathbb{N}$ satisfies $m + 1 > u$, contradicting that $u$ is an upper bound of $\\mathbb{N}$.\n\n2. Let $a < b$. By part (1), choose $q \\in \\mathbb{N}$ with $q > \\frac{1}{b - a}$, so $qb - qa > 1$. Also by part (1), there exist integers strictly larger than $qa$ and strictly smaller than $qa$ (using $-qa$), so the set of integers $\\{k \\in \\mathbb{Z} : k > qa\\}$ is nonempty and bounded below; let $p$ be its minimum element. By minimality of $p$, $p - 1 \\le qa < p$. Therefore\n$$qa < p \\le qa + 1 < qb.$$\nDividing by $q > 0$ yields $a < \\frac{p}{q} < b$ with $\\frac{p}{q} \\in \\mathbb{Q}$. (Taking $a' = a/\\sqrt{2} < b/\\sqrt{2}$ similarly yields an irrational $\\sqrt{2}\\, r \\in (a, b)$.)",
+      "takeaway": "Completeness forbids $\\mathbb{N}$ from being bounded above, and scaling $(a, b)$ by $q > 1/(b - a)$ traps an integer $p$ inside $(qa, qb)$."
+    },
+    {
+      "id": "main-lv6-03",
+      "track": "main",
+      "level": 6,
+      "order": 3,
+      "title": "Cantor's Nested Intervals Theorem",
+      "tags": ["completeness", "nested-intervals", "real-numbers"],
+      "prerequisites": ["main-lv6-01", "main-lv3-17"],
+      "statement": "Let $I_n = [a_n, b_n]$ ($n \\ge 1$) be a nested sequence of nonempty closed bounded intervals ($I_1 \\supseteq I_2 \\supseteq \\cdots$, i.e., $a_1 \\le a_2 \\le \\cdots \\le b_2 \\le b_1$). Prove that:\n1. $\\bigcap_{n=1}^{\\infty} I_n = [a, b]$ is nonempty, where $a = \\sup_{n \\ge 1} a_n$ and $b = \\inf_{n \\ge 1} b_n$.\n2. If $\\lim_{n \\to \\infty} (b_n - a_n) = 0$, then $\\bigcap_{n=1}^{\\infty} I_n$ consists of a single point.",
+      "definitions": [
+        {
+          "term": "Nested Intervals",
+          "body": "Intervals $I_n = [a_n, b_n]$ satisfy $I_{n+1} \\subseteq I_n$ iff $a_n \\le a_{n+1} \\le b_{n+1} \\le b_n$ for all $n \\ge 1$."
+        }
+      ],
+      "hints": [
+        "Show every $b_m$ is an upper bound for $\\{a_n : n \\ge 1\\}$: compare $a_n$ and $b_m$ via $k = \\max(n, m)$, giving $a_n \\le a_k \\le b_k \\le b_m$.",
+        "Conclude $a = \\sup a_n$ exists and $a \\le b_m$ for every $m$, so $a \\le b := \\inf b_m$ and $[a, b] = \\bigcap I_n$.",
+        "For (2), check $0 \\le b - a \\le b_n - a_n \\to 0$."
+      ],
+      "proof": "1. Fix any two indices $n, m \\ge 1$ and set $k = \\max(n, m)$. Because $I_{k} \\subseteq I_n$ and $I_k \\subseteq I_m$, we have\n$$a_n \\le a_k \\le b_k \\le b_m.$$\nThus every $b_m$ is an upper bound of $A = \\{a_n : n \\ge 1\\}$. Since $A$ is nonempty and bounded above, $a := \\sup A$ exists in $\\mathbb{R}$, and $a \\le b_m$ for every $m \\ge 1$. Consequently $a$ is a lower bound for $B = \\{b_m : m \\ge 1\\}$, so $b := \\inf B$ exists and $a \\le b$.\n\nFor every $n \\ge 1$, $a_n \\le a \\le b \\le b_n$, so $[a, b] \\subseteq [a_n, b_n] = I_n$. Conversely, any $x \\in \\bigcap_{n=1}^{\\infty} I_n$ satisfies $a_n \\le x \\le b_n$ for all $n$, forcing $a \\le x \\le b$. Thus $\\bigcap_{n=1}^{\\infty} I_n = [a, b] \\neq \\emptyset$.\n\n2. If $\\lim_{n \\to \\infty} (b_n - a_n) = 0$, then $0 \\le b - a \\le b_n - a_n \\to 0$ implies $a = b$ (Squeeze Theorem), so $\\bigcap_{n=1}^{\\infty} I_n = \\{a\\}$.",
+      "takeaway": "Comparing $a_n \\le a_{\\max(n,m)} \\le b_{\\max(n,m)} \\le b_m$ guarantees every right endpoint dominates every left endpoint, forcing $\\sup a_n \\le \\inf b_m$."
+    },
+    {
+      "id": "main-lv6-04",
+      "track": "main",
+      "level": 6,
+      "order": 4,
+      "title": "Uncountability of $\\mathbb{R}$ (Cantor's Nested Intervals Proof)",
+      "tags": ["completeness", "uncountability", "cantor"],
+      "prerequisites": ["main-lv6-03"],
+      "statement": "Prove Cantor's theorem: the set of real numbers $\\mathbb{R}$ is uncountable; indeed, no sequence $(x_n)_{n=1}^{\\infty}$ of real numbers can exhaust $[0, 1]$ (or $\\mathbb{R}$).",
+      "definitions": [
+        {
+          "term": "Countable Set",
+          "body": "A set $S$ is countable if it is finite or can be listed as the image of a sequence $(x_n)_{n=1}^{\\infty}$ (surjection $\\mathbb{N} \\to S$)."
+        }
+      ],
+      "hints": [
+        "Assume for contradiction that $(x_n)_{n=1}^{\\infty}$ is any sequence in $\\mathbb{R}$ and construct nested closed intervals $I_n = [a_n, b_n]$ with $x_n \\notin I_n$.",
+        "Given $I_{n-1} = [a_{n-1}, b_{n-1}]$ ($I_0 = [0, 1]$), trisect $I_{n-1}$ into three closed subintervals of equal length; at most two of them can contain $x_n$!",
+        "Pick $I_n$ to be one of the subintervals avoiding $x_n$, and apply Cantor's Nested Intervals Theorem (Theorem 6.3) to find $c \\in \\bigcap I_n$."
+      ],
+      "proof": "Let $(x_n)_{n=1}^{\\infty}$ be any sequence of real numbers. We construct inductively a nested sequence of closed bounded intervals $I_n = [a_n, b_n]$ ($n \\ge 1$) such that:\n1. $I_1 \\supseteq I_2 \\supseteq I_3 \\supseteq \\cdots$,\n2. $b_n - a_n = 3^{-n}$, and\n3. $x_n \\notin I_n$ for every $n \\ge 1$.\n\nSet $I_0 = [0, 1]$ of length $1$. Given $I_{n-1} = [a_{n-1}, b_{n-1}]$ of length $3^{-(n-1)}$, divide $I_{n-1}$ into three closed subintervals of length $3^{-n}$:\n$$J_1 = \\left[a_{n-1}, a_{n-1} + \\frac{b_{n-1}-a_{n-1}}{3}\\right], \\quad J_2 = \\left[a_{n-1} + \\frac{b_{n-1}-a_{n-1}}{3}, a_{n-1} + \\frac{2(b_{n-1}-a_{n-1})}{3}\\right], \\quad J_3 = \\left[a_{n-1} + \\frac{2(b_{n-1}-a_{n-1})}{3}, b_{n-1}\\right].$$\nNotice $J_1$ and $J_3$ are disjoint, so the single point $x_n$ cannot belong to both $J_1$ and $J_3$. Choose $I_n$ to be whichever of $J_1, J_3$ does not contain $x_n$.\n\nBy Cantor's Nested Intervals Theorem (Theorem 6.3), since $b_n - a_n = 3^{-n} \\to 0$, there exists $c \\in \\bigcap_{n=1}^{\\infty} I_n \\subseteq [0, 1]$. For every $n \\ge 1$, $c \\in I_n$ while $x_n \\notin I_n$, so $c \\neq x_n$. Thus no sequence lists all of $[0, 1]$ (or $\\mathbb{R}$), proving $\\mathbb{R}$ is uncountable.",
+      "takeaway": "Trisecting an interval gives two disjoint closed pieces $J_1, J_3$, guaranteeing we can always step away from $x_n$."
+    },
+    {
+      "id": "main-lv6-05",
+      "track": "main",
+      "level": 6,
+      "order": 5,
+      "title": "Topology of Open Sets in $\\mathbb{R}$",
+      "tags": ["topology", "open-sets", "real-numbers"],
+      "prerequisites": [],
+      "statement": "A subset $U \\subseteq \\mathbb{R}$ is open if for every $x \\in U$ there exists $\\varepsilon > 0$ such that $(x - \\varepsilon, x + \\varepsilon) \\subseteq U$. Prove that:\n1. $\\emptyset$ and $\\mathbb{R}$ are open, and every open interval $(a, b)$ is open.\n2. The union of any arbitrary family $\\{U_\\alpha\\}_{\\alpha \\in \\Lambda}$ of open sets is open.\n3. The intersection of finitely many open sets $U_1, \\dots, U_m$ is open (while an infinite intersection of open sets need not be open).",
+      "definitions": [
+        {
+          "term": "Open Set in $\\mathbb{R}$",
+          "body": "$U \\subseteq \\mathbb{R}$ is open iff every $x \\in U$ is an interior point: $\\exists \\varepsilon > 0$ with $(x - \\varepsilon, x + \\varepsilon) \\subseteq U$."
+        }
+      ],
+      "hints": [
+        "For $(a, b)$, given $x \\in (a, b)$, take $\\varepsilon = \\min(x - a, b - x) > 0$.",
+        "For arbitrary unions $U = \\bigcup_{\\alpha} U_\\alpha$, pick $x \\in U$, find one $\\alpha_0$ with $x \\in U_{\\alpha_0}$, and reuse its $\\varepsilon$-ball!",
+        "For finite intersections $U = \\bigcap_{k=1}^m U_k$, take $\\varepsilon = \\min(\\varepsilon_1, \\dots, \\varepsilon_m) > 0$, and check $\\bigcap_{n=1}^\\infty (-1/n, 1/n) = \\{0\\}$."
+      ],
+      "proof": "1. $\\emptyset$ is open vacuously, and $\\mathbb{R}$ is open since $(x - 1, x + 1) \\subseteq \\mathbb{R}$ for every $x \\in \\mathbb{R}$. For $(a, b)$ and $x \\in (a, b)$, set $\\varepsilon = \\min(x - a, b - x) > 0$; then $a \\le x - \\varepsilon < x + \\varepsilon \\le b$, so $(x - \\varepsilon, x + \\varepsilon) \\subseteq (a, b)$.\n\n2. Let $U = \\bigcup_{\\alpha \\in \\Lambda} U_\\alpha$ where each $U_\\alpha$ is open. If $x \\in U$, then $x \\in U_{\\alpha_0}$ for some $\\alpha_0 \\in \\Lambda$. Since $U_{\\alpha_0}$ is open, there exists $\\varepsilon > 0$ with $(x - \\varepsilon, x + \\varepsilon) \\subseteq U_{\\alpha_0} \\subseteq U$. Hence $U$ is open.\n\n3. Let $U = \\bigcap_{k=1}^m U_k$ with each $U_k$ open. If $x \\in U$, then $x \\in U_k$ for every $k = 1, \\dots, m$, so there exist $\\varepsilon_1, \\dots, \\varepsilon_m > 0$ with $(x - \\varepsilon_k, x + \\varepsilon_k) \\subseteq U_k$. Setting $\\varepsilon = \\min(\\varepsilon_1, \\dots, \\varepsilon_m) > 0$ gives $(x - \\varepsilon, x + \\varepsilon) \\subseteq U_k$ for all $k$, hence $(x - \\varepsilon, x + \\varepsilon) \\subseteq U$. Thus $U$ is open.\n\nCounterexample for infinite intersections: $\\bigcap_{n=1}^{\\infty} \\left(-\\frac{1}{n}, \\frac{1}{n}\\right) = \\{0\\}$, which contains no open interval around $0$ and is not open.",
+      "takeaway": "Finiteness is essential in step (3) so $\\min(\\varepsilon_1, \\dots, \\varepsilon_m)$ stays strictly positive."
+    },
+    {
+      "id": "main-lv6-06",
+      "track": "main",
+      "level": 6,
+      "order": 6,
+      "title": "Closed Sets and Limit Points",
+      "tags": ["topology", "closed-sets", "limit-points"],
+      "prerequisites": ["main-lv6-05"],
+      "statement": "Define $F \\subseteq \\mathbb{R}$ to be closed if its complement $F^c = \\mathbb{R} \\setminus F$ is open, and call $x \\in \\mathbb{R}$ a limit point (accumulation point) of $F$ if every punctured neighborhood $(x - \\varepsilon, x + \\varepsilon) \\setminus \\{x\\}$ intersects $F$. Prove that:\n1. Arbitrary intersections and finite unions of closed sets are closed.\n2. $F$ is closed if and only if $F$ contains all of its limit points.",
+      "definitions": [
+        {
+          "term": "Limit Point ($F'$)",
+          "body": "$x \\in F'$ iff for every $\\varepsilon > 0$, $\\bigl((x - \\varepsilon, x + \\varepsilon) \\setminus \\{x\\}\\bigr) \\cap F \\neq \\emptyset$."
+        }
+      ],
+      "hints": [
+        "For (1), combine De Morgan's Laws (Theorem 1.23) with Theorem 6.5.",
+        "For (2) ($\\implies$), suppose $F$ is closed and $x \\notin F$: since $F^c$ is open, find an $\\varepsilon$-neighborhood around $x$ completely disjoint from $F$, so $x$ cannot be a limit point!",
+        "For (2) ($\\Longleftarrow$), suppose $F' \\subseteq F$ and take $x \\in F^c$; since $x \\notin F'$, find $\\varepsilon > 0$ with $(x - \\varepsilon, x + \\varepsilon) \\cap F = \\emptyset$, proving $F^c$ is open."
+      ],
+      "proof": "1. By De Morgan's Laws (Theorem 1.23), $\\left(\\bigcap_\\alpha F_\\alpha\\right)^c = \\bigcup_\\alpha F_\\alpha^c$ and $\\left(\\bigcup_{k=1}^m F_k\\right)^c = \\bigcap_{k=1}^m F_k^c$. Since each $F_\\alpha^c$ is open, Theorem 6.5 ensures the complements are open, so arbitrary intersections and finite unions of closed sets are closed.\n\n2. ($\\implies$) Assume $F$ is closed, so $F^c$ is open. Let $x$ be a limit point of $F$. If $x \\notin F$, then $x \\in F^c$, so there exists $\\varepsilon > 0$ with $(x - \\varepsilon, x + \\varepsilon) \\subseteq F^c$, meaning $(x - \\varepsilon, x + \\varepsilon) \\cap F = \\emptyset$. This contradicts $x$ being a limit point of $F$. Hence $x \\in F$.\n\n($\\Longleftarrow$) Conversely, suppose $F$ contains all its limit points, and let $x \\in F^c$. Since $x \\notin F$, $x$ is not a limit point of $F$, so there exists $\\varepsilon > 0$ such that $\\bigl((x - \\varepsilon, x + \\varepsilon) \\setminus \\{x\\}\\bigr) \\cap F = \\emptyset$. Because $x \\notin F$ as well, $(x - \\varepsilon, x + \\varepsilon) \\cap F = \\emptyset$, i.e., $(x - \\varepsilon, x + \\varepsilon) \\subseteq F^c$. Thus $F^c$ is open and $F$ is closed.",
+      "takeaway": "Open complement and containing all limit points are exact dual formulations of closedness."
+    },
+    {
+      "id": "main-lv6-07",
+      "track": "main",
+      "level": 6,
+      "order": 7,
+      "title": "Closure and Interior Properties",
+      "tags": ["topology", "closure", "interior"],
+      "prerequisites": ["main-lv6-06"],
+      "statement": "For $A \\subseteq \\mathbb{R}$, let $A'$ denote the set of limit points of $A$, let $\\overline{A} = A \\cup A'$ be the closure of $A$, and let $A^\\circ = \\{x \\in A : \\exists \\varepsilon > 0,\\ (x - \\varepsilon, x + \\varepsilon) \\subseteq A\\}$ be the interior of $A$. Prove that:\n1. $\\overline{A}$ is closed, and equals the intersection of all closed supersets of $A$.\n2. $A^\\circ$ is open, and equals the union of all open subsets of $A$.",
+      "definitions": [
+        {
+          "term": "Closure and Interior",
+          "body": "$\\overline{A}$ is the smallest closed set containing $A$, while $A^\\circ$ is the largest open set contained in $A$."
+        }
+      ],
+      "hints": [
+        "For (1), show $(\\overline{A})^c$ is open: if $x \\notin A \\cup A'$, pick $\\varepsilon > 0$ with $(x - \\varepsilon, x + \\varepsilon) \\cap A = \\emptyset$, and verify no point in $(x - \\varepsilon, x + \\varepsilon)$ can belong to $A'$ either!",
+        "Check that every closed superset $F \\supseteq A$ satisfies $F \\supseteq F' \\supseteq A'$ (Theorem 6.6), so $F \\supseteq A \\cup A' = \\overline{A}$.",
+        "For (2), if $x \\in A^\\circ$, choose $(x - \\varepsilon, x + \\varepsilon) \\subseteq A$ and show every $y \\in (x - \\varepsilon, x + \\varepsilon)$ also lies in $A^\\circ$."
+      ],
+      "proof": "1. First we show $\\overline{A}$ is closed by showing $(\\overline{A})^c$ is open. Let $x \\notin \\overline{A} = A \\cup A'$. Because $x \\notin A'$, there exists $\\varepsilon > 0$ with $\\bigl((x - \\varepsilon, x + \\varepsilon) \\setminus \\{x\\}\\bigr) \\cap A = \\emptyset$; since $x \\notin A$ as well, $(x - \\varepsilon, x + \\varepsilon) \\cap A = \\emptyset$. For any $y \\in (x - \\varepsilon, x + \\varepsilon)$, the open interval $(x - \\varepsilon, x + \\varepsilon)$ is a neighborhood of $y$ disjoint from $A$, so $y \\notin A$ and $y \\notin A'$, hence $y \\notin \\overline{A}$. Thus $(x - \\varepsilon, x + \\varepsilon) \\subseteq (\\overline{A})^c$, so $\\overline{A}$ is closed.\n\nIf $F$ is any closed set with $A \\subseteq F$, then every limit point of $A$ is also a limit point of $F$, so $A' \\subseteq F' \\subseteq F$ (Theorem 6.6). Thus $\\overline{A} = A \\cup A' \\subseteq F$. Since $\\overline{A}$ is itself a closed superset of $A$, $\\overline{A}$ equals the intersection of all closed supersets of $A$.\n\n2. If $x \\in A^\\circ$, there exists $\\varepsilon > 0$ with $(x - \\varepsilon, x + \\varepsilon) \\subseteq A$. Every $y \\in (x - \\varepsilon, x + \\varepsilon)$ has a neighborhood $(y - r, y + r) \\subseteq (x - \\varepsilon, x + \\varepsilon) \\subseteq A$ (with $r = \\min(y - (x - \\varepsilon), (x + \\varepsilon) - y) > 0$), so $y \\in A^\\circ$. Thus $(x - \\varepsilon, x + \\varepsilon) \\subseteq A^\\circ$, proving $A^\\circ$ is open. Finally, if $U \\subseteq A$ is open and $x \\in U$, then $(x - \\varepsilon, x + \\varepsilon) \\subseteq U \\subseteq A$, so $x \\in A^\\circ$; hence $A^\\circ$ is the union of all open subsets of $A$.",
+      "takeaway": "Any open neighborhood avoiding $A$ automatically avoids $A'$ too, making $A \\cup A'$ closed and minimal."
+    },
+    {
+      "id": "main-lv6-08",
+      "track": "main",
+      "level": 6,
+      "order": 8,
+      "title": "Sequential Characterization of Closure and Closed Sets",
+      "tags": ["topology", "sequences", "closure"],
+      "prerequisites": ["main-lv6-07"],
+      "statement": "Let $A \\subseteq \\mathbb{R}$. Prove that:\n1. $x \\in \\overline{A}$ if and only if there exists a sequence $(a_n)_{n=1}^{\\infty}$ in $A$ such that $\\lim_{n \\to \\infty} a_n = x$.\n2. $F \\subseteq \\mathbb{R}$ is closed if and only if for every convergent sequence $(x_n)_{n=1}^{\\infty}$ in $F$, its limit $\\lim_{n \\to \\infty} x_n$ belongs to $F$.",
+      "definitions": [
+        {
+          "term": "Sequential Closure",
+          "body": "The set of all limits of convergent sequences taking values in $A$."
+        }
+      ],
+      "hints": [
+        "For (1) ($\\implies$), if $x \\in A$ take $a_n = x$; if $x \\in A'$, pick $a_n \\in A \\cap (x - 1/n, x + 1/n)$ for each $n \\ge 1$.",
+        "For (1) ($\\Longleftarrow$), if $a_n \\in A$ and $a_n \\to x$, either $a_n = x$ for some $n$ (so $x \\in A$) or $a_n \\neq x$ for all large $n$ (giving $x \\in A'$).",
+        "Deduce (2) from $F \\text{ closed} \\iff F = \\overline{F}$."
+      ],
+      "proof": "1. ($\\implies$) Let $x \\in \\overline{A} = A \\cup A'$. If $x \\in A$, the constant sequence $a_n = x$ lies in $A$ and converges to $x$. If $x \\in A'$, then for every $n \\ge 1$ the punctured neighborhood $(x - 1/n, x + 1/n) \\setminus \\{x\\}$ contains at least one point $a_n \\in A$; by the Squeeze Theorem, $a_n \\to x$.\n\n($\\Longleftarrow$) Suppose $(a_n)$ is a sequence in $A$ with $a_n \\to x$. If $a_n = x$ for some $n$, then $x \\in A \\subseteq \\overline{A}$. Otherwise $a_n \\neq x$ for all $n$. Given any $\\varepsilon > 0$, choose $N$ such that $|a_N - x| < \\varepsilon$; then $a_N \\in \\bigl((x - \\varepsilon, x + \\varepsilon) \\setminus \\{x\\}\\bigr) \\cap A$, so $x \\in A' \\subseteq \\overline{A}$.\n\n2. By Theorem 6.7, $F$ is closed iff $F = \\overline{F}$. By part (1), $\\overline{F} \\subseteq F$ holds iff every limit of a sequence in $F$ lies in $F$.",
+      "takeaway": "In metric/Euclidean spaces, closed sets are exactly the subsets sealed against escaping via limits of sequences."
+    },
+    {
+      "id": "main-lv6-09",
+      "track": "main",
+      "level": 6,
+      "order": 9,
+      "title": "Bolzano-Weierstrass Theorem",
+      "tags": ["sequences", "completeness", "subsequences"],
+      "prerequisites": ["main-lv6-03", "main-lv3-15"],
+      "statement": "Prove the Bolzano-Weierstrass Theorem: every bounded sequence $(x_n)_{n=1}^{\\infty}$ of real numbers has a convergent subsequence.",
+      "definitions": [
+        {
+          "term": "Peak Index (Alternative Proof Option)",
+          "body": "Both nested bisection (via Cantor's Nested Intervals) and the peak-index monotone-subsequence lemma establish Bolzano-Weierstrass cleanly."
+        }
+      ],
+      "hints": [
+        "Since $(x_n)$ is bounded, choose $I_0 = [a_0, b_0]$ containing $x_n$ for all $n \\ge 1$.",
+        "Bisect $I_0$ into two closed halves $[a_0, m]$ and $[m, b_0]$; at least one half contains $x_n$ for infinitely many indices $n$. Call that half $I_1$ and pick $n_1$ with $x_{n_1} \\in I_1$.",
+        "Continue inductively choosing $n_k > n_{k-1}$ with $x_{n_k} \\in I_k$, apply Cantor's Nested Intervals Theorem (Theorem 6.3) to get $\\bigcap I_k = \\{c\\}$, and squeeze $x_{n_k} \\to c$."
+      ],
+      "proof": "Since $(x_n)_{n=1}^{\\infty}$ is bounded, there exists $M > 0$ such that $x_n \\in [-M, M]$ for all $n \\ge 1$. Set $I_0 = [a_0, b_0] := [-M, M]$, which contains $x_n$ for infinitely many indices $n$.\n\nConstruct nested closed intervals $I_k = [a_k, b_k]$ and strictly increasing indices $n_1 < n_2 < \\cdots$ inductively as follows. Given $I_{k-1} = [a_{k-1}, b_{k-1}]$ of length $2M \\cdot 2^{-(k-1)}$ containing $x_n$ for infinitely many $n$, let $m_{k-1} = \\frac{a_{k-1} + b_{k-1}}{2}$ and split $I_{k-1} = [a_{k-1}, m_{k-1}] \\cup [m_{k-1}, b_{k-1}]$. Since infinitely many $n$ satisfy $x_n \\in I_{k-1}$, at least one of the two closed halves contains $x_n$ for infinitely many $n$. Select such a half to be $I_k = [a_k, b_k]$ (length $b_k - a_k = 2M \\cdot 2^{-k}$), and pick an index $n_k > n_{k-1}$ (taking $n_1 \\ge 1$ when $k = 1$) such that $x_{n_k} \\in I_k$.\n\nSince $b_k - a_k = 2M \\cdot 2^{-k} \\to 0$, Cantor's Nested Intervals Theorem (Theorem 6.3) gives a unique point $c \\in \\bigcap_{k=1}^{\\infty} I_k$. For every $k \\ge 1$, both $x_{n_k}$ and $c$ lie in $I_k$, so\n$$|x_{n_k} - c| \\le b_k - a_k = 2M \\cdot 2^{-k} \\to 0.$$\nBy the Squeeze Theorem, $\\lim_{k \\to \\infty} x_{n_k} = c$.",
+      "takeaway": "Repeatedly halving an interval and keeping an infinitely populated half constructs a nested trap for a convergent subsequence."
+    },
+    {
+      "id": "main-lv6-10",
+      "track": "main",
+      "level": 6,
+      "order": 10,
+      "title": "Properties of $\\limsup$ and $\\liminf$",
+      "tags": ["sequences", "limsup", "subsequences"],
+      "prerequisites": ["main-lv6-09"],
+      "statement": "Let $(a_n)_{n=1}^{\\infty}$ be a bounded real sequence, and define $u_k = \\sup_{n \\ge k} a_n$ and $v_k = \\inf_{n \\ge k} a_n$. Define $\\limsup_{n \\to \\infty} a_n = \\lim_{k \\to \\infty} u_k$ and $\\liminf_{n \\to \\infty} a_n = \\lim_{k \\to \\infty} v_k$. Prove that:\n1. Both limits exist finitely and satisfy $\\liminf_{n \\to \\infty} a_n \\le \\limsup_{n \\to \\infty} a_n$.\n2. Let $E$ be the set of all subsequential limits of $(a_n)$. Then $E$ is nonempty, $\\limsup_{n \\to \\infty} a_n = \\max E$, and $\\liminf_{n \\to \\infty} a_n = \\min E$.",
+      "definitions": [
+        {
+          "term": "Subsequential Limit Set $E$",
+          "body": "$E = \\{L \\in \\mathbb{R} : \\text{some subsequence } (a_{n_k}) \\text{ converges to } L\\}$."
+        }
+      ],
+      "hints": [
+        "For (1), note $u_1 \\ge u_2 \\ge \\cdots$ and $v_1 \\le v_2 \\le \\cdots$ with $v_k \\le u_k$, then apply Monotone Convergence (Theorem 3.17) and Order Limit (Theorem 3.8).",
+        "For (2), let $U = \\limsup a_n$. First prove every $L \\in E$ satisfies $L \\le U$ (using $a_{n_j} \\le u_k$ whenever $n_j \\ge k$).",
+        "Next construct a subsequence converging to $U$ by picking $n_k > n_{k-1}$ with $u_{n_{k-1}+1} - \\frac{1}{k} < a_{n_k} \\le u_{n_{k-1}+1}$ (since $u_m = \\sup_{n \\ge m} a_n$!)."
+      ],
+      "proof": "1. Since $(a_n)$ is bounded, say $|a_n| \\le M$, every $u_k$ and $v_k$ exists in $[-M, M]$. As $k$ increases, the tail $\\{a_n : n \\ge k\\}$ shrinks, so $(u_k)$ is nonincreasing and bounded below by $-M$, while $(v_k)$ is nondecreasing and bounded above by $M$. By Monotone Convergence (Theorem 3.17), $U := \\lim_{k \\to \\infty} u_k$ and $V := \\lim_{k \\to \\infty} v_k$ exist finitely. Because $v_k \\le a_k \\le u_k$ for all $k$, Theorem 3.8 yields $V \\le U$.\n\n2. By Bolzano-Weierstrass (Theorem 6.9), $E \\neq \\emptyset$. Take any $L \\in E$, say $a_{n_j} \\to L$. For any fixed $k$, once $n_j \\ge k$ we have $a_{n_j} \\le u_k$; letting $j \\to \\infty$ gives $L \\le u_k$, and letting $k \\to \\infty$ gives $L \\le U$. Symmetrically, $V \\le L$ for all $L \\in E$.\n\nFinally we construct a subsequence converging to $U$. Set $n_0 = 0$. Having chosen $n_{k-1}$, set $m_k = n_{k-1} + 1$. Since $u_{m_k} = \\sup_{n \\ge m_k} a_n$, Theorem 6.1(2) yields an index $n_k \\ge m_k > n_{k-1}$ such that\n$$u_{m_k} - \\frac{1}{k} < a_{n_k} \\le u_{m_k}.$$\nSince $m_k \\to \\infty$ and $u_{m_k} \\to U$, the Squeeze Theorem forces $\\lim_{k \\to \\infty} a_{n_k} = U$. Hence $U \\in E$ and $U = \\max E$. Applying the same construction to $(-a_n)$ (or using $v_{m_k} \\le a_{n_k} < v_{m_k} + \\frac{1}{k}$) shows $V \\in E$ and $V = \\min E$.",
+      "takeaway": "$\\limsup a_n$ and $\\liminf a_n$ always exist for bounded sequences and equal the exact maximum and minimum of all subsequential limits."
+    },
+    {
+      "id": "main-lv6-11",
+      "track": "main",
+      "level": 6,
+      "order": 11,
+      "title": "Limit Criterion via $\\limsup$ and $\\liminf$",
+      "tags": ["sequences", "limsup", "convergence"],
+      "prerequisites": ["main-lv6-10", "main-lv3-10"],
+      "statement": "Let $(a_n)_{n=1}^{\\infty}$ be a bounded real sequence and $L \\in \\mathbb{R}$. Prove that\n$$\\lim_{n \\to \\infty} a_n = L \\iff \\limsup_{n \\to \\infty} a_n = \\liminf_{n \\to \\infty} a_n = L.$$",
+      "definitions": [
+        {
+          "term": "Tail Envelope",
+          "body": "For all $k \\ge 1$, $v_k = \\inf_{n \\ge k} a_n \\le a_k \\le \\sup_{n \\ge k} a_n = u_k$."
+        }
+      ],
+      "hints": [
+        "($\\implies$) If $a_n \\to L$, every subsequence converges to $L$ (Theorem 3.15), so the subsequential limit set is $E = \\{L\\}$; apply Theorem 6.10(2).",
+        "($\\Longleftarrow$) Assume $v_k \\to L$ and $u_k \\to L$.",
+        "Note $v_k \\le a_k \\le u_k$ for every $k \\ge 1$ and invoke the Squeeze Theorem (Theorem 3.10)."
+      ],
+      "proof": "($\\implies$) Suppose $\\lim_{n \\to \\infty} a_n = L$. By Theorem 3.15, every subsequence of $(a_n)$ also converges to $L$, so the set $E$ of subsequential limits equals $\\{L\\}$. By Theorem 6.10(2), $\\liminf_{n \\to \\infty} a_n = \\min E = L$ and $\\limsup_{n \\to \\infty} a_n = \\max E = L$.\n\n($\\Longleftarrow$) Conversely, suppose $\\liminf_{n \\to \\infty} a_n = \\limsup_{n \\to \\infty} a_n = L$, meaning $v_k = \\inf_{n \\ge k} a_n \\to L$ and $u_k = \\sup_{n \\ge k} a_n \\to L$. Since\n$$v_k \\le a_k \\le u_k \\quad \\text{for every } k \\ge 1,$$\nthe Squeeze Theorem (Theorem 3.10) forces $\\lim_{k \\to \\infty} a_k = L$.",
+      "takeaway": "A bounded sequence converges iff its tail infima and tail suprema pinch together to the same limit."
+    },
+    {
+      "id": "main-lv6-12",
+      "track": "main",
+      "level": 6,
+      "order": 12,
+      "title": "Countability of $\\mathbb{Q}$ and Measure-Zero Sets",
+      "tags": ["measure-zero", "countability", "rationals"],
+      "prerequisites": ["main-lv5-01"],
+      "statement": "A subset $Z \\subseteq \\mathbb{R}$ has Lebesgue measure zero if for every $\\varepsilon > 0$ there exists a countable collection of open intervals $\\{(a_k, b_k)\\}_{k=1}^{\\infty}$ such that $Z \\subseteq \\bigcup_{k=1}^{\\infty} (a_k, b_k)$ and $\\sum_{k=1}^{\\infty} (b_k - a_k) < \\varepsilon$. Prove that:\n1. Every countable subset $Z = \\{z_1, z_2, \\dots\\}$ of $\\mathbb{R}$ has measure zero.\n2. $\\mathbb{Q}$ is countable and therefore has Lebesgue measure zero.",
+      "definitions": [
+        {
+          "term": "Bijection $\\mathbb{N} \\times \\mathbb{N} \\to \\mathbb{N}$",
+          "body": "The Cantor pairing or diagonal enumeration shows $\\mathbb{Z} \\times \\mathbb{N}$ (hence $\\mathbb{Q} = \\{p/q : p \\in \\mathbb{Z}, q \\in \\mathbb{N}\\}$) can be listed as a single sequence."
+        }
+      ],
+      "hints": [
+        "For (1), given $\\varepsilon > 0$, cover the $k$-th point $z_k$ by an open interval of length $\\frac{\\varepsilon}{2^{k+1}}$ centered at $z_k$.",
+        "Sum the geometric series $\\sum_{k=1}^\\infty \\frac{\\varepsilon}{2^{k+1}} = \\frac{\\varepsilon}{2} < \\varepsilon$ (Theorem 5.1).",
+        "For (2), enumerate $\\mathbb{Q}$ by listing reduced fractions $p/q$ grouped by $|p| + q = 1, 2, 3, \\dots$."
+      ],
+      "proof": "1. Let $Z = \\{z_1, z_2, \\dots\\}$ be countable (if finite, repeat the last element or cover finitely many points) and let $\\varepsilon > 0$. For each $k \\ge 1$, define the open interval\n$$I_k = \\left(z_k - \\frac{\\varepsilon}{2^{k+2}},\\ z_k + \\frac{\\varepsilon}{2^{k+2}}\\right),$$\nwhich has length $\\ell(I_k) = \\frac{\\varepsilon}{2^{k+1}}$. Clearly $z_k \\in I_k$ for all $k$, so $Z \\subseteq \\bigcup_{k=1}^{\\infty} I_k$. Moreover, by Theorem 5.1,\n$$\\sum_{k=1}^{\\infty} \\ell(I_k) = \\sum_{k=1}^{\\infty} \\frac{\\varepsilon}{2^{k+1}} = \\frac{\\varepsilon}{2} < \\varepsilon.$$\nHence $Z$ has measure zero.\n\n2. Every rational number $r \\in \\mathbb{Q}$ has a unique representation $r = p/q$ in lowest terms with $p \\in \\mathbb{Z}$, $q \\in \\mathbb{N}$, and $\\gcd(|p|, q) = 1$. For each integer $m \\ge 1$, the set $Q_m = \\{p/q \\in \\mathbb{Q} : |p| + q = m\\}$ is finite (having at most $2m$ elements). Listing $Q_1$, then $Q_2$, then $Q_3$, and so on yields an enumeration of $\\mathbb{Q}$ as a single sequence. By part (1), $\\mathbb{Q}$ has Lebesgue measure zero.",
+      "takeaway": "The $\\varepsilon/2^k$ geometric covering trick proves every countable set—including dense sets like $\\mathbb{Q}$—has Lebesgue measure zero."
+    },
+    {
+      "id": "main-lv6-13",
+      "track": "main",
+      "level": 6,
+      "order": 13,
+      "title": "Convergent Sequences Are Cauchy, and Cauchy Sequences Are Bounded",
+      "tags": ["cauchy-sequences", "boundedness", "sequences"],
+      "prerequisites": ["main-lv3-02", "main-lv2-02"],
+      "statement": "A sequence $(x_n)_{n=1}^{\\infty}$ is Cauchy if for every $\\varepsilon > 0$ there exists $N \\in \\mathbb{N}$ such that $|x_m - x_n| < \\varepsilon$ for all $m, n \\ge N$. Prove that:\n1. Every convergent sequence is Cauchy.\n2. Every Cauchy sequence is bounded.",
+      "definitions": [
+        {
+          "term": "Cauchy Condition",
+          "body": "Terms become arbitrarily close to each other in the tail, without referencing a limit value."
+        }
+      ],
+      "hints": [
+        "For (1), if $x_n \\to L$, pick $N$ so $|x_k - L| < \\frac{\\varepsilon}{2}$ for $k \\ge N$ and apply the Triangle Inequality to $|x_m - x_n| = |(x_m - L) + (L - x_n)|$.",
+        "For (2), take $\\varepsilon = 1$ in the Cauchy definition to get $N$ with $|x_m - x_N| < 1$ for all $m \\ge N$.",
+        "Bound the tail by $|x_N| + 1$ and take $\\max$ with $|x_1|, \\dots, |x_{N-1}|$."
+      ],
+      "proof": "1. Assume $x_n \\to L$, and let $\\varepsilon > 0$. Choose $N \\in \\mathbb{N}$ such that $|x_k - L| < \\frac{\\varepsilon}{2}$ for all $k \\ge N$. Then for all $m, n \\ge N$, the Triangle Inequality gives\n$$|x_m - x_n| \\le |x_m - L| + |L - x_n| < \\frac{\\varepsilon}{2} + \\frac{\\varepsilon}{2} = \\varepsilon.$$\nThus $(x_n)$ is Cauchy.\n\n2. Suppose $(x_n)$ is Cauchy. Applying the Cauchy condition with $\\varepsilon = 1$ gives $N \\in \\mathbb{N}$ such that $|x_m - x_N| < 1$ for all $m \\ge N$. By the Triangle Inequality, $|x_m| \\le |x_m - x_N| + |x_N| < |x_N| + 1$ for all $m \\ge N$. Setting $M = \\max(|x_1|, \\dots, |x_{N-1}|, |x_N| + 1)$ gives $|x_n| \\le M$ for all $n \\ge 1$.",
+      "takeaway": "Cauchy sequences mimic convergent sequences via $\\varepsilon = 1$ around a single anchor $x_N$ to guarantee boundedness."
+    },
+    {
+      "id": "main-lv6-14",
+      "track": "main",
+      "level": 6,
+      "order": 14,
+      "title": "Cauchy Completeness of $\\mathbb{R}$",
+      "tags": ["completeness", "cauchy-sequences", "bolzano-weierstrass"],
+      "prerequisites": ["main-lv6-09", "main-lv6-13"],
+      "statement": "Prove the Cauchy Criterion for sequences in $\\mathbb{R}$: every Cauchy sequence $(x_n)_{n=1}^{\\infty}$ of real numbers converges to a limit $L \\in \\mathbb{R}$.",
+      "definitions": [
+        {
+          "term": "Cauchy Tail + Convergent Subsequence Bridge",
+          "body": "If a subsequence $(x_{n_k})$ converges to $L$ and $(x_n)$ is Cauchy, $|x_n - L| \\le |x_n - x_{n_k}| + |x_{n_k} - L|$."
+        }
+      ],
+      "hints": [
+        "Use Theorem 6.13(2) to show $(x_n)$ is bounded.",
+        "Apply Bolzano-Weierstrass (Theorem 6.9) to extract a convergent subsequence $x_{n_k} \\to L \\in \\mathbb{R}$.",
+        "Given $\\varepsilon > 0$, use the Cauchy condition ($< \\varepsilon/2$ for $n, m \\ge N_1$) and pick a single subsequence term $n_k \\ge N_1$ with $|x_{n_k} - L| < \\varepsilon/2$."
+      ],
+      "proof": "Let $(x_n)_{n=1}^{\\infty}$ be a Cauchy sequence in $\\mathbb{R}$. By Theorem 6.13(2), $(x_n)$ is bounded. By the Bolzano-Weierstrass Theorem (Theorem 6.9), $(x_n)$ possesses a convergent subsequence $(x_{n_k})_{k=1}^{\\infty}$ converging to some $L \\in \\mathbb{R}$.\n\nLet $\\varepsilon > 0$ be given. Since $(x_n)$ is Cauchy, choose $N \\in \\mathbb{N}$ such that $|x_n - x_m| < \\frac{\\varepsilon}{2}$ for all $n, m \\ge N$. Because $x_{n_k} \\to L$ and $n_k \\to \\infty$, choose a single $k$ large enough that both $n_k \\ge N$ and $|x_{n_k} - L| < \\frac{\\varepsilon}{2}$. Then for every $n \\ge N$, the Triangle Inequality yields\n$$|x_n - L| \\le |x_n - x_{n_k}| + |x_{n_k} - L| < \\frac{\\varepsilon}{2} + \\frac{\\varepsilon}{2} = \\varepsilon.$$\nHence $\\lim_{n \\to \\infty} x_n = L$.",
+      "takeaway": "A Cauchy sequence that gets close to itself everywhere only needs a single convergent subsequence to pull the entire sequence to $L$."
+    },
+    {
+      "id": "main-lv6-15",
+      "track": "main",
+      "level": 6,
+      "order": 15,
+      "title": "Contractive Sequences Are Cauchy and Convergent",
+      "tags": ["cauchy-sequences", "contraction", "geometric-series"],
+      "prerequisites": ["main-lv6-14", "main-lv5-01"],
+      "statement": "Suppose $(x_n)_{n=1}^{\\infty}$ is a contractive sequence: there exists $r \\in (0, 1)$ such that\n$$|x_{n+2} - x_{n+1}| \\le r |x_{n+1} - x_n| \\quad \\text{for all } n \\ge 1.$$\nProve that $(x_n)$ is Cauchy, hence converges to a limit $L \\in \\mathbb{R}$ satisfying $|L - x_n| \\le \\frac{r^{n-1}}{1 - r}|x_2 - x_1|$.",
+      "definitions": [
+        {
+          "term": "Geometric Step Decay",
+          "body": "Inducting on the contraction inequality gives $|x_{k+1} - x_k| \\le r^{k-1}|x_2 - x_1|$ for all $k \\ge 1$."
+        }
+      ],
+      "hints": [
+        "Induct to prove $|x_{k+1} - x_k| \\le r^{k-1}|x_2 - x_1|$ for all $k \\ge 1$.",
+        "For $m > n$, apply the Triangle Inequality to $x_m - x_n = \\sum_{k=n}^{m-1} (x_{k+1} - x_k)$ and bound by the geometric tail $\\sum_{k=n}^{\\infty} r^{k-1}|x_2 - x_1| = \\frac{r^{n-1}}{1 - r}|x_2 - x_1|$.",
+        "Use $r^{n-1} \\to 0$ to prove Cauchy, invoke Theorem 6.14 for convergence to $L$, and let $m \\to \\infty$ for the error bound."
+      ],
+      "proof": "By induction on $k \\ge 1$, $|x_{k+1} - x_k| \\le r^{k-1} |x_2 - x_1|$ (trivial for $k = 1$, and $|x_{k+2} - x_{k+1}| \\le r|x_{k+1} - x_k| \\le r^k |x_2 - x_1|$).\n\nFor any integers $m > n \\ge 1$, the Triangle Inequality and the finite geometric series (Theorem 1.32) give\n$$\\begin{aligned}\n|x_m - x_n| &= \\left|\\sum_{k=n}^{m-1} (x_{k+1} - x_k)\\right| \\le \\sum_{k=n}^{m-1} |x_{k+1} - x_k| \\\\\n&\\le |x_2 - x_1| \\sum_{k=n}^{m-1} r^{k-1} < \\frac{r^{n-1}}{1 - r} |x_2 - x_1|.\n\\end{aligned}$$\nSince $0 < r < 1$, $\\lim_{n \\to \\infty} \\frac{r^{n-1}}{1 - r}|x_2 - x_1| = 0$ (Theorem 3.11). Given $\\varepsilon > 0$, choosing $N$ so $\\frac{r^{N-1}}{1 - r}|x_2 - x_1| < \\varepsilon$ guarantees $|x_m - x_n| < \\varepsilon$ for all $m > n \\ge N$ (and for $m = n$ trivially), so $(x_n)$ is Cauchy. By Theorem 6.14, $L := \\lim_{n \\to \\infty} x_n$ exists. Letting $m \\to \\infty$ in $|x_m - x_n| \\le \\frac{r^{n-1}}{1 - r}|x_2 - x_1|$ yields $|L - x_n| \\le \\frac{r^{n-1}}{1 - r}|x_2 - x_1|$.",
+      "takeaway": "A fixed contraction ratio $r < 1$ makes adjacent step lengths summable, giving an explicit geometric rate of convergence."
+    },
+    {
+      "id": "main-lv6-16",
+      "track": "main",
+      "level": 6,
+      "order": 16,
+      "title": "Sequential Compactness of Closed Bounded Subsets",
+      "tags": ["compactness", "bolzano-weierstrass", "closed-sets"],
+      "prerequisites": ["main-lv6-08", "main-lv6-09"],
+      "statement": "Let $K \\subseteq \\mathbb{R}$. Prove that $K$ is sequentially compact (meaning every sequence in $K$ has a subsequence converging to a limit in $K$) if and only if $K$ is closed and bounded.",
+      "definitions": [
+        {
+          "term": "Sequential Compactness",
+          "body": "Every sequence $(x_n)$ with $x_n \\in K$ possesses a subsequence $(x_{n_k})$ converging to some point $c \\in K$."
+        }
+      ],
+      "hints": [
+        "($\\Longleftarrow$) If $K$ is closed and bounded, any sequence $(x_n)$ in $K$ is bounded, so Bolzano-Weierstrass (Theorem 6.9) gives $x_{n_k} \\to c \\in \\mathbb{R}$; use Theorem 6.8(2) to conclude $c \\in K$.",
+        "($\\implies$) Assume $K$ is sequentially compact. First prove $K$ is closed using Theorem 6.8(2) (take any convergent sequence in $K$ and note its subsequence has the same limit!).",
+        "Next prove $K$ is bounded by contradiction: if unbounded, pick $x_n \\in K$ with $|x_n| > n$; no subsequence can converge!"
+      ],
+      "proof": "($\\Longleftarrow$) Assume $K$ is closed and bounded, and let $(x_n)$ be any sequence in $K$. Because $K$ is bounded, $(x_n)$ is bounded, so Bolzano-Weierstrass (Theorem 6.9) yields a subsequence $(x_{n_k})$ converging to some $c \\in \\mathbb{R}$. Since $x_{n_k} \\in K$ for all $k$ and $K$ is closed, Theorem 6.8(2) ensures $c \\in K$. Thus $K$ is sequentially compact.\n\n($\\implies$) Assume $K$ is sequentially compact.\n- Closedness: Let $(x_n)$ be any sequence in $K$ converging to $c \\in \\mathbb{R}$. By sequential compactness, $(x_n)$ has a subsequence $(x_{n_k})$ converging to some $c' \\in K$. By Theorem 3.15 and limit uniqueness, $c = c' \\in K$. Hence $K$ is closed by Theorem 6.8(2).\n- Boundedness: Suppose for contradiction $K$ is unbounded. Then for each $n \\ge 1$ there exists $x_n \\in K$ with $|x_n| > n$. Any subsequence $(x_{n_k})$ satisfies $|x_{n_k}| > n_k \\ge k$, so it is unbounded and cannot converge (Theorem 3.2), contradicting sequential compactness. Thus $K$ is bounded.",
+      "takeaway": "In $\\mathbb{R}$, boundedness gives a convergent subsequence (Bolzano-Weierstrass), and closedness keeps the limit inside $K$."
+    },
+    {
+      "id": "main-lv6-17",
+      "track": "main",
+      "level": 6,
+      "order": 17,
+      "title": "Heine-Borel Theorem in $\\mathbb{R}$",
+      "tags": ["compactness", "heine-borel", "topology"],
+      "prerequisites": ["main-lv6-03", "main-lv6-06"],
+      "statement": "A subset $K \\subseteq \\mathbb{R}$ is compact (open-cover compact) if every open cover $\\{U_\\alpha\\}_{\\alpha \\in \\Lambda}$ of $K$ ($K \\subseteq \\bigcup_{\\alpha \\in \\Lambda} U_\\alpha$) admits a finite subcover $K \\subseteq U_{\\alpha_1} \\cup \\cdots \\cup U_{\\alpha_m}$. Prove the Heine-Borel Theorem: $K \\subseteq \\mathbb{R}$ is compact if and only if $K$ is closed and bounded.",
+      "definitions": [
+        {
+          "term": "Open Cover",
+          "body": "A collection of open sets $\\{U_\\alpha\\}_{\\alpha \\in \\Lambda}$ whose union contains $K$."
+        }
+      ],
+      "hints": [
+        "($\\implies$) Boundedness: cover $K$ by $(-n, n)$ for $n \\ge 1$ and take a finite subcover. Closedness: fix $y \\notin K$, cover $K$ by $U_n = \\{x : |x - y| > 1/n\\}$, extract a finite subcover $U_{n_1} \\cup \\cdots \\cup U_{n_m} = U_N$, so $(y - 1/N, y + 1/N) \\subseteq K^c$!",
+        "($\\Longleftarrow$) Assume $K$ is closed and bounded, say $K \\subseteq [-M, M]$, and suppose for contradiction an open cover $\\mathcal{U}$ of $K$ has no finite subcover.",
+        "Bisect $[-M, M]$ repeatedly keeping a half whose intersection with $K$ has no finite subcover; apply Cantor's Nested Intervals Theorem (Theorem 6.3) to get $c \\in K$ (since $K$ is closed!), cover $c$ with one $U_{\\alpha_0} \\in \\mathcal{U}$, and contradict the nested interval $I_k \\subseteq (c - \\varepsilon, c + \\varepsilon) \\subseteq U_{\\alpha_0}$!"
+      ],
+      "proof": "($\\implies$) Suppose $K$ is compact.\n- Boundedness: The open intervals $\\{(-n, n)\\}_{n=1}^\\infty$ cover $\\mathbb{R} \\supseteq K$. By compactness, $K \\subseteq (-n_1, n_1) \\cup \\cdots \\cup (-n_m, n_m) = (-N, N)$ where $N = \\max(n_1, \\dots, n_m)$, so $K$ is bounded.\n- Closedness: Let $y \\in K^c$. For each $n \\ge 1$, $U_n := (-\\infty, y - 1/n) \\cup (y + 1/n, \\infty)$ is open, and $\\bigcup_{n=1}^\\infty U_n = \\mathbb{R} \\setminus \\{y\\} \\supseteq K$. Extracting a finite subcover gives $K \\subseteq U_{n_1} \\cup \\cdots \\cup U_{n_m} = U_N$ where $N = \\max n_i$. Thus $(y - 1/N, y + 1/N) \\subseteq K^c$, proving $K^c$ is open and $K$ is closed.\n\n($\\Longleftarrow$) Conversely, suppose $K$ is closed and bounded ($K \\subseteq [-M, M]$), and let $\\mathcal{U} = \\{U_\\alpha\\}_{\\alpha \\in \\Lambda}$ be an open cover of $K$. Assume for contradiction that no finite subfamily of $\\mathcal{U}$ covers $K$. Set $I_0 = [-M, M]$ and bisect inductively: given $I_{k-1} = [a_{k-1}, b_{k-1}]$ such that $K \\cap I_{k-1}$ has no finite subcover from $\\mathcal{U}$, at least one of its two closed halves $[a_{k-1}, m_{k-1}]$ or $[m_{k-1}, b_{k-1}]$ must also have $K \\cap I_k$ not finitely covered (otherwise the union of two finite subcovers would cover $K \\cap I_{k-1}$). Pick such a half $I_k = [a_k, b_k]$ of length $2M \\cdot 2^{-k}$.\n\nBy Cantor's Nested Intervals Theorem (Theorem 6.3), $\\bigcap_{k=1}^\\infty I_k = \\{c\\}$ for a unique $c \\in \\mathbb{R}$. Since every $I_k$ intersects $K$ (otherwise $\\emptyset$ would be covered by $0$ sets), pick $x_k \\in K \\cap I_k$; then $|x_k - c| \\le 2M \\cdot 2^{-k} \\to 0$. Because $K$ is closed, $c \\in K$ (Theorem 6.8). Since $\\mathcal{U}$ covers $K$, choose $U_{\\alpha_0} \\in \\mathcal{U}$ with $c \\in U_{\\alpha_0}$. Because $U_{\\alpha_0}$ is open, there exists $\\varepsilon > 0$ with $(c - \\varepsilon, c + \\varepsilon) \\subseteq U_{\\alpha_0}$. Picking $k$ with $2M \\cdot 2^{-k} < \\varepsilon$ forces $I_k \\subseteq (c - \\varepsilon, c + \\varepsilon) \\subseteq U_{\\alpha_0}$, so the single set $U_{\\alpha_0}$ covers $K \\cap I_k$, a contradiction. Therefore $K$ is compact.",
+      "takeaway": "Heine-Borel connects topological open-cover compactness with closedness + boundedness in $\\mathbb{R}$ via bisection and nested intervals."
+    },
+    {
+      "id": "main-lv6-18",
+      "track": "main",
+      "level": 6,
+      "order": 18,
+      "title": "Continuous Image of a Compact Set Is Compact",
+      "tags": ["compactness", "continuity", "topology"],
+      "prerequisites": ["main-lv6-16", "main-lv6-17"],
+      "statement": "Let $K \\subseteq \\mathbb{R}$ be compact and let $f: K \\to \\mathbb{R}$ be continuous. Prove that the image $f(K) = \\{f(x) : x \\in K\\}$ is compact (and hence closed and bounded).",
+      "definitions": [
+        {
+          "term": "Preimage Characterization of Continuity",
+          "body": "For $f: K \\to \\mathbb{R}$, $f$ is continuous on $K$ iff for every open set $V \\subseteq \\mathbb{R}$, $f^{-1}(V) = K \\cap U$ for some open set $U \\subseteq \\mathbb{R}$."
+        }
+      ],
+      "hints": [
+        "Method 1 (Sequential, via Theorems 6.16 and 6.17): take any sequence $(y_n)$ in $f(K)$, write $y_n = f(x_n)$ with $x_n \\in K$, extract $x_{n_k} \\to c \\in K$, and deduce $y_{n_k} = f(x_{n_k}) \\to f(c) \\in f(K)$.",
+        "Method 2 (Direct Open Cover): let $\\{V_\\alpha\\}$ be an open cover of $f(K)$; for each $\\alpha$, choose an open set $U_\\alpha \\subseteq \\mathbb{R}$ with $U_\\alpha \\cap K = f^{-1}(V_\\alpha)$.",
+        "Check $\\{U_\\alpha\\}$ covers $K$, extract a finite subcover $U_{\\alpha_1} \\cup \\cdots \\cup U_{\\alpha_m} \\supseteq K$, and verify $V_{\\alpha_1} \\cup \\cdots \\cup V_{\\alpha_m} \\supseteq f(K)$!"
+      ],
+      "proof": "We give the direct open-cover proof (and note the sequential proof works identically via Theorems 6.16 and 6.17).\n\nLet $\\{V_\\alpha\\}_{\\alpha \\in \\Lambda}$ be an open cover of $f(K)$. For each $x \\in K$, $f(x) \\in f(K)$ belongs to some $V_{\\alpha(x)}$. Since $V_{\\alpha(x)}$ is open and $f$ is continuous at $x$, there exists $\\varepsilon_x > 0$ such that $f\\bigl(K \\cap (x - \\varepsilon_x, x + \\varepsilon_x)\\bigr) \\subseteq V_{\\alpha(x)}$.\n\nThe collection of open intervals $\\{B_x := (x - \\varepsilon_x, x + \\varepsilon_x)\\}_{x \\in K}$ forms an open cover of $K$. By compactness of $K$, finitely many intervals cover $K$:\n$$K \\subseteq B_{x_1} \\cup B_{x_2} \\cup \\cdots \\cup B_{x_m}.$$\nThen for every $y = f(x) \\in f(K)$, $x \\in K \\cap B_{x_j}$ for some $j \\in \\{1, \\dots, m\\}$, whence $y = f(x) \\in V_{\\alpha(x_j)}$. Thus\n$$f(K) \\subseteq V_{\\alpha(x_1)} \\cup \\cdots \\cup V_{\\alpha(x_m)},$$\nproving $f(K)$ is compact (and hence closed and bounded by Heine-Borel, Theorem 6.17).",
+      "takeaway": "Pulling open covers back through continuity and pushing finite subcovers forward preserves compactness immediately."
+    },
+    {
+      "id": "main-lv6-19",
+      "track": "main",
+      "level": 6,
+      "order": 19,
+      "title": "Generalized Extreme Value Theorem on Compact Sets",
+      "tags": ["compactness", "evt", "extrema"],
+      "prerequisites": ["main-lv6-18", "main-lv6-01"],
+      "statement": "Let $K \\subseteq \\mathbb{R}$ be nonempty and compact, and let $f: K \\to \\mathbb{R}$ be continuous. Prove that $f$ attains both its maximum and minimum values on $K$.",
+      "definitions": [
+        {
+          "term": "Max and Min of a Compact Set in $\\mathbb{R}$",
+          "body": "Every nonempty closed bounded subset $S \\subseteq \\mathbb{R}$ contains both $\\sup S$ and $\\inf S$."
+        }
+      ],
+      "hints": [
+        "By Theorem 6.18 and Heine-Borel (Theorem 6.17), $S = f(K)$ is nonempty, closed, and bounded.",
+        "Therefore $M = \\sup S$ and $m = \\inf S$ exist finitely in $\\mathbb{R}$.",
+        "Use Theorem 6.1(2) and Theorem 6.8 to show $M \\in \\overline{S} = S$, so $M = f(x_{\\max})$ for some $x_{\\max} \\in K$ (and similarly for $m$)."
+      ],
+      "proof": "By Theorem 6.18, the nonempty image $S = f(K)$ is compact, so by Heine-Borel (Theorem 6.17) $S$ is closed and bounded in $\\mathbb{R}$. Thus $M := \\sup S$ and $m := \\inf S$ exist finitely.\n\nBy Theorem 6.1(2), for every $\\varepsilon > 0$ there exists $y \\in S$ with $M - \\varepsilon < y \\le M$, so either $M \\in S$ or every punctured $\\varepsilon$-neighborhood of $M$ meets $S$ (i.e., $M \\in S'$). Hence $M \\in \\overline{S}$. Because $S$ is closed, $\\overline{S} = S$ (Theorem 6.7), so $M \\in S = f(K)$, meaning $M = f(x_{\\max})$ for some $x_{\\max} \\in K$. Applying the same reasoning to $m = \\inf S$ (or to $-f$) produces $x_{\\min} \\in K$ with $f(x_{\\min}) = m$.",
+      "takeaway": "Compactness replaces interval endpoints with any closed bounded domain $K$: $f(K)$ is closed and bounded, so $\\sup f(K)$ and $\\inf f(K)$ lie inside $f(K)$."
+    },
+    {
+      "id": "main-lv6-20",
+      "track": "main",
+      "level": 6,
+      "order": 20,
+      "title": "Connected Subsets of $\\mathbb{R}$ Are Precisely Intervals",
+      "tags": ["topology", "connectedness", "intervals"],
+      "prerequisites": ["main-lv6-05", "main-lv6-01"],
+      "statement": "A subset $E \\subseteq \\mathbb{R}$ is connected if it cannot be written as $E = (E \\cap U) \\cup (E \\cap V)$ where $U, V \\subseteq \\mathbb{R}$ are open, $E \\cap U \\neq \\emptyset$, $E \\cap V \\neq \\emptyset$, and $(E \\cap U) \\cap (E \\cap V) = \\emptyset$. Prove that $E \\subseteq \\mathbb{R}$ is connected if and only if $E$ is an interval (i.e., whenever $a, b \\in E$ with $a < b$, $[a, b] \\subseteq E$).",
+      "definitions": [
+        {
+          "term": "Interval Characterization",
+          "body": "$E \\subseteq \\mathbb{R}$ is an interval (including singletons and $\\emptyset$) iff for all $a, b \\in E$ with $a < b$, every $c \\in (a, b)$ satisfies $c \\in E$."
+        }
+      ],
+      "hints": [
+        "($\\implies$) Prove contrapositive: if $E$ is not an interval, pick $a < c < b$ with $a, b \\in E$ and $c \\notin E$, and separate $E$ using $U = (-\\infty, c)$ and $V = (c, \\infty)$!",
+        "($\\Longleftarrow$) Suppose $E$ is an interval and assume for contradiction $E = (E \\cap U) \\cup (E \\cap V)$ is a separation into nonempty disjoint open pieces.",
+        "Pick $a \\in E \\cap U$ and $b \\in E \\cap V$ (say $a < b$, so $[a, b] \\subseteq E$), set $c = \\sup\\{x \\in [a, b] : x \\in U\\}$ (or $\\sup([a, b] \\cap U)$), and contradict openness of $U$ or $V$ at $c \\in [a, b] \\subseteq E$!"
+      ],
+      "proof": "($\\implies$) Suppose $E$ is not an interval. Then there exist $a, b \\in E$ and $c \\in \\mathbb{R}$ with $a < c < b$ such that $c \\notin E$. Define the open sets $U = (-\\infty, c)$ and $V = (c, \\infty)$. Since $c \\notin E$, $E \\subseteq (-\\infty, c) \\cup (c, \\infty) = U \\cup V$; moreover $a \\in E \\cap U$, $b \\in E \\cap V$, and $U \\cap V = \\emptyset$. Thus $E$ is disconnected.\n\n($\\Longleftarrow$) Conversely, suppose $E$ is an interval, and assume for contradiction that $E$ has a separation $E = (E \\cap U) \\cup (E \\cap V)$ with $U, V$ open, $E \\cap U \\neq \\emptyset$, $E \\cap V \\neq \\emptyset$, and $E \\cap U \\cap V = \\emptyset$. Pick $a \\in E \\cap U$ and $b \\in E \\cap V$. Since $a \\neq b$, assume $a < b$ (otherwise swap $U$ and $V$). Because $E$ is an interval, $[a, b] \\subseteq E$.\n\nConsider $S = [a, b] \\cap U$, which is nonempty ($a \\in S$) and bounded above by $b$; let $c = \\sup S \\in [a, b] \\subseteq E$. Since $E = (E \\cap U) \\cup (E \\cap V)$ is a disjoint union, either $c \\in U$ or $c \\in V$:\n- If $c \\in U$, then $c < b$ (since $b \\in V$ and $E \\cap U \\cap V = \\emptyset$), and openness of $U$ gives $\\delta > 0$ with $(c, c + \\delta) \\subseteq [a, b] \\cap U = S$, contradicting $c = \\sup S$.\n- If $c \\in V$, then $c > a$ (since $a \\in U$), and openness of $V$ gives $\\delta > 0$ with $(c - \\delta, c] \\subseteq [a, b] \\cap V$, so $(c - \\delta, c] \\cap U = \\emptyset$. Thus $c - \\delta$ is an upper bound for $S$ strictly below $c$, again contradicting $c = \\sup S$.\n\nTherefore $E$ is connected.",
+      "takeaway": "Completeness forbids splitting $[a, b]$ into two disjoint open pieces, characterizing connected subsets of $\\mathbb{R}$ as precisely the intervals."
+    },
+    {
+      "id": "main-lv6-21",
+      "track": "main",
+      "level": 6,
+      "order": 21,
+      "title": "Continuous Image of a Connected Set Is Connected (Generalized IVT)",
+      "tags": ["topology", "connectedness", "continuity"],
+      "prerequisites": ["main-lv6-20", "main-lv6-05"],
+      "statement": "Let $E \\subseteq \\mathbb{R}$ be connected and let $f: E \\to \\mathbb{R}$ be continuous. Prove that $f(E)$ is connected (and therefore an interval).",
+      "definitions": [
+        {
+          "term": "Separation Pullback",
+          "body": "If $f(E)$ is separated by open sets $U, V$, pulling back open neighborhoods around each $x \\in f^{-1}(U)$ and $f^{-1}(V)$ separates $E$."
+        }
+      ],
+      "hints": [
+        "Assume for contradiction that $f(E)$ has a separation into nonempty disjoint open sets $f(E) \\cap U$ and $f(E) \\cap V$.",
+        "For each $x \\in f^{-1}(U)$, use continuity of $f$ at $x$ to pick an open interval $B_x$ around $x$ with $f(E \\cap B_x) \\subseteq U$; let $\\widetilde{U} = \\bigcup_{x \\in f^{-1}(U)} B_x$ (open by Theorem 6.5!).",
+        "Define $\\widetilde{V}$ identically for $f^{-1}(V)$, and verify $\\widetilde{U}, \\widetilde{V}$ separate $E$, contradicting connectedness of $E$."
+      ],
+      "proof": "Suppose for contradiction that $f(E)$ is disconnected: there exist open sets $U, V \\subseteq \\mathbb{R}$ such that $f(E) \\subseteq U \\cup V$, $f(E) \\cap U \\neq \\emptyset$, $f(E) \\cap V \\neq \\emptyset$, and $f(E) \\cap U \\cap V = \\emptyset$.\n\nFor each $x \\in E$ with $f(x) \\in U$, openness of $U$ and continuity of $f$ at $x$ yield $\\varepsilon_x > 0$ such that $f\\bigl(E \\cap (x - \\varepsilon_x, x + \\varepsilon_x)\\bigr) \\subseteq U$. Set\n$$\\widetilde{U} = \\bigcup_{x \\in f^{-1}(U)} (x - \\varepsilon_x, x + \\varepsilon_x),$$\nwhich is open by Theorem 6.5 and satisfies $E \\cap \\widetilde{U} = f^{-1}(U)$ (note $f(E \\cap \\widetilde{U}) \\subseteq U$ and every $x \\in f^{-1}(U)$ lies in $(x - \\varepsilon_x, x + \\varepsilon_x)$). Analogously construct an open set $\\widetilde{V}$ with $E \\cap \\widetilde{V} = f^{-1}(V)$.\n\nSince $f(E) \\subseteq U \\cup V$, $E = f^{-1}(U) \\cup f^{-1}(V) = (E \\cap \\widetilde{U}) \\cup (E \\cap \\widetilde{V})$. Moreover $E \\cap \\widetilde{U} = f^{-1}(U) \\neq \\emptyset$, $E \\cap \\widetilde{V} = f^{-1}(V) \\neq \\emptyset$, and $(E \\cap \\widetilde{U}) \\cap (E \\cap \\widetilde{V}) = f^{-1}(U \\cap V) = \\emptyset$. This contradicts the connectedness of $E$. Hence $f(E)$ is connected, so by Theorem 6.20 $f(E)$ is an interval.",
+      "takeaway": "Combining Theorem 6.20 with this result recovers the classical IVT as a one-line topological corollary: continuous images of intervals are intervals."
+    },
+    {
+      "id": "main-lv6-22",
+      "track": "main",
+      "level": 6,
+      "order": 22,
+      "title": "Properties of the Cantor Ternary Set",
+      "tags": ["cantor-set", "compactness", "uncountability"],
+      "prerequisites": ["main-lv6-04", "main-lv6-07", "main-lv6-17"],
+      "statement": "Construct the Cantor set $C = \\bigcap_{n=0}^{\\infty} C_n$ where $C_0 = [0, 1]$ and $C_n$ is obtained from $C_{n-1}$ by removing the open middle third of each of its $2^{n-1}$ closed intervals of length $3^{-(n-1)}$. Prove that:\n1. $C$ is compact (closed and bounded).\n2. $C$ has empty interior ($C^\\circ = \\emptyset$) and total length (measure) zero.\n3. $C$ is uncountable.",
+      "definitions": [
+        {
+          "term": "Cantor Set Construction",
+          "body": "At step $n$, $C_n$ is a union of $2^n$ disjoint closed intervals of length $3^{-n}$ each, giving total length $(2/3)^n$."
+        }
+      ],
+      "hints": [
+        "For (1), each $C_n$ is a finite union of closed intervals inside $[0, 1]$ (Theorem 6.6), so $C = \\bigcap_{n=0}^\\infty C_n$ is closed and bounded (Theorem 6.17).",
+        "For (2), any open interval $(a, b)$ of length $b - a > 0$ cannot fit inside $C_n$ once $3^{-n} < b - a$; and covering the $2^n$ intervals of $C_n$ with slightly enlarged open intervals gives total length $< (2/3)^n + \\varepsilon / 2 < \\varepsilon$.",
+        "For (3), encode points of $C$ by the binary sequence $(b_1, b_2, \\dots) \\in \\{0, 1\\}^{\\mathbb{N}}$ recording whether step $k$ picks the left ($0$) or right ($1$) subinterval, and mimic Cantor's diagonal argument (or nested intervals)!"
+      ],
+      "proof": "1. Each $C_n$ is a finite union of $2^n$ closed intervals, hence closed (Theorem 6.6), and $C_n \\subseteq [0, 1]$. By Theorem 6.6(1), $C = \\bigcap_{n=0}^{\\infty} C_n$ is closed, and $C \\subseteq [0, 1]$ is bounded. By Heine-Borel (Theorem 6.17), $C$ is compact.\n\n2. Suppose $(a, b) \\subseteq C$ with $a < b$. Choose $n$ so $3^{-n} < b - a$. Since $C \\subseteq C_n$ and every connected component of $C_n$ has length $3^{-n}$, $(a, b)$ cannot lie inside $C_n$, a contradiction. Thus $C^\\circ = \\emptyset$ (and since $C$ is closed, $\\overline{C}^\\circ = \\emptyset$, so $C$ is nowhere dense).\nFor measure zero, given $\\varepsilon > 0$, choose $n$ with $\\left(\\frac{2}{3}\\right)^n < \\frac{\\varepsilon}{2}$. Since $C \\subseteq C_n$ and $C_n$ consists of $2^n$ closed intervals $I_{n,j}$ ($1 \\le j \\le 2^n$) of length $3^{-n}$, enlarge each $I_{n,j}$ by $\\delta = \\frac{\\varepsilon}{4 \\cdot 2^{n+1}}$ on both ends into an open interval $U_{n,j}$ of length $3^{-n} + 2\\delta$. Then $C \\subseteq \\bigcup_{j=1}^{2^n} U_{n,j}$ and total length is $\\left(\\frac{2}{3}\\right)^n + 2^n \\cdot 2\\delta = \\left(\\frac{2}{3}\\right)^n + \\frac{\\varepsilon}{4} < \\varepsilon$.\n\n3. Suppose for contradiction $C$ is countable, say $C = \\{x_1, x_2, x_3, \\dots\\}$. Construct nested intervals $K_1 \\supseteq K_2 \\supseteq \\cdots$ where $K_n$ is one of the $2^n$ intervals of $C_n$ as follows: split $C_1 = [0, 1/3] \\cup [2/3, 1]$ and pick $K_1$ to be a half not containing $x_1$. Given $K_{n-1}$ in $C_{n-1}$, its two closed subintervals in $C_n$ are disjoint, so pick $K_n \\subseteq K_{n-1}$ to be one not containing $x_n$. By Cantor's Nested Intervals Theorem (Theorem 6.3), $\\bigcap_{n=1}^{\\infty} K_n = \\{c\\}$ for a unique $c$. Since $c \\in K_n \\subseteq C_n$ for every $n$, $c \\in C$, yet $c \\neq x_n$ for every $n$, contradicting $C = \\{x_1, x_2, \\dots\\}$. Hence $C$ is uncountable.",
+      "takeaway": "The Cantor set proves uncountable sets can still be nowhere dense and have Lebesgue measure zero."
+    },
+    {
+      "id": "main-lv6-23",
+      "track": "main",
+      "level": 6,
+      "order": 23,
+      "title": "Lebesgue Number Lemma on $[a, b]$",
+      "tags": ["compactness", "lebesgue-number", "open-covers"],
+      "prerequisites": ["main-lv6-17"],
+      "statement": "Let $\\mathcal{U} = \\{U_\\alpha\\}_{\\alpha \\in \\Lambda}$ be an open cover of the compact interval $[a, b]$. Prove that there exists $\\lambda > 0$ (a Lebesgue number of $\\mathcal{U}$) such that every subset $S \\subseteq [a, b]$ of diameter $\\mathrm{diam}(S) < \\lambda$ is entirely contained in at least one set $U_\\alpha \\in \\mathcal{U}$.",
+      "definitions": [
+        {
+          "term": "Diameter of a Set",
+          "body": "For a nonempty bounded set $S \\subseteq \\mathbb{R}$, $\\mathrm{diam}(S) = \\sup\\{|x - y| : x, y \\in S\\}$."
+        }
+      ],
+      "hints": [
+        "For each $x \\in [a, b]$, pick $U_{\\alpha(x)} \\in \\mathcal{U}$ containing $x$, and choose $r_x > 0$ with $(x - 2r_x, x + 2r_x) \\subseteq U_{\\alpha(x)}$.",
+        "Cover $[a, b]$ by the half-radius intervals $\\{(x - r_x, x + r_x)\\}_{x \\in [a, b]}$ and apply Heine-Borel (Theorem 6.17) to get a finite subcover centered at $x_1, \\dots, x_m$.",
+        "Set $\\lambda = \\min(r_{x_1}, \\dots, r_{x_m}) > 0$; if $\\mathrm{diam}(S) < \\lambda$ and $y \\in S$, find $x_j$ with $|y - x_j| < r_{x_j}$ and show $S \\subseteq (x_j - 2r_{x_j}, x_j + 2r_{x_j}) \\subseteq U_{\\alpha(x_j)}$!"
+      ],
+      "proof": "For each $x \\in [a, b]$, pick $\\alpha(x) \\in \\Lambda$ with $x \\in U_{\\alpha(x)}$. Because $U_{\\alpha(x)}$ is open, there exists $r_x > 0$ such that $(x - 2r_x, x + 2r_x) \\subseteq U_{\\alpha(x)}$.\n\nThe smaller open intervals $\\{(x - r_x, x + r_x)\\}_{x \\in [a, b]}$ cover the compact interval $[a, b]$. By Heine-Borel (Theorem 6.17), extract finitely many points $x_1, \\dots, x_m \\in [a, b]$ such that\n$$[a, b] \\subseteq \\bigcup_{j=1}^{m} (x_j - r_{x_j}, x_j + r_{x_j}).$$\nDefine $\\lambda = \\min(r_{x_1}, \\dots, r_{x_m}) > 0$.\n\nNow let $S \\subseteq [a, b]$ satisfy $\\mathrm{diam}(S) < \\lambda$. (If $S = \\emptyset$, $S \\subseteq U_{\\alpha(x_1)}$ trivially.) Pick any $y \\in S \\subseteq [a, b]$; then $y \\in (x_j - r_{x_j}, x_j + r_{x_j})$ for some $j \\in \\{1, \\dots, m\\}$. For every $z \\in S$, the Triangle Inequality gives\n$$|z - x_j| \\le |z - y| + |y - x_j| \\le \\mathrm{diam}(S) + |y - x_j| < \\lambda + r_{x_j} \\le 2r_{x_j}.$$\nHence $S \\subseteq (x_j - 2r_{x_j}, x_j + 2r_{x_j}) \\subseteq U_{\\alpha(x_j)}$.",
+      "takeaway": "Doubling radii $(x - 2r_x, x + 2r_x) \\subseteq U_{\\alpha(x)}$ and covering with $(x - r_x, x + r_x)$ leaves a uniform safety margin $\\lambda = \\min r_{x_j} > 0$."
+    },
+    {
+      "id": "main-lv6-24",
+      "track": "main",
+      "level": 6,
+      "order": 24,
+      "title": "Heine-Cantor Theorem on Compact Sets",
+      "tags": ["compactness", "uniform-continuity", "heine-cantor"],
+      "prerequisites": ["main-lv6-16", "main-lv6-17"],
+      "statement": "Let $K \\subseteq \\mathbb{R}$ be compact, and let $f: K \\to \\mathbb{R}$ be continuous on $K$. Prove that $f$ is uniformly continuous on $K$.",
+      "definitions": [
+        {
+          "term": "Uniform Continuity on $K$",
+          "body": "For every $\\varepsilon > 0$ there exists $\\delta > 0$ such that for all $x, y \\in K$, $|x - y| < \\delta \\implies |f(x) - f(y)| < \\varepsilon$."
+        }
+      ],
+      "hints": [
+        "Both sequential compactness and open-cover compactness prove this cleanly; for the open-cover proof, fix $\\varepsilon > 0$ and for each $x \\in K$ choose $\\delta_x > 0$ so $|y - x| < 2\\delta_x \\implies |f(y) - f(x)| < \\varepsilon / 2$.",
+        "Cover $K$ by the half-radii $(x - \\delta_x, x + \\delta_x)$ and extract a finite subcover centered at $x_1, \\dots, x_m$.",
+        "Set $\\delta = \\min(\\delta_{x_1}, \\dots, \\delta_{x_m}) > 0$; if $x, y \\in K$ have $|x - y| < \\delta$ and $x \\in (x_j - \\delta_{x_j}, x_j + \\delta_{x_j})$, check $|y - x_j| < 2\\delta_{x_j}$!"
+      ],
+      "proof": "Let $\\varepsilon > 0$ be given. For each $x \\in K$, continuity of $f$ at $x$ yields $r_x > 0$ such that $y \\in K$ and $|y - x| < 2r_x \\implies |f(y) - f(x)| < \\frac{\\varepsilon}{2}$.\n\nSince $\\{(x - r_x, x + r_x)\\}_{x \\in K}$ is an open cover of the compact set $K$, choose a finite subcover corresponding to $x_1, \\dots, x_m \\in K$:\n$$K \\subseteq \\bigcup_{j=1}^{m} (x_j - r_{x_j}, x_j + r_{x_j}).$$\nSet $\\delta = \\min(r_{x_1}, \\dots, r_{x_m}) > 0$. Now take any $x, y \\in K$ with $|x - y| < \\delta$. Because $x \\in K$, there exists $j \\in \\{1, \\dots, m\\}$ with $|x - x_j| < r_{x_j} < 2r_{x_j}$. Furthermore, by the Triangle Inequality,\n$$|y - x_j| \\le |y - x| + |x - x_j| < \\delta + r_{x_j} \\le 2r_{x_j}.$$\nTherefore $|f(x) - f(x_j)| < \\frac{\\varepsilon}{2}$ and $|f(y) - f(x_j)| < \\frac{\\varepsilon}{2}$, giving\n$$|f(x) - f(y)| \\le |f(x) - f(x_j)| + |f(x_j) - f(y)| < \\frac{\\varepsilon}{2} + \\frac{\\varepsilon}{2} = \\varepsilon.$$\nHence $f$ is uniformly continuous on $K$.",
+      "takeaway": "Half-radius open covers plus finite subcovers turn pointwise continuity $\\delta_x$ into a single global modulus $\\delta = \\min r_{x_j}$."
+    },
+    {
+      "id": "main-lv6-25",
+      "track": "main",
+      "level": 6,
+      "order": 25,
+      "title": "Uniformly Continuous Maps Preserve Cauchy Sequences",
+      "tags": ["uniform-continuity", "cauchy-sequences", "boundedness"],
+      "prerequisites": ["main-lv6-13", "main-lv6-14"],
+      "statement": "Let $f: D \\to \\mathbb{R}$ be uniformly continuous on $D \\subseteq \\mathbb{R}$. Prove that:\n1. If $(x_n)_{n=1}^{\\infty}$ is a Cauchy sequence in $D$, then $\\bigl(f(x_n)\\bigr)_{n=1}^{\\infty}$ is a Cauchy sequence (hence converges in $\\mathbb{R}$).\n2. If $D$ is bounded, then $f(D)$ is bounded.",
+      "definitions": [
+        {
+          "term": "Cauchy Image Property",
+          "body": "While ordinary continuity (such as $1/x$ on $(0, 1)$) can send Cauchy sequences $(1/n)$ to unbounded divergent sequences $(n)$, uniform continuity forbids this."
+        }
+      ],
+      "hints": [
+        "For (1), given $\\varepsilon > 0$, get $\\delta > 0$ from uniform continuity of $f$ on $D$, then pick $N$ from the Cauchy property of $(x_n)$ so $|x_m - x_n| < \\delta$.",
+        "For (2), argue by contradiction: if $f(D)$ is unbounded, pick $x_n \\in D$ with $|f(x_n)| > n$.",
+        "Since $D$ is bounded, $(x_n)$ has a convergent (hence Cauchy, Theorem 6.13) subsequence $(x_{n_k})$ by Bolzano-Weierstrass (Theorem 6.9); apply (1) to get a contradiction!"
+      ],
+      "proof": "1. Let $(x_n)$ be a Cauchy sequence in $D$, and let $\\varepsilon > 0$. By uniform continuity of $f$ on $D$, choose $\\delta > 0$ such that $u, v \\in D$ and $|u - v| < \\delta \\implies |f(u) - f(v)| < \\varepsilon$. Because $(x_n)$ is Cauchy, there exists $N \\in \\mathbb{N}$ such that $|x_m - x_n| < \\delta$ for all $m, n \\ge N$. Then $|f(x_m) - f(x_n)| < \\varepsilon$ for all $m, n \\ge N$, so $\\bigl(f(x_n)\\bigr)$ is Cauchy (and hence converges in $\\mathbb{R}$ by Theorem 6.14).\n\n2. Assume $D$ is bounded, and suppose for contradiction that $f(D)$ is unbounded. For each $n \\ge 1$, pick $x_n \\in D$ with $|f(x_n)| > n$. Because $D$ is bounded, Bolzano-Weierstrass (Theorem 6.9) yields a convergent subsequence $(x_{n_k})$. By Theorem 6.13(1), $(x_{n_k})$ is Cauchy, so by part (1), $\\bigl(f(x_{n_k})\\bigr)$ is Cauchy and hence bounded (Theorem 6.13(2)). This contradicts $|f(x_{n_k})| > n_k \\ge k$ for all $k$. Thus $f(D)$ is bounded.",
+      "takeaway": "Uniform continuity preserves Cauchy sequences—providing an instant litmus test to disprove uniform continuity (e.g. $1/x$ on $(0, 1)$ sends $1/n$ to $n$)."
+    },
+    {
+      "id": "main-lv6-26",
+      "track": "main",
+      "level": 6,
+      "order": 26,
+      "title": "Continuous Extension Theorem on $(a, b)$",
+      "tags": ["uniform-continuity", "extension", "cauchy-sequences"],
+      "prerequisites": ["main-lv6-24", "main-lv6-25"],
+      "statement": "Let $f: (a, b) \\to \\mathbb{R}$ ($a < b$ finite). Prove that $f$ admits a continuous extension $\\tilde{f}: [a, b] \\to \\mathbb{R}$ if and only if $f$ is uniformly continuous on $(a, b)$.",
+      "definitions": [
+        {
+          "term": "Continuous Extension",
+          "body": "A continuous function $\\tilde{f}: [a, b] \\to \\mathbb{R}$ satisfying $\\tilde{f}(x) = f(x)$ for all $x \\in (a, b)$."
+        }
+      ],
+      "hints": [
+        "($\\implies$) If $\\tilde{f}$ extends $f$ continuously to the compact interval $[a, b]$, then $\\tilde{f}$ is uniformly continuous on $[a, b]$ by Heine-Cantor (Theorem 6.24), hence its restriction $f$ is uniformly continuous on $(a, b)$.",
+        "($\\Longleftarrow$) Suppose $f$ is uniformly continuous on $(a, b)$. Pick $x_n \\in (a, b)$ with $x_n \\to a$ (e.g. $a + \\frac{b-a}{2n}$); by Theorem 6.25, $L_a := \\lim f(x_n)$ exists!",
+        "Show $L_a$ is independent of the sequence $x_n \\to a$ (by interleaving two sequences, or directly via $\\varepsilon$-$\\delta$), define $\\tilde{f}(a) = L_a$ and $\\tilde{f}(b) = L_b$, and verify continuity at $a$ and $b$."
+      ],
+      "proof": "($\\implies$) If $f$ extends to a continuous function $\\tilde{f}: [a, b] \\to \\mathbb{R}$, then since $[a, b]$ is compact (Theorem 6.17), Heine-Cantor (Theorem 6.24) guarantees $\\tilde{f}$ is uniformly continuous on $[a, b]$. Restricting to $(a, b)$ shows $f$ is uniformly continuous on $(a, b)$.\n\n($\\Longleftarrow$) Conversely, suppose $f$ is uniformly continuous on $(a, b)$. Let $(x_n)$ be any sequence in $(a, b)$ converging to $a$ (e.g. $x_n = a + \\frac{b - a}{n + 1}$). Because $(x_n)$ is Cauchy (Theorem 6.13), Theorem 6.25 implies $(f(x_n))$ is Cauchy and converges to some $L_a \\in \\mathbb{R}$ (Theorem 6.14). Moreover, for any other sequence $(y_n)$ in $(a, b)$ with $y_n \\to a$, the interleaved sequence $(x_1, y_1, x_2, y_2, \\dots)$ converges to $a$, hence is Cauchy, so $(f(x_1), f(y_1), f(x_2), f(y_2), \\dots)$ converges to a single limit—forcing $\\lim_{n \\to \\infty} f(y_n) = L_a$.\n\nBy sequential continuity (Theorem 3.29), $\\lim_{x \\to a^+} f(x) = L_a$. Symmetrically, $L_b := \\lim_{x \\to b^-} f(x)$ exists finitely. Defining $\\tilde{f}(x) = f(x)$ on $(a, b)$, $\\tilde{f}(a) = L_a$, and $\\tilde{f}(b) = L_b$ yields a continuous extension $\\tilde{f}: [a, b] \\to \\mathbb{R}$.",
+      "takeaway": "On bounded intervals, extending continuously across endpoints is equivalent to uniform continuity."
+    },
+    {
+      "id": "main-lv6-27",
+      "track": "main",
+      "level": 6,
+      "order": 27,
+      "title": "Pointwise vs. Uniform Convergence (Sup-Norm Criterion)",
+      "tags": ["uniform-convergence", "sequences-of-functions", "sup-norm"],
+      "prerequisites": ["main-lv3-01"],
+      "statement": "Let $f_n, f: D \\to \\mathbb{R}$ ($n \\ge 1$). We say $f_n \\to f$ uniformly on $D$ if for every $\\varepsilon > 0$ there exists $N \\in \\mathbb{N}$ such that $|f_n(x) - f(x)| < \\varepsilon$ for ALL $x \\in D$ and ALL $n \\ge N$.\n1. Prove the sup-norm criterion: $f_n \\to f$ uniformly on $D$ if and only if $\\lim_{n \\to \\infty} \\sup_{x \\in D} |f_n(x) - f(x)| = 0$.\n2. Show that $f_n(x) = x^n$ converges pointwise on $[0, 1]$, yet fails to converge uniformly on $[0, 1]$ (even on $[0, 1)$).",
+      "definitions": [
+        {
+          "term": "Uniform Norm",
+          "body": "For a bounded function $h: D \\to \\mathbb{R}$, $\\|h\\|_{\\infty, D} = \\sup_{x \\in D} |h(x)|$ (allowed to be $+\\infty$ if unbounded)."
+        }
+      ],
+      "hints": [
+        "For (1) ($\\implies$), if $|f_n(x) - f(x)| < \\varepsilon/2$ for all $x \\in D$ and $n \\ge N$, then $\\sup_{x \\in D} |f_n(x) - f(x)| \\le \\varepsilon/2 < \\varepsilon$.",
+        "For (1) ($\\Longleftarrow$), if $M_n = \\sup_{x \\in D} |f_n(x) - f(x)| < \\varepsilon$ for $n \\ge N$, then every $x \\in D$ satisfies $|f_n(x) - f(x)| \\le M_n < \\varepsilon$.",
+        "For (2), compute the pointwise limit $f(x)$ ($0$ on $[0, 1)$, $1$ at $1$), and check $\\sup_{x \\in [0, 1)} |x^n - 0| = 1 \\not\\to 0$ (or check $x_n = (1/2)^{1/n} \\in [0, 1)$ where $f_n(x_n) = 1/2$)."
+      ],
+      "proof": "1. Set $M_n = \\sup_{x \\in D} |f_n(x) - f(x)| \\in [0, \\infty]$.\n($\\implies$) Assume $f_n \\to f$ uniformly on $D$. Given $\\varepsilon > 0$, choose $N \\in \\mathbb{N}$ so that $|f_n(x) - f(x)| < \\frac{\\varepsilon}{2}$ for all $n \\ge N$ and all $x \\in D$. Thus $\\frac{\\varepsilon}{2}$ is an upper bound for $\\{|f_n(x) - f(x)| : x \\in D\\}$, so $0 \\le M_n \\le \\frac{\\varepsilon}{2} < \\varepsilon$ for all $n \\ge N$. Hence $\\lim_{n \\to \\infty} M_n = 0$.\n\n($\\Longleftarrow$) Conversely, assume $\\lim_{n \\to \\infty} M_n = 0$. Given $\\varepsilon > 0$, choose $N \\in \\mathbb{N}$ with $M_n < \\varepsilon$ for all $n \\ge N$. Then for every $n \\ge N$ and every $x \\in D$, $|f_n(x) - f(x)| \\le M_n < \\varepsilon$. Hence $f_n \\to f$ uniformly on $D$.\n\n2. For $x \\in [0, 1)$, $\\lim_{n \\to \\infty} x^n = 0$ (Theorem 3.11), and at $x = 1$, $1^n = 1 \\to 1$, so $f_n$ converges pointwise to $f(x) = 0$ on $[0, 1)$ and $f(1) = 1$. However, on $[0, 1)$ (and hence $[0, 1]$), taking $x_n = 2^{-1/n} \\in [0, 1)$ gives $|f_n(x_n) - f(x_n)| = \\frac{1}{2}$, so $\\sup_{x \\in [0, 1)} |f_n(x) - f(x)| = 1 \\not\\to 0$ (and $\\sup_{[0, 1]} |f_n - f| = 1$). By part (1), convergence is not uniform.",
+      "takeaway": "Uniform convergence is convergence in the sup-norm $\\|f_n - f\\|_\\infty \\to 0$; evaluating at $x_n = 2^{-1/n}$ detects failure of uniformity."
+    },
+    {
+      "id": "main-lv6-28",
+      "track": "main",
+      "level": 6,
+      "order": 28,
+      "title": "Cauchy Criterion for Uniform Convergence",
+      "tags": ["uniform-convergence", "cauchy-sequences", "completeness"],
+      "prerequisites": ["main-lv6-14", "main-lv6-27"],
+      "statement": "Let $(f_n)_{n=1}^{\\infty}$ be functions $D \\to \\mathbb{R}$. Prove that $(f_n)$ converges uniformly on $D$ to some limit function $f: D \\to \\mathbb{R}$ if and only if for every $\\varepsilon > 0$ there exists $N \\in \\mathbb{N}$ such that\n$$|f_m(x) - f_n(x)| < \\varepsilon \\quad \\text{for all } m, n \\ge N \\text{ and all } x \\in D.$$",
+      "definitions": [
+        {
+          "term": "Uniformly Cauchy Sequence",
+          "body": "A sequence of functions satisfying $\\sup_{x \\in D} |f_m(x) - f_n(x)| \\to 0$ as $m, n \\to \\infty$."
+        }
+      ],
+      "hints": [
+        "($\\implies$) Use $|f_m(x) - f_n(x)| \\le |f_m(x) - f(x)| + |f(x) - f_n(x)| < \\frac{\\varepsilon}{2} + \\frac{\\varepsilon}{2}$.",
+        "($\\Longleftarrow$) Fix each $x \\in D$: notice $(f_n(x))_{n \\ge 1}$ is Cauchy in $\\mathbb{R}$, so by Cauchy Completeness (Theorem 6.14), $f(x) := \\lim_{n \\to \\infty} f_n(x)$ exists pointwise!",
+        "Fix $n \\ge N$ and $x \\in D$, and let $m \\to \\infty$ in $|f_m(x) - f_n(x)| \\le \\frac{\\varepsilon}{2}$ to obtain $|f(x) - f_n(x)| \\le \\frac{\\varepsilon}{2} < \\varepsilon$."
+      ],
+      "proof": "($\\implies$) Assume $f_n \\to f$ uniformly on $D$. Given $\\varepsilon > 0$, choose $N$ so $|f_k(x) - f(x)| < \\frac{\\varepsilon}{2}$ for all $k \\ge N$ and all $x \\in D$. Then for all $m, n \\ge N$ and $x \\in D$,\n$$|f_m(x) - f_n(x)| \\le |f_m(x) - f(x)| + |f(x) - f_n(x)| < \\frac{\\varepsilon}{2} + \\frac{\\varepsilon}{2} = \\varepsilon.$$\n\n($\\Longleftarrow$) Conversely, suppose $(f_n)$ is uniformly Cauchy on $D$. For each fixed $x \\in D$, the numerical sequence $\\bigl(f_n(x)\\bigr)_{n=1}^{\\infty}$ is Cauchy in $\\mathbb{R}$, so by Cauchy Completeness (Theorem 6.14) it converges to a limit $f(x) := \\lim_{n \\to \\infty} f_n(x)$.\n\nNow let $\\varepsilon > 0$ be given, and choose $N \\in \\mathbb{N}$ such that $|f_m(x) - f_n(x)| < \\frac{\\varepsilon}{2}$ for all $m, n \\ge N$ and all $x \\in D$. Fix any $n \\ge N$ and any $x \\in D$, and take the limit as $m \\to \\infty$ in $|f_m(x) - f_n(x)| \\le \\frac{\\varepsilon}{2}$. By Order Limit Theorem (Theorem 3.8) and Theorem 3.9(1),\n$$|f(x) - f_n(x)| \\le \\frac{\\varepsilon}{2} < \\varepsilon.$$\nBecause $N$ is independent of $x \\in D$, $f_n \\to f$ uniformly on $D$.",
+      "takeaway": "Pointwise completeness supplies the candidate limit $f(x)$, and letting $m \\to \\infty$ in $|f_m(x) - f_n(x)| \\le \\varepsilon/2$ keeps the threshold $N$ uniform across $D$."
+    },
+    {
+      "id": "main-lv6-29",
+      "track": "main",
+      "level": 6,
+      "order": 29,
+      "title": "The Weierstrass $M$-Test",
+      "tags": ["uniform-convergence", "series-of-functions", "weierstrass"],
+      "prerequisites": ["main-lv6-28", "main-lv5-06"],
+      "statement": "Let $(f_n)_{n=1}^{\\infty}$ be functions $D \\to \\mathbb{R}$ and $(M_n)_{n=1}^{\\infty}$ be nonnegative numbers such that:\n1. $|f_n(x)| \\le M_n$ for all $x \\in D$ and all $n \\ge 1$, and\n2. $\\sum_{n=1}^{\\infty} M_n$ converges.\nProve that $\\sum_{n=1}^{\\infty} f_n(x)$ converges uniformly (and absolutely) on $D$.",
+      "definitions": [
+        {
+          "term": "Uniform Convergence of a Function Series",
+          "body": "$\\sum_{n=1}^{\\infty} f_n$ converges uniformly on $D$ if its partial sums $S_N(x) = \\sum_{n=1}^N f_n(x)$ converge uniformly on $D$."
+        }
+      ],
+      "hints": [
+        "Apply the Cauchy Criterion for uniform convergence (Theorem 6.28) to the partial sums $S_N(x) = \\sum_{n=1}^N f_n(x)$.",
+        "For $m > n$ and any $x \\in D$, bound $|S_m(x) - S_n(x)| = \\left|\\sum_{k=n+1}^m f_k(x)\\right| \\le \\sum_{k=n+1}^m M_k$.",
+        "Since $\\sum M_k$ converges, its partial sums are Cauchy, making $\\sum_{k=n+1}^m M_k < \\varepsilon$ independent of $x \\in D$!"
+      ],
+      "proof": "Let $S_N(x) = \\sum_{n=1}^N f_n(x)$ and $T_N = \\sum_{n=1}^N M_n$. Given $\\varepsilon > 0$, because $\\sum_{n=1}^{\\infty} M_n$ converges, the sequence $(T_N)$ is Cauchy (Theorem 6.13(1)), so there exists $N \\in \\mathbb{N}$ such that for all $m > n \\ge N$,\n$$\\sum_{k=n+1}^{m} M_k = |T_m - T_n| < \\varepsilon.$$\nThen for all $m > n \\ge N$ and every $x \\in D$, the Triangle Inequality gives\n$$|S_m(x) - S_n(x)| = \\left|\\sum_{k=n+1}^{m} f_k(x)\\right| \\le \\sum_{k=n+1}^{m} |f_k(x)| \\le \\sum_{k=n+1}^{m} M_k < \\varepsilon$$\n(and $|S_m(x) - S_n(x)| = 0 < \\varepsilon$ when $m = n$). By the Cauchy Criterion for Uniform Convergence (Theorem 6.28), $\\sum_{n=1}^{\\infty} f_n$ converges uniformly on $D$ (and Direct Comparison gives absolute convergence at every $x \\in D$).",
+      "takeaway": "Dominating $|f_n(x)|$ uniformly by a convergent numerical series $\\sum M_n$ immediately transfers Cauchy tails from $\\mathbb{R}$ to uniform convergence on $D$."
+    },
+    {
+      "id": "main-lv6-30",
+      "track": "main",
+      "level": 6,
+      "order": 30,
+      "title": "Uniform Limit of Continuous Functions Is Continuous",
+      "tags": ["uniform-convergence", "continuity", "epsilon-3"],
+      "prerequisites": ["main-lv6-27", "main-lv3-29"],
+      "statement": "Let $f_n: D \\to \\mathbb{R}$ ($n \\ge 1$) be continuous at $c \\in D$, and suppose $f_n \\to f$ uniformly on $D$. Prove that $f$ is continuous at $c$. (In particular, a uniform limit of continuous functions on $D$ is continuous on $D$.)",
+      "definitions": [
+        {
+          "term": "Three-Term $\\varepsilon/3$ Splitting",
+          "body": "$|f(x) - f(c)| \\le |f(x) - f_N(x)| + |f_N(x) - f_N(c)| + |f_N(c) - f(c)|$."
+        }
+      ],
+      "hints": [
+        "Given $\\varepsilon > 0$, use uniform convergence FIRST to fix a single index $N$ so $|f_N(y) - f(y)| < \\frac{\\varepsilon}{3}$ for ALL $y \\in D$ (including both $y = x$ and $y = c$).",
+        "Next use continuity of THAT fixed $f_N$ at $c$ to find $\\delta > 0$ so $|f_N(x) - f_N(c)| < \\frac{\\varepsilon}{3}$ when $|x - c| < \\delta$.",
+        "Combine the three $\\varepsilon/3$ bounds with the Triangle Inequality."
+      ],
+      "proof": "Let $\\varepsilon > 0$ be given. Since $f_n \\to f$ uniformly on $D$, there exists $N \\in \\mathbb{N}$ such that\n$$|f_N(y) - f(y)| < \\frac{\\varepsilon}{3} \\quad \\text{for all } y \\in D.$$\nFix this $N$. Because $f_N$ is continuous at $c$, there exists $\\delta > 0$ such that for all $x \\in D$,\n$$|x - c| < \\delta \\implies |f_N(x) - f_N(c)| < \\frac{\\varepsilon}{3}.$$\nNow for every $x \\in D$ with $|x - c| < \\delta$, the Triangle Inequality yields\n$$\\begin{aligned}\n|f(x) - f(c)| &\\le |f(x) - f_N(x)| + |f_N(x) - f_N(c)| + |f_N(c) - f(c)| \\\\\n&< \\frac{\\varepsilon}{3} + \\frac{\\varepsilon}{3} + \\frac{\\varepsilon}{3} = \\varepsilon.\n\\end{aligned}$$\nThus $f$ is continuous at $c$.",
+      "takeaway": "Uniform convergence supplies one single $N$ valid at BOTH $c$ and nearby points $x$, letting the $\\varepsilon/3$ triangle pass continuity to the limit."
+    },
+    {
+      "id": "main-lv6-31",
+      "track": "main",
+      "level": 6,
+      "order": 31,
+      "title": "Dini's Theorem",
+      "tags": ["uniform-convergence", "compactness", "dini"],
+      "prerequisites": ["main-lv6-17", "main-lv6-30"],
+      "statement": "Let $K \\subseteq \\mathbb{R}$ be compact, and let $(f_n)_{n=1}^{\\infty}$ be a sequence of continuous functions $K \\to \\mathbb{R}$ converging pointwise to a continuous function $f: K \\to \\mathbb{R}$. Suppose the sequence is monotone at every point (for example, $f_1(x) \\ge f_2(x) \\ge \\cdots$ for all $x \\in K$, or $f_1(x) \\le f_2(x) \\le \\cdots$). Prove Dini's Theorem: $f_n \\to f$ uniformly on $K$.",
+      "definitions": [
+        {
+          "term": "Monotone Error Sequence",
+          "body": "Replacing $f_n$ by $g_n = f_n - f$ (or $f - f_n$), $(g_n)$ is a nonincreasing sequence of continuous nonnegative functions converging pointwise to $0$ on $K$."
+        }
+      ],
+      "hints": [
+        "Set $g_n = |f_n - f|$ (note $g_n = f_n - f$ if decreasing or $f - f_n$ if increasing, so $g_n \\ge g_{n+1} \\ge 0$ is continuous and $g_n(x) \\to 0$ pointwise).",
+        "Fix $\\varepsilon > 0$ and define $U_n = \\{x \\in K : g_n(x) < \\varepsilon\\}$ (or consider open sets $V_n = \\{x \\in \\mathbb{R} : \\text{neighborhood where } g_n < \\varepsilon\\}$ via continuity of $g_n$!).",
+        "Because $g_n(x) \\to 0$, every $x \\in K$ belongs to some $U_n$, and monotonicity gives $U_1 \\subseteq U_2 \\subseteq \\cdots$; extract a finite subcover $U_{n_1} \\cup \\cdots \\cup U_{n_m} = U_N$ using compactness of $K$!"
+      ],
+      "proof": "Define $g_n = f_n - f$ if $(f_n)$ is nonincreasing, or $g_n = f - f_n$ if $(f_n)$ is nondecreasing. In either case, each $g_n: K \\to \\mathbb{R}$ is continuous (since $f_n$ and $f$ are continuous), $g_1(x) \\ge g_2(x) \\ge \\cdots \\ge 0$ for all $x \\in K$, and $\\lim_{n \\to \\infty} g_n(x) = 0$ for every $x \\in K$.\n\nLet $\\varepsilon > 0$ be given. For each $x \\in K$, since $g_n(x) \\to 0$, there exists $n(x) \\in \\mathbb{N}$ such that $g_{n(x)}(x) < \\varepsilon$. Because $g_{n(x)}$ is continuous at $x$, choose $r_x > 0$ such that $y \\in K \\cap (x - r_x, x + r_x) \\implies g_{n(x)}(y) < \\varepsilon$.\n\nThe open intervals $\\{(x - r_x, x + r_x)\\}_{x \\in K}$ cover the compact set $K$. By compactness of $K$, choose finitely many points $x_1, \\dots, x_m \\in K$ such that\n$$K \\subseteq \\bigcup_{j=1}^{m} (x_j - r_{x_j}, x_j + r_{x_j}).$$\nSet $N = \\max\\bigl(n(x_1), \\dots, n(x_m)\\bigr)$. For every $n \\ge N$ and every $y \\in K$, $y$ lies in $(x_j - r_{x_j}, x_j + r_{x_j})$ for some $j$, and monotonicity ($n \\ge N \\ge n(x_j)$) yields\n$$0 \\le |f_n(y) - f(y)| = g_n(y) \\le g_{n(x_j)}(y) < \\varepsilon.$$\nHence $f_n \\to f$ uniformly on $K$.",
+      "takeaway": "Continuity of the limit $f$, monotonicity, and compactness combine to lift pointwise convergence to uniform convergence via a finite subcover."
+    },
+    {
+      "id": "main-lv6-32",
+      "track": "main",
+      "level": 6,
+      "order": 32,
+      "title": "Uniform Convergence and Riemann Integral Interchange",
+      "tags": ["uniform-convergence", "integration", "interchange"],
+      "prerequisites": ["main-lv6-27", "main-lv4-31", "main-lv4-36"],
+      "statement": "Let $f_n: [a, b] \\to \\mathbb{R}$ ($n \\ge 1$) be Riemann integrable on $[a, b]$, and suppose $f_n \\to f$ uniformly on $[a, b]$. Prove that $f$ is Riemann integrable on $[a, b]$ and\n$$\\lim_{n \\to \\infty} \\int_a^b f_n(x)\\,dx = \\int_a^b f(x)\\,dx.$$",
+      "definitions": [
+        {
+          "term": "Oscillation under Uniform Approximation",
+          "body": "If $\\|f - f_n\\|_\\infty < \\eta$, then $U(f, P) \\le U(f_n, P) + \\eta(b - a)$ and $L(f, P) \\ge L(f_n, P) - \\eta(b - a)$."
+        }
+      ],
+      "hints": [
+        "First prove $f$ is bounded (since $f_N$ is bounded and $|f - f_N| < 1$ for some $N$) and integrable using Darboux's criterion (Theorem 4.31).",
+        "Given $\\varepsilon > 0$, pick $N$ with $\\|f - f_N\\|_\\infty < \\frac{\\varepsilon}{4(b - a)}$, then pick a partition $P$ with $U(f_N, P) - L(f_N, P) < \\frac{\\varepsilon}{2}$.",
+        "Check $U(f, P) - L(f, P) \\le U(f_N, P) - L(f_N, P) + 2\\eta(b - a) < \\varepsilon$, and bound $\\left|\\int_a^b f_n - \\int_a^b f\\right| \\le (b - a)\\|f_n - f\\|_\\infty \\to 0$ (Theorem 4.36)."
+      ],
+      "proof": "First, pick $N_0$ so $|f(x) - f_{N_0}(x)| < 1$ for all $x \\in [a, b]$; since $f_{N_0}$ is integrable (hence bounded by some $B$), $|f(x)| \\le B + 1$, so $f$ is bounded on $[a, b]$.\n\nTo prove $f$ is integrable, let $\\varepsilon > 0$ be given and set $\\eta = \\frac{\\varepsilon}{4(b - a)} > 0$. By uniform convergence, choose $N$ such that $|f(x) - f_N(x)| < \\eta$ for all $x \\in [a, b]$. Since $f_N$ is integrable, Theorem 4.31 gives a partition $P$ of $[a, b]$ with $U(f_N, P) - L(f_N, P) < \\frac{\\varepsilon}{2}$. On every subinterval of $P$, $f_N(x) - \\eta < f(x) < f_N(x) + \\eta$, so $L(f, P) \\ge L(f_N, P) - \\eta(b - a)$ and $U(f, P) \\le U(f_N, P) + \\eta(b - a)$. Therefore\n$$U(f, P) - L(f, P) \\le U(f_N, P) - L(f_N, P) + 2\\eta(b - a) < \\frac{\\varepsilon}{2} + \\frac{\\varepsilon}{2} = \\varepsilon,$$\nproving $f$ is integrable on $[a, b]$ by Theorem 4.31.\n\nFinally, by Linearity and the Integral Triangle Inequality (Theorems 4.34 and 4.36), for every $n \\ge 1$,\n$$\\left|\\int_a^b f_n(x)\\,dx - \\int_a^b f(x)\\,dx\\right| = \\left|\\int_a^b \\bigl(f_n(x) - f(x)\\bigr)\\,dx\\right| \\le \\int_a^b |f_n(x) - f(x)|\\,dx \\le (b - a) \\sup_{x \\in [a, b]} |f_n(x) - f(x)|.$$\nBy Theorem 6.27(1), $\\sup_{x \\in [a, b]} |f_n(x) - f(x)| \\to 0$ as $n \\to \\infty$, so $\\lim_{n \\to \\infty} \\int_a^b f_n(x)\\,dx = \\int_a^b f(x)\\,dx$.",
+      "takeaway": "Bounding $\\left|\\int f_n - \\int f\\right| \\le (b - a)\\|f_n - f\\|_\\infty$ works directly for ALL Riemann-integrable $f_n$, not just continuous ones."
+    },
+    {
+      "id": "main-lv6-33",
+      "track": "main",
+      "level": 6,
+      "order": 33,
+      "title": "Uniform Convergence and Differentiation Interchange",
+      "tags": ["uniform-convergence", "differentiation", "mvt"],
+      "prerequisites": ["main-lv6-28", "main-lv6-30", "main-lv4-16"],
+      "statement": "Let $(f_n)_{n=1}^{\\infty}$ be a sequence of differentiable functions on $[a, b]$ ($a < b$). Suppose:\n1. There exists at least one point $x_0 \\in [a, b]$ such that $\\bigl(f_n(x_0)\\bigr)$ converges, and\n2. $(f_n')$ converges uniformly on $[a, b]$ to some function $g: [a, b] \\to \\mathbb{R}$.\nProve that $(f_n)$ converges uniformly on $[a, b]$ to a differentiable function $f$, and $f'(x) = g(x)$ for all $x \\in [a, b]$.",
+      "definitions": [
+        {
+          "term": "Difference-Quotient Auxiliary Function",
+          "body": "For fixed $c \\in [a, b]$, define $\\phi_n(x) = \\frac{f_n(x) - f_n(c)}{x - c}$ for $x \\neq c$ and $\\phi_n(c) = f_n'(c)$."
+        }
+      ],
+      "hints": [
+        "First apply MVT (Theorem 4.16) to $f_m - f_n$ between $x_0$ and any $x \\in [a, b]$: $|(f_m(x) - f_n(x)) - (f_m(x_0) - f_n(x_0))| \\le |x - x_0| \\|f_m' - f_n'\\|_\\infty \\le (b - a)\\|f_m' - f_n'\\|_\\infty$!",
+        "Use the Uniform Cauchy Criterion (Theorem 6.28) to deduce $f_n \\to f$ uniformly on $[a, b]$.",
+        "To prove $f'(c) = g(c)$, apply MVT to $f_m - f_n$ on $[c, x]$ to show the difference quotients $\\phi_n(x) = \\frac{f_n(x) - f_n(c)}{x - c}$ converge UNIFORMLY on $[a, b] \\setminus \\{c\\}$ to $\\phi(x) = \\frac{f(x) - f(c)}{x - c}$, then swap $\\lim_{x \\to c}$ and $\\lim_{n \\to \\infty}$ (via $\\varepsilon/3$ just like Theorem 6.30)!"
+      ],
+      "proof": "Step 1 (Uniform convergence of $f_n$): Fix any $x \\in [a, b]$ and any $m, n \\ge 1$. Applying the Mean Value Theorem (Theorem 4.16) to $f_m - f_n$ between $x_0$ and $x$ yields $\\xi$ between $x_0$ and $x$ such that\n$$\\bigl(f_m(x) - f_n(x)\\bigr) - \\bigl(f_m(x_0) - f_n(x_0)\\bigr) = \\bigl(f_m'(\\xi) - f_n'(\\xi)\\bigr)(x - x_0).$$\nBy the Triangle Inequality,\n$$|f_m(x) - f_n(x)| \\le |f_m(x_0) - f_n(x_0)| + (b - a) \\sup_{t \\in [a, b]} |f_m'(t) - f_n'(t)|.$$\nSince $\\bigl(f_n(x_0)\\bigr)$ converges (hence is Cauchy) and $(f_n')$ converges uniformly on $[a, b]$ (hence is uniformly Cauchy, Theorem 6.28), the right-hand side can be made $< \\varepsilon$ for all $m, n \\ge N$ independently of $x$. By Theorem 6.28, $f_n$ converges uniformly on $[a, b]$ to some function $f$.\n\nStep 2 (Differentiability and $f'(c) = g(c)$): Fix any $c \\in [a, b]$, and let $\\varepsilon > 0$. By uniform convergence of $f_n' \\to g$, pick $N \\in \\mathbb{N}$ such that $|f_m'(t) - f_n'(t)| < \\frac{\\varepsilon}{4}$ for all $m, n \\ge N$ and $t \\in [a, b]$, and also $|f_N'(c) - g(c)| < \\frac{\\varepsilon}{3}$.\n\nFor any $x \\in [a, b] \\setminus \\{c\\}$ and $m, n \\ge N$, applying MVT to $f_m - f_n$ between $c$ and $x$ gives $\\eta$ between $c$ and $x$ with\n$$\\left|\\frac{f_m(x) - f_m(c)}{x - c} - \\frac{f_n(x) - f_n(c)}{x - c}\\right| = |f_m'(\\eta) - f_n'(\\eta)| < \\frac{\\varepsilon}{4}.$$\nSince $f_m \\to f$ pointwise at $x$ and $c$, letting $m \\to \\infty$ (with $n = N$ fixed) yields\n$$\\left|\\frac{f(x) - f(c)}{x - c} - \\frac{f_N(x) - f_N(c)}{x - c}\\right| \\le \\frac{\\varepsilon}{4} \\quad \\text{for all } x \\in [a, b] \\setminus \\{c\\}.$$\nFinally, since $f_N$ is differentiable at $c$, choose $\\delta > 0$ such that $0 < |x - c| < \\delta$ ($x \\in [a, b]$) implies $\\left|\\frac{f_N(x) - f_N(c)}{x - c} - f_N'(c)\\right| < \\frac{\\varepsilon}{3}$. By the Triangle Inequality, for all $x \\in [a, b]$ with $0 < |x - c| < \\delta$,\n$$\\left|\\frac{f(x) - f(c)}{x - c} - g(c)\\right| < \\frac{\\varepsilon}{4} + \\frac{\\varepsilon}{3} + \\frac{\\varepsilon}{3} = \\frac{11}{12}\\varepsilon < \\varepsilon.$$\nThus $f'(c) = g(c)$.",
+      "takeaway": "Applying MVT to $f_m - f_n$ makes the difference quotients converge uniformly on $[a, b] \\setminus \\{c\\}$, justifying $\\lim_{x \\to c} \\lim_{n \\to \\infty} = \\lim_{n \\to \\infty} \\lim_{x \\to c}$."
+    },
+    {
+      "id": "main-lv6-34",
+      "track": "main",
+      "level": 6,
+      "order": 34,
+      "title": "Term-by-Term Integration and Differentiation of Function Series",
+      "tags": ["uniform-convergence", "series-of-functions", "calculus"],
+      "prerequisites": ["main-lv6-29", "main-lv6-32", "main-lv6-33"],
+      "statement": "Let $(u_n)_{n=1}^{\\infty}$ be functions on $[a, b]$.\n1. If each $u_n$ is Riemann integrable and $\\sum_{n=1}^{\\infty} u_n$ converges uniformly on $[a, b]$ to $S(x)$, prove that $S$ is integrable and $\\int_a^b S(x)\\,dx = \\sum_{n=1}^{\\infty} \\int_a^b u_n(x)\\,dx$.\n2. If each $u_n$ is differentiable on $[a, b]$, $\\sum_{n=1}^{\\infty} u_n(x_0)$ converges at some $x_0 \\in [a, b]$, and $\\sum_{n=1}^{\\infty} u_n'$ converges uniformly on $[a, b]$, prove that $\\sum_{n=1}^{\\infty} u_n$ converges uniformly on $[a, b]$ to a differentiable sum $S$ with $S'(x) = \\sum_{n=1}^{\\infty} u_n'(x)$.",
+      "definitions": [
+        {
+          "term": "Partial Sum Sequence",
+          "body": "Set $S_N(x) = \\sum_{n=1}^N u_n(x)$ so $S_N'(x) = \\sum_{n=1}^N u_n'(x)$ and $\\int_a^b S_N(x)\\,dx = \\sum_{n=1}^N \\int_a^b u_n(x)\\,dx$."
+        }
+      ],
+      "hints": [
+        "Apply Theorems 6.32 and 6.33 directly to the sequence of partial sums $S_N(x) = \\sum_{n=1}^N u_n(x)$.",
+        "In (1), use finite linearity of the integral (Theorem 4.34) for $\\int S_N = \\sum_{n=1}^N \\int u_n$.",
+        "In (2), use finite linearity of the derivative (Theorem 4.9) for $S_N' = \\sum_{n=1}^N u_n'$."
+      ],
+      "proof": "Let $S_N(x) = \\sum_{n=1}^N u_n(x)$ be the $N$-th partial sum.\n\n1. Each $S_N$ is Riemann integrable on $[a, b]$ by finite Linearity (Theorem 4.34), with $\\int_a^b S_N(x)\\,dx = \\sum_{n=1}^N \\int_a^b u_n(x)\\,dx$. Because $S_N \\to S$ uniformly on $[a, b]$, Theorem 6.32 guarantees $S$ is integrable and\n$$\\int_a^b S(x)\\,dx = \\lim_{N \\to \\infty} \\int_a^b S_N(x)\\,dx = \\lim_{N \\to \\infty} \\sum_{n=1}^{N} \\int_a^b u_n(x)\\,dx = \\sum_{n=1}^{\\infty} \\int_a^b u_n(x)\\,dx.$$\n\n2. Each $S_N$ is differentiable on $[a, b]$ with $S_N'(x) = \\sum_{n=1}^N u_n'(x)$ (Theorem 4.9). Because $\\bigl(S_N(x_0)\\bigr)$ converges and $S_N'$ converges uniformly to $g(x) := \\sum_{n=1}^{\\infty} u_n'(x)$ on $[a, b]$, Theorem 6.33 implies $S_N$ converges uniformly on $[a, b]$ to a differentiable function $S$ satisfying $S'(x) = g(x) = \\sum_{n=1}^{\\infty} u_n'(x)$.",
+      "takeaway": "Paired with the Weierstrass $M$-Test, Theorems 6.32 and 6.33 validate term-by-term calculus for general function series."
+    },
+    {
+      "id": "main-lv6-35",
+      "track": "main",
+      "level": 6,
+      "order": 35,
+      "title": "Weierstrass's Continuous Nowhere-Differentiable Function",
+      "tags": ["uniform-convergence", "weierstrass", "nowhere-differentiable"],
+      "prerequisites": ["main-lv6-29", "main-lv6-30"],
+      "statement": "Let $\\varphi(x) = \\mathrm{dist}(x, \\mathbb{Z}) = \\min_{k \\in \\mathbb{Z}} |x - k|$ be the $1$-periodic sawtooth function (which is continuous, satisfies $0 \\le \\varphi(x) \\le \\frac{1}{2}$, and satisfies $|\\varphi(u) - \\varphi(v)| \\le |u - v|$). Define\n$$f(x) = \\sum_{n=0}^{\\infty} \\left(\\frac{3}{4}\\right)^n \\varphi(4^n x) \\quad (x \\in \\mathbb{R}).$$\nProve that $f$ is continuous everywhere on $\\mathbb{R}$, yet differentiable at NO point $x \\in \\mathbb{R}$.",
+      "definitions": [
+        {
+          "term": "Piecewise Linear Sawtooth",
+          "body": "On every interval $[\\frac{k}{2}, \\frac{k+1}{2}]$ ($k \\in \\mathbb{Z}$), $\\varphi(t)$ is linear with slope $\\pm 1$, so whenever $4^m x$ and $4^m(x + h)$ lie in the same half-integer interval, $|\\varphi(4^m(x + h)) - \\varphi(4^m x)| = 4^m |h|$."
+        }
+      ],
+      "hints": [
+        "Continuity: bound $\\left|\\left(\\frac{3}{4}\\right)^n \\varphi(4^n x)\\right| \\le \\frac{1}{2}\\left(\\frac{3}{4}\\right)^n$ and invoke the Weierstrass $M$-Test (Theorem 6.29) and Theorem 6.30.",
+        "Now fix any $x \\in \\mathbb{R}$ and any integer $m \\ge 1$; locate $4^m x$ inside a half-integer interval $[\\frac{k}{2}, \\frac{k+1}{2}]$ and choose $h_m = \\pm \\frac{1}{4} 4^{-m}$ so that $4^m(x + h_m) = 4^m x \\pm \\frac{1}{4}$ stays inside the same interval $[\\frac{k}{2}, \\frac{k+1}{2}]$.",
+        "Check $n > m$: $4^n h_m = \\pm \\frac{1}{4} 4^{n - m} \\in \\mathbb{Z}$ is an integer (period $1$ of $\\varphi$!), so the tail $n > m$ contributes $0$! For $n = m$, $|\\varphi(4^m(x+h_m)) - \\varphi(4^m x)| = 4^m |h_m|$; for $n < m$, $|\\varphi(4^n(x+h_m)) - \\varphi(4^n x)| \\le 4^n |h_m|$; use Reverse Triangle Inequality!"
+      ],
+      "proof": "Continuity: Each term $u_n(x) = \\left(\\frac{3}{4}\\right)^n \\varphi(4^n x)$ is continuous on $\\mathbb{R}$ and satisfies $|u_n(x)| \\le \\frac{1}{2}\\left(\\frac{3}{4}\\right)^n$. Since $\\sum_{n=0}^{\\infty} \\frac{1}{2}\\left(\\frac{3}{4}\\right)^n$ converges (Theorem 5.1), the Weierstrass $M$-Test (Theorem 6.29) shows the series converges uniformly on $\\mathbb{R}$, so $f$ is continuous everywhere by Theorem 6.30.\n\nNowhere differentiability: Fix any $x \\in \\mathbb{R}$ and any integer $m \\ge 1$. Locate $4^m x$ inside some closed half-integer interval $[\\frac{k}{2}, \\frac{k+1}{2}]$ ($k \\in \\mathbb{Z}$) of length $\\frac{1}{2}$. Because the midpoint of $[\\frac{k}{2}, \\frac{k+1}{2}]$ splits it into two halves of length $\\frac{1}{4}$, at least one of $4^m x + \\frac{1}{4}$ or $4^m x - \\frac{1}{4}$ lies in the same interval $[\\frac{k}{2}, \\frac{k+1}{2}]$. Choose the sign $\\sigma_m \\in \\{+1, -1\\}$ accordingly and set\n$$h_m = \\sigma_m \\frac{1}{4} \\cdot 4^{-m} = \\sigma_m 4^{-(m+1)} \\neq 0.$$\nExamine the terms $\\Delta_n := \\left(\\frac{3}{4}\\right)^n \\bigl(\\varphi(4^n(x + h_m)) - \\varphi(4^n x)\\bigr)$:\n- For $n > m$: $4^n h_m = \\sigma_m 4^{n - m - 1} \\in \\mathbb{Z}$, and since $\\varphi$ has period $1$, $\\Delta_n = 0$.\n- For $n = m$: both $4^m x$ and $4^m(x + h_m) = 4^m x + \\frac{\\sigma_m}{4}$ lie in $[\\frac{k}{2}, \\frac{k+1}{2}]$, where $\\varphi$ has constant slope $\\pm 1$. Thus $|\\varphi(4^m(x + h_m)) - \\varphi(4^m x)| = 4^m |h_m|$, giving $|\\Delta_m| = \\left(\\frac{3}{4}\\right)^m 4^m |h_m| = 3^m |h_m|$.\n- For $0 \\le n < m$: since $|\\varphi(u) - \\varphi(v)| \\le |u - v|$, we have $|\\Delta_n| \\le \\left(\\frac{3}{4}\\right)^n 4^n |h_m| = 3^n |h_m|$.\n\nBy the Reverse Triangle Inequality (Theorem 2.3),\n$$\\begin{aligned}\n\\left|\\frac{f(x + h_m) - f(x)}{h_m}\\right| &= \\frac{1}{|h_m|} \\left|\\Delta_m + \\sum_{n=0}^{m-1} \\Delta_n\\right| \\ge \\frac{|\\Delta_m| - \\sum_{n=0}^{m-1} |\\Delta_n|}{|h_m|} \\\\\n&\\ge 3^m - \\sum_{n=0}^{m-1} 3^n = 3^m - \\frac{3^m - 1}{2} = \\frac{3^m + 1}{2}.\n\\end{aligned}$$\nAs $m \\to \\infty$, $h_m \\to 0$ while $\\left|\\frac{f(x + h_m) - f(x)}{h_m}\\right| \\to \\infty$. Therefore $f'(x)$ cannot exist finitely at any $x \\in \\mathbb{R}$.",
+      "takeaway": "Choosing step size $h_m = \\pm 4^{-(m+1)}$ kills all tail terms $n > m$ by periodicity while keeping the $m$-th sawtooth wave strictly linear."
+    },
+    {
+      "id": "main-lv6-36",
+      "track": "main",
+      "level": 6,
+      "order": 36,
+      "title": "Arzelà-Ascoli Theorem (Sequential Compactness in $C([a, b])$)",
+      "tags": ["uniform-convergence", "equicontinuity", "compactness"],
+      "prerequisites": ["main-lv6-02", "main-lv6-09", "main-lv6-28"],
+      "statement": "Let $(f_n)_{n=1}^{\\infty}$ be a sequence of functions $[a, b] \\to \\mathbb{R}$ that is:\n1. Uniformly bounded: $\\exists M > 0$ with $|f_n(x)| \\le M$ for all $n \\ge 1$ and $x \\in [a, b]$, and\n2. Equicontinuous: $\\forall \\varepsilon > 0,\\ \\exists \\delta > 0$ such that $|x - y| < \\delta \\implies |f_n(x) - f_n(y)| < \\varepsilon$ for ALL $n \\ge 1$ and ALL $x, y \\in [a, b]$.\nProve that $(f_n)$ has a uniformly convergent subsequence on $[a, b]$.",
+      "definitions": [
+        {
+          "term": "Cantor Diagonal Extraction",
+          "body": "Given a countable dense set $\\{q_1, q_2, \\dots\\}$ and nested subsequences converging at $q_1, \\dots, q_k$, taking the diagonal indices $(n_{k,k})_{k \\ge 1}$ produces a single subsequence converging at every $q_j$."
+        }
+      ],
+      "hints": [
+        "Pick a countable dense subset $D = \\{q_1, q_2, \\dots\\}$ of $[a, b]$ (e.g. $\\mathbb{Q} \\cap [a, b]$ by Theorems 6.2 and 6.12).",
+        "Use Bolzano-Weierstrass (Theorem 6.9) inductively to get nested subsequences converging at $q_1, q_2, \\dots$, then take the diagonal subsequence $(g_k) = (f_{n_{k,k}})$ so $(g_k(q_j))$ converges for EVERY $q_j \\in D$!",
+        "Given $\\varepsilon > 0$, get $\\delta > 0$ for $\\varepsilon / 3$ from equicontinuity, cover $[a, b]$ by finitely many $\\delta$-intervals around rationals $q_1, \\dots, q_R \\in D$, and pick $K$ making $|g_m(q_r) - g_k(q_r)| < \\varepsilon / 3$ for all $1 \\le r \\le R$ and $m, k \\ge K$! Apply Theorem 6.28."
+      ],
+      "proof": "Let $D = \\mathbb{Q} \\cap [a, b] = \\{q_1, q_2, \\dots\\}$ (countable by Theorem 6.12 and dense in $[a, b]$ by Theorem 6.2).\n\nStep 1 (Diagonalization): Because $|f_n(q_1)| \\le M$ for all $n$, Bolzano-Weierstrass (Theorem 6.9) extracts a subsequence $(f_{1,k})_{k \\ge 1}$ converging at $q_1$. Inductively, given $(f_{j-1,k})$ converging at $q_1, \\dots, q_{j-1}$, since $(f_{j-1,k}(q_j))$ is bounded by $M$, extract a further subsequence $(f_{j,k})$ converging at $q_j$. Set $g_k := f_{k,k}$. For every fixed $j \\ge 1$, $(g_k)_{k \\ge j}$ is a subsequence of $(f_{j,k})_{k \\ge 1}$, so $\\bigl(g_k(q_j)\\bigr)_{k=1}^{\\infty}$ converges for every $q_j \\in D$.\n\nStep 2 (Uniform Cauchy): Let $\\varepsilon > 0$ be given. By equicontinuity, choose $\\delta > 0$ such that for all $x, y \\in [a, b]$ and all $n \\ge 1$,\n$$|x - y| < \\delta \\implies |f_n(x) - f_n(y)| < \\frac{\\varepsilon}{3}.$$\nCover $[a, b]$ by finitely many open intervals of radius $\\delta/2$ centered at points of $[a, b]$, and pick one rational $q_{j_i} \\in D$ inside each interval of radius $\\delta/2$ (by density of $\\mathbb{Q}$); equivalently, subdivide $[a, b]$ into $R$ subintervals of length $< \\delta / 2$ and pick one $q_{j_i} \\in D$ in each subinterval. Then for every $x \\in [a, b]$, there exists $i \\in \\{1, \\dots, R\\}$ with $|x - q_{j_i}| < \\delta$.\n\nBecause each of the finitely many sequences $\\bigl(g_k(q_{j_i})\\bigr)_{k=1}^{\\infty}$ ($1 \\le i \\le R$) converges (hence is Cauchy), choose $K \\in \\mathbb{N}$ such that\n$$|g_m(q_{j_i}) - g_k(q_{j_i})| < \\frac{\\varepsilon}{3} \\quad \\text{for all } m, k \\ge K \\text{ and all } 1 \\le i \\le R.$$\nNow for any $x \\in [a, b]$ and any $m, k \\ge K$, pick $i$ with $|x - q_{j_i}| < \\delta$. By equicontinuity and the Triangle Inequality,\n$$\\begin{aligned}\n|g_m(x) - g_k(x)| &\\le |g_m(x) - g_m(q_{j_i})| + |g_m(q_{j_i}) - g_k(q_{j_i})| + |g_k(q_{j_i}) - g_k(x)| \\\\\n&< \\frac{\\varepsilon}{3} + \\frac{\\varepsilon}{3} + \\frac{\\varepsilon}{3} = \\varepsilon.\n\\end{aligned}$$\nBy the Cauchy Criterion for Uniform Convergence (Theorem 6.28), $(g_k)$ converges uniformly on $[a, b]$.",
+      "takeaway": "Diagonalization secures pointwise convergence on countable dense $\\mathbb{Q} \\cap [a, b]$, while equicontinuity extends a finite $\\delta$-net from $\\mathbb{Q}$ uniformly across $[a, b]$."
+    },
+    {
+      "id": "main-lv6-37",
+      "track": "main",
+      "level": 6,
+      "order": 37,
+      "title": "Oscillation of a Function and Continuity",
+      "tags": ["continuity", "oscillation", "real-analysis"],
+      "prerequisites": ["main-lv6-01", "main-lv3-29"],
+      "statement": "Let $f: [a, b] \\to \\mathbb{R}$ be bounded. Define the oscillation of $f$ on an interval $I \\subseteq [a, b]$ by $\\omega_f(I) = \\sup_{x \\in I} f(x) - \\inf_{x \\in I} f(x) = \\sup_{x, y \\in I} |f(x) - f(y)|$, and define the pointwise oscillation of $f$ at $c \\in [a, b]$ by\n$$\\omega_f(c) = \\lim_{\\delta \\to 0^+} \\omega_f\\bigl([a, b] \\cap (c - \\delta, c + \\delta)\\bigr) = \\inf_{\\delta > 0} \\omega_f\\bigl([a, b] \\cap (c - \\delta, c + \\delta)\\bigr).$$\nProve that $f$ is continuous at $c$ if and only if $\\omega_f(c) = 0$.",
+      "definitions": [
+        {
+          "term": "Monotonicity of Neighborhood Oscillation",
+          "body": "If $0 < \\delta_1 < \\delta_2$, then $[a, b] \\cap (c - \\delta_1, c + \\delta_1) \\subseteq [a, b] \\cap (c - \\delta_2, c + \\delta_2)$, so $\\omega_f$ decreases as $\\delta \\downarrow 0$."
+        }
+      ],
+      "hints": [
+        "Note $\\inf_{\\delta > 0} \\omega_f(B_\\delta(c)) = 0 \\iff \\forall \\varepsilon > 0,\\ \\exists \\delta > 0$ such that $\\omega_f(B_\\delta(c)) < \\varepsilon$.",
+        "($\\implies$) If $f$ is continuous at $c$, pick $\\delta > 0$ so $|f(x) - f(c)| < \\varepsilon / 3$ on $B_\\delta(c)$, giving $|f(x) - f(y)| < 2\\varepsilon / 3$ and $\\omega_f(B_\\delta(c)) \\le 2\\varepsilon / 3 < \\varepsilon$.",
+        "($\\Longleftarrow$) If $\\omega_f(c) = 0$, given $\\varepsilon > 0$ pick $\\delta > 0$ with $\\omega_f(B_\\delta(c)) < \\varepsilon$, and bound $|f(x) - f(c)| \\le \\omega_f(B_\\delta(c)) < \\varepsilon$."
+      ],
+      "proof": "Write $B_\\delta(c) = [a, b] \\cap (c - \\delta, c + \\delta)$. Because $B_{\\delta_1}(c) \\subseteq B_{\\delta_2}(c)$ when $\\delta_1 < \\delta_2$, the nonnegative function $\\delta \\mapsto \\omega_f(B_\\delta(c))$ is nondecreasing in $\\delta$, so $\\lim_{\\delta \\to 0^+} \\omega_f(B_\\delta(c)) = \\inf_{\\delta > 0} \\omega_f(B_\\delta(c)) = \\omega_f(c)$.\n\n($\\implies$) Assume $f$ is continuous at $c$, and let $\\varepsilon > 0$. Choose $\\delta > 0$ such that $x \\in B_\\delta(c) \\implies |f(x) - f(c)| < \\frac{\\varepsilon}{3}$. Then for all $x, y \\in B_\\delta(c)$,\n$$|f(x) - f(y)| \\le |f(x) - f(c)| + |f(c) - f(y)| < \\frac{2\\varepsilon}{3}.$$\nTaking the supremum over $x, y \\in B_\\delta(c)$ gives $\\omega_f(B_\\delta(c)) \\le \\frac{2\\varepsilon}{3} < \\varepsilon$, so $\\omega_f(c) < \\varepsilon$. Since $\\varepsilon > 0$ is arbitrary, $\\omega_f(c) = 0$.\n\n($\\Longleftarrow$) Assume $\\omega_f(c) = 0$, and let $\\varepsilon > 0$. Since $\\inf_{\\delta > 0} \\omega_f(B_\\delta(c)) = 0 < \\varepsilon$, there exists $\\delta > 0$ such that $\\omega_f(B_\\delta(c)) < \\varepsilon$. For every $x \\in B_\\delta(c)$, since $c \\in B_\\delta(c)$ as well,\n$$|f(x) - f(c)| \\le \\omega_f(B_\\delta(c)) < \\varepsilon.$$\nHence $f$ is continuous at $c$.",
+      "takeaway": "Pointwise oscillation $\\omega_f(c)$ measures the exact jump/spread at $c$, vanishing iff $f$ is continuous at $c$."
+    },
+    {
+      "id": "main-lv6-38",
+      "track": "main",
+      "level": 6,
+      "order": 38,
+      "title": "Upper Semicontinuity of Oscillation",
+      "tags": ["continuity", "oscillation", "closed-sets"],
+      "prerequisites": ["main-lv6-06", "main-lv6-37"],
+      "statement": "Let $f: [a, b] \\to \\mathbb{R}$ be bounded and let $\\varepsilon > 0$. Prove that the set\n$$D_\\varepsilon = \\{x \\in [a, b] : \\omega_f(x) \\ge \\varepsilon\\}$$\nis closed (and hence compact). Consequently, the set of discontinuities of $f$ is a countable union of closed sets $D = \\bigcup_{n=1}^{\\infty} D_{1/n}$.",
+      "definitions": [
+        {
+          "term": "$F_\\sigma$ and $G_\\delta$ Sets",
+          "body": "A countable union of closed sets is an $F_\\sigma$ set; its complement (here the continuity points $\\{x : \\omega_f(x) = 0\\} = \\bigcap_{n=1}^\\infty \\{x : \\omega_f(x) < 1/n\\}$) is a $G_\\delta$ set."
+        }
+      ],
+      "hints": [
+        "Show the complement $[a, b] \\setminus D_\\varepsilon$ is open relative to $[a, b]$ (or show $\\mathbb{R} \\setminus D_\\varepsilon$ is open in $\\mathbb{R}$!).",
+        "If $x_0 \\in [a, b]$ satisfies $\\omega_f(x_0) < \\varepsilon$, pick $\\delta > 0$ so $\\omega_f\\bigl([a, b] \\cap (x_0 - \\delta, x_0 + \\delta)\\bigr) < \\varepsilon$.",
+        "Observe that for ANY $y \\in (x_0 - \\delta, x_0 + \\delta)$, $(x_0 - \\delta, x_0 + \\delta)$ is an open neighborhood of $y$, so $\\omega_f(y) \\le \\omega_f\\bigl([a, b] \\cap (x_0 - \\delta, x_0 + \\delta)\\bigr) < \\varepsilon$!"
+      ],
+      "proof": "We show that $\\mathbb{R} \\setminus D_\\varepsilon$ is open in $\\mathbb{R}$, so $D_\\varepsilon$ is closed (Theorem 6.6).\n\nLet $x_0 \\in \\mathbb{R} \\setminus D_\\varepsilon$.\n- Case 1 ($x_0 \\notin [a, b]$): Since $[a, b]$ is closed, $\\mathbb{R} \\setminus [a, b]$ is open, so $(x_0 - r, x_0 + r) \\subseteq \\mathbb{R} \\setminus [a, b] \\subseteq \\mathbb{R} \\setminus D_\\varepsilon$ for some $r > 0$.\n- Case 2 ($x_0 \\in [a, b]$ with $\\omega_f(x_0) < \\varepsilon$): By definition of $\\omega_f(x_0) = \\inf_{\\delta > 0} \\omega_f\\bigl([a, b] \\cap (x_0 - \\delta, x_0 + \\delta)\\bigr) < \\varepsilon$, there exists $\\delta > 0$ such that\n$$\\omega_f\\bigl([a, b] \\cap (x_0 - \\delta, x_0 + \\delta)\\bigr) < \\varepsilon.$$\nNow take any $y \\in (x_0 - \\delta, x_0 + \\delta)$. If $y \\notin [a, b]$, then $y \\notin D_\\varepsilon$. If $y \\in [a, b]$, choose $r > 0$ with $(y - r, y + r) \\subseteq (x_0 - \\delta, x_0 + \\delta)$; then\n$$\\omega_f(y) \\le \\omega_f\\bigl([a, b] \\cap (y - r, y + r)\\bigr) \\le \\omega_f\\bigl([a, b] \\cap (x_0 - \\delta, x_0 + \\delta)\\bigr) < \\varepsilon,$$\nso $y \\notin D_\\varepsilon$. Thus $(x_0 - \\delta, x_0 + \\delta) \\subseteq \\mathbb{R} \\setminus D_\\varepsilon$.\n\nHence $D_\\varepsilon$ is closed (and bounded inside $[a, b]$, hence compact by Theorem 6.17). Finally, by Theorem 6.37, $f$ is discontinuous at $x \\in [a, b]$ iff $\\omega_f(x) > 0$, iff $\\omega_f(x) \\ge \\frac{1}{n}$ for some $n \\in \\mathbb{N}$, so $D = \\bigcup_{n=1}^{\\infty} D_{1/n}$.",
+      "takeaway": "Any neighborhood of $x_0$ with oscillation $< \\varepsilon$ is also a neighborhood of all nearby $y$, proving $\\{x : \\omega_f(x) < \\varepsilon\\}$ is open."
+    },
+    {
+      "id": "main-lv6-39",
+      "track": "main",
+      "level": 6,
+      "order": 39,
+      "title": "Compact Measure-Zero Sets Have Zero Content",
+      "tags": ["measure-zero", "compactness", "heine-borel"],
+      "prerequisites": ["main-lv6-12", "main-lv6-17"],
+      "statement": "Let $K \\subseteq \\mathbb{R}$ be compact and have Lebesgue measure zero. Prove that $K$ has zero Jordan content: for every $\\varepsilon > 0$, $K$ can be covered by FINITELY many open (or closed) intervals $I_1, \\dots, I_m$ whose lengths sum to less than $\\varepsilon$.",
+      "definitions": [
+        {
+          "term": "Jordan Content Zero vs. Measure Zero",
+          "body": "Measure zero allows countable open covers with total length $< \\varepsilon$, whereas content zero demands finite covers with total length $< \\varepsilon$."
+        }
+      ],
+      "hints": [
+        "Use the measure-zero hypothesis to cover $K$ by a countable family $\\{(a_k, b_k)\\}_{k=1}^\\infty$ with $\\sum_{k=1}^\\infty (b_k - a_k) < \\varepsilon$.",
+        "Because $K$ is compact, invoke Heine-Borel (Theorem 6.17) to extract a finite subcover $(a_{k_1}, b_{k_1}), \\dots, (a_{k_m}, b_{k_m})$.",
+        "Note the finite sum of lengths is at most the infinite sum $< \\varepsilon$!"
+      ],
+      "proof": "Let $\\varepsilon > 0$ be given. Since $K$ has Lebesgue measure zero, there exists a countable collection of open intervals $\\{(a_k, b_k)\\}_{k=1}^{\\infty}$ such that\n$$K \\subseteq \\bigcup_{k=1}^{\\infty} (a_k, b_k) \\quad \\text{and} \\quad \\sum_{k=1}^{\\infty} (b_k - a_k) < \\varepsilon.$$\nSince $K$ is compact, Heine-Borel (Theorem 6.17) yields a finite subcover $(a_{k_1}, b_{k_1}), \\dots, (a_{k_m}, b_{k_m})$ covering $K$ (with $k_1 < k_2 < \\cdots < k_m$). Because all lengths $b_k - a_k$ are positive,\n$$\\sum_{j=1}^{m} (b_{k_j} - a_{k_j}) \\le \\sum_{k=1}^{\\infty} (b_k - a_k) < \\varepsilon,$$\nso $K$ has Jordan content zero.",
+      "takeaway": "Compactness upgrades a countable measure-zero cover into a finite content-zero cover in one step via Heine-Borel."
+    },
+    {
+      "id": "main-lv6-40",
+      "track": "main",
+      "level": 6,
+      "order": 40,
+      "title": "Lebesgue's Criterion for Riemann Integrability",
+      "tags": ["integration", "lebesgue-criterion", "measure-zero"],
+      "prerequisites": ["main-lv6-23", "main-lv6-38", "main-lv6-39", "main-lv4-31"],
+      "statement": "Let $f: [a, b] \\to \\mathbb{R}$ be bounded, and let $D = \\{x \\in [a, b] : f \\text{ is not continuous at } x\\}$. Prove Lebesgue's theorem: $f$ is Riemann integrable on $[a, b]$ if and only if $D$ has Lebesgue measure zero.",
+      "definitions": [
+        {
+          "term": "Countable Union of Measure-Zero Sets",
+          "body": "If each $Z_n$ has measure zero, then $\\bigcup_{n=1}^\\infty Z_n$ has measure zero: cover each $Z_n$ with total length $< \\varepsilon / 2^n$."
+        }
+      ],
+      "hints": [
+        "($\\implies$) Assume $f$ is integrable. Since $D = \\bigcup_{n=1}^\\infty D_{1/n}$, it suffices to show each $D_\\eta$ ($\\eta = 1/n > 0$) has measure zero. Given $\\delta > 0$, choose a partition $P$ with $U(f, P) - L(f, P) < \\eta \\delta$; show the open subintervals intersecting $D_\\eta$ have total length $< \\delta$ (and cover the finitely many partition endpoints inside $D_\\eta$ by tiny intervals!).",
+        "($\\Longleftarrow$) Assume $D$ has measure zero, and let $\\varepsilon > 0$. Set $\\eta = \\frac{\\varepsilon}{2(b - a)}$ and let $B = \\sup_{[a, b]} |f|$.",
+        "Since $D_\\eta \\subseteq D$ is compact (Theorem 6.38) and has measure zero, cover $D_\\eta$ by FINITELY many open intervals $J_1, \\dots, J_m$ of total length $< \\frac{\\varepsilon}{4(B + 1)}$ (Theorem 6.39). The remaining complement $K = [a, b] \\setminus \\bigcup J_i$ is compact and avoids $D_\\eta$, so cover $K$ by finitely many open neighborhoods $W_1, \\dots, W_s$ of oscillation $< \\eta$, choose a partition $P$ with mesh below a Lebesgue number (Theorem 6.23) of $\\{J_1, \\dots, J_m, W_1, \\dots, W_s\\}$, and bound $U(f, P) - L(f, P) < \\varepsilon$!"
+      ],
+      "proof": "($\\implies$) Assume $f$ is integrable on $[a, b]$. Since $D = \\bigcup_{n=1}^{\\infty} D_{1/n}$ (Theorem 6.38) and a countable union of measure-zero sets has measure zero (covering $D_{1/n}$ with total length $< \\varepsilon / 2^n$), it suffices to show $D_\\eta$ has measure zero for each fixed $\\eta > 0$.\n\nGiven $\\varepsilon > 0$, use Darboux's criterion (Theorem 4.31) to choose a partition $P = \\{x_0, \\dots, x_r\\}$ of $[a, b]$ with $U(f, P) - L(f, P) < \\frac{\\eta \\varepsilon}{2}$. Any point $c \\in D_\\eta$ lying inside an open subinterval $(x_{k-1}, x_k)$ forces $M_k - m_k \\ge \\omega_f(c) \\ge \\eta$. Letting $\\mathcal{B}$ be the indices $k$ such that $(x_{k-1}, x_k) \\cap D_\\eta \\neq \\emptyset$, we get\n$$\\eta \\sum_{k \\in \\mathcal{B}} (x_k - x_{k-1}) \\le \\sum_{k \\in \\mathcal{B}} (M_k - m_k)(x_k - x_{k-1}) \\le U(f, P) - L(f, P) < \\frac{\\eta \\varepsilon}{2},$$\nso $\\sum_{k \\in \\mathcal{B}} (x_k - x_{k-1}) < \\frac{\\varepsilon}{2}$. Covering the finitely many partition points $x_0, \\dots, x_r$ by open intervals of radius $\\frac{\\varepsilon}{8(r + 1)}$ (total length $\\frac{\\varepsilon}{4} < \\frac{\\varepsilon}{2}$) covers all of $D_\\eta$ with total length $< \\frac{\\varepsilon}{2} + \\frac{\\varepsilon}{2} = \\varepsilon$. Thus $D_\\eta$ and $D$ have measure zero.\n\n($\\Longleftarrow$) Assume $D$ has measure zero, let $|f(x)| \\le B$ on $[a, b]$ (so $M_k - m_k \\le 2B$ everywhere), and let $\\varepsilon > 0$. Set $\\eta = \\frac{\\varepsilon}{2(b - a)}$. Because $D_\\eta \\subseteq D$ is compact (Theorem 6.38) and has measure zero, Theorem 6.39 provides finitely many open intervals $J_1, \\dots, J_m$ covering $D_\\eta$ with $\\sum_{i=1}^m \\ell(J_i) < \\frac{\\varepsilon}{4(B + 1)}$.\n\nConsider $K := [a, b] \\setminus \\bigcup_{i=1}^m J_i$. Because $K$ is closed and bounded (hence compact) and $K \\cap D_\\eta = \\emptyset$, every $x \\in K$ has $\\omega_f(x) < \\eta$, so there exists $\\delta_x > 0$ with $\\omega_f\\bigl([a, b] \\cap (x - \\delta_x, x + \\delta_x)\\bigr) < \\eta$. By compactness of $K$, cover $K$ by finitely many such open intervals $W_1, \\dots, W_s$, on each of which the oscillation of $f$ is $< \\eta$.\n\nThen $\\mathcal{V} = \\{J_1, \\dots, J_m, W_1, \\dots, W_s\\}$ is an open cover of $[a, b]$. By the Lebesgue Number Lemma (Theorem 6.23), $\\mathcal{V}$ has a Lebesgue number $\\lambda > 0$. Choose a partition $P = \\{x_0, \\dots, x_r\\}$ of $[a, b]$ with mesh $\\max_{1 \\le k \\le r} (x_k - x_{k-1}) < \\lambda$. Since $\\mathrm{diam}([x_{k-1}, x_k]) = x_k - x_{k-1} < \\lambda$, every closed subinterval $[x_{k-1}, x_k]$ is contained in at least one open set of $\\mathcal{V}$. Split $\\{1, \\dots, r\\}$ into\n$$\\mathcal{G} = \\{k : [x_{k-1}, x_k] \\subseteq W_j \\text{ for some } j\\}, \\qquad \\mathcal{B} = \\{1, \\dots, r\\} \\setminus \\mathcal{G}.$$\nFor each $k \\in \\mathcal{G}$, $M_k - m_k \\le \\omega_f([a, b] \\cap W_j) < \\eta$. For each $k \\in \\mathcal{B}$, $[x_{k-1}, x_k] \\subseteq J_{i(k)}$ for some $i(k) \\in \\{1, \\dots, m\\}$; because the subintervals $(x_{k-1}, x_k)$ ($k \\in \\mathcal{B}$) are pairwise disjoint inside $\\bigcup_{i=1}^m J_i$, grouping by $i(k)$ gives $\\sum_{k \\in \\mathcal{B}} (x_k - x_{k-1}) \\le \\sum_{i=1}^m \\ell(J_i) < \\frac{\\varepsilon}{4(B + 1)}$ while $M_k - m_k \\le 2B$. Therefore\n$$U(f, P) - L(f, P) = \\sum_{k \\in \\mathcal{B}} (M_k - m_k)(x_k - x_{k-1}) + \\sum_{k \\in \\mathcal{G}} (M_k - m_k)(x_k - x_{k-1}) \\le 2B \\cdot \\frac{\\varepsilon}{4(B + 1)} + \\eta(b - a) < \\frac{\\varepsilon}{2} + \\frac{\\varepsilon}{2} = \\varepsilon.$$\nBy Theorem 4.31, $f$ is integrable on $[a, b]$.",
+      "takeaway": "Compactness of $D_\\eta$ separates bad points (trapped in tiny finite intervals $J_i$) from good compact complement $K$ (covered by low-oscillation intervals $W_j$)."
+    },
+    {
+      "id": "main-lv6-41",
+      "track": "main",
+      "level": 6,
+      "order": 41,
+      "title": "Integrability of Compositions $g \\circ f$",
+      "tags": ["integration", "lebesgue-criterion", "composition"],
+      "prerequisites": ["main-lv6-40", "main-lv3-32"],
+      "statement": "Let $f: [a, b] \\to [c, d]$ be Riemann integrable on $[a, b]$, and let $g: [c, d] \\to \\mathbb{R}$ be continuous. Prove that the composition $g \\circ f: [a, b] \\to \\mathbb{R}$ is Riemann integrable on $[a, b]$.",
+      "definitions": [
+        {
+          "term": "Continuity Preservation under Outer Continuous Map",
+          "body": "If $f$ is continuous at $x_0$ and $g$ is continuous at $f(x_0)$, then $g \\circ f$ is continuous at $x_0$ (Theorem 3.32)."
+        }
+      ],
+      "hints": [
+        "First verify $g \\circ f$ is bounded on $[a, b]$ (because $g$ is continuous on $[c, d]$, hence bounded by Theorem 4.4).",
+        "Compare the discontinuity sets $D_{g \\circ f}$ and $D_f$: by Theorem 3.32, every continuity point of $f$ is a continuity point of $g \\circ f$, so $D_{g \\circ f} \\subseteq D_f$!",
+        "Apply Lebesgue's Criterion (Theorem 6.40): since $D_f$ has measure zero, any subset $D_{g \\circ f} \\subseteq D_f$ also has measure zero!"
+      ],
+      "proof": "Because $g$ is continuous on the compact interval $[c, d]$, $g$ is bounded (Theorem 4.4), so $g \\circ f$ is bounded on $[a, b]$.\n\nLet $D_f$ and $D_{g \\circ f}$ denote the sets of discontinuities of $f$ and $g \\circ f$ in $[a, b]$, respectively. If $x \\in [a, b] \\setminus D_f$, then $f$ is continuous at $x$; since $g$ is continuous at $f(x) \\in [c, d]$, Theorem 3.32 guarantees $g \\circ f$ is continuous at $x$, so $x \\notin D_{g \\circ f}$. Taking contrapositives gives\n$$D_{g \\circ f} \\subseteq D_f.$$\nSince $f$ is Riemann integrable on $[a, b]$, Lebesgue's Criterion (Theorem 6.40) ensures $D_f$ has Lebesgue measure zero. Any subset of a measure-zero set trivially has measure zero (using the exact same open-interval covers), so $D_{g \\circ f}$ has measure zero. Applying Lebesgue's Criterion again proves $g \\circ f$ is Riemann integrable on $[a, b]$.",
+      "takeaway": "Lebesgue's Criterion turns the otherwise delicate integrability of $g \\circ f$ (for continuous $g$, integrable $f$) into a two-line subset inclusion $D_{g \\circ f} \\subseteq D_f$."
+    },
+    {
+      "id": "main-lv6-42",
+      "track": "main",
+      "level": 6,
+      "order": 42,
+      "title": "Jordan Decomposition of Functions of Bounded Variation",
+      "tags": ["bounded-variation", "monotone", "real-analysis"],
+      "prerequisites": ["main-lv4-32"],
+      "statement": "For $f: [a, b] \\to \\mathbb{R}$, define its total variation on $[a, b]$ by $V_a^b(f) = \\sup_P \\sum_{k=1}^n |f(x_k) - f(x_{k-1})|$ over all partitions $P = \\{x_0, \\dots, x_n\\}$ of $[a, b]$. We say $f$ has bounded variation ($f \\in BV([a, b])$) if $V_a^b(f) < \\infty$. Prove Jordan's Theorem: $f \\in BV([a, b])$ if and only if $f = g - h$ for two nondecreasing functions $g, h: [a, b] \\to \\mathbb{R}$ (and hence every $BV$ function is Riemann integrable).",
+      "definitions": [
+        {
+          "term": "Variation Function $V(x)$",
+          "body": "For $x \\in [a, b]$, $V(x) = V_a^x(f)$ (with $V(a) = 0$) satisfies $V(y) - V(x) = V_x^y(f)$ for $a \\le x \\le y \\le b$."
+        }
+      ],
+      "hints": [
+        "($\\Longleftarrow$) If $f = g - h$ with $g, h$ nondecreasing, show $V_a^b(f) \\le (g(b) - g(a)) + (h(b) - h(a)) < \\infty$.",
+        "($\\implies$) Assume $V_a^b(f) < \\infty$. Define $g(x) = V_a^x(f)$ and $h(x) = V_a^x(f) - f(x)$.",
+        "For $a \\le x < y \\le b$, note that adding $y$ to any partition $P$ of $[a, x]$ yields $V_a^x(f) + |f(y) - f(x)| \\le V_a^y(f)$, proving both $g(y) - g(x) \\ge 0$ and $h(y) - h(x) = V_a^y(f) - V_a^x(f) - (f(y) - f(x)) \\ge 0$!"
+      ],
+      "proof": "($\\Longleftarrow$) Suppose $f = g - h$ where $g, h$ are nondecreasing on $[a, b]$. For any partition $P = \\{x_0, \\dots, x_n\\}$ of $[a, b]$,\n$$\\sum_{k=1}^n |f(x_k) - f(x_{k-1})| \\le \\sum_{k=1}^n |g(x_k) - g(x_{k-1})| + \\sum_{k=1}^n |h(x_k) - h(x_{k-1})| = \\bigl(g(b) - g(a)\\bigr) + \\bigl(h(b) - h(a)\\bigr).$$\nTaking the supremum over $P$ gives $V_a^b(f) < \\infty$, so $f \\in BV([a, b])$.\n\n($\\implies$) Conversely, assume $V_a^b(f) < \\infty$. Note that for any $x \\in (a, b]$, every partition $P$ of $[a, x]$ extends to $P \\cup \\{b\\}$ on $[a, b]$, so $V_a^x(f) \\le V_a^b(f) < \\infty$. Set $g(a) = 0$, $g(x) = V_a^x(f)$ for $x \\in (a, b]$, and $h(x) = g(x) - f(x)$, so $f = g - h$.\n\nTake any $a \\le x < y \\le b$. For any partition $P$ of $[a, x]$ (taking $P = \\{a\\}$ if $x = a$ with sum $0$), appending $y$ gives a partition $P' = P \\cup \\{y\\}$ of $[a, y]$ whose variation sum is $\\sum_P |\\Delta f| + |f(y) - f(x)| \\le V_a^y(f)$. Taking the supremum over $P$ yields\n$$g(x) + |f(y) - f(x)| \\le g(y),$$\ni.e., $g(y) - g(x) \\ge |f(y) - f(x)| \\ge 0$ (so $g$ is nondecreasing) and\n$$h(y) - h(x) = \\bigl(g(y) - g(x)\\bigr) - \\bigl(f(y) - f(x)\\bigr) \\ge |f(y) - f(x)| - \\bigl(f(y) - f(x)\\bigr) \\ge 0,$$\nso $h$ is nondecreasing as well. By Theorems 4.32 and 4.34, $f = g - h$ is Riemann integrable.",
+      "takeaway": "Appending $y$ to partitions on $[a, x]$ gives $V_a^y(f) - V_a^x(f) \\ge |f(y) - f(x)|$, making both $V_a^x(f)$ and $V_a^x(f) - f(x)$ nondecreasing."
+    },
+    {
+      "id": "main-lv6-43",
+      "track": "main",
+      "level": 6,
+      "order": 43,
+      "title": "Baire Category Theorem in $\\mathbb{R}$",
+      "tags": ["topology", "baire-category", "nested-intervals"],
+      "prerequisites": ["main-lv6-03", "main-lv6-05"],
+      "statement": "Let $(U_n)_{n=1}^{\\infty}$ be a sequence of open, dense subsets of $\\mathbb{R}$. Prove the Baire Category Theorem: the countable intersection $\\bigcap_{n=1}^{\\infty} U_n$ is dense in $\\mathbb{R}$.",
+      "definitions": [
+        {
+          "term": "Dense Open Set",
+          "body": "A set $U \\subseteq \\mathbb{R}$ is dense if every nonempty open interval $(a, b)$ meets $U$; when $U$ is also open, $U \\cap (a, b)$ contains an entire closed bounded interval $[c, d]$ with $c < d$."
+        }
+      ],
+      "hints": [
+        "Take an arbitrary nonempty open interval $J_0 = (a, b)$; we must find a point $x \\in (a, b) \\cap \\bigcap_{n=1}^\\infty U_n$.",
+        "Since $U_1$ is dense and open, $J_0 \\cap U_1$ is nonempty and open, so pick a closed interval $I_1 = [a_1, b_1] \\subseteq J_0 \\cap U_1$ with $0 < b_1 - a_1 < 1$.",
+        "Continue inductively: given $I_{n-1} = [a_{n-1}, b_{n-1}]$, since $(a_{n-1}, b_{n-1}) \\cap U_n$ is nonempty and open, pick $I_n = [a_n, b_n] \\subseteq (a_{n-1}, b_{n-1}) \\cap U_n$ with $0 < b_n - a_n < 1/n$, and invoke Cantor's Nested Intervals Theorem (Theorem 6.3)!"
+      ],
+      "proof": "Let $(a, b)$ be any nonempty open interval in $\\mathbb{R}$. We will construct a point $c \\in (a, b) \\cap \\bigcap_{n=1}^{\\infty} U_n$.\n\nSince $U_1$ is dense in $\\mathbb{R}$, $(a, b) \\cap U_1$ is nonempty; because both $(a, b)$ and $U_1$ are open, their intersection is open (Theorem 6.5). Pick $x_1 \\in (a, b) \\cap U_1$ and $r_1 \\in (0, 1/2)$ such that $[x_1 - r_1, x_1 + r_1] \\subseteq (a, b) \\cap U_1$, and set $I_1 = [a_1, b_1] := [x_1 - r_1, x_1 + r_1]$ (so $0 < b_1 - a_1 < 1$).\n\nInductively, given $I_{n-1} = [a_{n-1}, b_{n-1}]$ with $a_{n-1} < b_{n-1}$, the intersection $(a_{n-1}, b_{n-1}) \\cap U_n$ is nonempty (by density of $U_n$) and open (Theorem 6.5). Choose $x_n \\in (a_{n-1}, b_{n-1}) \\cap U_n$ and $r_n \\in (0, \\frac{1}{2n})$ so that\n$$I_n := [a_n, b_n] = [x_n - r_n, x_n + r_n] \\subseteq (a_{n-1}, b_{n-1}) \\cap U_n,$$\nwith $0 < b_n - a_n = 2r_n < \\frac{1}{n}$.\n\nSince $I_1 \\supseteq I_2 \\supseteq \\cdots$ and $b_n - a_n \\to 0$, Cantor's Nested Intervals Theorem (Theorem 6.3) produces a point $c \\in \\bigcap_{n=1}^{\\infty} I_n$. Because $c \\in I_1 \\subseteq (a, b)$ and $c \\in I_n \\subseteq U_n$ for every $n \\ge 1$, we have $c \\in (a, b) \\cap \\bigcap_{n=1}^{\\infty} U_n$. Hence $\\bigcap_{n=1}^{\\infty} U_n$ is dense in $\\mathbb{R}$.",
+      "takeaway": "Shrinking closed subintervals inside dense open sets turns Baire Category into a direct consequence of Cantor's Nested Intervals Theorem."
+    },
+    {
+      "id": "main-lv6-44",
+      "track": "main",
+      "level": 6,
+      "order": 44,
+      "title": "No Function Is Continuous Precisely on $\\mathbb{Q}$",
+      "tags": ["baire-category", "continuity", "rationals"],
+      "prerequisites": ["main-lv6-38", "main-lv6-43", "main-lv6-12"],
+      "statement": "Unlike Thomae's function (which is continuous at all irrationals and discontinuous at all rationals), prove that there exists NO function $f: \\mathbb{R} \\to \\mathbb{R}$ whose set of continuity points is precisely $\\mathbb{Q}$.",
+      "definitions": [
+        {
+          "term": "Continuity Set $C_f$ as a $G_\\delta$ Set",
+          "body": "For any function $f: \\mathbb{R} \\to \\mathbb{R}$, $C_f = \\{x \\in \\mathbb{R} : \\omega_f(x) = 0\\} = \\bigcap_{n=1}^{\\infty} G_n$ where $G_n = \\{x \\in \\mathbb{R} : \\omega_f(x) < 1/n\\}$ is open (Theorem 6.38)."
+        }
+      ],
+      "hints": [
+        "Assume for contradiction that $f: \\mathbb{R} \\to \\mathbb{R}$ has continuity set $C_f = \\mathbb{Q}$.",
+        "Write $\\mathbb{Q} = C_f = \\bigcap_{n=1}^\\infty G_n$ where each $G_n = \\{x \\in \\mathbb{R} : \\omega_f(x) < 1/n\\}$ is open (by Theorem 6.38 applied to local boundedness/oscillation, or directly notice every $x \\in G_n$ has a neighborhood inside $G_n$!). Since $\\mathbb{Q} \\subseteq G_n$, each $G_n$ is open AND dense!",
+        "Also list $\\mathbb{Q} = \\{q_1, q_2, \\dots\\}$ (Theorem 6.12); each set $V_k = \\mathbb{R} \\setminus \\{q_k\\}$ is open and dense too! Apply Baire Category (Theorem 6.43) to $\\bigl(\\bigcap_{n=1}^\\infty G_n\\bigr) \\cap \\bigl(\\bigcap_{k=1}^\\infty V_k\\bigr) = \\mathbb{Q} \\cap (\\mathbb{R} \\setminus \\mathbb{Q}) = \\emptyset$!"
+      ],
+      "proof": "Suppose for contradiction that $f: \\mathbb{R} \\to \\mathbb{R}$ is continuous at $x$ if and only if $x \\in \\mathbb{Q}$. For each integer $n \\ge 1$, define\n$$G_n = \\left\\{x \\in \\mathbb{R} : \\exists \\delta > 0 \\text{ such that } |f(y) - f(z)| < \\frac{1}{n} \\text{ for all } y, z \\in (x - \\delta, x + \\delta)\\right\\}.$$\nClearly each $G_n$ is open (if $(x - \\delta, x + \\delta)$ works for $x$, then for any $x' \\in (x - \\delta, x + \\delta)$ the smaller interval $(x' - \\delta', x' + \\delta') \\subseteq (x - \\delta, x + \\delta)$ works for $x'$), and a point $x$ lies in $\\bigcap_{n=1}^{\\infty} G_n$ if and only if $f$ is continuous at $x$ (Theorem 6.37 when locally bounded, or directly by taking $\\frac{1}{2n}$ neighborhoods and setting $z = x$). Thus\n$$\\mathbb{Q} = \\bigcap_{n=1}^{\\infty} G_n.$$\nBecause $\\mathbb{Q} \\subseteq G_n$ and $\\mathbb{Q}$ is dense in $\\mathbb{R}$ (Theorem 6.2), every open set $G_n$ is dense in $\\mathbb{R}$.\n\nOn the other hand, since $\\mathbb{Q} = \\{q_1, q_2, \\dots\\}$ is countable (Theorem 6.12), for each $k \\ge 1$ the set $V_k := \\mathbb{R} \\setminus \\{q_k\\}$ is open (complement of a single point) and dense in $\\mathbb{R}$. Applying the Baire Category Theorem (Theorem 6.43) to the countable family of dense open sets $\\{G_1, V_1, G_2, V_2, \\dots\\}$ implies that\n$$\\left(\\bigcap_{n=1}^{\\infty} G_n\\right) \\cap \\left(\\bigcap_{k=1}^{\\infty} V_k\\right) = \\mathbb{Q} \\cap (\\mathbb{R} \\setminus \\mathbb{Q}) = \\emptyset$$\nmust be dense in $\\mathbb{R}$, a contradiction. Therefore no such function exists.",
+      "takeaway": "Continuity sets are always countable intersections of open sets ($G_\\delta$), whereas $\\mathbb{Q}$ cannot be a $G_\\delta$ set by the Baire Category Theorem."
+    },
+    {
+      "id": "main-lv6-45",
+      "track": "main",
+      "level": 6,
+      "order": 45,
+      "title": "Weierstrass Approximation Theorem (Bernstein Polynomials)",
+      "tags": ["uniform-convergence", "polynomials", "bernstein"],
+      "prerequisites": ["main-lv6-24", "main-lv2-26", "main-lv2-28"],
+      "statement": "Prove the Weierstrass Approximation Theorem: for every continuous function $f: [a, b] \\to \\mathbb{R}$ ($a < b$) and every $\\varepsilon > 0$, there exists a polynomial $P(x)$ such that\n$$\\sup_{x \\in [a, b]} |f(x) - P(x)| < \\varepsilon.$$",
+      "definitions": [
+        {
+          "term": "Bernstein Polynomials on $[0, 1]$",
+          "body": "For $g: [0, 1] \\to \\mathbb{R}$ and $n \\ge 1$, the $n$-th Bernstein polynomial is $B_n(g; t) = \\sum_{k=0}^n g\\left(\\frac{k}{n}\\right) \\binom{n}{k} t^k (1 - t)^{n-k}$."
+        }
+      ],
+      "hints": [
+        "First rescale $[a, b]$ to $[0, 1]$ via $t = \\frac{x - a}{b - a}$ ($g(t) = f(a + (b - a)t)$); if polynomials $Q(t)$ approximate $g$, then $P(x) = Q\\left(\\frac{x - a}{b - a}\\right)$ approximates $f$.",
+        "Set $p_{n,k}(t) = \\binom{n}{k} t^k (1 - t)^{n-k} \\ge 0$. Prove three binomial identities (by differentiating or using absorption $k\\binom{n}{k} = n\\binom{n-1}{k-1}$): $\\sum p_{n,k}(t) = 1$, $\\sum \\frac{k}{n} p_{n,k}(t) = t$, and $\\sum \\left(\\frac{k}{n} - t\\right)^2 p_{n,k}(t) = \\frac{t(1 - t)}{n} \\le \\frac{1}{4n}$!",
+        "Split $\\left|B_n(g; t) - g(t)\\right| \\le \\sum_{k=0}^n \\left|g\\left(\\frac{k}{n}\\right) - g(t)\\right| p_{n,k}(t)$ into $|k/n - t| < \\delta$ (bounded by $\\varepsilon / 2$ via Heine-Cantor, Theorem 6.24) and $|k/n - t| \\ge \\delta$ (bounded by $2\\|g\\|_\\infty \\frac{1}{4n\\delta^2}$ via Chebyshev's markov trick!)."
+      ],
+      "proof": "Via the affine substitution $t = \\frac{x - a}{b - a}$, setting $g(t) = f\\bigl(a + (b - a)t\\bigr)$ reduces the problem to approximating a continuous function $g: [0, 1] \\to \\mathbb{R}$ uniformly by polynomials $B_n(g; t)$ (since $P(x) = Q((x-a)/(b-a))$ is a polynomial in $x$).\n\nFor $t \\in [0, 1]$ and $n \\ge 1$, let $p_{n,k}(t) = \\binom{n}{k} t^k (1 - t)^{n-k} \\ge 0$. Using the Binomial Theorem (Theorem 2.26) and the absorption identities $k\\binom{n}{k} = n\\binom{n-1}{k-1}$ and $k(k - 1)\\binom{n}{k} = n(n - 1)\\binom{n-2}{k-2}$:\n1. $\\sum_{k=0}^n p_{n,k}(t) = \\bigl(t + (1 - t)\\bigr)^n = 1$.\n2. $\\sum_{k=0}^n \\frac{k}{n} p_{n,k}(t) = t \\sum_{j=0}^{n-1} \\binom{n-1}{j} t^j (1 - t)^{n-1-j} = t$.\n3. For $n = 1$, direct evaluation gives $\\sum_{k=0}^1 \\left(\\frac{k}{1} - t\\right)^2 p_{1,k}(t) = t^2(1 - t) + (1 - t)^2 t = t(1 - t)$. For $n \\ge 2$, $\\sum_{k=0}^n \\frac{k(k-1)}{n^2} p_{n,k}(t) = \\frac{n - 1}{n} t^2 \\sum_{j=0}^{n-2} \\binom{n-2}{j} t^j (1 - t)^{n-2-j} = \\frac{n - 1}{n} t^2$, whence\n$$\\sum_{k=0}^n \\frac{k^2}{n^2} p_{n,k}(t) = \\frac{n - 1}{n} t^2 + \\frac{t}{n} = t^2 + \\frac{t(1 - t)}{n}.$$\nTherefore, expanding $\\left(\\frac{k}{n} - t\\right)^2 = \\frac{k^2}{n^2} - 2t\\frac{k}{n} + t^2$ gives, for every $n \\ge 1$,\n$$\\sum_{k=0}^n \\left(\\frac{k}{n} - t\\right)^2 p_{n,k}(t) = \\frac{t(1 - t)}{n} \\le \\frac{1}{4n},$$\nsince $t(1 - t) = \\frac{1}{4} - \\left(t - \\frac{1}{2}\\right)^2 \\le \\frac{1}{4}$.\n\nNow let $\\varepsilon > 0$ be given. Let $M = \\sup_{t \\in [0, 1]} |g(t)| < \\infty$ (Theorem 4.4). By Heine-Cantor (Theorem 6.24), $g$ is uniformly continuous on $[0, 1]$, so choose $\\delta > 0$ such that $|u - v| < \\delta \\implies |g(u) - g(v)| < \\frac{\\varepsilon}{2}$. Choose $n \\in \\mathbb{N}$ large enough that $\\frac{M}{2n\\delta^2} < \\frac{\\varepsilon}{2}$. For any $t \\in [0, 1]$, split indices into $A = \\{k : |k/n - t| < \\delta\\}$ and $B = \\{k : |k/n - t| \\ge \\delta\\}$:\n$$\\begin{aligned}\n|B_n(g; t) - g(t)| &= \\left|\\sum_{k=0}^n \\left(g\\left(\\frac{k}{n}\\right) - g(t)\\right) p_{n,k}(t)\\right| \\\\\n&\\le \\sum_{k \\in A} \\left|g\\left(\\frac{k}{n}\\right) - g(t)\\right| p_{n,k}(t) + \\sum_{k \\in B} 2M \\, p_{n,k}(t) \\\\\n&\\le \\frac{\\varepsilon}{2} \\sum_{k \\in A} p_{n,k}(t) + \\frac{2M}{\\delta^2} \\sum_{k \\in B} \\left(\\frac{k}{n} - t\\right)^2 p_{n,k}(t) \\\\\n&\\le \\frac{\\varepsilon}{2} + \\frac{2M}{\\delta^2} \\cdot \\frac{1}{4n} = \\frac{\\varepsilon}{2} + \\frac{M}{2n\\delta^2}.\n\\end{aligned}$$\nTaking the supremum over $t \\in [0, 1]$ yields $\\sup_{t \\in [0, 1]} |B_n(g; t) - g(t)| \\le \\frac{\\varepsilon}{2} + \\frac{M}{2n\\delta^2} < \\varepsilon$, completing the proof.",
+      "takeaway": "Bernstein polynomials approximate $g(t)$ as a binomial expectation $\\mathbb{E}[g(S_n/n)]$, with variance $t(1 - t)/n \\le 1/(4n)$ shrinking Chebyshev's tail to zero."
+    }
+  ]
+}
