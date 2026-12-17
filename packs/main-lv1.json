@@ -80,6 +80,742 @@
       ],
       "proof": "Suppose for contradiction that $\\sqrt{2}$ is rational. Then we may write $\\sqrt{2} = \\frac{p}{q}$ in lowest terms, where $p, q \\in \\mathbb{Z}$, $q > 0$, and $\\gcd(p, q) = 1$. Squaring both sides and clearing the denominator gives\n$$p^2 = 2q^2.$$\nSince $q^2 \\in \\mathbb{Z}$, $p^2$ is even. By the previous theorem, $p$ must also be even, so $p = 2k$ for some $k \\in \\mathbb{Z}$. Substituting this into $p^2 = 2q^2$ yields\n$$4k^2 = 2q^2 \\implies q^2 = 2k^2.$$\nThus $q^2$ is even, and applying the previous theorem again shows that $q$ is even. Hence $2$ divides both $p$ and $q$, contradicting $\\gcd(p, q) = 1$. Therefore, $\\sqrt{2}$ is irrational.",
       "takeaway": "Proof by contradiction pairs naturally with an extremal or reduced representation such as lowest terms."
+    },
+    {
+      "id": "main-lv1-04",
+      "track": "main",
+      "level": 1,
+      "order": 4,
+      "title": "Sum of Two Odd Integers",
+      "tags": ["direct-proof", "parity", "integers"],
+      "prerequisites": ["main-lv1-01"],
+      "statement": "Let $a, b \\in \\mathbb{Z}$ be odd integers. Prove that $a + b$ is even.",
+      "definitions": [
+        {
+          "term": "Odd Integer",
+          "body": "An integer $n \\in \\mathbb{Z}$ is odd if there exists $k \\in \\mathbb{Z}$ such that $n = 2k + 1$."
+        }
+      ],
+      "hints": [
+        "Express both $a$ and $b$ in the standard $2k + 1$ form using distinct witness variables.",
+        "Add the two expressions together and combine the constant $1 + 1 = 2$.",
+        "Factor $2$ out of $2k + 2m + 2 = 2(k + m + 1)$ to exhibit an integer witness."
+      ],
+      "proof": "Suppose $a$ and $b$ are odd integers. By definition, there exist $k, m \\in \\mathbb{Z}$ such that $a = 2k + 1$ and $b = 2m + 1$. Adding gives\n$$a + b = (2k + 1) + (2m + 1) = 2k + 2m + 2 = 2(k + m + 1).$$\nBecause $\\mathbb{Z}$ is closed under addition, $j := k + m + 1 \\in \\mathbb{Z}$, so $a + b = 2j$ is even.",
+      "takeaway": "Always assign distinct dummy variables when unpacking definitions for two separate inputs."
+    },
+    {
+      "id": "main-lv1-05",
+      "track": "main",
+      "level": 1,
+      "order": 5,
+      "title": "Product of Two Consecutive Integers",
+      "tags": ["direct-proof", "cases", "parity"],
+      "prerequisites": ["main-lv1-01"],
+      "statement": "For every integer $n \\in \\mathbb{Z}$, prove that $n(n + 1)$ is even.",
+      "definitions": [
+        {
+          "term": "Parity Dichotomy",
+          "body": "Every integer $n \\in \\mathbb{Z}$ is either even ($n = 2k$) or odd ($n = 2k + 1$) for some $k \\in \\mathbb{Z}$."
+        }
+      ],
+      "hints": [
+        "Break the argument into two exhaustive cases based on the parity of $n$.",
+        "If $n = 2k$, substitute directly; if $n = 2k + 1$, simplify $n + 1$.",
+        "In both cases, factor $2$ out of the product $n(n + 1)$."
+      ],
+      "proof": "Let $n \\in \\mathbb{Z}$. By the parity dichotomy, either $n$ is even or $n$ is odd.\n\nCase 1: $n$ is even. Then $n = 2k$ for some $k \\in \\mathbb{Z}$, so\n$$n(n + 1) = 2k(2k + 1) = 2\\bigl(k(2k + 1)\\bigr),$$\nwhich is even since $k(2k + 1) \\in \\mathbb{Z}$.\n\nCase 2: $n$ is odd. Then $n = 2k + 1$ for some $k \\in \\mathbb{Z}$, so $n + 1 = 2k + 2 = 2(k + 1)$. Hence\n$$n(n + 1) = (2k + 1) \\cdot 2(k + 1) = 2\\bigl((2k + 1)(k + 1)\\bigr),$$\nwhich is even since $(2k + 1)(k + 1) \\in \\mathbb{Z}$.\n\nIn both cases, $n(n + 1)$ is even.",
+      "takeaway": "Case splitting on parity turns expressions involving consecutive integers into clean factorizations."
+    },
+    {
+      "id": "main-lv1-06",
+      "track": "main",
+      "level": 1,
+      "order": 6,
+      "title": "Sum and Difference Have Equal Parity",
+      "tags": ["direct-proof", "parity", "algebraic-identity"],
+      "prerequisites": ["main-lv1-01", "main-lv1-04"],
+      "statement": "Let $a, b \\in \\mathbb{Z}$. Prove that $a + b$ and $a - b$ have the same parity (either both are even or both are odd).",
+      "definitions": [
+        {
+          "term": "Same Parity",
+          "body": "Two integers $x, y \\in \\mathbb{Z}$ have the same parity if $x - y$ is even (equivalently, both are even or both are odd)."
+        }
+      ],
+      "hints": [
+        "Express $a - b$ in terms of $a + b$, or compute $(a + b) - (a - b)$.",
+        "Notice that $(a + b) - (a - b) = 2b$ is always even.",
+        "Write $a - b = (a + b) - 2b$ and check both possibilities for the parity of $a + b$."
+      ],
+      "proof": "Observe the algebraic identity\n$$a - b = (a + b) - 2b.$$\nIf $a + b$ is even, write $a + b = 2k$ for $k \\in \\mathbb{Z}$; then $a - b = 2k - 2b = 2(k - b)$ is also even. If $a + b$ is odd, write $a + b = 2k + 1$ for $k \\in \\mathbb{Z}$; then $a - b = (2k + 1) - 2b = 2(k - b) + 1$ is also odd. Hence $a + b$ and $a - b$ always have the same parity.",
+      "takeaway": "Relating two expressions via an even offset ($2b$) immediately proves they share the same parity without analyzing four separate cases."
+    },
+    {
+      "id": "main-lv1-07",
+      "track": "main",
+      "level": 1,
+      "order": 7,
+      "title": "Transitivity and Linear Combinations of Divisibility",
+      "tags": ["direct-proof", "divisibility", "integers"],
+      "prerequisites": ["main-lv1-01"],
+      "statement": "Let $a, b, c, d \\in \\mathbb{Z}$. Prove that:\n1. If $a \\mid b$ and $b \\mid c$, then $a \\mid c$.\n2. If $d \\mid a$ and $d \\mid b$, then $d \\mid (ax + by)$ for all $x, y \\in \\mathbb{Z}$.",
+      "definitions": [
+        {
+          "term": "Divisibility",
+          "body": "For integers $u, v \\in \\mathbb{Z}$, we say $u$ divides $v$, written $u \\mid v$, if there exists an integer $k \\in \\mathbb{Z}$ such that $v = uk$."
+        }
+      ],
+      "hints": [
+        "Translate each divisibility statement $u \\mid v$ directly into an equation $v = uk$.",
+        "For (1), substitute $b = ak$ into $c = bm$. For (2), substitute $a = dk$ and $b = dm$ into $ax + by$.",
+        "Factor out $a$ in (1) and $d$ in (2), verifying that the remaining cofactor is an integer."
+      ],
+      "proof": "1. Assume $a \\mid b$ and $b \\mid c$. Then there exist $k, m \\in \\mathbb{Z}$ with $b = ak$ and $c = bm$. Substituting yields\n$$c = (ak)m = a(km).$$\nSince $km \\in \\mathbb{Z}$, we conclude $a \\mid c$.\n\n2. Assume $d \\mid a$ and $d \\mid b$. Then there exist $k, m \\in \\mathbb{Z}$ such that $a = dk$ and $b = dm$. For any $x, y \\in \\mathbb{Z}$,\n$$ax + by = (dk)x + (dm)y = d(kx + my).$$\nSince $kx + my \\in \\mathbb{Z}$, it follows that $d \\mid (ax + by)$.",
+      "takeaway": "Divisibility proofs avoid fractions: rewrite $d \\mid a$ as $a = dk$ and factor out $d$."
+    },
+    {
+      "id": "main-lv1-08",
+      "track": "main",
+      "level": 1,
+      "order": 8,
+      "title": "Mutual Divisibility Implies Equal Magnitude",
+      "tags": ["direct-proof", "divisibility", "integers"],
+      "prerequisites": ["main-lv1-07"],
+      "statement": "Let $a, b \\in \\mathbb{Z}$. Prove that if $a \\mid b$ and $b \\mid a$, then $a = b$ or $a = -b$ (that is, $|a| = |b|$).",
+      "definitions": [
+        {
+          "term": "Zero-Product Property",
+          "body": "For integers $u, v \\in \\mathbb{Z}$, if $uv = 0$, then $u = 0$ or $v = 0$. Also, if $a(1 - km) = 0$ with $a \\neq 0$, then $km = 1$."
+        }
+      ],
+      "hints": [
+        "Write $b = ak$ and $a = bm$ for integers $k, m \\in \\mathbb{Z}$, then substitute one into the other.",
+        "Handle $a = 0$ separately first so you can safely cancel $a$ when $a \\neq 0$.",
+        "From $km = 1$ in $\\mathbb{Z}$, deduce that $k = m = 1$ or $k = m = -1$."
+      ],
+      "proof": "Suppose $a \\mid b$ and $b \\mid a$, so $b = ak$ and $a = bm$ for some $k, m \\in \\mathbb{Z}$.\n\nIf $a = 0$, then $b = 0 \\cdot k = 0$, so $a = b$.\n\nNow assume $a \\neq 0$. Substituting $b = ak$ into $a = bm$ gives $a = (ak)m = a(km)$, hence $a(1 - km) = 0$. Since $a \\neq 0$, the zero-product property yields $km = 1$. The only integer pairs $(k, m)$ with product $1$ are $(1, 1)$ and $(-1, -1)$. Therefore $k = 1$ (giving $b = a$) or $k = -1$ (giving $b = -a$). In all cases, $|a| = |b|$.",
+      "takeaway": "Always isolate the $a = 0$ edge case before cancelling $a$ from an equation in $\\mathbb{Z}$."
+    },
+    {
+      "id": "main-lv1-09",
+      "track": "main",
+      "level": 1,
+      "order": 9,
+      "title": "Product of Three Consecutive Integers",
+      "tags": ["divisibility", "cases", "division-algorithm"],
+      "prerequisites": ["main-lv1-05", "main-lv1-07"],
+      "statement": "Prove that for every integer $n \\in \\mathbb{Z}$, the product $n(n + 1)(n + 2)$ is divisible by $6$.",
+      "definitions": [
+        {
+          "term": "Division Algorithm",
+          "body": "For any integer $n$ and divisor $d > 0$, there exist unique integers $q$ and $r$ with $0 \\le r < d$ such that $n = dq + r$."
+        }
+      ],
+      "hints": [
+        "Show separately that $2 \\mid n(n + 1)(n + 2)$ and $3 \\mid n(n + 1)(n + 2)$.",
+        "Use the Division Algorithm with $d = 3$: $n = 3q + r$ for $r \\in \\{0, 1, 2\\}$, and examine which factor becomes divisible by $3$.",
+        "If $N = 2a = 3b$, combine both equalities via $N = 3N - 2N = 3(2a) - 2(3b) = 6(a - b)$."
+      ],
+      "proof": "Let $N = n(n + 1)(n + 2)$. By Theorem 1.5, $n(n + 1) = 2u$ for some $u \\in \\mathbb{Z}$, so $N = 2u(n + 2) = 2a$ with $a := u(n + 2) \\in \\mathbb{Z}$; thus $2 \\mid N$.\n\nNext, by the Division Algorithm for $d = 3$, write $n = 3q + r$ with $q \\in \\mathbb{Z}$ and $r \\in \\{0, 1, 2\\}$:\n- If $r = 0$, $n = 3q$ is a multiple of $3$.\n- If $r = 1$, $n + 2 = 3q + 3 = 3(q + 1)$ is a multiple of $3$.\n- If $r = 2$, $n + 1 = 3q + 3 = 3(q + 1)$ is a multiple of $3$.\nIn all cases, one of the three factors is divisible by $3$, so $N = 3b$ for some $b \\in \\mathbb{Z}$.\n\nFinally, since $N = 2a = 3b$, we have\n$$N = 3N - 2N = 3(2a) - 2(3b) = 6(a - b).$$\nAs $a - b \\in \\mathbb{Z}$, it follows that $6 \\mid N$.",
+      "takeaway": "When $2 \\mid N$ and $3 \\mid N$, the Bézout trick $N = 3N - 2N$ proves $6 \\mid N$ without assuming unique factorization."
+    },
+    {
+      "id": "main-lv1-10",
+      "track": "main",
+      "level": 1,
+      "order": 10,
+      "title": "Remainders of Squares Modulo $4$",
+      "tags": ["divisibility", "cases", "squares"],
+      "prerequisites": ["main-lv1-01", "main-lv1-07"],
+      "statement": "Prove that for every integer $n \\in \\mathbb{Z}$, $n^2$ leaves remainder $0$ or $1$ upon division by $4$; that is, either $4 \\mid n^2$ or $4 \\mid (n^2 - 1)$.",
+      "definitions": [
+        {
+          "term": "Congruence Modulo $m$",
+          "body": "For $m > 0$, we write $x \\equiv y \\pmod{m}$ when $m \\mid (x - y)$."
+        }
+      ],
+      "hints": [
+        "Split into two cases: $n$ is even or $n$ is odd.",
+        "If $n = 2k$, compute $n^2 = 4k^2$.",
+        "If $n = 2k + 1$, expand $n^2 = 4k^2 + 4k + 1$ and factor $4$ out of the first two terms."
+      ],
+      "proof": "Let $n \\in \\mathbb{Z}$. Either $n$ is even or $n$ is odd.\n\nCase 1: $n = 2k$ for some $k \\in \\mathbb{Z}$. Then $n^2 = 4k^2$, so $4 \\mid n^2$ (remainder $0$).\n\nCase 2: $n = 2k + 1$ for some $k \\in \\mathbb{Z}$. Then\n$$n^2 = (2k + 1)^2 = 4k^2 + 4k + 1 = 4(k^2 + k) + 1.$$\nHence $n^2 - 1 = 4(k^2 + k)$, so $4 \\mid (n^2 - 1)$ (remainder $1$).\n\nThus every square leaves remainder $0$ or $1$ modulo $4$.",
+      "takeaway": "Squares collapse modulo $4$ to just $\\{0, 1\\}$, making mod-$4$ parity an effective obstruction tool."
+    },
+    {
+      "id": "main-lv1-11",
+      "track": "main",
+      "level": 1,
+      "order": 11,
+      "title": "Squares Modulo $3$ and Sum of Two Squares",
+      "tags": ["divisibility", "cases", "squares"],
+      "prerequisites": ["main-lv1-07"],
+      "statement": "Let $a, b \\in \\mathbb{Z}$. Prove that:\n1. For any $n \\in \\mathbb{Z}$, $n^2$ leaves remainder $0$ or $1$ upon division by $3$.\n2. If $3 \\mid (a^2 + b^2)$, then $3 \\mid a$ and $3 \\mid b$.",
+      "definitions": [
+        {
+          "term": "Remainder Modulo $3$",
+          "body": "By the Division Algorithm, every integer $n \\in \\mathbb{Z}$ has the form $3q$, $3q + 1$, or $3q + 2$ for some $q \\in \\mathbb{Z}$."
+        }
+      ],
+      "hints": [
+        "For (1), compute $(3q)^2$, $(3q + 1)^2$, and $(3q + 2)^2$ modulo $3$.",
+        "Note that $n^2$ can never leave remainder $2$ modulo $3$.",
+        "For (2), examine all possible pairs of remainders $(r_a, r_b) \\in \\{0, 1\\}^2$ for $a^2$ and $b^2$ modulo $3$."
+      ],
+      "proof": "1. Write $n = 3q + r$ with $q \\in \\mathbb{Z}$ and $r \\in \\{0, 1, 2\\}$:\n- If $r = 0$: $n^2 = 9q^2 = 3(3q^2)$ (remainder $0$).\n- If $r = 1$: $n^2 = 9q^2 + 6q + 1 = 3(3q^2 + 2q) + 1$ (remainder $1$).\n- If $r = 2$: $n^2 = 9q^2 + 12q + 4 = 3(3q^2 + 4q + 1) + 1$ (remainder $1$).\nThus $n^2 = 3k + r'$ where $r' = 0$ if $3 \\mid n$ and $r' = 1$ if $3 \\nmid n$.\n\n2. Suppose $3 \\mid (a^2 + b^2)$. Write $a^2 = 3u + r_a$ and $b^2 = 3v + r_b$ with $u, v \\in \\mathbb{Z}$ and $r_a, r_b \\in \\{0, 1\\}$. Then\n$$a^2 + b^2 = 3(u + v) + (r_a + r_b).$$\nSince $3 \\mid (a^2 + b^2)$, we must have $3 \\mid (r_a + r_b)$. As $r_a + r_b \\in \\{0, 1, 2\\}$, the only multiple of $3$ is $r_a + r_b = 0$, forcing $r_a = r_b = 0$. By part (1), $r_a = 0$ implies $3 \\mid a$ and $r_b = 0$ implies $3 \\mid b$.",
+      "takeaway": "Restricted quadratic residues force sums of squares divisible by $3$ to vanish componentwise modulo $3$."
+    },
+    {
+      "id": "main-lv1-12",
+      "track": "main",
+      "level": 1,
+      "order": 12,
+      "title": "Odd Squares Modulo $8$",
+      "tags": ["divisibility", "parity", "squares"],
+      "prerequisites": ["main-lv1-05", "main-lv1-07"],
+      "statement": "Prove that for every odd integer $n \\in \\mathbb{Z}$, $8 \\mid (n^2 - 1)$.",
+      "definitions": [
+        {
+          "term": "Difference of Squares",
+          "body": "For any $n \\in \\mathbb{Z}$, $n^2 - 1 = (n - 1)(n + 1)$."
+        }
+      ],
+      "hints": [
+        "Substitute $n = 2k + 1$ into $n^2 - 1 = (n - 1)(n + 1)$.",
+        "Obtain $n^2 - 1 = 4k(k + 1)$.",
+        "Apply the consecutive-integer parity theorem to $k(k + 1)$."
+      ],
+      "proof": "Since $n$ is odd, there exists $k \\in \\mathbb{Z}$ with $n = 2k + 1$. Then\n$$n^2 - 1 = (n - 1)(n + 1) = (2k)(2k + 2) = 4k(k + 1).$$\nBy Theorem 1.5, $k(k + 1)$ is even, so $k(k + 1) = 2m$ for some $m \\in \\mathbb{Z}$. Hence\n$$n^2 - 1 = 4(2m) = 8m,$$\nshowing that $8 \\mid (n^2 - 1)$.",
+      "takeaway": "Factoring $n^2 - 1$ before substituting $n = 2k + 1$ reveals a hidden product of consecutive integers."
+    },
+    {
+      "id": "main-lv1-13",
+      "track": "main",
+      "level": 1,
+      "order": 13,
+      "title": "Odd Product Implies Odd Factors",
+      "tags": ["contrapositive", "parity", "integers"],
+      "prerequisites": ["main-lv1-01"],
+      "statement": "Let $a, b \\in \\mathbb{Z}$. Prove that if $ab$ is odd, then both $a$ and $b$ are odd.",
+      "definitions": [
+        {
+          "term": "Negation of Conjunction",
+          "body": "The negation of \"$a$ is odd and $b$ is odd\" is \"$a$ is even or $b$ is even.\""
+        }
+      ],
+      "hints": [
+        "Use the contrapositive: assume $a$ is even or $b$ is even, and prove $ab$ is even.",
+        "If $a = 2k$, compute $ab = 2(kb)$.",
+        "The case where $b$ is even is symmetric."
+      ],
+      "proof": "We prove the contrapositive: if $a$ is even or $b$ is even, then $ab$ is even.\n\nCase 1: $a$ is even, so $a = 2k$ for some $k \\in \\mathbb{Z}$. Then $ab = (2k)b = 2(kb)$, which is even because $kb \\in \\mathbb{Z}$.\n\nCase 2: $b$ is even, so $b = 2m$ for some $m \\in \\mathbb{Z}$. Then $ab = a(2m) = 2(am)$, which is even because $am \\in \\mathbb{Z}$.\n\nBy contraposition, if $ab$ is odd, then both $a$ and $b$ are odd.",
+      "takeaway": "Contraposition converts an \"implies AND\" conclusion into an \"OR implies\" hypothesis with simple independent cases."
+    },
+    {
+      "id": "main-lv1-14",
+      "track": "main",
+      "level": 1,
+      "order": 14,
+      "title": "Parity of $n^3 + 5$",
+      "tags": ["contrapositive", "parity", "integers"],
+      "prerequisites": ["main-lv1-04", "main-lv1-13"],
+      "statement": "Let $n \\in \\mathbb{Z}$. Prove that if $n^3 + 5$ is odd, then $n$ is even.",
+      "definitions": [
+        {
+          "term": "Closure of Odd Integers under Multiplication",
+          "body": "If $x$ and $y$ are odd integers, then $xy$ is odd: $(2k + 1)(2m + 1) = 2(2km + k + m) + 1$."
+        }
+      ],
+      "hints": [
+        "Try the contrapositive: assume $n$ is odd and prove $n^3 + 5$ is even.",
+        "If $n$ is odd, $n^3 = n \\cdot n \\cdot n$ is a product of odd integers, or expand $(2k + 1)^3 + 5$.",
+        "Use that the sum of two odd integers ($n^3$ and $5$) is even."
+      ],
+      "proof": "We prove the contrapositive: if $n \\in \\mathbb{Z}$ is odd, then $n^3 + 5$ is even.\n\nAssume $n$ is odd, so $n = 2k + 1$ for some $k \\in \\mathbb{Z}$. Expanding $n^3$ gives\n$$n^3 = (2k + 1)^3 = 8k^3 + 12k^2 + 6k + 1 = 2(4k^3 + 6k^2 + 3k) + 1,$$\nso $n^3$ is odd. Since $5 = 2(2) + 1$ is also odd, Theorem 1.4 implies that $n^3 + 5$ is even. By contraposition, if $n^3 + 5$ is odd, then $n$ is even.",
+      "takeaway": "Decomposing polynomial expressions into sums of known parity pieces simplifies contrapositive proofs."
+    },
+    {
+      "id": "main-lv1-15",
+      "track": "main",
+      "level": 1,
+      "order": 15,
+      "title": "Pigeonhole Bound for Sums via Contrapositive",
+      "tags": ["contrapositive", "inequalities", "real-numbers"],
+      "prerequisites": [],
+      "statement": "Let $x, y \\in \\mathbb{R}$ and $c \\in \\mathbb{R}$. Prove that if $x + y \\ge 2c$, then $x \\ge c$ or $y \\ge c$.",
+      "definitions": [
+        {
+          "term": "Order Addition Property",
+          "body": "For real numbers $a, b, u, v \\in \\mathbb{R}$, if $a < u$ and $b < v$, then $a + b < u + v$."
+        }
+      ],
+      "hints": [
+        "Notice the conclusion is a disjunction (\"$x \\ge c$ or $y \\ge c$\"). Take its contrapositive.",
+        "The negation of \"$x \\ge c$ or $y \\ge c$\" is \"$x < c$ and $y < c$\".",
+        "Add the strict inequalities $x < c$ and $y < c$."
+      ],
+      "proof": "We prove the contrapositive: if $x < c$ and $y < c$, then $x + y < 2c$. Adding the two strict inequalities yields\n$$x + y < c + c = 2c,$$\nwhich is precisely the negation of $x + y \\ge 2c$. By contraposition, $x + y \\ge 2c$ implies $x \\ge c$ or $y \\ge c$.",
+      "takeaway": "Contraposition turns an \"or\" conclusion into an \"and\" hypothesis, allowing inequalities to be added directly."
+    },
+    {
+      "id": "main-lv1-16",
+      "track": "main",
+      "level": 1,
+      "order": 16,
+      "title": "Sum of Two Squares Divisible by $4$",
+      "tags": ["contrapositive", "divisibility", "squares"],
+      "prerequisites": ["main-lv1-10"],
+      "statement": "Let $a, b \\in \\mathbb{Z}$. Prove that if $4 \\mid (a^2 + b^2)$, then both $a$ and $b$ are even.",
+      "definitions": [
+        {
+          "term": "Quadratic Residues Modulo $4$",
+          "body": "By Theorem 1.10, $n^2$ has remainder $0$ modulo $4$ when $n$ is even, and remainder $1$ modulo $4$ when $n$ is odd."
+        }
+      ],
+      "hints": [
+        "Prove the contrapositive: if $a$ is odd or $b$ is odd, then $4 \\nmid (a^2 + b^2)$.",
+        "There are two non-trivial possibilities: one of $a, b$ is odd and one is even, or both are odd.",
+        "Compute the remainder of $a^2 + b^2$ modulo $4$ in both cases: it is either $1$ or $2$, never $0$."
+      ],
+      "proof": "We prove the contrapositive: if at least one of $a, b$ is odd, then $4 \\nmid (a^2 + b^2)$.\n\nBy Theorem 1.10, an even square has the form $4k$ and an odd square has the form $4k + 1$.\n- Case 1 (one even, one odd): Without loss of generality, $a$ is odd and $b$ is even. Then $a^2 = 4u + 1$ and $b^2 = 4v$ for $u, v \\in \\mathbb{Z}$, so $a^2 + b^2 = 4(u + v) + 1$, which is not divisible by $4$.\n- Case 2 (both odd): Write $a^2 = 4u + 1$ and $b^2 = 4v + 1$, so $a^2 + b^2 = 4(u + v) + 2$, which is not divisible by $4$.\n\nHence $4 \\mid (a^2 + b^2)$ forces both $a$ and $b$ to be even.",
+      "takeaway": "Checking modulo $4$ residues rules out odd components in $4 \\mid (a^2 + b^2)$ immediately."
+    },
+    {
+      "id": "main-lv1-17",
+      "track": "main",
+      "level": 1,
+      "order": 17,
+      "title": "Irrational Product Implies Irrational Factor",
+      "tags": ["contrapositive", "rational-numbers", "real-numbers"],
+      "prerequisites": [],
+      "statement": "Let $x, y \\in \\mathbb{R}$. Prove that if $xy$ is irrational, then $x$ is irrational or $y$ is irrational.",
+      "definitions": [
+        {
+          "term": "Closure of $\\mathbb{Q}$ under Multiplication",
+          "body": "If $x = \\frac{p}{q}$ and $y = \\frac{r}{s}$ with $p, q, r, s \\in \\mathbb{Z}$ and $q, s \\neq 0$, then $xy = \\frac{pr}{qs} \\in \\mathbb{Q}$ since $pr, qs \\in \\mathbb{Z}$ and $qs \\neq 0$."
+        }
+      ],
+      "hints": [
+        "Avoid working directly with \"irrational\" (a negative property). Take the contrapositive.",
+        "Negate \"$x \\notin \\mathbb{Q}$ or $y \\notin \\mathbb{Q}$\" to obtain \"$x \\in \\mathbb{Q}$ and $y \\in \\mathbb{Q}$\".",
+        "Multiply two rational fractions and verify the denominator is nonzero."
+      ],
+      "proof": "We prove the contrapositive: if $x \\in \\mathbb{Q}$ and $y \\in \\mathbb{Q}$, then $xy \\in \\mathbb{Q}$.\n\nSuppose $x = \\frac{p}{q}$ and $y = \\frac{r}{s}$ with $p, q, r, s \\in \\mathbb{Z}$ and $q \\neq 0, s \\neq 0$. Then\n$$xy = \\frac{pr}{qs}.$$\nSince $pr, qs \\in \\mathbb{Z}$ and $qs \\neq 0$, we have $xy \\in \\mathbb{Q}$. By contraposition, if $xy$ is irrational, then at least one of $x$ or $y$ is irrational.",
+      "takeaway": "Statements about irrationality (a negative property) become constructive when flipped to rationality via the contrapositive."
+    },
+    {
+      "id": "main-lv1-18",
+      "track": "main",
+      "level": 1,
+      "order": 18,
+      "title": "Irrationality of $\\sqrt{3}$",
+      "tags": ["contradiction", "divisibility", "rational-numbers"],
+      "prerequisites": ["main-lv1-03", "main-lv1-11"],
+      "statement": "Prove that $\\sqrt{3}$ is irrational.",
+      "definitions": [
+        {
+          "term": "Coprime Integers",
+          "body": "Two integers $p, q \\in \\mathbb{Z}$ are coprime, written $\\gcd(p, q) = 1$, if no integer $d > 1$ divides both $p$ and $q$."
+        }
+      ],
+      "hints": [
+        "Assume $\\sqrt{3} = \\frac{p}{q}$ in lowest terms ($\\gcd(p, q) = 1$).",
+        "Square both sides to get $p^2 = 3q^2$, so $3 \\mid p^2$.",
+        "Use Theorem 1.11(1) to conclude $3 \\mid p$, substitute $p = 3k$, and deduce $3 \\mid q$."
+      ],
+      "proof": "Suppose for contradiction that $\\sqrt{3} \\in \\mathbb{Q}$, and write $\\sqrt{3} = \\frac{p}{q}$ with $p, q \\in \\mathbb{Z}$, $q > 0$, and $\\gcd(p, q) = 1$. Squaring gives\n$$p^2 = 3q^2,$$\nso $3 \\mid p^2$. By Theorem 1.11(1), if $3 \\nmid p$, then $p^2$ leaves remainder $1$ modulo $3$; hence $3 \\mid p$. Write $p = 3k$ for $k \\in \\mathbb{Z}$. Substituting into $p^2 = 3q^2$ yields\n$$9k^2 = 3q^2 \\implies q^2 = 3k^2.$$\nThus $3 \\mid q^2$, so again $3 \\mid q$. Consequently $3$ divides both $p$ and $q$, contradicting $\\gcd(p, q) = 1$. Therefore $\\sqrt{3}$ is irrational.",
+      "takeaway": "To generalize $\\sqrt{2} \\notin \\mathbb{Q}$ to $\\sqrt{m}$, pair lowest terms with the fact that $m \\mid p^2 \\implies m \\mid p$ whenever $m$ is prime."
+    },
+    {
+      "id": "main-lv1-19",
+      "track": "main",
+      "level": 1,
+      "order": 19,
+      "title": "Irrationality of $\\log_2 3$",
+      "tags": ["contradiction", "parity", "logarithms"],
+      "prerequisites": ["main-lv1-03", "main-lv1-13"],
+      "statement": "Prove that $\\log_2 3$ is irrational.",
+      "definitions": [
+        {
+          "term": "Base-$2$ Logarithm",
+          "body": "For $x > 0$, $y = \\log_2 x$ is the unique real number satisfying $2^y = x$. Since $3 > 1 = 2^0$, $\\log_2 3 > 0$."
+        }
+      ],
+      "hints": [
+        "Assume $\\log_2 3 = \\frac{p}{q}$ with positive integers $p, q \\in \\mathbb{Z}_{>0}$ (since $\\log_2 3 > 0$).",
+        "Rewrite $2^{p/q} = 3$ as an integer equation $2^p = 3^q$.",
+        "Compare the parity of $2^p$ (for $p \\ge 1$) and $3^q$."
+      ],
+      "proof": "Since $2^0 = 1 < 3$, we have $\\log_2 3 > 0$. Suppose for contradiction that $\\log_2 3$ is rational, so $\\log_2 3 = \\frac{p}{q}$ for some positive integers $p, q \\ge 1$. By definition of logarithm,\n$$2^{p/q} = 3 \\implies 2^p = 3^q.$$\nBecause $p \\ge 1$, $2^p = 2 \\cdot 2^{p-1}$ is even. On the other hand, $3$ is odd, so by repeated application of closure of odd integers under multiplication (or Theorem 1.13), $3^q$ is odd for every $q \\ge 1$. An even integer cannot equal an odd integer, giving a contradiction. Thus $\\log_2 3$ is irrational.",
+      "takeaway": "Exponentiating a rational logarithm $\\log_a b = p/q$ yields $a^p = b^q$, reducing irrationality to integer parity or prime-factor comparison."
+    },
+    {
+      "id": "main-lv1-20",
+      "track": "main",
+      "level": 1,
+      "order": 20,
+      "title": "Sum and Nonzero Product of Rational and Irrational",
+      "tags": ["contradiction", "rational-numbers", "real-numbers"],
+      "prerequisites": ["main-lv1-17"],
+      "statement": "Let $r \\in \\mathbb{Q}$ and let $\\alpha \\in \\mathbb{R} \\setminus \\mathbb{Q}$ be irrational. Prove that:\n1. $r + \\alpha$ is irrational.\n2. If $r \\neq 0$, then $r\\alpha$ is irrational.",
+      "definitions": [
+        {
+          "term": "Field Closure of $\\mathbb{Q}$",
+          "body": "The set $\\mathbb{Q}$ is closed under subtraction and division by nonzero elements: if $u, v \\in \\mathbb{Q}$, then $u - v \\in \\mathbb{Q}$, and if $v \\neq 0$, then $u / v \\in \\mathbb{Q}$."
+        }
+      ],
+      "hints": [
+        "Assume for contradiction that $s := r + \\alpha$ is rational.",
+        "Solve for $\\alpha = s - r$ and use the closure of $\\mathbb{Q}$ under subtraction.",
+        "For (2), assume $p := r\\alpha \\in \\mathbb{Q}$ with $r \\neq 0$, and solve for $\\alpha = p / r$."
+      ],
+      "proof": "1. Suppose for contradiction that $s := r + \\alpha \\in \\mathbb{Q}$. Then $\\alpha = s - r$. Since $s, r \\in \\mathbb{Q}$ and $\\mathbb{Q}$ is closed under subtraction, it follows that $\\alpha \\in \\mathbb{Q}$, contradicting the hypothesis that $\\alpha$ is irrational. Therefore $r + \\alpha$ is irrational.\n\n2. Assume $r \\neq 0$ and suppose for contradiction that $p := r\\alpha \\in \\mathbb{Q}$. Then $\\alpha = \\frac{p}{r}$. Since $p, r \\in \\mathbb{Q}$ and $r \\neq 0$, closure of $\\mathbb{Q}$ under nonzero division yields $\\alpha \\in \\mathbb{Q}$, again a contradiction. Hence $r\\alpha$ is irrational.",
+      "takeaway": "Solve for the known irrational quantity in terms of the assumed rational quantity to derive a direct closure contradiction."
+    },
+    {
+      "id": "main-lv1-21",
+      "track": "main",
+      "level": 1,
+      "order": 21,
+      "title": "Euclid's Theorem: Infinitely Many Primes",
+      "tags": ["contradiction", "primes", "divisibility"],
+      "prerequisites": ["main-lv1-07"],
+      "statement": "Prove that there are infinitely many prime numbers.",
+      "definitions": [
+        {
+          "term": "Prime Number and Prime Divisor Existence",
+          "body": "An integer $p > 1$ is prime if its only positive divisors are $1$ and $p$. Every integer $N > 1$ has at least one prime divisor (for instance, its smallest divisor $> 1$)."
+        }
+      ],
+      "hints": [
+        "Assume for contradiction that there are only finitely many primes $p_1, p_2, \\dots, p_k$.",
+        "Form the integer $N = p_1 p_2 \\cdots p_k + 1 > 1$.",
+        "Let $q$ be a prime divisor of $N$. Show $q$ cannot equal any $p_i$ because $q \\mid N$ and $q \\mid p_1 \\cdots p_k$ would imply $q \\mid 1$."
+      ],
+      "proof": "Suppose for contradiction that there are only finitely many primes, say $p_1, p_2, \\dots, p_k$. Consider the integer\n$$N = p_1 p_2 \\cdots p_k + 1.$$\nSince $N \\ge 2 + 1 = 3 > 1$, $N$ has at least one prime divisor $q$ (for example, its least positive divisor strictly greater than $1$). By our assumption that $p_1, \\dots, p_k$ exhaust all primes, $q = p_i$ for some $i \\in \\{1, \\dots, k\\}$. Then $q \\mid (p_1 p_2 \\cdots p_k)$ as well as $q \\mid N$. By Theorem 1.7(2),\n$$q \\mid \\bigl(N - p_1 p_2 \\cdots p_k\\bigr) = 1.$$\nHowever, a prime $q > 1$ cannot divide $1$, a contradiction. Therefore there are infinitely many primes.",
+      "takeaway": "To prove a set is infinite by contradiction, construct a new object ($p_1 \\cdots p_k + 1$) engineered to avoid every element of a supposed finite list."
+    },
+    {
+      "id": "main-lv1-22",
+      "track": "main",
+      "level": 1,
+      "order": 22,
+      "title": "No Smallest Positive Rational Number",
+      "tags": ["contradiction", "rational-numbers", "order"],
+      "prerequisites": [],
+      "statement": "Prove that there is no smallest positive rational number.",
+      "definitions": [
+        {
+          "term": "Positive Rational Number",
+          "body": "A number $r \\in \\mathbb{Q}$ is positive if $r > 0$. Notice that $\\frac{r}{2} \\in \\mathbb{Q}$ whenever $r \\in \\mathbb{Q}$."
+        }
+      ],
+      "hints": [
+        "Assume for contradiction that a smallest positive rational number $r > 0$ exists.",
+        "Construct a strictly smaller positive rational number from $r$, such as $\\frac{r}{2}$.",
+        "Verify both $0 < \\frac{r}{2} < r$ and $\\frac{r}{2} \\in \\mathbb{Q}$."
+      ],
+      "proof": "Suppose for contradiction that there exists a smallest positive rational number $r \\in \\mathbb{Q}$ with $r > 0$. Write $r = \\frac{p}{q}$ with $p, q \\in \\mathbb{Z}$ and $p, q > 0$. Consider $s := \\frac{r}{2} = \\frac{p}{2q}$. Because $p, 2q \\in \\mathbb{Z}$ and $2q > 0$, we have $s \\in \\mathbb{Q}$ and $s > 0$. Moreover,\n$$r - s = \\frac{r}{2} > 0 \\implies s < r.$$\nThus $s$ is a positive rational number strictly smaller than $r$, contradicting the minimality of $r$. Therefore no smallest positive rational number exists.",
+      "takeaway": "Disproving the existence of an extremum is often a one-line contradiction: assume the extremum exists and exhibit a strictly better candidate."
+    },
+    {
+      "id": "main-lv1-23",
+      "track": "main",
+      "level": 1,
+      "order": 23,
+      "title": "De Morgan's Laws for Sets",
+      "tags": ["sets", "double-inclusion", "logic"],
+      "prerequisites": [],
+      "statement": "Let $U$ be a universal set and let $A, B \\subseteq U$. Prove De Morgan's Laws:\n1. $(A \\cup B)^c = A^c \\cap B^c$.\n2. $(A \\cap B)^c = A^c \\cup B^c$.",
+      "definitions": [
+        {
+          "term": "Set Complement and Equality",
+          "body": "For $X \\subseteq U$, $X^c = \\{x \\in U : x \\notin X\\}$. Two sets $S, T \\subseteq U$ are equal ($S = T$) iff $S \\subseteq T$ and $T \\subseteq S$."
+        }
+      ],
+      "hints": [
+        "Pick an arbitrary element $x \\in U$ and trace logical equivalences ($\\iff$), or prove double inclusion ($\\subseteq$ and $\\supseteq$).",
+        "Use propositional De Morgan equivalences: $\\neg(P \\lor Q) \\iff (\\neg P) \\land (\\neg Q)$ and $\\neg(P \\land Q) \\iff (\\neg P) \\lor (\\neg Q)$.",
+        "Confirm every step is reversible so both inclusions hold."
+      ],
+      "proof": "Let $x \\in U$ be arbitrary.\n\n1. By definition of complement and union,\n$$\\begin{aligned}\nx \\in (A \\cup B)^c &\\iff x \\notin A \\cup B \\\\\n&\\iff \\neg(x \\in A \\text{ or } x \\in B) \\\\\n&\\iff (x \\notin A) \\text{ and } (x \\notin B) \\\\\n&\\iff x \\in A^c \\text{ and } x \\in B^c \\\\\n&\\iff x \\in A^c \\cap B^c.\n\\end{aligned}$$\nSince every step is an equivalence, $(A \\cup B)^c = A^c \\cap B^c$.\n\n2. Similarly,\n$$\\begin{aligned}\nx \\in (A \\cap B)^c &\\iff x \\notin A \\cap B \\\\\n&\\iff \\neg(x \\in A \\text{ and } x \\in B) \\\\\n&\\iff (x \\notin A) \\text{ or } (x \\notin B) \\\\\n&\\iff x \\in A^c \\cup B^c.\n\\end{aligned}$$\nHence $(A \\cap B)^c = A^c \\cup B^c$.",
+      "takeaway": "Set identities reduce cleanly to element-chasing propositional equivalences over an arbitrary element $x \\in U$."
+    },
+    {
+      "id": "main-lv1-24",
+      "track": "main",
+      "level": 1,
+      "order": 24,
+      "title": "Distributive Law for Sets",
+      "tags": ["sets", "double-inclusion", "logic"],
+      "prerequisites": ["main-lv1-23"],
+      "statement": "For any sets $A, B, C$, prove that $A \\cap (B \\cup C) = (A \\cap B) \\cup (A \\cap C)$.",
+      "definitions": [
+        {
+          "term": "Intersection and Union",
+          "body": "$x \\in X \\cap Y \\iff (x \\in X \\text{ and } x \\in Y)$, and $x \\in X \\cup Y \\iff (x \\in X \\text{ or } x \\in Y)$."
+        }
+      ],
+      "hints": [
+        "Prove double inclusion: take $x \\in A \\cap (B \\cup C)$ and show $x \\in (A \\cap B) \\cup (A \\cap C)$, then prove the converse.",
+        "In the forward direction, split into cases: $x \\in B$ or $x \\in C$.",
+        "In the reverse direction, notice that in both cases $x \\in A$ holds."
+      ],
+      "proof": "First suppose $x \\in A \\cap (B \\cup C)$. Then $x \\in A$ and $x \\in B \\cup C$, so $x \\in B$ or $x \\in C$.\n- If $x \\in B$, then $x \\in A$ and $x \\in B$, so $x \\in A \\cap B \\subseteq (A \\cap B) \\cup (A \\cap C)$.\n- If $x \\in C$, then $x \\in A$ and $x \\in C$, so $x \\in A \\cap C \\subseteq (A \\cap B) \\cup (A \\cap C)$.\nThus $A \\cap (B \\cup C) \\subseteq (A \\cap B) \\cup (A \\cap C)$.\n\nConversely, suppose $x \\in (A \\cap B) \\cup (A \\cap C)$.\n- If $x \\in A \\cap B$, then $x \\in A$ and $x \\in B \\subseteq B \\cup C$, so $x \\in A \\cap (B \\cup C)$.\n- If $x \\in A \\cap C$, then $x \\in A$ and $x \\in C \\subseteq B \\cup C$, so $x \\in A \\cap (B \\cup C)$.\nThus $(A \\cap B) \\cup (A \\cap C) \\subseteq A \\cap (B \\cup C)$. Combining both inclusions yields equality.",
+      "takeaway": "Double inclusion ($\\subseteq$ and $\\supseteq$) is the most transparent way to verify compound set equalities."
+    },
+    {
+      "id": "main-lv1-25",
+      "track": "main",
+      "level": 1,
+      "order": 25,
+      "title": "Subset Characterization via Intersection",
+      "tags": ["sets", "equivalence", "double-inclusion"],
+      "prerequisites": ["main-lv1-24"],
+      "statement": "Let $A$ and $B$ be sets. Prove that $A \\subseteq B \\iff A \\cap B = A$.",
+      "definitions": [
+        {
+          "term": "Subset",
+          "body": "$A \\subseteq B$ means every element $x \\in A$ satisfies $x \\in B$."
+        }
+      ],
+      "hints": [
+        "Split the biconditional into ($\\implies$) and ($\\Longleftarrow$).",
+        "For ($\\implies$), notice $A \\cap B \\subseteq A$ always holds, and use $A \\subseteq B$ to prove $A \\subseteq A \\cap B$.",
+        "For ($\\Longleftarrow$), use $A = A \\cap B \\subseteq B$."
+      ],
+      "proof": "($\\implies$) Assume $A \\subseteq B$. If $x \\in A \\cap B$, then $x \\in A$ by definition of intersection, so $A \\cap B \\subseteq A$. Conversely, if $x \\in A$, then $x \\in B$ because $A \\subseteq B$, so $x \\in A \\cap B$; hence $A \\subseteq A \\cap B$. Therefore $A \\cap B = A$.\n\n($\\Longleftarrow$) Assume $A \\cap B = A$. Let $x \\in A$. Since $A = A \\cap B$, we have $x \\in A \\cap B$, which implies $x \\in B$. Thus $A \\subseteq B$.",
+      "takeaway": "Prove a biconditional $P \\iff Q$ by cleanly separating forward ($\\implies$) and backward ($\\Longleftarrow$) implications."
+    },
+    {
+      "id": "main-lv1-26",
+      "track": "main",
+      "level": 1,
+      "order": 26,
+      "title": "Composition of Injections and Surjections",
+      "tags": ["functions", "injective", "surjective"],
+      "prerequisites": [],
+      "statement": "Let $f: A \\to B$ and $g: B \\to C$ be functions. Prove that:\n1. If $f$ and $g$ are injective, then $g \\circ f: A \\to C$ is injective.\n2. If $f$ and $g$ are surjective, then $g \\circ f: A \\to C$ is surjective.",
+      "definitions": [
+        {
+          "term": "Injective and Surjective Functions",
+          "body": "A function $h: X \\to Y$ is injective if $h(x_1) = h(x_2) \\implies x_1 = x_2$ for all $x_1, x_2 \\in X$, and surjective if for every $y \\in Y$ there exists $x \\in X$ with $h(x) = y$."
+        }
+      ],
+      "hints": [
+        "For (1), start with $(g \\circ f)(x_1) = (g \\circ f)(x_2)$, meaning $g(f(x_1)) = g(f(x_2))$.",
+        "Peel off $g$ using injectivity of $g$, then peel off $f$ using injectivity of $f$.",
+        "For (2), take an arbitrary $c \\in C$, find $b \\in B$ with $g(b) = c$, then find $a \\in A$ with $f(a) = b$."
+      ],
+      "proof": "1. Assume $f$ and $g$ are injective, and let $x_1, x_2 \\in A$ satisfy $(g \\circ f)(x_1) = (g \\circ f)(x_2)$, so $g(f(x_1)) = g(f(x_2))$. Because $g$ is injective, $f(x_1) = f(x_2)$. Because $f$ is injective, $x_1 = x_2$. Hence $g \\circ f$ is injective.\n\n2. Assume $f$ and $g$ are surjective, and let $c \\in C$. Since $g$ is surjective, there exists $b \\in B$ such that $g(b) = c$. Since $f$ is surjective, there exists $a \\in A$ such that $f(a) = b$. Then\n$$(g \\circ f)(a) = g(f(a)) = g(b) = c.$$\nThus $g \\circ f$ is surjective.",
+      "takeaway": "To prove surjectivity of a composition $g \\circ f$, chase witnesses backward from $C$ through $B$ to $A$."
+    },
+    {
+      "id": "main-lv1-27",
+      "track": "main",
+      "level": 1,
+      "order": 27,
+      "title": "Bijections and Two-Sided Inverses",
+      "tags": ["functions", "bijection", "inverse"],
+      "prerequisites": ["main-lv1-26"],
+      "statement": "Let $f: A \\to B$ be a function. Prove that $f$ is bijective if and only if there exists a function $g: B \\to A$ such that $g \\circ f = \\mathrm{id}_A$ and $f \\circ g = \\mathrm{id}_B$.",
+      "definitions": [
+        {
+          "term": "Bijection and Identity Map",
+          "body": "A function $f: A \\to B$ is bijective if it is both injective and surjective. The identity map $\\mathrm{id}_X: X \\to X$ satisfies $\\mathrm{id}_X(x) = x$ for all $x \\in X$."
+        }
+      ],
+      "hints": [
+        "($\\implies$) For each $b \\in B$, use surjectivity to find a preimage $a \\in A$ and injectivity to show it is unique, defining $g(b) = a$.",
+        "Check both $g(f(a)) = a$ and $f(g(b)) = b$ directly from the definition of $g$.",
+        "($\\Longleftarrow$) Use $g \\circ f = \\mathrm{id}_A$ to prove $f$ is injective, and $f \\circ g = \\mathrm{id}_B$ to prove $f$ is surjective."
+      ],
+      "proof": "($\\implies$) Assume $f: A \\to B$ is bijective. For each $b \\in B$, surjectivity gives at least one $a \\in A$ with $f(a) = b$, and injectivity guarantees this $a$ is unique (if $f(a_1) = b = f(a_2)$, then $a_1 = a_2$). Thus we may define $g: B \\to A$ by setting $g(b)$ to be this unique element $a \\in A$. By construction, $f(g(b)) = b$ for every $b \\in B$, so $f \\circ g = \\mathrm{id}_B$. Moreover, for any $a \\in A$, $f(a)$ maps to $a$ under $g$ by uniqueness of the preimage of $f(a)$, so $g(f(a)) = a$, i.e., $g \\circ f = \\mathrm{id}_A$.\n\n($\\Longleftarrow$) Conversely, suppose $g: B \\to A$ satisfies $g \\circ f = \\mathrm{id}_A$ and $f \\circ g = \\mathrm{id}_B$. If $f(a_1) = f(a_2)$, applying $g$ yields\n$$a_1 = g(f(a_1)) = g(f(a_2)) = a_2,$$\nso $f$ is injective. Next, for any $b \\in B$, set $a := g(b) \\in A$; then $f(a) = f(g(b)) = b$, so $f$ is surjective. Hence $f$ is bijective.",
+      "takeaway": "A function is a bijection precisely when every element of the codomain has a unique preimage, turning inverse lookup into a well-defined function."
+    },
+    {
+      "id": "main-lv1-28",
+      "track": "main",
+      "level": 1,
+      "order": 28,
+      "title": "Equivalence Classes Partition a Set",
+      "tags": ["relations", "equivalence-classes", "sets"],
+      "prerequisites": ["main-lv1-23"],
+      "statement": "Let $\\sim$ be an equivalence relation on a nonempty set $A$. Prove that the distinct equivalence classes $[a] = \\{x \\in A : x \\sim a\\}$ form a partition of $A$; in particular, for any $a, b \\in A$, either $[a] = [b]$ or $[a] \\cap [b] = \\emptyset$.",
+      "definitions": [
+        {
+          "term": "Equivalence Relation",
+          "body": "A relation $\\sim$ on $A$ is an equivalence relation if it is reflexive ($a \\sim a$), symmetric ($a \\sim b \\implies b \\sim a$), and transitive ($a \\sim b \\text{ and } b \\sim c \\implies a \\sim c$)."
+        }
+      ],
+      "hints": [
+        "First show every $a \\in A$ belongs to $[a]$ by reflexivity, so the classes are nonempty and cover $A$.",
+        "To prove $[a] = [b]$ or $[a] \\cap [b] = \\emptyset$, assume $[a] \\cap [b] \\neq \\emptyset$ and pick $c \\in [a] \\cap [b]$.",
+        "Use symmetry and transitivity via $c$ to show $a \\sim b$, and deduce $[a] = [b]$ by double inclusion."
+      ],
+      "proof": "First, for every $a \\in A$, reflexivity gives $a \\sim a$, so $a \\in [a]$. Hence every equivalence class is nonempty and $\\bigcup_{a \\in A} [a] = A$.\n\nSecond, let $a, b \\in A$. Suppose $[a] \\cap [b] \\neq \\emptyset$, and pick $c \\in [a] \\cap [b]$. Then $c \\sim a$ and $c \\sim b$. By symmetry, $a \\sim c$, and by transitivity with $c \\sim b$, we obtain $a \\sim b$ (and by symmetry, $b \\sim a$).\n\nNow let $x \\in [a]$, so $x \\sim a$. Since $a \\sim b$, transitivity gives $x \\sim b$, i.e., $x \\in [b]$; thus $[a] \\subseteq [b]$. Symmetrically, if $y \\in [b]$, then $y \\sim b$ and $b \\sim a$ give $y \\sim a$, so $[b] \\subseteq [a]$. Therefore $[a] = [b]$. Thus any two equivalence classes are either identical or disjoint, so they partition $A$.",
+      "takeaway": "To prove a dichotomy \"$S = T$ or $S \\cap T = \\emptyset$\", assume $S \\cap T \\neq \\emptyset$, pick a bridge element $c$, and deduce $S = T$."
+    },
+    {
+      "id": "main-lv1-29",
+      "track": "main",
+      "level": 1,
+      "order": 29,
+      "title": "Sum of the First $n$ Positive Integers",
+      "tags": ["induction", "summation", "integers"],
+      "prerequisites": [],
+      "statement": "Prove by mathematical induction that for every integer $n \\ge 1$,\n$$\\sum_{k=1}^{n} k = 1 + 2 + \\cdots + n = \\frac{n(n + 1)}{2}.$$",
+      "definitions": [
+        {
+          "term": "Principle of Weak Mathematical Induction",
+          "body": "To prove a statement $P(n)$ holds for all integers $n \\ge n_0$, prove the base case $P(n_0)$ and prove the inductive step: for arbitrary $m \\ge n_0$, assuming $P(m)$ implies $P(m + 1)$."
+        }
+      ],
+      "hints": [
+        "Verify the base case $n = 1$ explicitly.",
+        "Assume $\\sum_{k=1}^m k = \\frac{m(m+1)}{2}$ for some $m \\ge 1$ (inductive hypothesis).",
+        "Split $\\sum_{k=1}^{m+1} k = \\left(\\sum_{k=1}^m k\\right) + (m + 1)$ and factor out $(m + 1)$."
+      ],
+      "proof": "We proceed by induction on $n \\ge 1$.\n\nBase case ($n = 1$): The left-hand side is $1$, and the right-hand side is $\\frac{1(1+1)}{2} = 1$, so the formula holds.\n\nInductive step: Assume the identity holds for some $m \\ge 1$, that is,\n$$\\sum_{k=1}^{m} k = \\frac{m(m + 1)}{2}.$$\nFor $n = m + 1$, adding the $(m + 1)$-st term gives\n$$\\begin{aligned}\n\\sum_{k=1}^{m+1} k &= \\left(\\sum_{k=1}^{m} k\\right) + (m + 1) \\\\\n&= \\frac{m(m + 1)}{2} + (m + 1) \\\\\n&= (m + 1)\\left(\\frac{m}{2} + 1\\right) \\\\\n&= \\frac{(m + 1)(m + 2)}{2}.\n\\end{aligned}$$\nThis matches the formula for $n = m + 1$. By mathematical induction, the identity holds for all integers $n \\ge 1$.",
+      "takeaway": "In summation inductions, peel off the last term and factor out common terms before expanding."
+    },
+    {
+      "id": "main-lv1-30",
+      "track": "main",
+      "level": 1,
+      "order": 30,
+      "title": "Sum of the First $n$ Squares",
+      "tags": ["induction", "summation", "polynomials"],
+      "prerequisites": ["main-lv1-29"],
+      "statement": "Prove by mathematical induction that for every integer $n \\ge 1$,\n$$\\sum_{k=1}^{n} k^2 = \\frac{n(n + 1)(2n + 1)}{6}.$$",
+      "definitions": [
+        {
+          "term": "Summation Notation",
+          "body": "For any sequence $(a_k)_{k \\ge 1}$, $\\sum_{k=1}^{m+1} a_k = \\left(\\sum_{k=1}^m a_k\\right) + a_{m+1}$."
+        }
+      ],
+      "hints": [
+        "Check $n = 1$: $1^2 = 1$ and $\\frac{1 \\cdot 2 \\cdot 3}{6} = 1$.",
+        "In the inductive step, compute $\\frac{m(m+1)(2m+1)}{6} + (m+1)^2$.",
+        "Factor out $\\frac{m+1}{6}$ first rather than expanding a cubic from scratch."
+      ],
+      "proof": "Base case ($n = 1$): $\\sum_{k=1}^{1} k^2 = 1$ and $\\frac{1(2)(3)}{6} = 1$, so the base case holds.\n\nInductive step: Assume $\\sum_{k=1}^{m} k^2 = \\frac{m(m+1)(2m+1)}{6}$ for some $m \\ge 1$. Then\n$$\\begin{aligned}\n\\sum_{k=1}^{m+1} k^2 &= \\frac{m(m + 1)(2m + 1)}{6} + (m + 1)^2 \\\\\n&= \\frac{m + 1}{6}\\bigl(m(2m + 1) + 6(m + 1)\\bigr) \\\\\n&= \\frac{m + 1}{6}(2m^2 + 7m + 6) \\\\\n&= \\frac{(m + 1)(m + 2)(2m + 3)}{6} \\\\\n&= \\frac{(m + 1)\\bigl((m + 1) + 1\\bigr)\\bigl(2(m + 1) + 1\\bigr)}{6}.\n\\end{aligned}$$\nBy induction, the formula holds for all $n \\ge 1$.",
+      "takeaway": "Factoring out $(m+1)/6$ reduces a degree-$3$ algebra check to factoring a simple quadratic."
+    },
+    {
+      "id": "main-lv1-31",
+      "track": "main",
+      "level": 1,
+      "order": 31,
+      "title": "Sum of the First $n$ Cubes (Nicomachus's Theorem)",
+      "tags": ["induction", "summation", "polynomials"],
+      "prerequisites": ["main-lv1-29"],
+      "statement": "Prove by mathematical induction that for every integer $n \\ge 1$,\n$$\\sum_{k=1}^{n} k^3 = \\left(\\frac{n(n + 1)}{2}\\right)^2.$$",
+      "definitions": [
+        {
+          "term": "Triangular Number",
+          "body": "The $n$-th triangular number is $T_n = \\sum_{k=1}^n k = \\frac{n(n + 1)}{2}$."
+        }
+      ],
+      "hints": [
+        "Verify the base case $n = 1$: $1^3 = 1 = 1^2$.",
+        "In the inductive step, add $(m + 1)^3$ to $\\frac{m^2(m + 1)^2}{4}$.",
+        "Factor out $\\frac{(m + 1)^2}{4}$ and recognize $m^2 + 4m + 4 = (m + 2)^2$."
+      ],
+      "proof": "Base case ($n = 1$): $1^3 = 1$ and $\\left(\\frac{1 \\cdot 2}{2}\\right)^2 = 1$, which agree.\n\nInductive step: Assume $\\sum_{k=1}^m k^3 = \\frac{m^2(m+1)^2}{4}$ for some $m \\ge 1$. Then\n$$\\begin{aligned}\n\\sum_{k=1}^{m+1} k^3 &= \\frac{m^2(m + 1)^2}{4} + (m + 1)^3 \\\\\n&= \\frac{(m + 1)^2}{4}\\bigl(m^2 + 4(m + 1)\\bigr) \\\\\n&= \\frac{(m + 1)^2 (m^2 + 4m + 4)}{4} \\\\\n&= \\frac{(m + 1)^2 (m + 2)^2}{4} \\\\\n&= \\left(\\frac{(m + 1)(m + 2)}{2}\\right)^2.\n\\end{aligned}$$\nBy induction, the identity holds for all $n \\ge 1$.",
+      "takeaway": "Nicomachus's identity $\\sum_{k=1}^n k^3 = (\\sum_{k=1}^n k)^2$ follows smoothly once $(m+1)^2/4$ is factored out."
+    },
+    {
+      "id": "main-lv1-32",
+      "track": "main",
+      "level": 1,
+      "order": 32,
+      "title": "Finite Geometric Series Formula",
+      "tags": ["induction", "series", "algebra"],
+      "prerequisites": ["main-lv1-29"],
+      "statement": "Let $r \\in \\mathbb{R}$ with $r \\neq 1$. Prove by induction on $n \\ge 0$ that\n$$\\sum_{k=0}^{n} r^k = 1 + r + r^2 + \\cdots + r^n = \\frac{1 - r^{n+1}}{1 - r}.$$",
+      "definitions": [
+        {
+          "term": "Zero-th Power Convention",
+          "body": "For any $r \\in \\mathbb{R}$, $r^0 = 1$, so the $n = 0$ sum equals $1$."
+        }
+      ],
+      "hints": [
+        "Verify the base case $n = 0$: $\\frac{1 - r^1}{1 - r} = 1$ since $r \\neq 1$.",
+        "In the inductive step, add $r^{m+1}$ to $\\frac{1 - r^{m+1}}{1 - r}$ over the common denominator $1 - r$.",
+        "Simplify $(1 - r^{m+1}) + r^{m+1}(1 - r)$."
+      ],
+      "proof": "Base case ($n = 0$): The left-hand side is $r^0 = 1$, and since $r \\neq 1$, the right-hand side is $\\frac{1 - r}{1 - r} = 1$.\n\nInductive step: Assume $\\sum_{k=0}^m r^k = \\frac{1 - r^{m+1}}{1 - r}$ for some $m \\ge 0$. Then\n$$\\begin{aligned}\n\\sum_{k=0}^{m+1} r^k &= \\frac{1 - r^{m+1}}{1 - r} + r^{m+1} \\\\\n&= \\frac{1 - r^{m+1} + r^{m+1}(1 - r)}{1 - r} \\\\\n&= \\frac{1 - r^{m+1} + r^{m+1} - r^{m+2}}{1 - r} \\\\\n&= \\frac{1 - r^{m+2}}{1 - r}.\n\\end{aligned}$$\nBy mathematical induction, the formula holds for all $n \\ge 0$.",
+      "takeaway": "Putting terms over the common denominator $1 - r$ makes the $r^{m+1}$ terms cancel cleanly."
+    },
+    {
+      "id": "main-lv1-33",
+      "track": "main",
+      "level": 1,
+      "order": 33,
+      "title": "Bernoulli's Inequality and Power Set Cardinality",
+      "tags": ["induction", "inequalities", "sets"],
+      "prerequisites": ["main-lv1-29"],
+      "statement": "Prove by mathematical induction:\n1. (Bernoulli's Inequality) For every real number $x \\ge -1$ and every integer $n \\ge 0$, $(1 + x)^n \\ge 1 + nx$.\n2. (Power Set Size) Every finite set $S$ with $|S| = n \\ge 0$ elements has $|\\mathcal{P}(S)| = 2^n$ subsets.",
+      "definitions": [
+        {
+          "term": "Power Set",
+          "body": "The power set $\\mathcal{P}(S)$ is the set of all subsets of $S$. For $S = \\emptyset$, $\\mathcal{P}(\\emptyset) = \\{\\emptyset\\}$ has size $1 = 2^0$."
+        }
+      ],
+      "hints": [
+        "For (1), multiply $(1 + x)^m \\ge 1 + mx$ by $1 + x \\ge 0$ (explain why $x \\ge -1$ matters!) and drop the nonnegative term $mx^2 \\ge 0$.",
+        "For (2), if $|S| = m + 1$, pick one element $a \\in S$ and partition $\\mathcal{P}(S)$ into subsets not containing $a$ and subsets containing $a$.",
+        "Show both parts are in bijection with $\\mathcal{P}(S \\setminus \\{a\\})$, which has size $2^m$."
+      ],
+      "proof": "1. Base case ($n = 0$): $(1 + x)^0 = 1 \\ge 1 + 0 \\cdot x = 1$.\nInductive step: Assume $(1 + x)^m \\ge 1 + mx$ for some $m \\ge 0$. Since $x \\ge -1$, we have $1 + x \\ge 0$, so multiplying preserves the inequality:\n$$(1 + x)^{m+1} = (1 + x)^m (1 + x) \\ge (1 + mx)(1 + x) = 1 + (m + 1)x + mx^2.$$\nBecause $m \\ge 0$ and $x^2 \\ge 0$, we have $mx^2 \\ge 0$, hence $(1 + x)^{m+1} \\ge 1 + (m + 1)x$. By induction, Bernoulli's inequality holds for all $n \\ge 0$.\n\n2. Base case ($n = 0$): The only subset of $\\emptyset$ is $\\emptyset$ itself, so $|\\mathcal{P}(\\emptyset)| = 1 = 2^0$.\nInductive step: Suppose every $m$-element set has $2^m$ subsets, and let $|S| = m + 1$. Pick an element $a \\in S$ and set $S' = S \\setminus \\{a\\}$, so $|S'| = m$. Every subset $T \\subseteq S$ either excludes $a$ (so $T \\in \\mathcal{P}(S')$) or includes $a$ (so $T = T' \\cup \\{a\\}$ for a unique $T' = T \\setminus \\{a\\} \\in \\mathcal{P}(S')$). These two disjoint families each have size $|\\mathcal{P}(S')| = 2^m$, giving $|\\mathcal{P}(S)| = 2^m + 2^m = 2^{m+1}$.",
+      "takeaway": "Both algebraic growth ($1 + x \\ge 0$) and binary choice splitting ($a \\notin T$ vs. $a \\in T$) power classic inductive proofs."
+    },
+    {
+      "id": "main-lv1-34",
+      "track": "main",
+      "level": 1,
+      "order": 34,
+      "title": "Existence of Prime Factorization (Strong Induction)",
+      "tags": ["strong-induction", "primes", "divisibility"],
+      "prerequisites": ["main-lv1-21", "main-lv1-29"],
+      "statement": "Prove by strong induction that every integer $n \\ge 2$ can be written as a product of one or more prime numbers.",
+      "definitions": [
+        {
+          "term": "Principle of Strong Induction",
+          "body": "To prove $P(n)$ for all $n \\ge n_0$, show $P(n_0)$, and show that for every $m \\ge n_0$, assuming $P(k)$ holds for all integers $n_0 \\le k \\le m$ implies $P(m + 1)$."
+        }
+      ],
+      "hints": [
+        "Base case: $n = 2$ is itself prime (a product of one prime).",
+        "Inductive step: consider an integer $n \\ge 3$ and assume every $k$ with $2 \\le k < n$ is a product of primes.",
+        "Split into two cases: $n$ is prime, or $n = ab$ with $2 \\le a, b < n$."
+      ],
+      "proof": "We proceed by strong induction on $n \\ge 2$.\n\nBase case ($n = 2$): $2$ is prime, so it is a product of one prime.\n\nInductive step: Let $n \\ge 3$ and assume every integer $k$ satisfying $2 \\le k < n$ can be written as a product of primes.\n- Case 1 ($n$ is prime): Then $n$ itself is a product of one prime.\n- Case 2 ($n$ is composite): By definition, $n = ab$ for integers $a, b$ with $2 \\le a < n$ and $2 \\le b < n$. By the strong inductive hypothesis, both $a = p_1 \\cdots p_r$ and $b = q_1 \\cdots q_s$ are products of primes. Hence\n$$n = ab = p_1 \\cdots p_r q_1 \\cdots q_s$$\nis a product of primes.\n\nBy strong induction, every integer $n \\ge 2$ factors into primes.",
+      "takeaway": "Strong induction is needed whenever a step splits $n$ into smaller pieces $a, b < n$ rather than $n - 1$."
+    },
+    {
+      "id": "main-lv1-35",
+      "track": "main",
+      "level": 1,
+      "order": 35,
+      "title": "Postage Stamp Representation ($3a + 5b$)",
+      "tags": ["strong-induction", "integers", "combinatorics"],
+      "prerequisites": ["main-lv1-34"],
+      "statement": "Prove by strong induction that every integer $n \\ge 8$ can be written as $n = 3a + 5b$ for some nonnegative integers $a, b \\in \\mathbb{Z}_{\\ge 0}$.",
+      "definitions": [
+        {
+          "term": "Nonnegative Linear Combination",
+          "body": "An integer $n$ is representable by $3$ and $5$ if $n = 3a + 5b$ with $a, b \\in \\mathbb{Z}$ and $a \\ge 0, b \\ge 0$."
+        }
+      ],
+      "hints": [
+        "To step from $n - 3$ to $n$, you need three consecutive base cases: $n = 8, 9, 10$.",
+        "Verify $8 = 3(1) + 5(1)$, $9 = 3(3) + 5(0)$, and $10 = 3(0) + 5(2)$ explicitly.",
+        "For $n \\ge 11$, apply the strong inductive hypothesis to $n - 3 \\ge 8$ and increment $a$ by $1$."
+      ],
+      "proof": "We prove the statement by strong induction on $n \\ge 8$.\n\nBase cases ($n = 8, 9, 10$):\n- $8 = 3 \\cdot 1 + 5 \\cdot 1$,\n- $9 = 3 \\cdot 3 + 5 \\cdot 0$,\n- $10 = 3 \\cdot 0 + 5 \\cdot 2$.\n\nInductive step: Let $n \\ge 11$ and assume every integer $k$ with $8 \\le k < n$ can be expressed as $3a + 5b$ with $a, b \\in \\mathbb{Z}_{\\ge 0}$. Since $n - 3 \\ge 8$ and $n - 3 < n$, the strong inductive hypothesis yields $a, b \\in \\mathbb{Z}_{\\ge 0}$ such that $n - 3 = 3a + 5b$. Adding $3$ to both sides gives\n$$n = 3(a + 1) + 5b,$$\nwhere $a + 1 \\ge 0$ and $b \\ge 0$ are nonnegative integers.\n\nBy strong induction, every $n \\ge 8$ is of the form $3a + 5b$ with $a, b \\in \\mathbb{Z}_{\\ge 0}$.",
+      "takeaway": "When stepping backward by $d$ ($n - d$), verify $d$ consecutive base cases so the step $n - d$ always lands inside the proved range."
     }
   ]
 }

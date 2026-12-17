@@ -17,7 +17,7 @@ import { loadAllTheorems, loadCurriculumPacks } from '../../src/data/packs';
 describe('packs-loader integration', () => {
   it('loads packs eagerly via Vite glob and passes curriculum validator', () => {
     const packs = loadCurriculumPacks();
-    expect(packs.length).toBeGreaterThanOrEqual(1);
+    expect(packs.length).toBeGreaterThanOrEqual(2);
 
     const validation = validateCurriculum(packs);
     expect(validation.ok).toBe(true);
@@ -26,17 +26,23 @@ describe('packs-loader integration', () => {
     const theorems = loadAllTheorems();
     expect(theorems.length).toBe(validation.theoremCount);
     expect(theorems[0]?.id).toBe('main-lv1-01');
+
+    const lv1 = theorems.filter((t) => t.track === 'main' && t.level === 1);
+    const lv2 = theorems.filter((t) => t.track === 'main' && t.level === 2);
+    expect(lv1).toHaveLength(35);
+    expect(lv2).toHaveLength(35);
   });
 
   it('wires curriculum, hints, review queue, and backup end-to-end', () => {
     const theorems = loadAllTheorems();
-    expect(theorems.length).toBeGreaterThanOrEqual(3);
+    expect(theorems.length).toBeGreaterThanOrEqual(70);
 
     const first = theorems[0]!;
     const second = theorems[1]!;
 
     expect(getTheoremNumberLabel(first)).toBe('THEOREM 1.1');
-    expect(getHeaderLabel(first, theorems.length)).toBe(`Main · Lv. 1 · 1/${theorems.length}`);
+    const lv1Count = theorems.filter((t) => t.track === 'main' && t.level === 1).length;
+    expect(getHeaderLabel(first, lv1Count)).toBe(`Main · Lv. 1 · 1/${lv1Count}`);
 
     let tier = revealNextHint(0);
     tier = revealNextHint(tier);
