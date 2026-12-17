@@ -3,7 +3,9 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
-const base = process.env.VITE_BASE_PATH || './';
+const rawBase = (process.env.VITE_BASE_PATH || './').trim() || './';
+const base = rawBase === './' ? './' : rawBase.endsWith('/') ? rawBase : `${rawBase}/`;
+const manifestRoot = base === './' ? '.' : base;
 
 export default defineConfig({
   base,
@@ -28,8 +30,8 @@ export default defineConfig({
         background_color: '#FBF8F1',
         display: 'standalone',
         orientation: 'portrait-primary',
-        start_url: '.',
-        scope: '.',
+        start_url: manifestRoot,
+        scope: manifestRoot,
         icons: [
           {
             src: 'pwa-192x192.png',
@@ -50,7 +52,8 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,woff,woff2,ttf,svg,png,json,webmanifest}'],
+        maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
+        globPatterns: ['**/*.{js,css,html,woff,woff2,ttf}'],
       },
     }),
   ],

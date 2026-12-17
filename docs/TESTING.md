@@ -10,10 +10,11 @@ Mathmate follows a **three-tier testing strategy** designed for deterministic ex
 | `npm run test` | Runs all 3 tiers via Vitest (`tests/**/*.test.{ts,tsx}`) |
 | `npm run validate:packs` | Runs `scripts/validate-packs.ts` against `packs/*.json` |
 | `npm run build` | Typecheck + production Vite bundle + Workbox PWA precache manifest |
+| `npm run verify:pwa` | Builds default (`./`) + subpath (`/mathmate/`) bundles, audits `sw.js` precache manifest, and executes the real-browser Android mobile (`390x844`, DPR 2) & true-offline Playwright audit |
 
 ## Tier 1 — Pure Unit Tests (`tests/unit/`)
 
-Fast, isolated, deterministic tests exercising `src/core/` with zero DOM, storage, or network dependencies:
+Fast, isolated, deterministic tests exercising `src/core/` (and build-manifest parsers) with zero DOM, storage, or network dependencies:
 
 - `tests/unit/curriculum.test.ts`: Section metadata completeness (8 Main Levels + 4 Side Tracks), strict multi-track/level/order sorting, deduplication, `getNextTheorem` advancement & end clamping, non-blocking `getNextUnfinishedTheorem`, `getReviewQueue`, label formatting (failing closed on out-of-range levels/orders), and fail-closed lookups.
 - `tests/unit/hints.test.ts`: `0 → 1 → 2 → 3 → 4` ladder transitions, ceiling clamping, monotonic `computeMaxHintTier`, and fail-closed tier normalization.
@@ -22,6 +23,7 @@ Fast, isolated, deterministic tests exercising `src/core/` with zero DOM, storag
 - `tests/unit/validator.test.ts`: Pack schema validation, safe slug & reserved-key ID checks, duplicate IDs, non-contiguous ordering, track/level mismatches, self-referential/missing/forward prerequisites, cross-pack prerequisite cycles, and strict KaTeX field diagnostics.
 - `tests/unit/store.test.ts`: Monotonic `gen++` concurrency race tests (slow hydration resolving after user status/theme/theorem/wakeLock/import actions, pre-hydration cross-tab delta merging without wiping DB state, out-of-order persistence resolution, cache-hit fast paths, no-op `gen` stability), monotonic hint depth, pre-paint dark-theme preservation with non-empty progress, idempotent listener notifications, fail-closed backup import, and React `useMathmateStore` wiring.
 - `tests/unit/wakelock.test.ts`: Monotonic `gen++` Wake Lock race safety (rapid toggle-off releasing stale sentinel on late resolution, `true -> false -> true` ordering), `visibilitychange` re-acquisition after OS release, and unsupported/denied fallbacks.
+- `tests/unit/pwa-audit.test.ts`: Unit tests for `extractPrecacheEntries` and `auditDistDirectory` (`scripts/verify-pwa.mjs`), verifying detection of missing main JS bundles, missing KaTeX `.woff2` fonts, duplicate precache entries, and subpath manifest validation.
 
 ## Tier 2 — Integration Tests (`tests/integration/`)
 
@@ -35,7 +37,7 @@ Fast, isolated, deterministic tests exercising `src/core/` with zero DOM, storag
 - `tests/integration/app-ui.test.tsx`:
   - Full React Testing Library + JSDOM UI integration tests verifying `StudyScreen` theorem & KaTeX rendering, `MathText` DOM idempotency, `Definitions & Allowed Tools` toggle + reset + prerequisite chips, progressive `HintLadder` 1→2→3→4 + reset, bottom bar `Revisit` / `With Hints` / `Solved` persistence + advancement through end-of-sequence, `CurriculumDrawer` (all 12 populated sections, theorem jumps, `Review Queue`, `Escape` close & body scroll lock), Theme / Wake Lock toggles, and JSON Export / Import roundtrip.
 
-## Tier 3 — Real-Runtime Tests (`tests/runtime/`)
+## Tier 3 — Real-Runtime & Browser E2E Audits (`tests/runtime/`, `scripts/verify-pwa.mjs`)
 
 - `tests/runtime/katex-runtime.test.ts`:
   - Reads every real `.json` pack file from `packs/` on disk (all 475 theorems across `main-lv1.json`–`main-lv8.json`, `side-linear-algebra.json`, `side-number-theory.json`, `side-abstract-algebra.json`, and `side-topology.json`) and validates them with `validateCurriculumPacks` (which includes strict KaTeX validation).
@@ -43,6 +45,11 @@ Fast, isolated, deterministic tests exercising `src/core/` with zero DOM, storag
   - Spawns `scripts/validate-packs.ts` via `tsx` as a real subprocess, verifying exit code `0` on `packs/` and exit code `1` with clear `stderr` diagnostics on a temporary invalid-pack fixture (with `30_000 ms` timeout headroom).
 - `tests/runtime/indexeddb-runtime.test.ts`:
   - Verifies atomic IndexedDB transaction rollback when `replaceAllState` aborts mid-transaction, upgrade transaction rollback when `onUpgrade` throws, legacy persisted record migration + `onUpgrade` hook execution, and real JSDOM execution of the synchronous `<head>` anti-flash script in `index.html` across explicit stored theme, OS `prefers-color-scheme: dark`, and throwing `localStorage` modes.
+- `tests/runtime/pwa-build-runtime.test.ts`:
+  - Executes real production `vite build` runs for both default relative (`./`) and GitHub Pages subpath (`VITE_BASE_PATH=/mathmate/`) targets, asserting `dist/sw.js` precaches the full 475-theorem JS bundle, CSS, icons, manifest, and all 19 `.woff2` KaTeX fonts with zero duplicates, and validates `.github/workflows/deploy.yml` and `public/_headers`.
+- **Real-Browser Android PWA & Offline Audit (`npm run verify:pwa`)**:
+  - Orchestrated by `scripts/verify-pwa.mjs` + `scripts/verify-pwa-browser.py` using real Google Chrome/Chromium via Python `playwright` (`pip install playwright`) at mobile Android viewport (`390x844`, DPR `2`, touch enabled).
+  - Verifies: initial `THEOREM 1.1` KaTeX render + zero horizontal overflow (`scrollWidth <= 390`) + zero console/page/HTTP errors; `#FBF8F1` / `#191714` theme persistence across reload with zero pre-paint flash; Definitions + Hint Ladder `1→4` + `Takeaway` clearing the fixed bottom bar; 1-tap `With Hints`/`Revisit`/`Solved` real IndexedDB persistence; all 12 populated sections (`475` theorems, `0` `Coming soon`), Side Track jumps (`LA · 45`), and `Review Queue`; real browser JSON Export/Import roundtrip (+ fail-closed corrupt JSON); **true `offline: true` mode** after Service Worker activation & CacheStorage inspection (reloading offline, loading cached KaTeX fonts, and jumping across Main Lv. 8 & General Topology with `0` errors), plus online/offline `/mathmate/` subpath verification.
 
 ## CI Pipeline (`.github/workflows/ci.yml`)
 
