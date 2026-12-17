@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "validate:packs": "tsx scripts/validate-packs.ts"
+    "validate:packs": "tsx scripts/validate-packs.ts",
+    "verify:pwa": "node scripts/verify-pwa.mjs"
   },
   "dependencies": {
     "katex": "^0.19.1",

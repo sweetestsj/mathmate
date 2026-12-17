@@ -1,0 +1,568 @@
+import argparse
+import json
+import os
+import re
+import shutil
+import signal
+import sys
+import tempfile
+import time
+import traceback
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+
+def find_browser_executable():
+    candidates = [
+        os.environ.get("CHROME_BIN"),
+        shutil.which("google-chrome"),
+        shutil.which("chromium"),
+        shutil.which("chromium-browser"),
+    ]
+    for candidate in candidates:
+        if candidate and Path(candidate).exists():
+            return candidate
+    return None
+
+
+def attach_strict_listeners(page, label):
+    errors = []
+
+    def on_console(msg):
+        if msg.type == "error":
+            errors.append(f"[{label}] console.error: {msg.text}")
+
+    def on_pageerror(err):
+        errors.append(f"[{label}] pageerror: {err}")
+
+    def on_response(res):
+        if res.status >= 400:
+            errors.append(f"[{label}] HTTP {res.status}: {res.url}")
+
+    def on_requestfailed(req):
+        failure = req.failure
+        errors.append(f"[{label}] requestfailed ({failure}): {req.url}")
+
+    page.on("console", on_console)
+    page.on("pageerror", on_pageerror)
+    page.on("response", on_response)
+    page.on("requestfailed", on_requestfailed)
+    return errors
+
+
+def read_indexeddb_state(page):
+    return page.evaluate(
+        """async () => {
+            return await new Promise((resolve, reject) => {
+                const req = indexedDB.open('mathmate-db');
+                req.onerror = () => reject(String(req.error));
+                req.onsuccess = () => {
+                    const db = req.result;
+                    if (!db.objectStoreNames.contains('progress') || !db.objectStoreNames.contains('settings')) {
+                        db.close();
+                        resolve({ progress: [], settings: null });
+                        return;
+                    }
+                    const tx = db.transaction(['progress', 'settings'], 'readonly');
+                    const pReq = tx.objectStore('progress').getAll();
+                    const sReq = tx.objectStore('settings').get('app');
+                    tx.oncomplete = () => {
+                        db.close();
+                        resolve({
+                            progress: pReq.result || [],
+                            settings: sReq.result || null,
+                        });
+                    };
+                    tx.onerror = () => {
+                        db.close();
+                        reject(String(tx.error));
+                    };
+                };
+            });
+        }"""
+    )
+
+
+def wait_for_indexeddb(page, predicate, description, timeout_s=10.0):
+    deadline = time.monotonic() + timeout_s
+    last_state = None
+    while time.monotonic() < deadline:
+        last_state = read_indexeddb_state(page)
+        if predicate(last_state):
+            return last_state
+        time.sleep(0.025)
+    raise AssertionError(
+        f"Timed out after {timeout_s}s waiting for IndexedDB ({description}); last state={last_state}"
+    )
+
+
+def wait_for_sw_activated(page, timeout_ms=20000):
+    result = page.evaluate(
+        """async (timeoutMs) => {
+            if (!('serviceWorker' in navigator)) {
+                return { ok: false, reason: 'navigator.serviceWorker unavailable' };
+            }
+            const timer = new Promise((resolve) =>
+                setTimeout(() => resolve({ ok: false, reason: 'SW activation timeout' }), timeoutMs),
+            );
+            const waitSw = (async () => {
+                const reg = await navigator.serviceWorker.ready;
+                const sw = reg.active || reg.waiting || reg.installing;
+                if (!sw) {
+                    return { ok: false, reason: 'No active/waiting/installing worker on registration' };
+                }
+                if (sw.state !== 'activated') {
+                    await new Promise((resolve) => {
+                        const onState = () => {
+                            if (sw.state === 'activated' || sw.state === 'redundant') {
+                                sw.removeEventListener('statechange', onState);
+                                resolve();
+                            }
+                        };
+                        sw.addEventListener('statechange', onState);
+                        if (sw.state === 'activated' || sw.state === 'redundant') {
+                            sw.removeEventListener('statechange', onState);
+                            resolve();
+                        }
+                    });
+                }
+                if (!navigator.serviceWorker.controller) {
+                    await new Promise((resolve) => {
+                        navigator.serviceWorker.addEventListener(
+                            'controllerchange',
+                            () => resolve(),
+                            { once: true },
+                        );
+                        if (navigator.serviceWorker.controller) {
+                            resolve();
+                        }
+                    });
+                }
+                return {
+                    ok: Boolean(reg.active && reg.active.state === 'activated' && navigator.serviceWorker.controller),
+                    scope: reg.scope,
+                    state: reg.active ? reg.active.state : null,
+                    hasController: Boolean(navigator.serviceWorker.controller),
+                };
+            })();
+            return await Promise.race([waitSw, timer]);
+        }""",
+        timeout_ms,
+    )
+    assert result and result.get("ok"), f"Service Worker did not activate cleanly: {result}"
+    return result
+
+
+def assert_katex_and_viewport(page, expected_theorem_label, label):
+    page.get_by_text(expected_theorem_label, exact=True).wait_for(state="visible", timeout=10000)
+    metrics = page.evaluate(
+        """() => {
+            const katexCount = document.querySelectorAll('.katex').length;
+            const katexErrorCount = document.querySelectorAll('.katex-error').length;
+            const scrollWidth = document.documentElement.scrollWidth;
+            const innerWidth = window.innerWidth;
+            return { katexCount, katexErrorCount, scrollWidth, innerWidth };
+        }"""
+    )
+    assert metrics["katexCount"] > 0, f"[{label}] Expected .katex nodes > 0, got {metrics}"
+    assert metrics["katexErrorCount"] == 0, f"[{label}] Expected 0 .katex-error nodes, got {metrics}"
+    assert metrics["scrollWidth"] <= 390, f"[{label}] Horizontal overflow detected: {metrics}"
+    return metrics
+
+
+def run_root_audit(browser, root_url):
+    context = browser.new_context(
+        viewport={"width": 390, "height": 844},
+        device_scale_factor=2,
+        is_mobile=True,
+        has_touch=True,
+    )
+    # Observe theme before and during page boot to prove zero pre-paint flash
+    context.add_init_script(
+        """(() => {
+            window.__themeHistory = [];
+            const record = (phase) => {
+                const root = document.documentElement;
+                if (!root) return;
+                window.__themeHistory.push({
+                    phase,
+                    theme: root.dataset.theme || null,
+                    hasDarkClass: root.classList.contains('dark'),
+                });
+            };
+            document.addEventListener('DOMContentLoaded', () => record('dom-content-loaded'));
+            if (document.documentElement) {
+                record('init-script');
+                const obs = new MutationObserver(() => record('mutation'));
+                obs.observe(document.documentElement, {
+                    attributes: true,
+                    attributeFilter: ['data-theme', 'class'],
+                });
+            }
+        })();"""
+    )
+
+    page = context.new_page()
+    errors = attach_strict_listeners(page, "root-pwa")
+
+    try:
+        # (a) Initial render at 390x844 mobile viewport
+        page.goto(root_url, wait_until="load")
+        assert_katex_and_viewport(page, "THEOREM 1.1", "initial-render")
+        page.get_by_text("Main · Lv. 1 · 1/35", exact=True).wait_for(state="visible")
+        print("[audit a] Initial render (THEOREM 1.1, KaTeX, 390px viewport, 0 errors): PASS")
+
+        # (b) Light (#FBF8F1) & Dark (#191714) mode toggle + zero-flash reload
+        light_bg = page.evaluate("getComputedStyle(document.body).backgroundColor")
+        assert light_bg == "rgb(251, 248, 241)", f"Expected light bg rgb(251, 248, 241), got {light_bg}"
+
+        page.get_by_role("button", name="Switch to dark charcoal theme").click()
+        page.wait_for_function("document.documentElement.dataset.theme === 'dark'")
+        dark_bg = page.evaluate("getComputedStyle(document.body).backgroundColor")
+        assert dark_bg == "rgb(25, 23, 20)", f"Expected dark bg rgb(25, 23, 20), got {dark_bg}"
+        meta_dark = page.locator('meta[name="theme-color"]').get_attribute("content")
+        assert meta_dark == "#191714", f"Expected dark meta theme-color #191714, got {meta_dark}"
+
+        # Wait for IndexedDB settings write before reloading
+        wait_for_indexeddb(
+            page,
+            lambda s: bool(s.get("settings") and s["settings"].get("theme") == "dark"),
+            "theme='dark'",
+        )
+
+        page.reload(wait_until="load")
+        assert_katex_and_viewport(page, "THEOREM 1.1", "dark-reload")
+        theme_history = page.evaluate("window.__themeHistory")
+        post_head_themes = [
+            entry["theme"]
+            for entry in theme_history
+            if entry["phase"] in ("mutation", "dom-content-loaded")
+        ]
+        assert post_head_themes and all(t == "dark" for t in post_head_themes), (
+            f"Dark mode flash detected during reload: {theme_history}"
+        )
+        assert page.evaluate("getComputedStyle(document.body).backgroundColor") == "rgb(25, 23, 20)"
+
+        # Switch back to light and reload cleanly
+        page.get_by_role("button", name="Switch to light paper theme").click()
+        page.wait_for_function("document.documentElement.dataset.theme === 'light'")
+        wait_for_indexeddb(
+            page,
+            lambda s: bool(s.get("settings") and s["settings"].get("theme") == "light"),
+            "theme='light'",
+        )
+        page.reload(wait_until="load")
+        assert page.evaluate("getComputedStyle(document.body).backgroundColor") == "rgb(251, 248, 241)"
+        print("[audit b] Light/Dark toggle (#FBF8F1 <-> #191714) & anti-flash reload: PASS")
+
+        # (c) Definitions drawer, Hint Ladder 1->2->3->4, Takeaway clears fixed bottom bar
+        def_btn = page.get_by_role("button", name=re.compile(r"Definitions & Allowed Tools", re.I))
+        assert def_btn.get_attribute("aria-expanded") == "false"
+        def_btn.click()
+        assert def_btn.get_attribute("aria-expanded") == "true"
+        page.locator("#definitions-drawer-panel").get_by_text("Integer Closure under Addition").wait_for(
+            state="visible"
+        )
+        def_btn.click()
+        assert def_btn.get_attribute("aria-expanded") == "false"
+
+        page.get_by_role("button", name=re.compile(r"Reveal Hint I", re.I)).click()
+        page.get_by_text("HINT I — DIRECTION", exact=True).wait_for(state="visible")
+        page.get_by_role("button", name=re.compile(r"Reveal Hint II", re.I)).click()
+        page.get_by_text("HINT II — KEY IDEA", exact=True).wait_for(state="visible")
+        page.get_by_role("button", name=re.compile(r"Reveal Hint III", re.I)).click()
+        page.get_by_text("HINT III — PROOF OUTLINE", exact=True).wait_for(state="visible")
+        page.get_by_role("button", name=re.compile(r"Reveal Full Proof", re.I)).click()
+        page.get_by_text("FULL PROOF", exact=True).wait_for(state="visible")
+        page.get_by_text("TAKEAWAY", exact=True).wait_for(state="visible")
+
+        assert_katex_and_viewport(page, "THEOREM 1.1", "hint-tier-4")
+        clearance = page.evaluate(
+            """() => {
+                window.scrollTo(0, document.documentElement.scrollHeight);
+                const nav = document.querySelector('nav[aria-label="Theorem completion controls"]');
+                const takeawayLabel = Array.from(document.querySelectorAll('div'))
+                    .find((el) => el.textContent && el.textContent.trim() === 'TAKEAWAY');
+                const takeawayCard = takeawayLabel ? takeawayLabel.parentElement : null;
+                if (!nav || !takeawayCard) return null;
+                const navRect = nav.getBoundingClientRect();
+                const cardRect = takeawayCard.getBoundingClientRect();
+                return {
+                    takeawayBottom: cardRect.bottom,
+                    navTop: navRect.top,
+                    gap: navRect.top - cardRect.bottom,
+                };
+            }"""
+        )
+        assert clearance and clearance["takeawayBottom"] <= clearance["navTop"], (
+            f"Takeaway card overlapped by fixed bottom bar: {clearance}"
+        )
+        print(f"[audit c] Definitions, Hint Ladder 1->4 & Takeaway clearance (gap={clearance['gap']:.1f}px): PASS")
+
+        # (d) 1-tap Bottom Bar (With Hints, Revisit, Solved) persists to real IndexedDB & advances
+        page.get_by_role("button", name="With Hints", exact=True).click()
+        assert_katex_and_viewport(page, "THEOREM 1.2", "after-with-hints")
+
+        page.get_by_role("button", name="Revisit", exact=True).click()
+        assert_katex_and_viewport(page, "THEOREM 1.3", "after-revisit")
+
+        page.get_by_role("button", name="Solved", exact=True).click()
+        assert_katex_and_viewport(page, "THEOREM 1.4", "after-solved")
+
+        wait_for_indexeddb(
+            page,
+            lambda s: len(s.get("progress", [])) == 3
+            and bool(s.get("settings") and s["settings"].get("currentTheoremId") == "main-lv1-04"),
+            "3 progress records and currentTheoremId='main-lv1-04'",
+        )
+
+        page.reload(wait_until="load")
+        assert_katex_and_viewport(page, "THEOREM 1.4", "idb-reload")
+        idb_state = read_indexeddb_state(page)
+        by_id = {rec["theoremId"]: rec for rec in idb_state["progress"]}
+        assert by_id["main-lv1-01"]["status"] == "with-hints" and by_id["main-lv1-01"]["maxHintTier"] == 4
+        assert by_id["main-lv1-02"]["status"] == "revisit"
+        assert by_id["main-lv1-03"]["status"] == "solved"
+        assert idb_state["settings"]["currentTheoremId"] == "main-lv1-04"
+        print("[audit d] 1-tap Bottom Bar & real IndexedDB persistence across reload: PASS")
+
+        # (e) Curriculum Map (12 sections, 475 theorems, 0 Coming soon), Side Track jump, Review Queue
+        # Also verify Wake Lock toggle degrades gracefully without errors
+        wake_btn = page.get_by_role("button", name=re.compile(r"Keep screen awake", re.I))
+        wake_btn.click()
+        wake_btn.click()
+
+        page.get_by_role("button", name="Open curriculum map and review queue").click()
+        dialog = page.get_by_role("dialog")
+        dialog.wait_for(state="visible")
+
+        coming_soon_count = dialog.get_by_text(re.compile(r"Coming soon", re.I)).count()
+        assert coming_soon_count == 0, f"Found {coming_soon_count} 'Coming soon' placeholders"
+
+        section_texts = dialog.locator("div.space-y-2\\.5 > div > button").all_inner_texts()
+        assert len(section_texts) == 12, f"Expected 12 sections, got {len(section_texts)}"
+        total_theorems = 0
+        for txt in section_texts:
+            m = re.search(r"(\d+)/(\d+)\s+solved", txt)
+            assert m, f"Section missing solved/total count: {txt}"
+            total_theorems += int(m.group(2))
+        assert total_theorems == 475, f"Expected 475 theorems across 12 sections, got {total_theorems}"
+
+        # Jump to Side Track theorem side-la-45
+        dialog.get_by_role("button", name=re.compile(r"Linear Algebra", re.I)).click()
+        dialog.get_by_role("button", name=re.compile(r"LA · 45\b")).click()
+        dialog.wait_for(state="hidden")
+        assert_katex_and_viewport(page, "LA · 45", "side-la-45")
+        page.get_by_text("Linear Algebra · 45/45", exact=True).wait_for(state="visible")
+
+        # Check Review Queue shows Revisit & With Hints items (1.1 & 1.2) and excludes 1.3 (Solved)
+        page.get_by_role("button", name="Open curriculum map and review queue").click()
+        dialog = page.get_by_role("dialog")
+        dialog.get_by_role("tab", name=re.compile(r"Review Queue \(2\)")).click()
+        dialog.get_by_text(re.compile(r"THEOREM 1\.1")).wait_for(state="visible")
+        dialog.get_by_text(re.compile(r"THEOREM 1\.2")).wait_for(state="visible")
+        assert dialog.get_by_text(re.compile(r"THEOREM 1\.3")).count() == 0
+
+        # Switch back to Curriculum Map tab for Export/Import
+        dialog.get_by_role("tab", name="Curriculum Map").click()
+        print("[audit e] Curriculum Map (12 sections / 475 theorems), Side Track jump (LA · 45), Review Queue: PASS")
+
+        # (f) JSON Backup Export & Import roundtrip
+        with tempfile.TemporaryDirectory() as tmpdir:
+            with page.expect_download() as download_info:
+                dialog.get_by_role("button", name="Export JSON").click()
+            download = download_info.value
+            backup_path = Path(tmpdir) / download.suggested_filename
+            download.save_as(str(backup_path))
+
+            exported = json.loads(backup_path.read_text(encoding="utf-8"))
+            assert exported["version"] == 1
+            assert len(exported["progress"]) == 3
+            assert exported["settings"]["currentTheoremId"] == "side-la-45"
+
+            # Close drawer, record one extra Solved state on LA · 45, then restore backup
+            page.keyboard.press("Escape")
+            dialog.wait_for(state="hidden")
+            page.get_by_role("button", name="Solved", exact=True).click()
+            wait_for_indexeddb(
+                page,
+                lambda s: len(s.get("progress", [])) == 4,
+                "4 progress records after marking LA · 45 solved",
+            )
+
+            # Reopen drawer and import original 3-record backup
+            page.get_by_role("button", name="Open curriculum map and review queue").click()
+            dialog = page.get_by_role("dialog")
+            file_input = dialog.get_by_label("Import backup JSON file")
+            file_input.set_input_files(str(backup_path))
+            dialog.get_by_role("status").get_by_text(re.compile(r"Imported 3 theorem record")).wait_for(
+                state="visible"
+            )
+
+            # Corrupt backup fails closed without overwriting state
+            bad_path = Path(tmpdir) / "corrupt.json"
+            bad_path.write_text("{not valid json", encoding="utf-8")
+            file_input.set_input_files(str(bad_path))
+            dialog.get_by_role("status").get_by_text(re.compile(r"Invalid JSON")).wait_for(
+                state="visible"
+            )
+
+            restored_idb = wait_for_indexeddb(
+                page,
+                lambda s: len(s.get("progress", [])) == 3
+                and bool(s.get("settings") and s["settings"].get("currentTheoremId") == "side-la-45"),
+                "restored 3 records after backup import",
+            )
+            assert len(restored_idb["progress"]) == 3
+            assert restored_idb["settings"]["currentTheoremId"] == "side-la-45"
+            page.keyboard.press("Escape")
+            dialog.wait_for(state="hidden")
+        print("[audit f] JSON Backup Export & Import roundtrip (+ fail-closed invalid file): PASS")
+
+        # (g) True Offline Mode: wait for SW activated + controller + precached fonts, go offline, reload & jump across tracks
+        wait_for_sw_activated(page, timeout_ms=20000)
+
+        cache_summary = page.evaluate(
+            """async () => {
+                const names = await caches.keys();
+                const urls = [];
+                for (const name of names) {
+                    const cache = await caches.open(name);
+                    const keys = await cache.keys();
+                    for (const req of keys) {
+                        urls.push(new URL(req.url).pathname);
+                    }
+                }
+                return {
+                    cacheNames: names,
+                    totalCached: urls.length,
+                    hasMainJs: urls.some((u) => /\\/assets\\/index-.*\\.js$/.test(u)),
+                    hasMainCss: urls.some((u) => /\\/assets\\/index-.*\\.css$/.test(u)),
+                    hasManifest: urls.some((u) => u.endsWith('/manifest.webmanifest')),
+                    hasIcon: urls.some((u) => u.endsWith('/pwa-192x192.png')),
+                    woff2Count: urls.filter((u) => u.endsWith('.woff2')).length,
+                };
+            }"""
+        )
+        assert cache_summary["hasMainJs"], f"Main JS missing in browser CacheStorage: {cache_summary}"
+        assert cache_summary["hasMainCss"], f"Main CSS missing in browser CacheStorage: {cache_summary}"
+        assert cache_summary["hasManifest"], f"Manifest missing in browser CacheStorage: {cache_summary}"
+        assert cache_summary["hasIcon"], f"Icons missing in browser CacheStorage: {cache_summary}"
+        assert cache_summary["woff2Count"] >= 19, f"Expected >=19 cached .woff2 fonts, got {cache_summary}"
+
+        # Go genuinely offline
+        context.set_offline(True)
+        page.reload(wait_until="domcontentloaded")
+        assert page.evaluate("navigator.onLine") is False
+        assert_katex_and_viewport(page, "LA · 45", "offline-reload")
+
+        loaded_katex_fonts = page.evaluate(
+            """async () => {
+                await document.fonts.ready;
+                return Array.from(document.fonts)
+                    .filter((f) => f.family.startsWith('KaTeX') && f.status === 'loaded')
+                    .map((f) => f.family);
+            }"""
+        )
+        assert len(loaded_katex_fonts) > 0, "Expected KaTeX fonts loaded from offline SW cache"
+
+        # Jump offline to Main Lv. 8 (THEOREM 8.35)
+        page.get_by_role("button", name="Open curriculum map and review queue").click()
+        dialog = page.get_by_role("dialog")
+        dialog.get_by_role("button", name=re.compile(r"Entry-Level Grad Analysis", re.I)).click()
+        dialog.get_by_role("button", name=re.compile(r"THEOREM 8\.35\b")).click()
+        dialog.wait_for(state="hidden")
+        assert_katex_and_viewport(page, "THEOREM 8.35", "offline-main-lv8")
+        page.get_by_text("Main · Lv. 8 · 35/35", exact=True).wait_for(state="visible")
+
+        # Jump offline to General Topology (TOP · 40)
+        page.get_by_role("button", name="Open curriculum map and review queue").click()
+        dialog = page.get_by_role("dialog")
+        dialog.get_by_role("button", name=re.compile(r"General Topology", re.I)).click()
+        dialog.get_by_role("button", name=re.compile(r"TOP · 40\b")).click()
+        dialog.wait_for(state="hidden")
+        assert_katex_and_viewport(page, "TOP · 40", "offline-topology")
+        page.get_by_text("General Topology · 40/40", exact=True).wait_for(state="visible")
+
+        assert not errors, f"Runtime errors detected during root PWA audit:\n" + "\n".join(errors)
+        print(
+            f"[audit g] True Offline Mode (cached={cache_summary['totalCached']}, woff2={cache_summary['woff2Count']}, "
+            f"loadedFonts={len(set(loaded_katex_fonts))}, offline Lv.8 + Topology jumps, 0 errors): PASS"
+        )
+    finally:
+        context.close()
+
+
+def run_subpath_audit(browser, subpath_url):
+    context = browser.new_context(
+        viewport={"width": 390, "height": 844},
+        device_scale_factor=2,
+        is_mobile=True,
+        has_touch=True,
+    )
+    page = context.new_page()
+    errors = attach_strict_listeners(page, "ghpages-subpath")
+
+    try:
+        page.goto(subpath_url, wait_until="load")
+        assert_katex_and_viewport(page, "THEOREM 1.1", "subpath-initial")
+
+        sw_scope = wait_for_sw_activated(page, timeout_ms=20000)
+        assert sw_scope["scope"].endswith("/mathmate/"), f"Unexpected subpath SW scope: {sw_scope}"
+        assert sw_scope["state"] == "activated", f"Expected SW state activated, got {sw_scope}"
+        assert sw_scope["hasController"] is True, f"Expected SW controller attached, got {sw_scope}"
+
+        context.set_offline(True)
+        page.reload(wait_until="domcontentloaded")
+        online_val = page.evaluate("navigator.onLine")
+        assert online_val is False, f"Expected navigator.onLine === False offline, got {online_val}"
+        assert_katex_and_viewport(page, "THEOREM 1.1", "subpath-offline-reload")
+        assert not errors, f"Runtime errors detected during /mathmate/ subpath audit:\n" + "\n".join(errors)
+        print(f"[audit subpath] VITE_BASE_PATH=/mathmate/ online + offline SW scope ({sw_scope['scope']}): PASS")
+    finally:
+        context.close()
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Real-browser Android PWA & Offline Audit")
+    parser.add_argument("--root-url", required=True)
+    parser.add_argument("--subpath-url", required=True)
+    args = parser.parse_args()
+
+    executable_path = find_browser_executable()
+    launch_kwargs = {
+        "headless": True,
+        "args": ["--no-sandbox", "--disable-dev-shm-usage"],
+    }
+    if executable_path:
+        launch_kwargs["executable_path"] = executable_path
+        print(f"[verify:pwa] Launching Chromium binary: {executable_path}")
+    else:
+        print("[verify:pwa] Launching Playwright bundled Chromium")
+
+    with sync_playwright() as p:
+        browser = p.chromium.launch(**launch_kwargs)
+        try:
+            run_root_audit(browser, args.root_url)
+            run_subpath_audit(browser, args.subpath_url)
+        finally:
+            browser.close()
+
+    print("[verify:pwa] ALL real-browser Android PWA & offline audits PASSED.")
+
+
+def _handle_termination_signal(signum, _frame):
+    sys.exit(128 + signum)
+
+
+if __name__ == "__main__":
+    signal.signal(signal.SIGTERM, _handle_termination_signal)
+    signal.signal(signal.SIGINT, _handle_termination_signal)
+    try:
+        main()
+    except SystemExit:
+        raise
+    except Exception as exc:
+        traceback.print_exc()
+        print(f"[verify:pwa] FAILED: {type(exc).__name__}: {exc}", file=sys.stderr)
+        sys.exit(1)
