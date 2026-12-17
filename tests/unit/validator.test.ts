@@ -184,4 +184,31 @@ describe('curriculum pack validator', () => {
       ]),
     );
   });
+
+  it('rejects forbidden Object.prototype keys and non-slug/control characters in IDs', () => {
+    const badIds = [
+      '__proto__',
+      'constructor',
+      'prototype',
+      'toString',
+      'valueOf',
+      'bad id',
+      'bad\nid',
+      '../escape',
+      '_leading',
+    ];
+
+    for (const badId of badIds) {
+      const pack = makeValidPack({
+        theorems: [makeValidTheorem(badId, 1)],
+      });
+      const res = validateCurriculum([pack]);
+      expect(res.ok).toBe(false);
+      expect(res.errors.some((e) => e.field.endsWith('.id'))).toBe(true);
+    }
+
+    const badPackId = validateCurriculum([makeValidPack({ packId: 'constructor' })]);
+    expect(badPackId.ok).toBe(false);
+    expect(badPackId.errors.some((e) => e.field === 'packId')).toBe(true);
+  });
 });

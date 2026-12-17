@@ -66,7 +66,7 @@ The hint state machine operates over discrete tiers `HintTier = 0 | 1 | 2 | 3 | 
 
 ## 4. Math Parsing, Rendering & Strict Validation (`src/core/math.ts`)
 
-- `parseMathSegmentsWithDiagnostics` scans inline `$...$` and display `$$...$$` expressions in linear time while tracking consecutive preceding backslashes so `\$` behaves as a literal dollar sign outside math mode and remains preserved inside math mode (`$\$5$`).
+- `parseMathSegmentsWithDiagnostics` scans inline `$...$` and display `$$...$$` expressions in linear time while tracking consecutive preceding backslashes (`\$` literal outside math mode, preserved inside math mode) and text-mode brace frames (`\text{...}`, `\textbf{...}`, `\textit{...}`, `\textrm{...}`, `\textsf{...}`, `\texttt{...}`, `\textnormal{...}`, etc.) so nested `$...$` expressions inside text commands stay within a single math segment while unclosed braces fail closed.
 - **Runtime path (`renderMathTextToHtml`)**: Fails closed—unclosed delimiters degrade to escaped plain text and KaTeX parse errors fall back to HTML-escaped source text rather than throwing or rendering `katex-error` nodes.
 - **Validation path (`getMathValidationIssues` / `validateMathTextStrict`)**: Rejects unclosed delimiters, empty math blocks (`$ $`, `$$$$`), and any KaTeX `strict: 'error'` violation, reporting exact character offsets.
 
@@ -76,9 +76,9 @@ The hint state machine operates over discrete tiers `HintTier = 0 | 1 | 2 | 3 | 
 - `parseBackup` parses JSON strings or objects fail-closed without throwing:
   - Rejects invalid JSON, non-plain objects, and unsupported schema versions (`version > 1` or `< 0`).
   - Migrates legacy `version: 0` / unversioned payloads (`records` → `progress`, `darkMode` → `theme`, `hintTier` → `maxHintTier`, string status shorthands).
-  - Strips unknown or corrupt progress entries, skips prototype-pollution keys (`__proto__`, `constructor`, `prototype`), and clamps hint tiers/timestamps cleanly.
+  - Strips unknown or corrupt progress entries, skips `Object.prototype` / prototype-pollution keys (`__proto__`, `constructor`, `prototype`, `toString`, `valueOf`, etc.), prevents untrimmed progress keys from overwriting exact keys, normalizes `-0` to `+0`, and clamps hint tiers/timestamps cleanly.
 
 ## 6. Pack Validation & Offline PWA Build
 
-- `src/core/validator.ts` verifies pack-level and theorem-level schema completeness, globally unique theorem IDs, contiguous 1-based `order` per pack, existence of all `prerequisites`, strictly preceding same-pack prerequisite order, global cycle freedom (3-color DFS), and strict KaTeX correctness across every math-bearing field (`title`, `statement`, `definitions[].term`, `definitions[].body`, `hints[0..2]`, `proof`, `takeaway`).
+- `src/core/validator.ts` verifies pack-level and theorem-level schema completeness, safe slug IDs (`[A-Za-z0-9][A-Za-z0-9_-]*`, disallowing reserved `Object.prototype` keys), globally unique theorem IDs, contiguous 1-based `order` per pack, existence of all `prerequisites`, strictly preceding same-pack prerequisite order, global cycle freedom (3-color DFS), and strict KaTeX correctness across every math-bearing field (`title`, `statement`, `definitions[].term`, `definitions[].body`, `hints[0..2]`, `proof`, `takeaway`).
 - `vite.config.ts` supports configurable `VITE_BASE_PATH` (defaulting to `'./'` for relative static hosting on GitHub Pages or Cloudflare Pages), bundles KaTeX CSS and all `.woff2`/`.woff`/`.ttf` math fonts into `dist/assets/`, and configures Workbox precaching via `vite-plugin-pwa`.

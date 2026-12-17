@@ -115,4 +115,32 @@ describe('backup serializer and fail-closed parser', () => {
       'main-lv1-02': { status: 'revisit', maxHintTier: 2, updatedAt: 0 },
     });
   });
+
+  it('normalizes -0 to +0, strips Object.prototype keys, and prevents untrimmed key collisions', () => {
+    const raw = {
+      version: 1,
+      exportedAt: -0,
+      settings: { theme: 'light', currentTheoremId: null, wakeLockPreferred: false },
+      progress: {
+        'main-lv1-01': { status: 'solved', maxHintTier: -0, updatedAt: -0 },
+        'main-lv1-01 ': { status: 'revisit', maxHintTier: 3, updatedAt: 999 },
+        toString: { status: 'solved', maxHintTier: 1, updatedAt: 10 },
+        valueOf: { status: 'solved', maxHintTier: 1, updatedAt: 10 },
+      },
+    };
+
+    const result = parseBackup(raw);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+
+    expect(Object.is(result.payload.exportedAt, 0)).toBe(true);
+    expect(Object.keys(result.payload.progress)).toEqual(['main-lv1-01']);
+    const rec = result.payload.progress['main-lv1-01']!;
+    expect(rec.status).toBe('solved');
+    expect(Object.is(rec.maxHintTier, 0)).toBe(true);
+    expect(Object.is(rec.updatedAt, 0)).toBe(true);
+    expect(Object.prototype.hasOwnProperty.call(result.payload.progress, 'toString')).toBe(false);
+    expect(Object.prototype.hasOwnProperty.call(result.payload.progress, 'valueOf')).toBe(false);
+    expect(result.warnings.some((w) => w.includes('colliding'))).toBe(true);
+  });
 });

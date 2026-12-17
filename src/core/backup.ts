@@ -13,7 +13,17 @@ import { normalizeHintTier } from './hints';
 export const BACKUP_SCHEMA_VERSION = 1 as const;
 
 const VALID_STATUS_SET: ReadonlySet<string> = new Set(THEOREM_STATUSES);
-const FORBIDDEN_KEYS: ReadonlySet<string> = new Set(['__proto__', 'constructor', 'prototype']);
+const FORBIDDEN_KEYS: ReadonlySet<string> = new Set([
+  '__proto__',
+  'constructor',
+  'prototype',
+  'toString',
+  'valueOf',
+  'hasOwnProperty',
+  'isPrototypeOf',
+  'propertyIsEnumerable',
+  'toLocaleString',
+]);
 
 export interface ParseBackupOptions {
   knownTheoremIds?: ReadonlySet<string>;
@@ -87,9 +97,11 @@ function sanitizeSettings(
 
 function sanitizeTimestamp(value: unknown, fallback: number): number {
   if (typeof value === 'number' && Number.isFinite(value) && value >= 0) {
-    return Math.trunc(value);
+    const truncated = Math.trunc(value);
+    return truncated === 0 ? 0 : truncated;
   }
-  return fallback;
+  const normalizedFallback = Number.isFinite(fallback) && fallback >= 0 ? Math.trunc(fallback) : 0;
+  return normalizedFallback === 0 ? 0 : normalizedFallback;
 }
 
 function sanitizeProgressRecord(
@@ -127,7 +139,7 @@ function sanitizeProgressRecord(
   let maxHintTier: HintTier = 0;
   if (rawTier !== undefined) {
     if (typeof rawTier === 'number' && Number.isInteger(rawTier) && rawTier >= 0 && rawTier <= 4) {
-      maxHintTier = rawTier as HintTier;
+      maxHintTier = (rawTier === 0 ? 0 : rawTier) as HintTier;
     } else {
       maxHintTier = normalizeHintTier(rawTier);
       warnings.push(`Normalized invalid maxHintTier for "${theoremId}"`);
@@ -154,18 +166,22 @@ export function serializeBackup(input: {
 }): string {
   const warnings: string[] = [];
   const exportedAt =
-    typeof input?.exportedAt === 'number' && Number.isFinite(input.exportedAt) && input.exportedAt >= 0
-      ? Math.trunc(input.exportedAt)
-      : Date.now();
+    input?.exportedAt !== undefined ? sanitizeTimestamp(input.exportedAt, Date.now()) : Date.now();
 
   const settings = sanitizeSettings(input?.settings, {}, undefined, warnings);
   const progress: ProgressMap = {};
 
   if (input?.progress && typeof input.progress === 'object' && !Array.isArray(input.progress)) {
-    const keys = Object.keys(input.progress).sort();
+    const keys = Object.keys(input.progress).sort((a, b) => {
+      const aTrimmed = a === a.trim() ? 0 : 1;
+      const bTrimmed = b === b.trim() ? 0 : 1;
+      if (aTrimmed !== bTrimmed) return aTrimmed - bTrimmed;
+      return a.localeCompare(b);
+    });
     for (const key of keys) {
       const trimmed = key.trim();
       if (!trimmed || FORBIDDEN_KEYS.has(trimmed)) continue;
+      if (Object.prototype.hasOwnProperty.call(progress, trimmed)) continue;
       const sanitized = sanitizeProgressRecord(trimmed, input.progress[key], exportedAt, warnings);
       if (sanitized) {
         progress[trimmed] = sanitized;
@@ -264,12 +280,25 @@ export function parseBackup(
       return { ok: false, error: 'Backup progress field must be an object' };
     }
 
-    const keys = Object.keys(rawProgressSource).sort();
+    // Process exact trimmed keys before untrimmed keys so untrimmed keys never overwrite exact keys.
+    const keys = Object.keys(rawProgressSource).sort((a, b) => {
+      const aUntrimmed = a === a.trim() ? 0 : 1;
+      const bUntrimmed = b === b.trim() ? 0 : 1;
+      if (aUntrimmed !== bUntrimmed) return aUntrimmed - bUntrimmed;
+      return a.localeCompare(b);
+    });
     for (const key of keys) {
       const trimmed = key.trim();
       if (!trimmed || FORBIDDEN_KEYS.has(trimmed)) {
         warnings.push('Ignored unsafe or empty theorem ID in backup');
         continue;
+      }
+      if (key !== trimmed) {
+        if (Object.prototype.hasOwnProperty.call(progress, trimmed)) {
+          warnings.push(`Ignored untrimmed colliding progress key "${key}"`);
+          continue;
+        }
+        warnings.push(`Normalized untrimmed progress key "${key}"`);
       }
       if (options.knownTheoremIds && !options.knownTheoremIds.has(trimmed)) {
         warnings.push(`Ignored unknown theorem ID "${trimmed}"`);

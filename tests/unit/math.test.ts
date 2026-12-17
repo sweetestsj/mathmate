@@ -104,4 +104,82 @@ describe('math segmenter and KaTeX helpers', () => {
     expect(getMathValidationIssues('Strict unicode $café$')[0]?.kind).toBe('katex-error');
     expect(getMathValidationIssues('Strict comment $x % comment$')[0]?.kind).toBe('katex-error');
   });
+
+  it('preserves nested $...$ inside \\text{...} and sibling text-mode commands', () => {
+    const single = '$\\text{if $n$ is odd}$';
+    expect(parseMathSegments(single)).toEqual([
+      { type: 'inline', value: '\\text{if $n$ is odd}', raw: single, start: 0, end: single.length },
+    ]);
+    expect(() => validateMathTextStrict(single)).not.toThrow();
+
+    const multi = '$\\text{if $n$ is odd and $m$ is even}$';
+    expect(parseMathSegments(multi)).toEqual([
+      { type: 'inline', value: '\\text{if $n$ is odd and $m$ is even}', raw: multi, start: 0, end: multi.length },
+    ]);
+    expect(() => validateMathTextStrict(multi)).not.toThrow();
+
+    const setBuilder = '$S = \\{x \\in \\mathbb{R} : \\text{if $x > 0$ then } x^2 > 0\\}$';
+    expect(parseMathSegments(setBuilder)).toHaveLength(1);
+    expect(() => validateMathTextStrict(setBuilder)).not.toThrow();
+
+    const siblings = [
+      '$\\textbf{bold $x > 0$}$',
+      '$\\textit{italic $x$}$',
+      '$\\textrm{rm $x$}$',
+      '$\\textsf{sf $x$}$',
+      '$\\texttt{tt $x$}$',
+      '$\\textnormal{norm $x$}$',
+      '$\\hbox{hbox $x$}$',
+      '$\\emph{emph $x$}$',
+      '$\\text {spaced $x$ and \\textbf{nested $y$}}$',
+      '$\\text{cost \\$5 and $x$ plus \\{braces\\}}$',
+      '$$\\text{if $n$ is odd and $m$ is even}$$',
+    ];
+    for (const expr of siblings) {
+      expect(parseMathSegments(expr)).toHaveLength(1);
+      expect(() => validateMathTextStrict(expr)).not.toThrow();
+    }
+  });
+
+  it('fails closed on unclosed braces/delimiters inside math without swallowing subsequent math', () => {
+    // Non-text brace error closes cleanly at `$` and preserves `$y$`
+    const unclosedFrac = parseMathSegmentsWithDiagnostics('$\\frac{1}{2$ and $y$');
+    expect(unclosedFrac.unclosed).toEqual([]);
+    expect(unclosedFrac.segments).toEqual([
+      { type: 'inline', value: '\\frac{1}{2', raw: '$\\frac{1}{2$', start: 0, end: 12 },
+      { type: 'text', value: ' and ' },
+      { type: 'inline', value: 'y', raw: '$y$', start: 17, end: 20 },
+    ]);
+    expect(getMathValidationIssues('$\\frac{1}{2$ and $y$').length).toBeGreaterThan(0);
+
+    // Unclosed inner `$` or unclosed `\text{` brace fails safely and never swallows `$y$`
+    const unclosedText = parseMathSegmentsWithDiagnostics('$\\text{unclosed $n$ and $y$');
+    expect(unclosedText.unclosed).toEqual([{ delimiter: '$', index: 0 }]);
+    expect(unclosedText.segments.some((s) => s.type === 'inline' && s.value === 'y')).toBe(true);
+    expect(() => renderMathTextToHtml('$\\text{unclosed $n$ and $y$')).not.toThrow();
+
+    const missingInnerClose = parseMathSegmentsWithDiagnostics('$\\text{if $n}$ and $y$');
+    expect(missingInnerClose.unclosed).toEqual([{ delimiter: '$', index: 0 }]);
+    expect(getMathValidationIssues('$\\text{if $n}$ and $y$').length).toBeGreaterThan(0);
+    expect(() => renderMathTextToHtml('$\\text{if $n}$ and $y$')).not.toThrow();
+
+    const unclosedInnerFrac = parseMathSegmentsWithDiagnostics('$\\text{if $\\frac{1}{2$ then}$ and $y$');
+    expect(unclosedInnerFrac.unclosed).toEqual([]);
+    expect(unclosedInnerFrac.segments).toEqual([
+      {
+        type: 'inline',
+        value: '\\text{if $\\frac{1}{2$ then}',
+        raw: '$\\text{if $\\frac{1}{2$ then}$',
+        start: 0,
+        end: 29,
+      },
+      { type: 'text', value: ' and ' },
+      { type: 'inline', value: 'y', raw: '$y$', start: 34, end: 37 },
+    ]);
+    expect(getMathValidationIssues('$\\text{if $\\frac{1}{2$ then}$ and $y$').length).toBeGreaterThan(0);
+
+    // Escaped line break `\\` before `text{` is not `\text{...}`
+    const escapedBackslashBeforeText = parseMathSegmentsWithDiagnostics('$\\\\text{a $x$}$');
+    expect(escapedBackslashBeforeText.segments.length).toBeGreaterThan(1);
+  });
 });

@@ -28,6 +28,18 @@ export interface PackValidationResult {
 }
 
 const VALID_TRACKS: ReadonlySet<string> = new Set(TRACK_IDS);
+const FORBIDDEN_IDS: ReadonlySet<string> = new Set([
+  '__proto__',
+  'constructor',
+  'prototype',
+  'toString',
+  'valueOf',
+  'hasOwnProperty',
+  'isPrototypeOf',
+  'propertyIsEnumerable',
+  'toLocaleString',
+]);
+const SAFE_ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9_-]*$/;
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
   return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
@@ -35,6 +47,15 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
 
 function isNonEmptyString(value: unknown): value is string {
   return typeof value === 'string' && value.trim().length > 0;
+}
+
+function isValidSafeSlugId(value: unknown): value is string {
+  return (
+    typeof value === 'string' &&
+    value.length > 0 &&
+    SAFE_ID_PATTERN.test(value) &&
+    !FORBIDDEN_IDS.has(value)
+  );
 }
 
 function validateMathField(
@@ -120,25 +141,26 @@ export function validateCurriculumPacks(
       continue;
     }
 
-    const packId = isNonEmptyString(rawPack.packId) ? rawPack.packId.trim() : null;
-    if (!packId || rawPack.packId !== packId) {
+    const rawPackId = rawPack.packId;
+    const packId = isNonEmptyString(rawPackId) ? rawPackId.trim() : null;
+    if (!isValidSafeSlugId(rawPackId)) {
       errors.push({
         source,
         packId,
         theoremId: null,
         field: 'packId',
-        message: 'packId must be a non-empty trimmed string',
+        message: 'packId must be a safe non-empty slug ID (alphanumeric, hyphen, underscore)',
       });
-    } else if (seenPackIds.has(packId)) {
+    } else if (seenPackIds.has(rawPackId)) {
       errors.push({
         source,
-        packId,
+        packId: rawPackId,
         theoremId: null,
         field: 'packId',
-        message: `Duplicate packId "${packId}"`,
+        message: `Duplicate packId "${rawPackId}"`,
       });
     } else {
-      seenPackIds.add(packId);
+      seenPackIds.add(rawPackId);
     }
 
     const track = rawPack.track;
@@ -227,21 +249,22 @@ export function validateCurriculumPacks(
       const theoremId = isNonEmptyString(rawId) ? rawId.trim() : null;
       let idUnique = false;
 
-      if (!theoremId || rawId !== theoremId) {
+      if (!isValidSafeSlugId(rawId)) {
         errors.push({
           source,
           packId,
           theoremId,
           field: `${prefix}.id`,
-          message: 'Theorem id must be a non-empty trimmed string',
+          message:
+            'Theorem id must be a safe non-empty slug ID and cannot be a reserved Object.prototype key',
         });
-      } else if (theoremById.has(theoremId)) {
+      } else if (theoremById.has(rawId)) {
         errors.push({
           source,
           packId,
-          theoremId,
+          theoremId: rawId,
           field: 'id',
-          message: `Duplicate theorem id "${theoremId}"`,
+          message: `Duplicate theorem id "${rawId}"`,
         });
       } else {
         idUnique = true;

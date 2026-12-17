@@ -57,9 +57,110 @@ function isEscapedAt(input: string, index: number): boolean {
   return countPrecedingBackslashes(input, index) % 2 === 1;
 }
 
+const TEXT_MODE_COMMANDS: ReadonlySet<string> = new Set([
+  'text',
+  'textbf',
+  'textit',
+  'textrm',
+  'textsf',
+  'texttt',
+  'textnormal',
+  'textmd',
+  'textup',
+  'hbox',
+  'mbox',
+  'emph',
+  'fbox',
+]);
+
+type InlineScanFrame =
+  | { kind: 'text'; braceDepth: number }
+  | { kind: 'math'; braceDepth: number };
+
+function findInlineMathClose(input: string, contentStart: number): number {
+  const len = input.length;
+  const stack: InlineScanFrame[] = [];
+  let j = contentStart;
+
+  while (j < len) {
+    const ch = input[j];
+
+    if (ch === '\\' && !isEscapedAt(input, j)) {
+      let cmdEnd = j + 1;
+      while (cmdEnd < len) {
+        const code = input.charCodeAt(cmdEnd);
+        const isAsciiLetter = (code >= 65 && code <= 90) || (code >= 97 && code <= 122);
+        if (!isAsciiLetter) break;
+        cmdEnd += 1;
+      }
+
+      if (cmdEnd > j + 1) {
+        const cmd = input.slice(j + 1, cmdEnd);
+        if (TEXT_MODE_COMMANDS.has(cmd)) {
+          let bracePos = cmdEnd;
+          while (bracePos < len && (input[bracePos] === ' ' || input[bracePos] === '\t')) {
+            bracePos += 1;
+          }
+          if (bracePos < len && input[bracePos] === '{') {
+            stack.push({ kind: 'text', braceDepth: 1 });
+            j = bracePos + 1;
+            continue;
+          }
+        }
+        j = cmdEnd;
+        continue;
+      }
+
+      j += j + 1 < len ? 2 : 1;
+      continue;
+    }
+
+    const top = stack[stack.length - 1];
+
+    if (!top) {
+      if (ch === '$' && !isEscapedAt(input, j)) {
+        return j;
+      }
+      j += 1;
+      continue;
+    }
+
+    if (top.kind === 'text') {
+      if (ch === '{' && !isEscapedAt(input, j)) {
+        top.braceDepth += 1;
+      } else if (ch === '}' && !isEscapedAt(input, j)) {
+        top.braceDepth -= 1;
+        if (top.braceDepth === 0) {
+          stack.pop();
+        }
+      } else if (ch === '$' && !isEscapedAt(input, j)) {
+        stack.push({ kind: 'math', braceDepth: 0 });
+      }
+      j += 1;
+      continue;
+    }
+
+    if (ch === '{' && !isEscapedAt(input, j)) {
+      top.braceDepth += 1;
+    } else if (ch === '}' && !isEscapedAt(input, j)) {
+      if (top.braceDepth === 0) {
+        return -1;
+      }
+      top.braceDepth -= 1;
+    } else if (ch === '$' && !isEscapedAt(input, j)) {
+      stack.pop();
+    }
+
+    j += 1;
+  }
+
+  return -1;
+}
+
 /**
  * Pure scanner for prose containing inline `$...$` and display `$$...$$` math.
  * - Handles escaped `\$` cleanly (literal `$` in text, literal `\$` preserved inside math).
+ * - Preserves nested `$...$` inside text-mode commands (`\text{...}`, `\textbf{...}`, etc.).
  * - Never throws on unclosed delimiters; unclosed delimiters fall back to plain text
  *   while recording diagnostics in `unclosed` for strict validation.
  */
@@ -128,15 +229,7 @@ export function parseMathSegmentsWithDiagnostics(input: unknown): MathParseResul
 
       // Inline `$...$`
       const contentStart = i + 1;
-      let closeIdx = -1;
-      let j = contentStart;
-      while (j < len) {
-        if (input[j] === '$' && !isEscapedAt(input, j)) {
-          closeIdx = j;
-          break;
-        }
-        j += 1;
-      }
+      const closeIdx = findInlineMathClose(input, contentStart);
 
       if (closeIdx === -1) {
         unclosed.push({ delimiter: '$', index: i });

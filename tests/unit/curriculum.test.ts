@@ -246,5 +246,12 @@ describe('curriculum core', () => {
     );
     expect(getHeaderLabel(main48, -5)).toBe('Main · Lv. 4 · 8/8');
     expect(getHeaderLabel(undefined)).toBe('');
+
+    expect(getTheoremNumberLabel(makeTheorem({ id: 'bad-lvl-hi', track: 'main', level: 99, order: 1 }))).toBe('');
+    expect(getTheoremNumberLabel(makeTheorem({ id: 'bad-lvl-lo', track: 'main', level: 0, order: 1 }))).toBe('');
+    expect(getTheoremNumberLabel(makeTheorem({ id: 'bad-ord', track: 'main', level: 1, order: 0 }))).toBe('');
+    expect(getTheoremNumberLabel(makeTheorem({ id: 'bad-side-ord', track: 'linear-algebra', level: 1, order: -2 }))).toBe('');
+    expect(getHeaderLabel(makeTheorem({ id: 'bad-hdr-lvl', track: 'main', level: 9, order: 1 }), 10)).toBe('');
+    expect(getHeaderLabel(makeTheorem({ id: 'bad-hdr-ord', track: 'main', level: 1, order: 0 }), 10)).toBe('');
   });
 });

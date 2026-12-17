@@ -304,11 +304,12 @@ export function getReviewQueue(
 
 export function getTheoremNumberLabel(theorem: Theorem | null | undefined): string {
   if (!isValidTheoremLike(theorem)) return '';
+  if (theorem.order < 1) return '';
+  const meta = getSectionMetaForTheorem(theorem);
+  if (!meta) return '';
   if (theorem.track === 'main') {
     return `THEOREM ${theorem.level}.${theorem.order}`;
   }
-  const meta = getSectionMetaForTheorem(theorem);
-  if (!meta) return '';
   return `${meta.compactCode} · ${theorem.order}`;
 }
 
@@ -317,9 +318,10 @@ export function getHeaderLabel(
   sectionTotal?: number,
 ): string {
   if (!isValidTheoremLike(theorem)) return '';
+  if (theorem.order < 1) return '';
   const meta = getSectionMetaForTheorem(theorem);
   if (!meta) return '';
-  const order = theorem.order > 0 ? theorem.order : 1;
+  const order = theorem.order;
   const total =
     typeof sectionTotal === 'number' && Number.isInteger(sectionTotal) && sectionTotal > 0
       ? Math.max(sectionTotal, order)

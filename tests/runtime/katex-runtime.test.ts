@@ -130,4 +130,29 @@ describe('real-runtime KaTeX and pack validator CLI', () => {
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }
   });
+
+  it('renders and strictly validates nested $...$ inside \\text{...} with real KaTeX', () => {
+    const validCases = [
+      '$\\text{if $n$ is odd}$',
+      '$\\text{if $n$ is odd and $m$ is even}$',
+      '$S = \\{x \\in \\mathbb{R} : \\text{if $x > 0$ then } x^2 > 0\\}$',
+      '$\\textbf{bold $x > 0$} and \\textit{italic $y < 1$}$',
+      '$$\\text{if $n$ is odd and $m$ is even}$$',
+    ];
+
+    for (const expr of validCases) {
+      expect(() => validateMathTextStrict(expr, 'nested-text-mode')).not.toThrow();
+      const html = renderMathTextToHtml(expr);
+      expect(html).toContain('class="katex"');
+      expect(html).not.toContain('katex-error');
+      const visibleHtml = html.replace(/<annotation[^>]*>[\s\S]*?<\/annotation>/g, '');
+      expect(visibleHtml).not.toContain('$');
+    }
+
+    // Verify malformed/unclosed braces do not throw and still render subsequent valid math `$y$`
+    const partialHtml = renderMathTextToHtml('$\\frac{1}{2$ and $y$');
+    expect(partialHtml).toContain('$\\frac{1}{2$');
+    expect(partialHtml).toContain('class="katex"');
+    expect(partialHtml).not.toContain('katex-error');
+  });
 });
