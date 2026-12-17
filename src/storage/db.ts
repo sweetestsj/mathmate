@@ -122,15 +122,19 @@ export function createMathmateDb(options: MathmateDbOptions = {}): MathmateDatab
         const request = factory.open(dbName, dbVersion);
 
         request.onupgradeneeded = (event) => {
+          const tx = request.transaction;
           try {
             const db = request.result;
-            const tx = request.transaction;
             const oldVer = event.oldVersion ?? 0;
             const newVer = event.newVersion ?? dbVersion;
             runDefaultSchemaMigrations(db, tx, oldVer, newVer);
             options.onUpgrade?.(db, tx, oldVer, newVer);
           } catch {
-            // Let transaction abort naturally if migration fails
+            try {
+              tx?.abort();
+            } catch {
+              // Ignore if upgrade transaction is already inactive or aborted
+            }
           }
         };
 

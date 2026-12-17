@@ -161,8 +161,11 @@ export function createMathmateStore(options: MathmateStoreOptions = {}): Mathmat
   };
 
   let gen = 0;
+  let nonDeltaGen = 0;
   let destroyed = false;
   let sync: SyncTransport | null = null;
+  let pendingCrossTabProgress: ProgressMap = {};
+  let pendingCrossTabSettings: AppSettings | null = null;
   const listeners = new Set<() => void>();
 
   const notifyListeners = (): void => {
@@ -205,7 +208,16 @@ export function createMathmateStore(options: MathmateStoreOptions = {}): Mathmat
       if (existing && existing.updatedAt > parsed.record.updatedAt) {
         return;
       }
+      if (areProgressRecordsEqual(existing, parsed.record)) {
+        return;
+      }
       gen += 1;
+      if (!state.hydrated) {
+        pendingCrossTabProgress = {
+          ...pendingCrossTabProgress,
+          [validId]: parsed.record,
+        };
+      }
       const nextProgress: ProgressMap = {
         ...state.progress,
         [validId]: parsed.record,
@@ -218,10 +230,16 @@ export function createMathmateStore(options: MathmateStoreOptions = {}): Mathmat
     }
 
     if (parsed.type === 'settings-updated') {
-      gen += 1;
       const nextSettings = sanitizeAppSettings(parsed.settings, {
         knownTheoremIds,
       });
+      if (areSettingsEqual(state.settings, nextSettings)) {
+        return;
+      }
+      gen += 1;
+      if (!state.hydrated) {
+        pendingCrossTabSettings = nextSettings;
+      }
       if (nextSettings.theme !== state.settings.theme) {
         writeMirroredTheme(nextSettings.theme, storageOverride);
         applyThemeToDocument(nextSettings.theme, docOverride);
@@ -235,6 +253,9 @@ export function createMathmateStore(options: MathmateStoreOptions = {}): Mathmat
 
     if (parsed.type === 'state-replaced') {
       gen += 1;
+      nonDeltaGen += 1;
+      pendingCrossTabProgress = {};
+      pendingCrossTabSettings = null;
       const nextSettings = sanitizeAppSettings(parsed.settings, {
         knownTheoremIds,
       });
@@ -300,11 +321,17 @@ export function createMathmateStore(options: MathmateStoreOptions = {}): Mathmat
   const hydrate = async (hydrateOpts: HydrateOptions = {}): Promise<MathmateState> => {
     if (destroyed) return state;
 
-    const myGen = ++gen;
+    gen += 1;
 
     // Cache-hit fast path still increments gen++ to invalidate superseded flows
     if (state.hydrated && !hydrateOpts.force) {
       return state;
+    }
+
+    const myNonDeltaGen = ++nonDeltaGen;
+    if (state.hydrated) {
+      pendingCrossTabProgress = {};
+      pendingCrossTabSettings = null;
     }
 
     let loadedAvailable = false;
@@ -324,10 +351,12 @@ export function createMathmateStore(options: MathmateStoreOptions = {}): Mathmat
 
     if (destroyed) return state;
 
-    // If superseded by a newer mutation or newer hydrate while IDB load was pending,
-    // discard the stale loaded payload and only ensure hydrated becomes true.
-    if (myGen !== gen) {
+    // If superseded by local user actions, full state replacement, or a newer hydrate(),
+    // discard stale loaded DB payload and only ensure hydrated becomes true.
+    if (myNonDeltaGen !== nonDeltaGen) {
       if (!state.hydrated) {
+        pendingCrossTabProgress = {};
+        pendingCrossTabSettings = null;
         commitState({
           ...state,
           hydrated: true,
@@ -336,14 +365,29 @@ export function createMathmateStore(options: MathmateStoreOptions = {}): Mathmat
       return state;
     }
 
-    // Preserve pre-paint theme mirror/document hint only if DB has no persisted settings yet
-    if (!loadedHasPersistedSettings && Object.keys(loadedProgress).length === 0) {
+    // Preserve pre-paint theme mirror/document hint whenever DB has no persisted settings yet
+    if (!loadedHasPersistedSettings) {
       const mirrored = readMirroredTheme(storageOverride);
       const fallbackTheme = mirrored ?? resolveDocumentThemeHint(docOverride);
       if (fallbackTheme) {
         loadedSettings = { ...loadedSettings, theme: fallbackTheme };
       }
     }
+
+    // Merge any partial cross-tab deltas received prior to/during initial hydration
+    if (pendingCrossTabSettings !== null) {
+      loadedSettings = pendingCrossTabSettings;
+    }
+    const mergedProgress: ProgressMap = { ...loadedProgress };
+    for (const [id, pendingRec] of Object.entries(pendingCrossTabProgress)) {
+      const dbRec = mergedProgress[id];
+      if (!dbRec || pendingRec.updatedAt >= dbRec.updatedAt) {
+        mergedProgress[id] = pendingRec;
+      }
+    }
+
+    pendingCrossTabProgress = {};
+    pendingCrossTabSettings = null;
 
     writeMirroredTheme(loadedSettings.theme, storageOverride);
     applyThemeToDocument(loadedSettings.theme, docOverride);
@@ -352,7 +396,7 @@ export function createMathmateStore(options: MathmateStoreOptions = {}): Mathmat
       hydrated: true,
       storageAvailable: loadedAvailable,
       settings: loadedSettings,
-      progress: loadedProgress,
+      progress: mergedProgress,
     });
 
     return state;
@@ -367,15 +411,16 @@ export function createMathmateStore(options: MathmateStoreOptions = {}): Mathmat
     const validId = normalizeTheoremId(theoremId);
     if (!validId) return;
 
-    const myGen = ++gen;
     const existing = state.progress[validId];
-
     if (existing && existing.status === status) {
       return;
     }
     if (!existing && status === 'unseen') {
       return;
     }
+
+    const myGen = ++gen;
+    nonDeltaGen += 1;
 
     const timestamp = sanitizeNow(now());
     const record: ProgressRecord = {
@@ -412,7 +457,6 @@ export function createMathmateStore(options: MathmateStoreOptions = {}): Mathmat
     const validId = normalizeTheoremId(theoremId);
     if (!validId) return;
 
-    const myGen = ++gen;
     const existing = state.progress[validId];
     const nextMaxTier = computeMaxHintTier(existing?.maxHintTier ?? 0, revealedTier);
 
@@ -422,6 +466,9 @@ export function createMathmateStore(options: MathmateStoreOptions = {}): Mathmat
     if (!existing && nextMaxTier === 0) {
       return;
     }
+
+    const myGen = ++gen;
+    nonDeltaGen += 1;
 
     const timestamp = sanitizeNow(now());
     const record: ProgressRecord = {
@@ -459,10 +506,12 @@ export function createMathmateStore(options: MathmateStoreOptions = {}): Mathmat
       nextId = validId;
     }
 
-    const myGen = ++gen;
     if (state.settings.currentTheoremId === nextId) {
       return;
     }
+
+    const myGen = ++gen;
+    nonDeltaGen += 1;
 
     const nextSettings: AppSettings = {
       ...state.settings,
@@ -487,13 +536,15 @@ export function createMathmateStore(options: MathmateStoreOptions = {}): Mathmat
     if (destroyed) return;
     if (theme !== 'light' && theme !== 'dark') return;
 
-    const myGen = ++gen;
     writeMirroredTheme(theme, storageOverride);
     applyThemeToDocument(theme, docOverride);
 
     if (state.settings.theme === theme) {
       return;
     }
+
+    const myGen = ++gen;
+    nonDeltaGen += 1;
 
     const nextSettings: AppSettings = {
       ...state.settings,
@@ -518,10 +569,12 @@ export function createMathmateStore(options: MathmateStoreOptions = {}): Mathmat
     if (destroyed) return;
     const normalized = Boolean(preferred);
 
-    const myGen = ++gen;
     if (state.settings.wakeLockPreferred === normalized) {
       return;
     }
+
+    const myGen = ++gen;
+    nonDeltaGen += 1;
 
     const nextSettings: AppSettings = {
       ...state.settings,
@@ -571,6 +624,10 @@ export function createMathmateStore(options: MathmateStoreOptions = {}): Mathmat
     }
 
     const myGen = ++gen;
+    nonDeltaGen += 1;
+    pendingCrossTabProgress = {};
+    pendingCrossTabSettings = null;
+
     const nextSettings = parsed.payload.settings;
     const nextProgress = parsed.payload.progress;
 

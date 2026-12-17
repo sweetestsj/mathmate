@@ -347,6 +347,53 @@ describe('IndexedDB storage and cross-tab sync integration', () => {
     expect(store.getSnapshot().progress['main-lv1-01']?.status).toBe('solved');
     store.destroy();
   });
+
+  it('preserves OS dark-mode pre-paint theme across reload after solving a theorem without saving settings', async () => {
+    const idb = new IDBFactory();
+    const shared = createSharedStorage();
+    const MockBC = createBroadcastChannelPairClass();
+
+    // Visit 1: OS dark mode pre-paint set theme to 'dark' (not persisted in IDB settings)
+    shared.storage.setItem(THEME_STORAGE_KEY, 'dark');
+    const visit1 = createMathmateStore({
+      db: createMathmateDb({ indexedDB: idb }),
+      storage: shared.storage,
+      document: null,
+      createSync: (onMessage) =>
+        createSyncTransport({
+          BroadcastChannelCtor: MockBC,
+          storage: shared.storage,
+          windowTarget: null,
+          onMessage,
+        }),
+      now: () => 400,
+    });
+
+    await visit1.hydrate();
+    expect(visit1.getSnapshot().settings.theme).toBe('dark');
+    await visit1.setTheoremStatus('main-lv1-01', 'solved');
+    visit1.destroy();
+
+    // Visit 2 reload: IDB has progress but NO persisted settings; localStorage has 'dark'
+    const visit2 = createMathmateStore({
+      db: createMathmateDb({ indexedDB: idb }),
+      storage: shared.storage,
+      document: null,
+      createSync: (onMessage) =>
+        createSyncTransport({
+          BroadcastChannelCtor: MockBC,
+          storage: shared.storage,
+          windowTarget: null,
+          onMessage,
+        }),
+    });
+
+    const loaded = await visit2.hydrate();
+    expect(loaded.settings.theme).toBe('dark');
+    expect(shared.storage.getItem(THEME_STORAGE_KEY)).toBe('dark');
+    expect(loaded.progress['main-lv1-01']?.status).toBe('solved');
+    visit2.destroy();
+  });
 });
 
 const DEFAULT_APP_SETTINGS = {

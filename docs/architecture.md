@@ -94,7 +94,7 @@ The hint state machine operates over discrete tiers `HintTier = 0 | 1 | 2 | 3 | 
 ## 7. IndexedDB Persistence, Cross-Tab Sync & Concurrency-Safe Store
 
 - **IndexedDB storage (`src/storage/db.ts`)**:
-  - Opens `mathmate-db` (schema version `1`) with object stores `progress` (`keyPath: 'theoremId'`) and `settings` (key `'app'`), plus `onupgradeneeded` migration hooks (`runDefaultSchemaMigrations` + optional `onUpgrade`).
+  - Opens `mathmate-db` (schema version `1`) with object stores `progress` (`keyPath: 'theoremId'`) and `settings` (key `'app'`), plus `onupgradeneeded` migration hooks (`runDefaultSchemaMigrations` + optional `onUpgrade`, aborting the upgrade transaction cleanly if a migration throws).
   - Reuses pure `src/core/backup.ts` sanitizers (`sanitizeAppSettings`, `sanitizeProgressEntry`, `sanitizeProgressMap`) on both reads and writes so legacy or partial entries migrate cleanly and corrupt records fail closed.
   - `replaceAllState` performs `progress.clear()`, all `progress.put(...)`, and `settings.put(...)` inside a single `'readwrite'` IndexedDB transaction so backup imports commit or roll back atomically.
   - Fails closed without throwing when `indexedDB` is unavailable, blocked, or throws in private browsing (`available: false`).
@@ -102,6 +102,7 @@ The hint state machine operates over discrete tiers `HintTier = 0 | 1 | 2 | 3 | 
   - `createSyncTransport` uses `BroadcastChannel('mathmate-sync')` with an automatic `localStorage` `storage` event fallback, filtering self-echoes by per-tab `tabId` and sanitizing incoming payloads fail-closed.
   - Mirrors only `'light' | 'dark'` to `localStorage` (`mathmate:theme`). A synchronous `<head>` script in `index.html` reads `mathmate:theme` (falling back to `prefers-color-scheme: dark` only when unset) and sets `document.documentElement.dataset.theme`, `.dark`, and `<meta name="theme-color">` before first paint.
 - **Concurrency-safe store (`src/state/store.ts`)**:
-  - Every async action (`hydrate`, `setTheoremStatus`, `recordHintReveal`, `setCurrentTheorem`, `setTheme`, `setWakeLockPreferred`, `importBackupJson`, `handleCrossTabMessage`) increments a monotonic generation counter (`gen++`), including cache-hit fast paths (`hydrate()` when already hydrated).
-  - User mutations update memory optimistically (`0 ms`) and persist asynchronously; if an older hydration or persistence promise resolves after a newer action (`myGen !== gen`), stale state writes are discarded cleanly.
-  - Tracks `hydrated` so UI never flashes default theorem/progress before IndexedDB resolves, exposes idempotent `useMathmateStore` via `useSyncExternalStore`, and exposes `exportBackupJson()` / fail-closed `importBackupJson()`.
+  - Mutating async actions (`hydrate`, `setTheoremStatus`, `recordHintReveal`, `setCurrentTheorem`, `setTheme`, `setWakeLockPreferred`, `importBackupJson`, `handleCrossTabMessage`) increment a monotonic generation counter (`gen++`) after no-op early-return checks (including `hydrate()` cache-hit fast paths).
+  - User mutations update memory optimistically (`0 ms`) and persist asynchronously; if an older hydration or persistence promise resolves after a newer local mutation or full replacement (`myNonDeltaGen !== nonDeltaGen` / `myGen !== gen`), stale writes are discarded cleanly.
+  - Partial pre-hydration cross-tab deltas (`progress-updated`, `settings-updated`) arriving before initial `hydrate()` finishes are buffered and merged cleanly on top of loaded DB state (preserving all pre-existing IDB records while letting newer timestamps win).
+  - Preserves the pre-paint theme mirror whenever `!hasPersistedSettings` (even when `progress` is non-empty), tracks `hydrated`, exposes idempotent `useMathmateStore` via `useSyncExternalStore`, and exposes `exportBackupJson()` / fail-closed `importBackupJson()`.

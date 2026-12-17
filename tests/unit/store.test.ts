@@ -388,4 +388,143 @@ describe('mathmateStore concurrency and state machine', () => {
       dom.window.close();
     }
   });
+
+  it('preserves pre-paint dark theme on reload when DB has progress but no persisted settings', async () => {
+    const db = createMockDb({
+      loadAll: vi.fn(async (): Promise<LoadedDatabaseState> => ({
+        available: true,
+        hasPersistedSettings: false,
+        settings: { ...DEFAULT_APP_SETTINGS, theme: 'light' },
+        progress: {
+          'main-lv1-01': { status: 'solved', maxHintTier: 0, updatedAt: 100 },
+        },
+      })),
+    });
+
+    const storage = createMemoryStorage();
+    storage.setItem('mathmate:theme', 'dark');
+
+    const dom = new JSDOM('<!doctype html><html data-theme="dark" class="dark"><head><meta name="theme-color" content="#191714"></head><body></body></html>');
+    try {
+      const store = createMathmateStore({
+        db,
+        sync: createMockSync().transport,
+        storage,
+        document: dom.window.document,
+      });
+
+      const hydrated = await store.hydrate();
+      expect(hydrated.settings.theme).toBe('dark');
+      expect(storage.getItem('mathmate:theme')).toBe('dark');
+      expect(dom.window.document.documentElement.dataset.theme).toBe('dark');
+      expect(dom.window.document.documentElement.classList.contains('dark')).toBe(true);
+      store.destroy();
+    } finally {
+      dom.window.close();
+    }
+  });
+
+  it('merges pre-hydration cross-tab deltas without wiping loaded IndexedDB state', async () => {
+    const loadDeferred = createDeferred<LoadedDatabaseState>();
+    const db = createMockDb({
+      loadAll: vi.fn(() => loadDeferred.promise),
+    });
+
+    const store = createMathmateStore({
+      db,
+      sync: createMockSync().transport,
+      storage: createMemoryStorage(),
+      document: null,
+    });
+
+    const hydratePromise = store.hydrate();
+
+    // Cross-tab updates arrive while db.loadAll() is still pending
+    store.handleCrossTabMessage({
+      type: 'progress-updated',
+      tabId: 'tab-b',
+      timestamp: 500,
+      theoremId: 'main-lv1-03',
+      record: { status: 'solved', maxHintTier: 0, updatedAt: 500 },
+    });
+    store.handleCrossTabMessage({
+      type: 'progress-updated',
+      tabId: 'tab-b',
+      timestamp: 500,
+      theoremId: 'main-lv1-01',
+      record: { status: 'revisit', maxHintTier: 2, updatedAt: 500 },
+    });
+    // Older cross-tab timestamp than DB (50 < 100) should NOT overwrite newer DB record
+    store.handleCrossTabMessage({
+      type: 'progress-updated',
+      tabId: 'tab-b',
+      timestamp: 50,
+      theoremId: 'main-lv1-02',
+      record: { status: 'solved', maxHintTier: 0, updatedAt: 50 },
+    });
+
+    loadDeferred.resolve({
+      available: true,
+      hasPersistedSettings: true,
+      settings: {
+        theme: 'dark',
+        currentTheoremId: 'main-lv1-01',
+        wakeLockPreferred: true,
+      },
+      progress: {
+        'main-lv1-01': { status: 'solved', maxHintTier: 1, updatedAt: 100 },
+        'main-lv1-02': { status: 'revisit', maxHintTier: 1, updatedAt: 100 },
+      },
+    });
+
+    const result = await hydratePromise;
+    expect(result.hydrated).toBe(true);
+    expect(result.settings).toEqual({
+      theme: 'dark',
+      currentTheoremId: 'main-lv1-01',
+      wakeLockPreferred: true,
+    });
+    expect(result.progress).toEqual({
+      'main-lv1-01': { status: 'revisit', maxHintTier: 2, updatedAt: 500 },
+      'main-lv1-02': { status: 'revisit', maxHintTier: 1, updatedAt: 100 },
+      'main-lv1-03': { status: 'solved', maxHintTier: 0, updatedAt: 500 },
+    });
+    store.destroy();
+  });
+
+  it('does not increment generation counter on true no-op setter calls', async () => {
+    const putSettingsD = createDeferred<boolean>();
+    const db = createMockDb({
+      putSettings: vi.fn(() => putSettingsD.promise),
+    });
+
+    const store = createMathmateStore({
+      db,
+      sync: createMockSync().transport,
+      storage: createMemoryStorage(),
+      document: null,
+    });
+
+    await store.hydrate();
+    const genAfterHydrate = store.getGeneration();
+
+    // True no-ops must not bump gen
+    await store.setTheme('light');
+    await store.setWakeLockPreferred(false);
+    await store.setCurrentTheorem(null);
+    await store.setTheoremStatus('main-lv1-01', 'unseen');
+    await store.recordHintReveal('main-lv1-01', 0);
+    expect(store.getGeneration()).toBe(genAfterHydrate);
+
+    // Calling a no-op while a real mutation is persisting must not cancel its persistence handling
+    const themePromise = store.setTheme('dark');
+    const genDuringWrite = store.getGeneration();
+    await store.setTheme('dark'); // no-op
+    expect(store.getGeneration()).toBe(genDuringWrite);
+
+    putSettingsD.resolve(false);
+    await themePromise;
+    expect(store.getSnapshot().storageAvailable).toBe(false);
+    store.destroy();
+  });
 });

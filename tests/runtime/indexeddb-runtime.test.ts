@@ -238,4 +238,36 @@ describe('real-runtime IndexedDB atomicity, migration, and index.html anti-flash
       metaColor: '#FBF8F1',
     });
   });
+
+  it('aborts upgrade transaction and preserves existing data when onUpgrade throws', async () => {
+    const idb = new IDBFactory();
+
+    const v1Db = createMathmateDb({ indexedDB: idb, version: 1 });
+    await v1Db.putProgress('main-lv1-01', { status: 'solved', maxHintTier: 1, updatedAt: 100 });
+    v1Db.close();
+
+    const failingUpgradeDb = createMathmateDb({
+      indexedDB: idb,
+      version: 2,
+      onUpgrade: (rawDb) => {
+        rawDb.createObjectStore('partial-temp-store');
+        throw new Error('Simulated migration failure');
+      },
+    });
+
+    const failedLoad = await failingUpgradeDb.loadAll();
+    expect(failedLoad.available).toBe(false);
+    failingUpgradeDb.close();
+
+    // Opening at version 1 succeeds cleanly without partial store or bumped version
+    const verifyV1 = createMathmateDb({ indexedDB: idb, version: 1 });
+    const reloaded = await verifyV1.loadAll();
+    expect(reloaded.available).toBe(true);
+    expect(reloaded.progress['main-lv1-01']).toEqual({
+      status: 'solved',
+      maxHintTier: 1,
+      updatedAt: 100,
+    });
+    verifyV1.close();
+  });
 });
