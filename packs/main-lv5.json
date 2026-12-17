@@ -1,0 +1,813 @@
+{
+  "packId": "main-lv5",
+  "track": "main",
+  "level": 5,
+  "title": "Infinite Series & Taylor Approximations",
+  "theorems": [
+    {
+      "id": "main-lv5-01",
+      "track": "main",
+      "level": 5,
+      "order": 1,
+      "title": "Convergence of the Geometric Series",
+      "tags": ["series", "geometric-series", "convergence"],
+      "prerequisites": ["main-lv1-32", "main-lv3-11"],
+      "statement": "Let $a, r \\in \\mathbb{R}$ with $a \\neq 0$. Prove that the geometric series $\\sum_{n=0}^{\\infty} a r^n$ converges if and only if $|r| < 1$, and when $|r| < 1$,\n$$\\sum_{n=0}^{\\infty} a r^n = \\frac{a}{1 - r}.$$",
+      "definitions": [
+        {
+          "term": "Convergence of an Infinite Series",
+          "body": "A series $\\sum_{n=n_0}^{\\infty} c_n$ converges to $S$ if the sequence of partial sums $S_N = \\sum_{n=n_0}^{N} c_n$ satisfies $\\lim_{N \\to \\infty} S_N = S$."
+        }
+      ],
+      "hints": [
+        "When $|r| < 1$, compute the partial sum $S_N = \\sum_{n=0}^N a r^n = a \\frac{1 - r^{N+1}}{1 - r}$ using Theorem 1.32.",
+        "Take $N \\to \\infty$ using $r^{N+1} \\to 0$ (Theorem 3.11).",
+        "When $|r| \\ge 1$, check $|a r^n| = |a||r|^n \\ge |a| > 0$ so $a r^n \\not\\to 0$ (or handle $r = 1$ and $r = -1$ directly from $S_N$)."
+      ],
+      "proof": "First suppose $|r| < 1$ (in particular $r \\neq 1$). By the finite geometric series formula (Theorem 1.32), the $N$-th partial sum ($N \\ge 0$) is\n$$S_N = \\sum_{n=0}^{N} a r^n = a \\frac{1 - r^{N+1}}{1 - r} = \\frac{a}{1 - r} - \\frac{a r}{1 - r} r^N.$$\nSince $|r| < 1$, Theorem 3.11 gives $\\lim_{N \\to \\infty} r^N = 0$. By the Algebraic Limit Laws (Theorem 3.5),\n$$\\lim_{N \\to \\infty} S_N = \\frac{a}{1 - r} - 0 = \\frac{a}{1 - r}.$$\n\nConversely, suppose $|r| \\ge 1$. If $r = 1$, then $S_N = (N + 1)a$, which is unbounded since $a \\neq 0$ and therefore diverges (Theorem 3.16). If $r = -1$, then $S_N = a$ for even $N$ and $S_N = 0$ for odd $N$, which has two subsequences converging to $a \\neq 0$ and $0$ and therefore diverges (Theorem 3.16). If $|r| > 1$, then $|S_N - S_{N-1}| = |a||r|^N \\ge |a| > 0$, whereas if $S_N \\to S$, we would have $S_N - S_{N-1} \\to S - S = 0$, a contradiction. Thus $\\sum_{n=0}^\\infty a r^n$ converges iff $|r| < 1$.",
+      "takeaway": "Geometric series are completely governed by $|r| < 1$, supplying the universal benchmark for comparison, ratio, and root tests."
+    },
+    {
+      "id": "main-lv5-02",
+      "track": "main",
+      "level": 5,
+      "order": 2,
+      "title": "The $n$-th Term Divergence Test",
+      "tags": ["series", "divergence", "limits"],
+      "prerequisites": ["main-lv3-03", "main-lv3-05"],
+      "statement": "Prove that if the infinite series $\\sum_{n=1}^{\\infty} a_n$ converges, then $\\lim_{n \\to \\infty} a_n = 0$. Equivalently, if $\\lim_{n \\to \\infty} a_n \\neq 0$ (or does not exist), then $\\sum_{n=1}^{\\infty} a_n$ diverges.",
+      "definitions": [
+        {
+          "term": "Recovery of Terms from Partial Sums",
+          "body": "For all $n \\ge 2$, $a_n = S_n - S_{n-1}$ where $S_n = \\sum_{k=1}^n a_k$."
+        }
+      ],
+      "hints": [
+        "Assume $\\sum_{n=1}^\\infty a_n$ converges to $S$, meaning $S_n \\to S$.",
+        "By tail-shift invariance (Theorem 3.3), $S_{n-1} \\to S$ as well.",
+        "Subtract $a_n = S_n - S_{n-1}$ and apply Linearity of Sequence Limits (Theorem 3.5)."
+      ],
+      "proof": "Suppose $\\sum_{n=1}^{\\infty} a_n$ converges to $S \\in \\mathbb{R}$, so the partial sums $S_n = \\sum_{k=1}^n a_k$ satisfy $\\lim_{n \\to \\infty} S_n = S$. By tail-shift invariance (Theorem 3.3), $\\lim_{n \\to \\infty} S_{n-1} = S$ as well. Since $a_n = S_n - S_{n-1}$ for all $n \\ge 2$, the Difference Law for sequence limits (Theorem 3.5) gives\n$$\\lim_{n \\to \\infty} a_n = \\lim_{n \\to \\infty} S_n - \\lim_{n \\to \\infty} S_{n-1} = S - S = 0.$$\nTaking the contrapositive yields the divergence test: if $a_n \\not\\to 0$, the series diverges.",
+      "takeaway": "$a_n \\to 0$ is necessary for convergence (testing divergence only), never sufficient (as $\\sum 1/n$ demonstrates)."
+    },
+    {
+      "id": "main-lv5-03",
+      "track": "main",
+      "level": 5,
+      "order": 3,
+      "title": "Linearity of Convergent Series",
+      "tags": ["series", "linearity", "limit-laws"],
+      "prerequisites": ["main-lv3-05"],
+      "statement": "Suppose $\\sum_{n=1}^{\\infty} a_n = A$ and $\\sum_{n=1}^{\\infty} b_n = B$ converge, and let $c, d \\in \\mathbb{R}$. Prove that $\\sum_{n=1}^{\\infty} (c a_n + d b_n)$ converges and\n$$\\sum_{n=1}^{\\infty} (c a_n + d b_n) = c A + d B.$$",
+      "definitions": [
+        {
+          "term": "Partial Sum Linearity",
+          "body": "For finite sums, $\\sum_{n=1}^N (c a_n + d b_n) = c \\sum_{n=1}^N a_n + d \\sum_{n=1}^N b_n$."
+        }
+      ],
+      "hints": [
+        "Write the $N$-th partial sum $T_N$ of $(c a_n + d b_n)$ in terms of the partial sums $A_N$ and $B_N$.",
+        "Apply the Sum and Scalar Multiple Laws for sequences (Theorem 3.5) as $N \\to \\infty$.",
+        "Note that the converse can fail: $\\sum (a_n + b_n)$ can converge even if both $\\sum a_n$ and $\\sum b_n$ diverge."
+      ],
+      "proof": "Let $A_N = \\sum_{n=1}^N a_n$, $B_N = \\sum_{n=1}^N b_n$, and $T_N = \\sum_{n=1}^N (c a_n + d b_n)$. By finite summation algebra,\n$$T_N = c A_N + d B_N \\quad \\text{for every } N \\ge 1.$$\nBecause $A_N \\to A$ and $B_N \\to B$, Theorem 3.5 gives\n$$\\lim_{N \\to \\infty} T_N = c \\lim_{N \\to \\infty} A_N + d \\lim_{N \\to \\infty} B_N = cA + dB.$$\nHence $\\sum_{n=1}^{\\infty} (c a_n + d b_n)$ converges to $cA + dB$.",
+      "takeaway": "Infinite series inherit linearity directly from finite partial sums and sequence limit linearity."
+    },
+    {
+      "id": "main-lv5-04",
+      "track": "main",
+      "level": 5,
+      "order": 4,
+      "title": "Tail Independence of Series Convergence",
+      "tags": ["series", "tails", "convergence"],
+      "prerequisites": ["main-lv3-03", "main-lv3-05"],
+      "statement": "Let $(a_n)_{n=1}^{\\infty}$ be a sequence and let $K \\ge 1$ be any fixed integer. Prove that $\\sum_{n=1}^{\\infty} a_n$ converges if and only if the tail series $\\sum_{n=K}^{\\infty} a_n$ converges, in which case\n$$\\sum_{n=1}^{\\infty} a_n = \\sum_{n=1}^{K-1} a_n + \\sum_{n=K}^{\\infty} a_n.$$",
+      "definitions": [
+        {
+          "term": "Tail Partial Sum",
+          "body": "For $N \\ge K$, $T_N := \\sum_{n=K}^N a_n = S_N - S_{K-1}$, where $S_{K-1} = \\sum_{n=1}^{K-1} a_n$ is a fixed constant."
+        }
+      ],
+      "hints": [
+        "Express $S_N = S_{K-1} + T_N$ for all $N \\ge K$.",
+        "Note that $S_{K-1}$ is a fixed real number independent of $N$.",
+        "Use Theorem 3.3 and Theorem 3.5 to relate convergence of $(S_N)$ and $(T_N)$."
+      ],
+      "proof": "Let $C = \\sum_{n=1}^{K-1} a_n$ (taking $C = 0$ if $K = 1$). For all $N \\ge K$, the partial sums $S_N = \\sum_{n=1}^N a_n$ and $T_N = \\sum_{n=K}^N a_n$ satisfy\n$$S_N = C + T_N.$$\nBy tail invariance and linearity of sequence limits (Theorems 3.3 and 3.5), $(S_N)$ converges to $S$ if and only if $(T_N = S_N - C)$ converges to $S - C$. Equivalently, $\\sum_{n=1}^{\\infty} a_n$ converges iff $\\sum_{n=K}^{\\infty} a_n$ converges, with $\\sum_{n=1}^{\\infty} a_n = C + \\sum_{n=K}^{\\infty} a_n$.",
+      "takeaway": "Modifying or discarding finitely many initial terms changes a convergent series's value by a finite offset, never its convergence."
+    },
+    {
+      "id": "main-lv5-05",
+      "track": "main",
+      "level": 5,
+      "order": 5,
+      "title": "Telescoping Series Convergence",
+      "tags": ["series", "telescoping", "convergence"],
+      "prerequisites": ["main-lv3-05"],
+      "statement": "Let $(b_n)_{n=1}^{\\infty}$ be a real sequence. Prove that the telescoping series $\\sum_{n=1}^{\\infty} (b_n - b_{n+1})$ converges if and only if the sequence $(b_n)_{n=1}^{\\infty}$ converges, and when $\\lim_{n \\to \\infty} b_n = L$,\n$$\\sum_{n=1}^{\\infty} (b_n - b_{n+1}) = b_1 - L.$$",
+      "definitions": [
+        {
+          "term": "Telescoping Partial Sum",
+          "body": "For every $N \\ge 1$, $\\sum_{n=1}^N (b_n - b_{n+1}) = b_1 - b_{N+1}$."
+        }
+      ],
+      "hints": [
+        "Compute the partial sum $S_N = \\sum_{n=1}^N (b_n - b_{n+1})$ explicitly.",
+        "Obtain $S_N = b_1 - b_{N+1}$, hence $b_{N+1} = b_1 - S_N$.",
+        "Use tail-shift invariance (Theorem 3.3) to relate $\\lim S_N$ and $\\lim b_n$."
+      ],
+      "proof": "For every integer $N \\ge 1$, all interior terms cancel in pairs:\n$$S_N = \\sum_{n=1}^N (b_n - b_{n+1}) = (b_1 - b_2) + (b_2 - b_3) + \\cdots + (b_N - b_{N+1}) = b_1 - b_{N+1}.$$\nIf $\\lim_{n \\to \\infty} b_n = L$, then by Theorem 3.3 $\\lim_{N \\to \\infty} b_{N+1} = L$, so $\\lim_{N \\to \\infty} S_N = b_1 - L$. Conversely, if $S_N \\to S$, then $b_{N+1} = b_1 - S_N \\to b_1 - S$, so $(b_n)$ converges by Theorem 3.3.",
+      "takeaway": "Any series whose general term factors as $b_n - b_{n+1}$ converges iff $(b_n)$ has a finite limit."
+    },
+    {
+      "id": "main-lv5-06",
+      "track": "main",
+      "level": 5,
+      "order": 6,
+      "title": "Monotone Criterion for Nonnegative Series",
+      "tags": ["series", "nonnegative", "mct"],
+      "prerequisites": ["main-lv3-17"],
+      "statement": "Let $a_n \\ge 0$ for all $n \\ge 1$. Prove that $\\sum_{n=1}^{\\infty} a_n$ converges if and only if the sequence of partial sums $(S_N)_{N=1}^{\\infty}$ is bounded above, in which case $\\sum_{n=1}^{\\infty} a_n = \\sup_{N \\ge 1} S_N$.",
+      "definitions": [
+        {
+          "term": "Nondecreasing Partial Sums",
+          "body": "When $a_n \\ge 0$, $S_{N+1} - S_N = a_{N+1} \\ge 0$ for every $N \\ge 1$."
+        }
+      ],
+      "hints": [
+        "Verify $S_1 \\le S_2 \\le \\cdots$ because $a_{N+1} \\ge 0$.",
+        "($\\implies$) Every convergent sequence is bounded (Theorem 3.2).",
+        "($\\Longleftarrow$) Invoke the Monotone Convergence Theorem for sequences (Theorem 3.17)."
+      ],
+      "proof": "Because $a_n \\ge 0$ for all $n \\ge 1$, the partial sums satisfy\n$$S_{N+1} = S_N + a_{N+1} \\ge S_N \\quad \\text{for all } N \\ge 1,$$\nso $(S_N)$ is a nondecreasing sequence.\n\n($\\implies$) If $\\sum_{n=1}^{\\infty} a_n$ converges, $(S_N)$ converges, so it is bounded (hence bounded above) by Theorem 3.2.\n\n($\\Longleftarrow$) If $(S_N)$ is bounded above, the Monotone Convergence Theorem (Theorem 3.17) guarantees that $(S_N)$ converges to $\\sup_{N \\ge 1} S_N$.",
+      "takeaway": "A nonnegative series never oscillates: it either converges to the supremum of its partial sums or diverges to $+\\infty$."
+    },
+    {
+      "id": "main-lv5-07",
+      "track": "main",
+      "level": 5,
+      "order": 7,
+      "title": "Divergence of the Harmonic Series",
+      "tags": ["series", "harmonic-series", "divergence"],
+      "prerequisites": ["main-lv5-06"],
+      "statement": "Prove Oresme's theorem: the harmonic series $\\sum_{n=1}^{\\infty} \\frac{1}{n}$ diverges (its partial sums grow unboundedly).",
+      "definitions": [
+        {
+          "term": "Dyadic Block Grouping",
+          "body": "The terms from $n = 2^{k-1} + 1$ to $n = 2^k$ form a block of $2^{k-1}$ terms, each at least $\\frac{1}{2^k}$."
+        }
+      ],
+      "hints": [
+        "By Theorem 5.6, it suffices to show the partial sums $S_{2^m}$ are unbounded.",
+        "Group terms in powers of $2$: $\\left(\\frac{1}{3} + \\frac{1}{4}\\right) \\ge \\frac{2}{4} = \\frac{1}{2}$, $\\left(\\frac{1}{5} + \\cdots + \\frac{1}{8}\\right) \\ge \\frac{4}{8} = \\frac{1}{2}$, etc.",
+        "Prove by induction on $m \\ge 0$ that $S_{2^m} \\ge 1 + \\frac{m}{2}$."
+      ],
+      "proof": "Let $S_N = \\sum_{n=1}^N \\frac{1}{n}$. We show by induction on $m \\ge 0$ that\n$$S_{2^m} \\ge 1 + \\frac{m}{2}.$$\nFor $m = 0$, $S_{2^0} = S_1 = 1 = 1 + \\frac{0}{2}$.\nAssume $S_{2^m} \\ge 1 + \\frac{m}{2}$ for some $m \\ge 0$. The next block has $2^m$ terms from $2^m + 1$ to $2^{m+1}$, and each denominator is at most $2^{m+1}$, so each term is at least $\\frac{1}{2^{m+1}}$. Therefore\n$$S_{2^{m+1}} = S_{2^m} + \\sum_{n=2^m + 1}^{2^{m+1}} \\frac{1}{n} \\ge \\left(1 + \\frac{m}{2}\\right) + 2^m \\cdot \\frac{1}{2^{m+1}} = 1 + \\frac{m + 1}{2}.$$\nThus $(S_{2^m})_{m \\ge 0}$, and hence $(S_N)_{N \\ge 1}$, is unbounded above. By Theorem 5.6, $\\sum_{n=1}^{\\infty} \\frac{1}{n}$ diverges.",
+      "takeaway": "Grouping terms in dyadic blocks of length $2^{k-1}$ reveals why $\\sum 1/n$ diverges logarithmically even though $1/n \\to 0$."
+    },
+    {
+      "id": "main-lv5-08",
+      "track": "main",
+      "level": 5,
+      "order": 8,
+      "title": "Cauchy Condensation Test",
+      "tags": ["series", "condensation", "monotone"],
+      "prerequisites": ["main-lv5-06"],
+      "statement": "Let $(a_n)_{n=1}^{\\infty}$ be a nonincreasing sequence of nonnegative numbers ($a_1 \\ge a_2 \\ge \\cdots \\ge 0$). Prove that $\\sum_{n=1}^{\\infty} a_n$ converges if and only if the condensed series $\\sum_{k=0}^{\\infty} 2^k a_{2^k}$ converges.",
+      "definitions": [
+        {
+          "term": "Condensed Series",
+          "body": "$\\sum_{k=0}^{\\infty} 2^k a_{2^k} = a_1 + 2a_2 + 4a_4 + 8a_8 + \\cdots$."
+        }
+      ],
+      "hints": [
+        "By Theorem 5.6, compare boundedness of partial sums $S_N = \\sum_{n=1}^N a_n$ and $T_m = \\sum_{k=0}^m 2^k a_{2^k}$.",
+        "Group dyadic blocks $(2^{k-1}, 2^k]$ using $a_{2^k} \\le a_n \\le a_{2^{k-1}}$ to show $S_{2^m} \\le T_m$.",
+        "Re-group $[2^k, 2^{k+1} - 1]$ from below to show $S_{2^{m+1}-1} \\ge \\frac{1}{2} T_m$ (or $S_{2^m} \\ge \\frac{1}{2} T_m$)."
+      ],
+      "proof": "Let $S_N = \\sum_{n=1}^N a_n$ and $T_m = \\sum_{k=0}^m 2^k a_{2^k}$. Since both series have nonnegative terms, Theorem 5.6 reduces convergence of each series to boundedness of its partial sums.\n\nUpper bound ($S_N$ in terms of $T_m$): For any $N \\ge 1$, pick $m$ with $2^{m+1} - 1 \\ge N$. Because $a_n$ is nonincreasing, on each dyadic block $2^k \\le n \\le 2^{k+1} - 1$ we have $a_n \\le a_{2^k}$. Summing over $k = 0, \\dots, m$ yields\n$$S_N \\le S_{2^{m+1}-1} = \\sum_{k=0}^m \\sum_{n=2^k}^{2^{k+1}-1} a_n \\le \\sum_{k=0}^m 2^k a_{2^k} = T_m.$$\n\nLower bound ($T_m$ in terms of $S_{2^m}$): Using blocks $2^{k-1} < n \\le 2^k$ for $k = 1, \\dots, m$, where $a_n \\ge a_{2^k}$, gives\n$$S_{2^m} = a_1 + \\sum_{k=1}^m \\sum_{n=2^{k-1}+1}^{2^k} a_n \\ge a_1 + \\sum_{k=1}^m 2^{k-1} a_{2^k} \\ge \\frac{1}{2}a_1 + \\frac{1}{2}\\sum_{k=1}^m 2^k a_{2^k} = \\frac{1}{2} T_m.$$\nThus $T_m \\le 2 S_{2^m}$ and $S_{2^{m+1}-1} \\le T_m$. Hence $(S_N)$ is bounded above iff $(T_m)$ is bounded above, completing the equivalence.",
+      "takeaway": "For monotone decreasing nonnegative terms, Cauchy condensation compresses $n$ terms into sparse exponential samples $2^k a_{2^k}$."
+    },
+    {
+      "id": "main-lv5-09",
+      "track": "main",
+      "level": 5,
+      "order": 9,
+      "title": "The $p$-Series Test",
+      "tags": ["series", "p-series", "condensation"],
+      "prerequisites": ["main-lv5-01", "main-lv5-08"],
+      "statement": "Let $p \\in \\mathbb{R}$. Prove that the $p$-series $\\sum_{n=1}^{\\infty} \\frac{1}{n^p}$ converges if and only if $p > 1$.",
+      "definitions": [
+        {
+          "term": "Exponential Decay of Condensed $p$-Terms",
+          "body": "For $a_n = n^{-p}$, the condensed term is $2^k a_{2^k} = 2^k (2^k)^{-p} = \\bigl(2^{1 - p}\\bigr)^k$."
+        }
+      ],
+      "hints": [
+        "If $p \\le 0$, then $n^{-p} \\ge 1 \\not\\to 0$, so the series diverges by the Divergence Test (Theorem 5.2).",
+        "If $p > 0$, $(n^{-p})$ is positive and strictly decreasing, so apply Cauchy Condensation (Theorem 5.8).",
+        "Identify the condensed series $\\sum_{k=0}^\\infty \\bigl(2^{1-p}\\bigr)^k$ as a geometric series (Theorem 5.1) with ratio $r = 2^{1-p}$."
+      ],
+      "proof": "If $p \\le 0$, then $\\frac{1}{n^p} \\ge 1$ for all $n \\ge 1$, so $\\frac{1}{n^p} \\not\\to 0$ and $\\sum_{n=1}^{\\infty} \\frac{1}{n^p}$ diverges by Theorem 5.2.\n\nIf $p > 0$, the sequence $a_n = \\frac{1}{n^p}$ is positive and strictly decreasing ($a_n > a_{n+1} > 0$). By the Cauchy Condensation Test (Theorem 5.8), $\\sum_{n=1}^{\\infty} \\frac{1}{n^p}$ converges if and only if\n$$\\sum_{k=0}^{\\infty} 2^k \\cdot \\frac{1}{(2^k)^p} = \\sum_{k=0}^{\\infty} \\left(2^{1 - p}\\right)^k$$\nconverges. By the Geometric Series Theorem (Theorem 5.1), this geometric series with ratio $r = 2^{1 - p} > 0$ converges if and only if $2^{1 - p} < 1$, which holds if and only if $1 - p < 0$, i.e., $p > 1$.",
+      "takeaway": "Cauchy condensation turns every algebraic $p$-series $\\sum n^{-p}$ into an immediate geometric series with ratio $2^{1-p}$."
+    },
+    {
+      "id": "main-lv5-10",
+      "track": "main",
+      "level": 5,
+      "order": 10,
+      "title": "Direct Comparison Test",
+      "tags": ["series", "comparison", "nonnegative"],
+      "prerequisites": ["main-lv5-06"],
+      "statement": "Suppose $0 \\le a_n \\le b_n$ for all sufficiently large $n$ (say $n \\ge K$). Prove that:\n1. If $\\sum_{n=1}^{\\infty} b_n$ converges, then $\\sum_{n=1}^{\\infty} a_n$ converges.\n2. If $\\sum_{n=1}^{\\infty} a_n$ diverges, then $\\sum_{n=1}^{\\infty} b_n$ diverges.",
+      "definitions": [
+        {
+          "term": "Dominance of Tails",
+          "body": "By Theorem 5.4, convergence depends only on the tail $n \\ge K$, where $0 \\le \\sum_{n=K}^N a_n \\le \\sum_{n=K}^N b_n$."
+        }
+      ],
+      "hints": [
+        "By tail independence (Theorem 5.4), work with the tails $n \\ge K$ where $0 \\le a_n \\le b_n$.",
+        "Note $\\sum_{n=K}^N a_n \\le \\sum_{n=K}^N b_n \\le \\sum_{n=K}^\\infty b_n$ whenever $\\sum b_n$ converges.",
+        "Invoke the Monotone Criterion (Theorem 5.6); (2) is the contrapositive of (1)."
+      ],
+      "proof": "By Tail Independence (Theorem 5.4), it suffices to prove both statements for the tails starting at $K$, where $0 \\le a_n \\le b_n$ holds for all $n \\ge K$.\n\n1. Assume $\\sum_{n=K}^{\\infty} b_n = T$ converges. For every $N \\ge K$, since $b_n \\ge 0$ and $a_n \\le b_n$,\n$$\\sum_{n=K}^{N} a_n \\le \\sum_{n=K}^{N} b_n \\le T.$$\nBecause $a_n \\ge 0$ and its partial sums are bounded above by $T$, Theorem 5.6 guarantees $\\sum_{n=K}^{\\infty} a_n$ (and hence $\\sum_{n=1}^{\\infty} a_n$) converges.\n\n2. This is the contrapositive of part (1): if $\\sum b_n$ converged, part (1) would force $\\sum a_n$ to converge.",
+      "takeaway": "Nonnegative series bounded above by a convergent series inherit bounded partial sums and therefore converge."
+    },
+    {
+      "id": "main-lv5-11",
+      "track": "main",
+      "level": 5,
+      "order": 11,
+      "title": "Limit Comparison Test",
+      "tags": ["series", "comparison", "limits"],
+      "prerequisites": ["main-lv5-10"],
+      "statement": "Let $a_n > 0$ and $b_n > 0$ for all $n \\ge 1$, and suppose $\\lim_{n \\to \\infty} \\frac{a_n}{b_n} = L$ with $0 < L < \\infty$. Prove that $\\sum_{n=1}^{\\infty} a_n$ converges if and only if $\\sum_{n=1}^{\\infty} b_n$ converges.",
+      "definitions": [
+        {
+          "term": "Asymptotic Equivalence up to Constants",
+          "body": "Choosing $\\varepsilon = L/2 > 0$ traps $\\frac{a_n}{b_n}$ in $(L/2, 3L/2)$ eventually, giving $\\frac{L}{2} b_n < a_n < \\frac{3L}{2} b_n$."
+        }
+      ],
+      "hints": [
+        "Set $\\varepsilon = \\frac{L}{2} > 0$ in the limit $\\frac{a_n}{b_n} \\to L$.",
+        "Obtain $K \\in \\mathbb{N}$ such that $\\frac{L}{2} b_n < a_n < \\frac{3L}{2} b_n$ for all $n \\ge K$.",
+        "Apply Direct Comparison (Theorem 5.10) and Linearity (Theorem 5.3) in both directions."
+      ],
+      "proof": "Since $L > 0$, choose $\\varepsilon = \\frac{L}{2} > 0$ in $\\lim_{n \\to \\infty} \\frac{a_n}{b_n} = L$. There exists $K \\in \\mathbb{N}$ such that for all $n \\ge K$,\n$$\\frac{L}{2} = L - \\varepsilon < \\frac{a_n}{b_n} < L + \\varepsilon = \\frac{3L}{2}.$$\nMultiplying by $b_n > 0$ yields\n$$\\frac{L}{2} b_n < a_n < \\frac{3L}{2} b_n \\quad \\text{for all } n \\ge K.$$\nIf $\\sum b_n$ converges, then $\\sum \\frac{3L}{2} b_n$ converges (Theorem 5.3), so $\\sum a_n$ converges by Direct Comparison (Theorem 5.10). Conversely, if $\\sum a_n$ converges, then $b_n < \\frac{2}{L} a_n$ for $n \\ge K$ implies $\\sum b_n$ converges by Direct Comparison and Linearity.",
+      "takeaway": "A positive finite limit $a_n / b_n \\to L > 0$ traps $a_n$ within constant multiples of $b_n$, tying their convergence together."
+    },
+    {
+      "id": "main-lv5-12",
+      "track": "main",
+      "level": 5,
+      "order": 12,
+      "title": "The Integral Test with Remainder Bounds",
+      "tags": ["series", "integration", "comparison"],
+      "prerequisites": ["main-lv5-06", "main-lv4-36"],
+      "statement": "Let $f: [1, \\infty) \\to [0, \\infty)$ be nonnegative, continuous, and nonincreasing. Prove that $\\sum_{n=1}^{\\infty} f(n)$ converges if and only if $\\lim_{N \\to \\infty} \\int_1^N f(x)\\,dx$ exists finitely. Moreover, when both converge, the tail remainder $R_N = \\sum_{n=N+1}^{\\infty} f(n)$ satisfies\n$$\\int_{N+1}^{\\infty} f(x)\\,dx \\le R_N \\le \\int_N^{\\infty} f(x)\\,dx.$$",
+      "definitions": [
+        {
+          "term": "Improper Integral Convergence",
+          "body": "For $f \\ge 0$ continuous on $[1, \\infty)$, $\\int_1^\\infty f(x)\\,dx := \\lim_{N \\to \\infty} \\int_1^N f(x)\\,dx$ exists finitely iff $I(N) := \\int_1^N f(x)\\,dx$ is bounded above."
+        }
+      ],
+      "hints": [
+        "On each unit interval $[k, k + 1]$, monotonicity gives $f(k + 1) \\le f(x) \\le f(k)$.",
+        "Integrate over $[k, k + 1]$ (Theorem 4.36) to get $f(k + 1) \\le \\int_k^{k+1} f(x)\\,dx \\le f(k)$.",
+        "Sum over $k = 1, \\dots, N - 1$ for convergence equivalence, and sum over $k = N + 1, \\dots, M$ (and $k = N, \\dots, M$) for the remainder bounds."
+      ],
+      "proof": "Since $f$ is nonincreasing, for every integer $k \\ge 1$ and every $x \\in [k, k + 1]$, we have $f(k + 1) \\le f(x) \\le f(k)$. Integrating over $[k, k + 1]$ using Monotonicity (Theorem 4.36) yields\n$$f(k + 1) \\le \\int_k^{k+1} f(x)\\,dx \\le f(k).$$\nSumming from $k = 1$ to $N - 1$ ($N \\ge 2$) and using Domain Additivity (Theorem 4.35) gives\n$$\\sum_{n=2}^{N} f(n) \\le \\int_1^N f(x)\\,dx \\le \\sum_{n=1}^{N-1} f(n).$$\nSince $f(x) \\ge 0$, $I(N) = \\int_1^N f(x)\\,dx$ is nondecreasing in $N$ (and $\\int_1^x f(t)\\,dt$ is nondecreasing in $x \\in [1, \\infty)$), and $S_N = \\sum_{n=1}^N f(n)$ is nondecreasing in $N$. The double inequality above shows $(S_N)$ is bounded above if and only if $(I(N))$ is bounded above; hence by Theorem 5.6 and Theorem 3.17, $\\sum_{n=1}^{\\infty} f(n)$ converges iff $\\int_1^{\\infty} f(x)\\,dx$ converges.\n\nWhen both converge, summing $f(k + 1) \\le \\int_k^{k+1} f(x)\\,dx$ over $k = N, \\dots, M - 1$ gives $\\sum_{n=N+1}^M f(n) \\le \\int_N^M f(x)\\,dx$, and summing $\\int_k^{k+1} f(x)\\,dx \\le f(k)$ over $k = N + 1, \\dots, M$ gives $\\int_{N+1}^{M+1} f(x)\\,dx \\le \\sum_{n=N+1}^M f(n)$. Letting $M \\to \\infty$ via Order Limit Theorem (Theorem 3.8) yields $\\int_{N+1}^{\\infty} f(x)\\,dx \\le R_N \\le \\int_N^{\\infty} f(x)\\,dx$.",
+      "takeaway": "Left- and right-endpoint unit rectangles sandwich $\\int_1^N f$ cleanly between partial sums of $f(n)$, yielding both convergence and quantitative tail error bounds."
+    },
+    {
+      "id": "main-lv5-13",
+      "track": "main",
+      "level": 5,
+      "order": 13,
+      "title": "Existence of the Euler-Mascheroni Constant $\\gamma$",
+      "tags": ["series", "sequences", "logarithm"],
+      "prerequisites": ["main-lv3-17", "main-lv4-36", "main-lv4-42"],
+      "statement": "Define $\\ln x = \\int_1^x \\frac{1}{t}\\,dt$ for $x > 0$, and let\n$$\\gamma_n = \\sum_{k=1}^{n} \\frac{1}{k} - \\ln n \\quad (n \\ge 1).$$\nProve that $(\\gamma_n)$ converges to a finite limit $\\gamma \\in (0, 1)$ (the Euler-Mascheroni constant).",
+      "definitions": [
+        {
+          "term": "Natural Logarithm via Integral",
+          "body": "$\\ln x = \\int_1^x \\frac{1}{t}\\,dt$ satisfies $\\ln(b) - \\ln(a) = \\int_a^b \\frac{1}{t}\\,dt$ and $\\frac{1}{k+1} < \\int_k^{k+1} \\frac{1}{t}\\,dt < \\frac{1}{k}$ for $k \\ge 1$."
+        }
+      ],
+      "hints": [
+        "Compute $\\gamma_{n+1} - \\gamma_n = \\frac{1}{n + 1} - \\bigl(\\ln(n + 1) - \\ln n\\bigr) = \\frac{1}{n + 1} - \\int_n^{n+1} \\frac{1}{t}\\,dt$.",
+        "Use monotonicity of $1/t$ on $[n, n + 1]$ to show $\\gamma_{n+1} < \\gamma_n$ (strictly decreasing!).",
+        "Bound $\\ln n = \\sum_{k=1}^{n-1} \\int_k^{k+1} \\frac{1}{t}\\,dt < \\sum_{k=1}^{n-1} \\frac{1}{k}$ to show $\\gamma_n > \\frac{1}{n} > 0$, then apply Monotone Convergence (Theorem 3.17)."
+      ],
+      "proof": "First, for every $k \\ge 1$, the monotonicity $\\frac{1}{k+1} < \\frac{1}{t} < \\frac{1}{k}$ on $(k, k + 1)$ gives (by Theorem 4.36 on subintervals, with $\\frac{1}{t} - \\frac{1}{k+1}$ strictly positive on $[k, k + \\frac{1}{2}]$)\n$$\\frac{1}{k + 1} < \\int_k^{k+1} \\frac{1}{t}\\,dt = \\ln(k + 1) - \\ln k < \\frac{1}{k}.$$\n\nHence for every $n \\ge 1$,\n$$\\gamma_{n+1} - \\gamma_n = \\frac{1}{n + 1} - \\bigl(\\ln(n + 1) - \\ln n\\bigr) < 0,$$\nso $(\\gamma_n)$ is strictly decreasing, with $\\gamma_1 = 1$ and $\\gamma_n \\le \\gamma_2 = \\frac{3}{2} - \\ln 2 < 1$ for $n \\ge 2$ (using $\\ln 2 = \\int_1^2 \\frac{1}{t}\\,dt > \\frac{1}{2}$).\n\nOn the other hand, writing\n$$\\gamma_n = \\sum_{k=1}^{n-1} \\left(\\frac{1}{k} - \\int_k^{k+1} \\frac{1}{t}\\,dt\\right) + \\frac{1}{n},$$\neach parenthesized summand is strictly positive, so $\\gamma_n > \\sum_{k=1}^{1} \\bigl(\\frac{1}{k} - \\int_k^{k+1} \\frac{dt}{t}\\bigr) = 1 - \\ln 2 > 0$ for all $n \\ge 2$. Since $(\\gamma_n)$ is strictly decreasing and bounded below by $1 - \\ln 2 > 0$, the Monotone Convergence Theorem (Theorem 3.17) guarantees $\\gamma = \\lim_{n \\to \\infty} \\gamma_n$ exists with $0 < 1 - \\ln 2 \\le \\gamma \\le \\frac{3}{2} - \\ln 2 < 1$.",
+      "takeaway": "Comparing harmonic partial sums against $\\int_1^n \\frac{dt}{t} = \\ln n$ shows the discrepancy $\\gamma_n$ decreases monotonically while staying positive."
+    },
+    {
+      "id": "main-lv5-14",
+      "track": "main",
+      "level": 5,
+      "order": 14,
+      "title": "Ratio Test (d'Alembert)",
+      "tags": ["series", "ratio-test", "comparison"],
+      "prerequisites": ["main-lv5-01", "main-lv5-02", "main-lv5-10"],
+      "statement": "Let $(a_n)_{n=1}^{\\infty}$ be a sequence of nonzero real numbers.\n1. If $\\limsup_{n \\to \\infty} \\frac{|a_{n+1}|}{|a_n|} < 1$, then $\\sum_{n=1}^{\\infty} |a_n|$ (and hence $\\sum_{n=1}^{\\infty} a_n$) converges.\n2. If $\\liminf_{n \\to \\infty} \\frac{|a_{n+1}|}{|a_n|} > 1$ (or $\\frac{|a_{n+1}|}{|a_n|} \\ge 1$ eventually), then $\\sum_{n=1}^{\\infty} a_n$ diverges.",
+      "definitions": [
+        {
+          "term": "Eventually Bounded Ratio",
+          "body": "$\\limsup_{n \\to \\infty} r_n < 1$ implies there exists $q < 1$ (e.g. $q = \\frac{\\limsup r_n + 1}{2}$) and $K \\in \\mathbb{N}$ such that $r_n < q$ for all $n \\ge K$."
+        }
+      ],
+      "hints": [
+        "For (1), pick $q$ with $\\limsup |a_{n+1}/a_n| < q < 1$, so $|a_{n+1}| < q|a_n|$ for all $n \\ge K$.",
+        "Iterate to bound $|a_n| \\le C q^n$ and apply Direct Comparison (Theorem 5.10) with the geometric series $\\sum C q^n$.",
+        "For (2), show $|a_n| \\ge |a_K| > 0$ for all $n \\ge K$, so $a_n \\not\\to 0$ (Theorem 5.2)."
+      ],
+      "proof": "1. Let $L = \\limsup_{n \\to \\infty} \\frac{|a_{n+1}|}{|a_n|} < 1$, and pick $q = \\frac{L + 1}{2} \\in (L, 1)$. (In particular, if $\\lim |a_{n+1}/a_n| = L < 1$, this holds.) By definition of $\\limsup$, there exists $K \\in \\mathbb{N}$ such that $\\frac{|a_{n+1}|}{|a_n|} < q$ for all $n \\ge K$, so $|a_{n+1}| < q|a_n|$. By induction on $m \\ge 0$,\n$$0 < |a_{K+m}| \\le q^m |a_K| = \\left(\\frac{|a_K|}{q^K}\\right) q^{K+m}.$$\nSetting $C = \\frac{|a_K|}{q^K} > 0$, we have $0 < |a_n| \\le C q^n$ for all $n \\ge K$. Since $0 < q < 1$, $\\sum C q^n$ converges (Theorem 5.1), so $\\sum |a_n|$ converges by Direct Comparison (Theorem 5.10) and Tail Independence (Theorem 5.4). (Since $0 \\le \\max(a_n, 0), \\max(-a_n, 0) \\le |a_n|$, Direct Comparison and Linearity also imply $\\sum a_n$ converges.)\n\n2. If $\\liminf \\frac{|a_{n+1}|}{|a_n|} > 1$ (or $\\frac{|a_{n+1}|}{|a_n|} \\ge 1$ for $n \\ge K$), there exists $K \\in \\mathbb{N}$ such that $|a_{n+1}| \\ge |a_n|$ for all $n \\ge K$. Then $|a_n| \\ge |a_K| > 0$ for every $n \\ge K$, so $a_n \\not\\to 0$. By the $n$-th Term Divergence Test (Theorem 5.2), $\\sum a_n$ diverges.",
+      "takeaway": "Ratio Test works by bounding the series tail against a geometric series $C q^n$ with $q \\in (L, 1)$."
+    },
+    {
+      "id": "main-lv5-15",
+      "track": "main",
+      "level": 5,
+      "order": 15,
+      "title": "Root Test (Cauchy)",
+      "tags": ["series", "root-test", "comparison"],
+      "prerequisites": ["main-lv5-01", "main-lv5-02", "main-lv5-10"],
+      "statement": "Let $(a_n)_{n=1}^{\\infty}$ be a real sequence and let $L = \\limsup_{n \\to \\infty} |a_n|^{1/n} \\in [0, \\infty]$. Prove that:\n1. If $L < 1$, then $\\sum_{n=1}^{\\infty} |a_n|$ converges.\n2. If $L > 1$, then $\\sum_{n=1}^{\\infty} a_n$ diverges.",
+      "definitions": [
+        {
+          "term": "Root $\\limsup$ Bound",
+          "body": "If $\\limsup |a_n|^{1/n} = L < 1$ and $q = \\frac{L + 1}{2}$, then $|a_n|^{1/n} < q$ for all sufficiently large $n$. If $L > 1$, then $|a_n|^{1/n} > 1$ for infinitely many $n$."
+        }
+      ],
+      "hints": [
+        "For (1), pick $q = \\frac{L + 1}{2} \\in (L, 1)$ and deduce $|a_n| < q^n$ for all $n \\ge K$, then compare with $\\sum q^n$.",
+        "For (2), if $\\limsup |a_n|^{1/n} > 1$, then $|a_n|^{1/n} > 1$ holds for infinitely many $n$, giving $|a_n| > 1$ infinitely often.",
+        "Apply the $n$-th Term Divergence Test (Theorem 5.2) when $|a_n| > 1$ infinitely often."
+      ],
+      "proof": "1. Assume $L = \\limsup_{n \\to \\infty} |a_n|^{1/n} < 1$, and set $q = \\frac{L + 1}{2} \\in (L, 1)$. Then there exists $K \\in \\mathbb{N}$ such that $|a_n|^{1/n} < q$ for all $n \\ge K$. Raising to the $n$-th power gives\n$$0 \\le |a_n| < q^n \\quad \\text{for all } n \\ge K.$$\nBecause $0 < q < 1$, the geometric series $\\sum_{n=K}^{\\infty} q^n$ converges (Theorem 5.1), so $\\sum_{n=1}^{\\infty} |a_n|$ converges by Direct Comparison (Theorem 5.10) and Tail Independence (Theorem 5.4).\n\n2. Assume $L = \\limsup_{n \\to \\infty} |a_n|^{1/n} > 1$. Then $|a_n|^{1/n} > 1$ for infinitely many $n \\in \\mathbb{N}$, so $|a_n| > 1$ for infinitely many $n$. Consequently $\\lim_{n \\to \\infty} a_n = 0$ is impossible, and $\\sum_{n=1}^{\\infty} a_n$ diverges by Theorem 5.2.",
+      "takeaway": "Cauchy's Root Test compares $|a_n|$ directly to $q^n$ without needing nonzero terms or consecutive ratios."
+    },
+    {
+      "id": "main-lv5-16",
+      "track": "main",
+      "level": 5,
+      "order": 16,
+      "title": "Root Test Is Stronger Than Ratio Test",
+      "tags": ["series", "root-test", "ratio-test"],
+      "prerequisites": ["main-lv3-13", "main-lv5-14", "main-lv5-15"],
+      "statement": "Let $(a_n)_{n=1}^{\\infty}$ be a sequence of positive real numbers ($a_n > 0$). Prove that\n$$\\liminf_{n \\to \\infty} \\frac{a_{n+1}}{a_n} \\le \\liminf_{n \\to \\infty} a_n^{1/n} \\le \\limsup_{n \\to \\infty} a_n^{1/n} \\le \\limsup_{n \\to \\infty} \\frac{a_{n+1}}{a_n}.$$",
+      "definitions": [
+        {
+          "term": "Telescoping Product of Ratios",
+          "body": "For $n > K$, $a_n = a_K \\prod_{j=K}^{n-1} \\frac{a_{j+1}}{a_j}$."
+        }
+      ],
+      "hints": [
+        "Focus on the rightmost inequality $\\limsup a_n^{1/n} \\le M := \\limsup \\frac{a_{n+1}}{a_n}$ (if $M = \\infty$ it is trivial; otherwise take any $q > M$).",
+        "When $\\frac{a_{j+1}}{a_j} < q$ for all $j \\ge K$, telescope $a_n < a_K q^{n - K} = (a_K q^{-K}) q^n$ and take $n$-th roots.",
+        "Use $\\lim_{n \\to \\infty} C^{1/n} = 1$ (Theorem 3.13) to deduce $\\limsup a_n^{1/n} \\le q$ for every $q > M$, then repeat symmetrically for $\\liminf$."
+      ],
+      "proof": "First note $\\liminf a_n^{1/n} \\le \\limsup a_n^{1/n}$ holds for every sequence.\n\nRight inequality: Let $M = \\limsup_{n \\to \\infty} \\frac{a_{n+1}}{a_n}$. If $M = \\infty$, the inequality is trivial. Assume $M < \\infty$, and let $q > M$ be arbitrary (note $q > 0$ since $a_{n+1}/a_n > 0$). Then there exists $K \\in \\mathbb{N}$ such that $\\frac{a_{j+1}}{a_j} < q$ for all $j \\ge K$. For every $n > K$, telescoping the product yields\n$$a_n = a_K \\prod_{j=K}^{n-1} \\frac{a_{j+1}}{a_j} < a_K q^{n - K} = C q^n,$$\nwhere $C := a_K q^{-K} > 0$ is independent of $n$. Taking $n$-th roots gives $a_n^{1/n} < C^{1/n} q$. Since $\\lim_{n \\to \\infty} C^{1/n} = 1$ (Theorem 3.13), we obtain $\\limsup_{n \\to \\infty} a_n^{1/n} \\le q$. Because this holds for every $q > M$, $\\limsup_{n \\to \\infty} a_n^{1/n} \\le M$.\n\nLeft inequality: Applying the right inequality to $b_n = 1 / a_n > 0$ (or reversing the bound with $p < \\liminf \\frac{a_{n+1}}{a_n}$) gives $a_n > (a_K p^{-K}) p^n$, whence $\\liminf_{n \\to \\infty} a_n^{1/n} \\ge p$ for all $0 < p < \\liminf \\frac{a_{n+1}}{a_n}$. Hence $\\liminf \\frac{a_{n+1}}{a_n} \\le \\liminf a_n^{1/n}$.",
+      "takeaway": "Because $\\lim a_{n+1}/a_n$ implies $\\lim a_n^{1/n}$ exists with the same value, whenever the Ratio Test decides a series, the Root Test decides it too—while the Root Test can still succeed when ratios oscillate."
+    },
+    {
+      "id": "main-lv5-17",
+      "track": "main",
+      "level": 5,
+      "order": 17,
+      "title": "Logarithmic $p$-Series Test",
+      "tags": ["series", "logarithm", "condensation"],
+      "prerequisites": ["main-lv5-08", "main-lv5-09"],
+      "statement": "Let $p \\in \\mathbb{R}$. Prove that the logarithmic series\n$$\\sum_{n=2}^{\\infty} \\frac{1}{n (\\ln n)^p}$$\nconverges if and only if $p > 1$.",
+      "definitions": [
+        {
+          "term": "Dyadic Logarithm Identity",
+          "body": "For every integer $k \\ge 1$, $\\ln(2^k) = k \\ln 2$."
+        }
+      ],
+      "hints": [
+        "Verify $a_n = \\frac{1}{n(\\ln n)^p}$ is positive and strictly decreasing for $n \\ge 3$ (when $p > 0$), and diverges for $p \\le 0$ by comparison with $\\sum 1/n$.",
+        "Apply the Cauchy Condensation Test (Theorem 5.8) to the tail $n \\ge 4$ (or $n \\ge 2$ after noticing $a_n \\downarrow$ for $p > 0$ since $n$ and $\\ln n$ both increase!).",
+        "Simplify $2^k \\cdot \\frac{1}{2^k (\\ln 2^k)^p} = \\frac{1}{(\\ln 2)^p} \\cdot \\frac{1}{k^p}$ and apply the $p$-Series Test (Theorem 5.9)."
+      ],
+      "proof": "If $p \\le 0$, then for $n \\ge 3$, $\\ln n > 1$, so $(\\ln n)^p \\le 1$ and $\\frac{1}{n(\\ln n)^p} \\ge \\frac{1}{n}$; by comparison with the Harmonic Series (Theorems 5.7 and 5.10), the series diverges.\n\nNow assume $p > 0$. Both $n$ and $\\ln n$ are positive and strictly increasing for $n \\ge 2$, so $a_n = \\frac{1}{n(\\ln n)^p}$ is positive and strictly decreasing for $n \\ge 2$ (extending by $a_1 := a_2$ preserves nonincreasing monotonicity without affecting convergence by Theorem 5.4). By the Cauchy Condensation Test (Theorem 5.8) and Tail Independence (Theorem 5.4), $\\sum_{n=2}^{\\infty} a_n$ converges iff $\\sum_{k=1}^{\\infty} 2^k a_{2^k}$ converges. Computing the condensed term using $\\ln(2^k) = k \\ln 2$ gives\n$$2^k a_{2^k} = 2^k \\cdot \\frac{1}{2^k (k \\ln 2)^p} = \\frac{1}{(\\ln 2)^p} \\cdot \\frac{1}{k^p}.$$\nBy Linearity (Theorem 5.3) and the $p$-Series Test (Theorem 5.9), $\\sum_{k=1}^{\\infty} \\frac{1}{(\\ln 2)^p} \\cdot \\frac{1}{k^p}$ converges if and only if $p > 1$.",
+      "takeaway": "Cauchy condensation turns $\\ln(2^k)$ into $k \\ln 2$, collapsing $\\sum \\frac{1}{n(\\ln n)^p}$ directly onto the ordinary $p$-series $\\sum k^{-p}$."
+    },
+    {
+      "id": "main-lv5-18",
+      "track": "main",
+      "level": 5,
+      "order": 18,
+      "title": "Absolute Convergence Implies Convergence",
+      "tags": ["series", "absolute-convergence", "triangle-inequality"],
+      "prerequisites": ["main-lv5-03", "main-lv5-10"],
+      "statement": "Prove that if $\\sum_{n=1}^{\\infty} |a_n|$ converges, then $\\sum_{n=1}^{\\infty} a_n$ also converges, and\n$$\\left|\\sum_{n=1}^{\\infty} a_n\\right| \\le \\sum_{n=1}^{\\infty} |a_n|.$$",
+      "definitions": [
+        {
+          "term": "Positive and Negative Parts",
+          "body": "For each $n$, define $a_n^+ = \\max(a_n, 0) = \\frac{|a_n| + a_n}{2}$ and $a_n^- = \\max(-a_n, 0) = \\frac{|a_n| - a_n}{2}$, so $0 \\le a_n^+, a_n^- \\le |a_n|$ and $a_n = a_n^+ - a_n^-$."
+        }
+      ],
+      "hints": [
+        "Split $a_n = a_n^+ - a_n^-$ where $a_n^+ = \\max(a_n, 0)$ and $a_n^- = \\max(-a_n, 0)$.",
+        "Note $0 \\le a_n^+ \\le |a_n|$ and $0 \\le a_n^- \\le |a_n|$, then use Direct Comparison (Theorem 5.10) to prove $\\sum a_n^+$ and $\\sum a_n^-$ both converge.",
+        "Combine via Linearity (Theorem 5.3), and take $N \\to \\infty$ in $\\left|\\sum_{n=1}^N a_n\\right| \\le \\sum_{n=1}^N |a_n|$ (Order Limit Theorem 3.8)."
+      ],
+      "proof": "Define the nonnegative sequences $a_n^+ = \\max(a_n, 0)$ and $a_n^- = \\max(-a_n, 0)$. For every $n \\ge 1$, we have\n$$0 \\le a_n^+ \\le |a_n|, \\quad 0 \\le a_n^- \\le |a_n|, \\quad \\text{and} \\quad a_n = a_n^+ - a_n^-.$$\nSince $\\sum_{n=1}^{\\infty} |a_n|$ converges, Direct Comparison (Theorem 5.10) guarantees that both $\\sum_{n=1}^{\\infty} a_n^+$ and $\\sum_{n=1}^{\\infty} a_n^-$ converge. By Linearity (Theorem 5.3),\n$$\\sum_{n=1}^{\\infty} a_n = \\sum_{n=1}^{\\infty} a_n^+ - \\sum_{n=1}^{\\infty} a_n^-$$\nconverges as well.\n\nFinally, for every $N \\ge 1$, the Triangle Inequality gives $\\left|\\sum_{n=1}^N a_n\\right| \\le \\sum_{n=1}^N |a_n|$. Letting $N \\to \\infty$ and applying Theorem 3.9(1) and the Order Limit Theorem (Theorem 3.8) yields $\\left|\\sum_{n=1}^{\\infty} a_n\\right| \\le \\sum_{n=1}^{\\infty} |a_n|$.",
+      "takeaway": "Splitting $a_n = a_n^+ - a_n^-$ proves absolute convergence implies convergence directly from Direct Comparison without needing Cauchy completeness."
+    },
+    {
+      "id": "main-lv5-19",
+      "track": "main",
+      "level": 5,
+      "order": 19,
+      "title": "Alternating Series Test (Leibniz) and Error Bound",
+      "tags": ["series", "alternating-series", "leibniz"],
+      "prerequisites": ["main-lv3-17", "main-lv3-05"],
+      "statement": "Let $(b_n)_{n=1}^{\\infty}$ be a nonincreasing sequence ($b_1 \\ge b_2 \\ge \\cdots \\ge 0$) with $\\lim_{n \\to \\infty} b_n = 0$. Prove that the alternating series $\\sum_{n=1}^{\\infty} (-1)^{n-1} b_n$ converges to a sum $S$, and for every $N \\ge 1$, the truncation error satisfies\n$$|S - S_N| \\le b_{N+1}.$$",
+      "definitions": [
+        {
+          "term": "Even and Odd Partial Sums",
+          "body": "For $S_N = \\sum_{n=1}^N (-1)^{n-1} b_n$, $S_{2k}$ and $S_{2k-1}$ move monotonically from opposite sides toward a single limit."
+        }
+      ],
+      "hints": [
+        "Show that the even partial sums $(S_{2k})$ are nondecreasing ($S_{2k+2} - S_{2k} = b_{2k+1} - b_{2k+2} \\ge 0$) and bounded above by $b_1$ (since $S_{2k} = b_1 - (b_2 - b_3) - \\cdots - b_{2k} \\le b_1$).",
+        "Apply Monotone Convergence (Theorem 3.17) to get $S_{2k} \\to S$, then deduce $S_{2k+1} = S_{2k} + b_{2k+1} \\to S + 0 = S$, so $S_N \\to S$!",
+        "Use $S_{2k} \\le S \\le S_{2k+1}$ (or $S_{2k} \\le S \\le S_{2k-1}$) to prove both $|S - S_{2k}| \\le b_{2k+1}$ and $|S - S_{2k-1}| \\le b_{2k}$."
+      ],
+      "proof": "Let $S_N = \\sum_{n=1}^N (-1)^{n-1} b_n$. For the even partial sums ($k \\ge 1$),\n$$S_{2k+2} - S_{2k} = b_{2k+1} - b_{2k+2} \\ge 0,$$\nso $(S_{2k})$ is nondecreasing. Writing\n$$S_{2k} = b_1 - (b_2 - b_3) - \\cdots - (b_{2k-2} - b_{2k-1}) - b_{2k} \\le b_1$$\nshows $(S_{2k})$ is bounded above by $b_1$. Similarly, for the odd partial sums,\n$$S_{2k+1} - S_{2k-1} = -b_{2k} + b_{2k+1} \\le 0,$$\nso $(S_{2k-1})$ is nonincreasing, and $S_{2k-1} = S_{2k} + b_{2k} \\ge S_{2k} \\ge S_2 \\ge 0$.\n\nBy the Monotone Convergence Theorem (Theorem 3.17), $S := \\lim_{k \\to \\infty} S_{2k}$ exists finitely. Since $S_{2k+1} = S_{2k} + b_{2k+1}$ and $b_{2k+1} \\to 0$, Theorem 3.5 gives $\\lim_{k \\to \\infty} S_{2k+1} = S$. Given $\\varepsilon > 0$, choose $K$ so $|S_{2k} - S| < \\varepsilon$ and $|S_{2k+1} - S| < \\varepsilon$ for all $k \\ge K$; then $|S_N - S| < \\varepsilon$ for all $N \\ge 2K$, proving $S_N \\to S$.\n\nFinally, because $(S_{2k})$ is nondecreasing to $S$ and $(S_{2k-1})$ is nonincreasing to $S$, we have $S_{2k} \\le S \\le S_{2k-1}$ and $S_{2k} \\le S \\le S_{2k+1}$ for all $k \\ge 1$. Hence\n$$0 \\le S - S_{2k} \\le S_{2k+1} - S_{2k} = b_{2k+1} \\quad \\text{and} \\quad 0 \\le S_{2k-1} - S \\le S_{2k-1} - S_{2k} = b_{2k},$$\nso $|S - S_N| \\le b_{N+1}$ for every $N \\ge 1$.",
+      "takeaway": "Even and odd partial sums of a Leibniz alternating series nest monotonically around $S$ with gap $b_{N+1}$, giving both convergence and an explicit error bound."
+    },
+    {
+      "id": "main-lv5-20",
+      "track": "main",
+      "level": 5,
+      "order": 20,
+      "title": "Dirichlet's Test for Series",
+      "tags": ["series", "dirichlet", "summation-by-parts"],
+      "prerequisites": ["main-lv2-23", "main-lv5-05", "main-lv5-10", "main-lv5-18"],
+      "statement": "Suppose the partial sums $A_n = \\sum_{k=1}^n a_k$ of $(a_n)$ are bounded ($|A_n| \\le M$ for all $n \\ge 1$), and suppose $(b_n)_{n=1}^{\\infty}$ is nonincreasing with $\\lim_{n \\to \\infty} b_n = 0$. Prove that $\\sum_{n=1}^{\\infty} a_n b_n$ converges.",
+      "definitions": [
+        {
+          "term": "Abel Transformation of Partial Sums",
+          "body": "By Theorem 2.23, $\\sum_{k=1}^N a_k b_k = A_N b_N - \\sum_{k=1}^{N-1} A_k (b_{k+1} - b_k)$."
+        }
+      ],
+      "hints": [
+        "Apply Abel's summation by parts (Theorem 2.23) to $\\sum_{k=1}^N a_k b_k = A_N b_N - \\sum_{k=1}^{N-1} A_k (b_{k+1} - b_k)$.",
+        "Show $A_N b_N \\to 0$ since $|A_N| \\le M$ and $b_N \\to 0$ (Squeeze Theorem).",
+        "Prove the series $\\sum_{k=1}^\\infty A_k (b_k - b_{k+1})$ converges absolutely by Direct Comparison with the telescoping series $\\sum M(b_k - b_{k+1})$ (Theorem 5.5)!"
+      ],
+      "proof": "Let $A_k = \\sum_{j=1}^k a_j$ and choose $M > 0$ with $|A_k| \\le M$ for all $k \\ge 1$. By Abel's summation by parts (Theorem 2.23), for every $N \\ge 1$,\n$$S_N := \\sum_{k=1}^{N} a_k b_k = A_N b_N + \\sum_{k=1}^{N-1} A_k (b_k - b_{k+1}).$$\nFirst, $0 \\le |A_N b_N| \\le M b_N \\to 0$ as $N \\to \\infty$, so $\\lim_{N \\to \\infty} A_N b_N = 0$ by the Squeeze Theorem.\n\nSecond, because $b_k \\ge b_{k+1}$, we have $b_k - b_{k+1} \\ge 0$ for all $k \\ge 1$, so\n$$|A_k (b_k - b_{k+1})| \\le M (b_k - b_{k+1}).$$\nSince $\\lim_{k \\to \\infty} b_k = 0$, the telescoping series $\\sum_{k=1}^{\\infty} M(b_k - b_{k+1})$ converges to $M b_1$ (Theorem 5.5 and Theorem 5.3). By Direct Comparison (Theorem 5.10), $\\sum_{k=1}^{\\infty} |A_k(b_k - b_{k+1})|$ converges, and therefore $\\sum_{k=1}^{\\infty} A_k(b_k - b_{k+1})$ converges to some limit $T$ by Theorem 5.18. Letting $N \\to \\infty$ gives $\\lim_{N \\to \\infty} S_N = 0 + T = T$.",
+      "takeaway": "Abel summation by parts trades a bounded oscillating sum $A_k$ for the telescoping absolute convergence of $\\sum M(b_k - b_{k+1})$."
+    },
+    {
+      "id": "main-lv5-21",
+      "track": "main",
+      "level": 5,
+      "order": 21,
+      "title": "Abel's Test for Series",
+      "tags": ["series", "abel", "monotone"],
+      "prerequisites": ["main-lv5-03", "main-lv5-20"],
+      "statement": "Suppose $\\sum_{n=1}^{\\infty} a_n$ converges and $(b_n)_{n=1}^{\\infty}$ is a monotone bounded sequence. Prove that $\\sum_{n=1}^{\\infty} a_n b_n$ converges.",
+      "definitions": [
+        {
+          "term": "Monotone Bounded Limit",
+          "body": "By the Monotone Convergence Theorem (Theorem 3.17), $(b_n)$ converges to a finite limit $L = \\lim_{n \\to \\infty} b_n$."
+        }
+      ],
+      "hints": [
+        "By Monotone Convergence (Theorem 3.17), $L := \\lim_{n \\to \\infty} b_n$ exists finitely.",
+        "Define $c_n = b_n - L$ (if $b_n$ is nonincreasing) or $c_n = L - b_n$ (if $b_n$ is nondecreasing), so $c_n$ is nonincreasing with $c_n \\to 0$!",
+        "Write $a_n b_n = L a_n \\pm a_n c_n$, apply Dirichlet's Test (Theorem 5.20) to $\\sum a_n c_n$, and combine via Linearity (Theorem 5.3)."
+      ],
+      "proof": "Since $(b_n)$ is monotone and bounded, the Monotone Convergence Theorem (Theorem 3.17) guarantees $L := \\lim_{n \\to \\infty} b_n$ exists finitely.\n\nIf $(b_n)$ is nonincreasing, set $c_n = b_n - L$; then $c_n$ is nonincreasing with $c_n \\ge 0$ and $c_n \\to 0$, and $a_n b_n = L a_n + a_n c_n$. If $(b_n)$ is nondecreasing, set $c_n = L - b_n$; then $c_n$ is nonincreasing with $c_n \\ge 0$ and $c_n \\to 0$, and $a_n b_n = L a_n - a_n c_n$.\n\nBecause $\\sum_{n=1}^{\\infty} a_n$ converges, its partial sums $A_n = \\sum_{k=1}^n a_k$ are bounded (Theorem 3.2). By Dirichlet's Test (Theorem 5.20), $\\sum_{n=1}^{\\infty} a_n c_n$ converges. Since $\\sum_{n=1}^{\\infty} L a_n$ also converges (Theorem 5.3), Linearity yields convergence of $\\sum_{n=1}^{\\infty} a_n b_n = \\sum_{n=1}^{\\infty} (L a_n \\pm a_n c_n)$.",
+      "takeaway": "Shifting a monotone bounded sequence $b_n$ by its limit $L$ reduces Abel's Test directly to Dirichlet's Test plus Linearity."
+    },
+    {
+      "id": "main-lv5-22",
+      "track": "main",
+      "level": 5,
+      "order": 22,
+      "title": "Associativity (Grouping) of Convergent Series",
+      "tags": ["series", "grouping", "subsequences"],
+      "prerequisites": ["main-lv3-15"],
+      "statement": "Let $\\sum_{n=1}^{\\infty} a_n = S$ be a convergent series, and let $0 = k_0 < k_1 < k_2 < \\cdots$ be a strictly increasing sequence of integers. Define grouped terms $B_j = \\sum_{n=k_{j-1}+1}^{k_j} a_n$. Prove that $\\sum_{j=1}^{\\infty} B_j$ converges to the same sum $S$. (Give a counterexample showing the converse fails in general.)",
+      "definitions": [
+        {
+          "term": "Grouped Partial Sums",
+          "body": "The $m$-th partial sum of the grouped series is $T_m = \\sum_{j=1}^m B_j = \\sum_{n=1}^{k_m} a_n = S_{k_m}$."
+        }
+      ],
+      "hints": [
+        "Express the $m$-th partial sum $T_m$ of $\\sum B_j$ as $S_{k_m}$.",
+        "Observe that $(S_{k_m})_{m=1}^\\infty$ is a subsequence of $(S_N)$.",
+        "Invoke Theorem 3.15 (subsequences of convergent sequences converge to the same limit), and test $(-1)^{n-1}$ grouped in pairs for the converse counterexample."
+      ],
+      "proof": "For every $m \\ge 1$, the $m$-th partial sum of the grouped series is\n$$T_m = \\sum_{j=1}^{m} B_j = \\sum_{j=1}^{m} \\sum_{n=k_{j-1}+1}^{k_j} a_n = \\sum_{n=1}^{k_m} a_n = S_{k_m}.$$\nBecause $k_1 < k_2 < \\cdots$ is strictly increasing, $(S_{k_m})_{m=1}^{\\infty}$ is a subsequence of the convergent sequence $(S_N)_{N=1}^{\\infty}$. By Theorem 3.15, $\\lim_{m \\to \\infty} T_m = \\lim_{N \\to \\infty} S_N = S$, so $\\sum_{j=1}^{\\infty} B_j = S$.\n\nCounterexample for the converse: For $a_n = (-1)^{n-1}$, grouping in pairs gives $B_j = (1 - 1) = 0$, so $\\sum_{j=1}^{\\infty} B_j = 0$ converges, even though $\\sum_{n=1}^{\\infty} (-1)^{n-1}$ diverges by Theorem 5.2.",
+      "takeaway": "Parenthesizing a convergent series just passes to a subsequence of its partial sums—always safe forward, never safe to insert or remove parentheses on a divergent series."
+    },
+    {
+      "id": "main-lv5-23",
+      "track": "main",
+      "level": 5,
+      "order": 23,
+      "title": "Rearrangement Invariance of Absolutely Convergent Series",
+      "tags": ["series", "rearrangement", "absolute-convergence"],
+      "prerequisites": ["main-lv5-18"],
+      "statement": "Suppose $\\sum_{n=1}^{\\infty} a_n = S$ converges absolutely, and let $\\sigma: \\mathbb{N} \\to \\mathbb{N}$ be any bijection (rearrangement). Prove that $\\sum_{k=1}^{\\infty} a_{\\sigma(k)}$ also converges absolutely to the same sum $S$.",
+      "definitions": [
+        {
+          "term": "Rearrangement",
+          "body": "A series $\\sum_{k=1}^{\\infty} a_{\\sigma(k)}$ obtained from $\\sum_{n=1}^{\\infty} a_n$ via a bijection $\\sigma: \\mathbb{N} \\to \\mathbb{N}$."
+        }
+      ],
+      "hints": [
+        "Given $\\varepsilon > 0$, use convergence of $\\sum |a_n|$ and $\\sum a_n$ to fix $N$ large enough that $\\left|\\sum_{n=1}^N a_n - S\\right| < \\frac{\\varepsilon}{2}$ and the remaining tail $\\sum_{n=N+1}^\\infty |a_n| < \\frac{\\varepsilon}{2}$.",
+        "Since $\\sigma$ is surjective, choose $M \\in \\mathbb{N}$ so that $\\{1, 2, \\dots, N\\} \\subseteq \\{\\sigma(1), \\dots, \\sigma(M)\\}$.",
+        "For any $m \\ge M$, compare $T_m - S_N$: every index $1, \\dots, N$ cancels, leaving only terms with $\\sigma(k) > N$, whose absolute sum is at most $\\sum_{n=N+1}^\\infty |a_n| < \\frac{\\varepsilon}{2}$!"
+      ],
+      "proof": "Let $S_N = \\sum_{n=1}^N a_n$ and $T_m = \\sum_{k=1}^m a_{\\sigma(k)}$. Given $\\varepsilon > 0$, because $\\sum_{n=1}^{\\infty} a_n = S$ and $\\sum_{n=1}^{\\infty} |a_n| = A < \\infty$ converge, choose $N \\in \\mathbb{N}$ such that\n$$|S_N - S| < \\frac{\\varepsilon}{2} \\quad \\text{and} \\quad \\sum_{n=N+1}^{\\infty} |a_n| = A - \\sum_{n=1}^{N} |a_n| < \\frac{\\varepsilon}{2}.$$\nBecause $\\sigma: \\mathbb{N} \\to \\mathbb{N}$ is surjective, each integer $n \\in \\{1, \\dots, N\\}$ equals $\\sigma(k_n)$ for some $k_n \\in \\mathbb{N}$; set $M = \\max(k_1, \\dots, k_N)$.\n\nNow let $m \\ge M$. Then $\\{1, \\dots, N\\} \\subseteq \\{\\sigma(1), \\dots, \\sigma(m)\\}$, and since $\\sigma$ is injective, every index in $\\sigma(\\{1, \\dots, m\\}) \\setminus \\{1, \\dots, N\\}$ appears at most once and is strictly greater than $N$. Letting $F_m = \\sigma(\\{1, \\dots, m\\}) \\setminus \\{1, \\dots, N\\}$ (and choosing $R = \\max(\\{N\\} \\cup F_m)$),\n$$|T_m - S_N| = \\left|\\sum_{n \\in F_m} a_n\\right| \\le \\sum_{n \\in F_m} |a_n| \\le \\sum_{n=N+1}^{R} |a_n| \\le \\sum_{n=N+1}^{\\infty} |a_n| < \\frac{\\varepsilon}{2}.$$\nBy the Triangle Inequality,\n$$|T_m - S| \\le |T_m - S_N| + |S_N - S| < \\frac{\\varepsilon}{2} + \\frac{\\varepsilon}{2} = \\varepsilon \\quad \\text{for all } m \\ge M.$$\nThus $\\sum_{k=1}^{\\infty} a_{\\sigma(k)} = S$. Applying the identical argument to $\\sum |a_n|$ shows absolute convergence as well.",
+      "takeaway": "Capture all of $\\{1, \\dots, N\\}$ inside $\\sigma(\\{1, \\dots, M\\})$ so the difference $T_m - S_N$ lies entirely in the small absolute tail $\\sum_{n > N} |a_n|$."
+    },
+    {
+      "id": "main-lv5-24",
+      "track": "main",
+      "level": 5,
+      "order": 24,
+      "title": "Riemann Rearrangement Theorem",
+      "tags": ["series", "rearrangement", "conditional-convergence"],
+      "prerequisites": ["main-lv5-02", "main-lv5-06", "main-lv5-18"],
+      "statement": "Let $\\sum_{n=1}^{\\infty} a_n$ be conditionally convergent (meaning $\\sum a_n$ converges while $\\sum |a_n|$ diverges). Prove that for every target real number $L \\in \\mathbb{R}$, there exists a bijection $\\sigma: \\mathbb{N} \\to \\mathbb{N}$ such that\n$$\\sum_{k=1}^{\\infty} a_{\\sigma(k)} = L.$$",
+      "definitions": [
+        {
+          "term": "Separated Positive and Negative Subseries",
+          "body": "Let $(p_i)_{i \\ge 1}$ list the indices with $a_{p_i} \\ge 0$ in increasing order and $(q_j)_{j \\ge 1}$ list the indices with $a_{q_j} < 0$ in increasing order."
+        }
+      ],
+      "hints": [
+        "First show both $\\sum_{i=1}^\\infty a_{p_i} = +\\infty$ and $\\sum_{j=1}^\\infty |a_{q_j}| = +\\infty$ (if either converged, $\\sum a_n$ converging would force the other—and hence $\\sum |a_n|$—to converge!).",
+        "Note $a_{p_i} \\to 0$ and $a_{q_j} \\to 0$ by the $n$-th Term Divergence Test (Theorem 5.2).",
+        "Construct $\\sigma$ greedily in alternating rounds: add just enough positive terms $a_{p_i}$ until the partial sum exceeds $L$, then add just enough negative terms $a_{q_j}$ until it drops below $L$; show the overshoot at each turn tends to $0$."
+      ],
+      "proof": "Let $P_n = \\max(a_n, 0)$ and $Q_n = \\max(-a_n, 0)$, so $a_n = P_n - Q_n$ and $|a_n| = P_n + Q_n$. If both $\\sum P_n$ and $\\sum Q_n$ converged, $\\sum |a_n|$ would converge (Theorem 5.3); if exactly one converged and the other diverged, $a_n = P_n - Q_n$ would force $\\sum a_n$ to diverge (Theorem 5.3). Hence both $\\sum P_n$ and $\\sum Q_n$ diverge to $+\\infty$.\n\nLet $(p_i)_{i \\ge 1}$ be the strictly increasing sequence of indices with $a_{p_i} \\ge 0$ and $(q_j)_{j \\ge 1}$ be the strictly increasing sequence of indices with $a_{q_j} < 0$. Then $\\sum_{i=1}^\\infty a_{p_i} = +\\infty$, $\\sum_{j=1}^\\infty (-a_{q_j}) = +\\infty$, and by Theorem 5.2, $\\lim_{i \\to \\infty} a_{p_i} = 0$ and $\\lim_{j \\to \\infty} a_{q_j} = 0$.\n\nConstruct $\\sigma$ inductively in cycles $r = 1, 2, 3, \\dots$ starting with running sum $0$ and next unused indices $i = 1, j = 1$. In cycle $r$:\n1. Append at least one unused positive term $a_{p_i}$, continuing until the running sum first exceeds $L$ (guaranteed finite since $\\sum_{i \\ge i_0} a_{p_i} = +\\infty$), reaching peak $U_r > L$.\n2. Append at least one unused negative term $a_{q_j}$, continuing until the running sum first drops strictly below $L$ (guaranteed finite since $\\sum_{j \\ge j_0} a_{q_j} = -\\infty$), reaching trough $V_r < L$.\n\nBecause each cycle consumes at least one positive and one negative index, every $n \\in \\mathbb{N}$ appears exactly once, so $\\sigma: \\mathbb{N} \\to \\mathbb{N}$ is a bijection. Moreover, for every cycle $r \\ge 2$, the positive phase begins from $V_{r-1} < L$ and terminates on the single term $a_{p_{\\text{last}}}$ that pushes the sum above $L$, so $0 < U_r - L \\le a_{p_{\\text{last}}}$. Symmetrically, the negative phase starts from $U_r > L$ and terminates on $a_{q_{\\text{last}}}$, so $0 < L - V_r \\le |a_{q_{\\text{last}}}|$. Since $a_{p_i} \\to 0$ and $a_{q_j} \\to 0$, both $U_r \\to L$ and $V_r \\to L$. Every partial sum during cycle $r$ is trapped between $V_{r-1}$ and $U_r$ (during step 1) or between $V_r$ and $U_r$ (during step 2), so by the Squeeze Theorem $\\sum_{k=1}^\\infty a_{\\sigma(k)} = L$.",
+      "takeaway": "Conditionally convergent series have divergent positive and negative parts ($+\\infty$ and $-\\infty$) with vanishing individual terms, allowing greedy oscillation around any target $L$."
+    },
+    {
+      "id": "main-lv5-25",
+      "track": "main",
+      "level": 5,
+      "order": 25,
+      "title": "Mertens' Theorem on Cauchy Products",
+      "tags": ["series", "cauchy-product", "cesaro"],
+      "prerequisites": ["main-lv5-03", "main-lv5-18", "main-lv3-18"],
+      "statement": "Suppose $\\sum_{n=0}^{\\infty} a_n = A$ converges absolutely and $\\sum_{n=0}^{\\infty} b_n = B$ converges. Define the Cauchy product terms $c_n = \\sum_{k=0}^n a_k b_{n-k}$. Prove Mertens' theorem:\n$$\\sum_{n=0}^{\\infty} c_n = AB.$$",
+      "definitions": [
+        {
+          "term": "Partial Sum Identity for Cauchy Product",
+          "body": "Setting $A_N = \\sum_{k=0}^N a_k$, $B_N = \\sum_{k=0}^N b_k$, $C_N = \\sum_{n=0}^N c_n$, and $\\beta_m = B_m - B$, we have $C_N = A_N B + \\sum_{k=0}^N a_k \\beta_{N-k}$."
+        }
+      ],
+      "hints": [
+        "Regroup $C_N = \\sum_{n=0}^N \\sum_{k=0}^n a_k b_{n-k} = \\sum_{k=0}^N a_k \\sum_{j=0}^{N-k} b_j = \\sum_{k=0}^N a_k B_{N-k}$.",
+        "Write $B_{N-k} = B + \\beta_{N-k}$ where $\\beta_m \\to 0$ (and $|\\beta_m| \\le M$ for all $m$).",
+        "Split $\\sum_{k=0}^N a_k \\beta_{N-k}$ at a fixed threshold $K$ (just like Cesàro means, Theorem 3.18!) using $\\sum_{k > K} |a_k| < \\frac{\\varepsilon}{2(M + 1)}$ and $\\beta_{N-k} \\to 0$ for $0 \\le k \\le K$."
+      ],
+      "proof": "Let $A_N = \\sum_{k=0}^N a_k$, $B_m = \\sum_{j=0}^m b_j$, $C_N = \\sum_{n=0}^N c_n$, and $\\beta_m = B_m - B$. Reindexing the triangular sum $(k, j)$ with $k + j \\le N$ by $k$ first gives\n$$C_N = \\sum_{k=0}^{N} a_k B_{N-k} = \\sum_{k=0}^{N} a_k (B + \\beta_{N-k}) = A_N B + \\sum_{k=0}^{N} a_k \\beta_{N-k}.$$\nSince $A_N B \\to AB$, it suffices to show $E_N := \\sum_{k=0}^N a_k \\beta_{N-k} \\to 0$ as $N \\to \\infty$.\n\nBecause $\\beta_m \\to 0$, $(\\beta_m)$ is bounded (Theorem 3.2): choose $M > 0$ with $|\\beta_m| \\le M$ for all $m \\ge 0$. Also let $\\alpha = \\sum_{k=0}^{\\infty} |a_k| < \\infty$. Given $\\varepsilon > 0$, choose $K \\in \\mathbb{N}$ such that\n$$\\sum_{k=K+1}^{\\infty} |a_k| < \\frac{\\varepsilon}{2M}.$$\nHold $K$ fixed. Since $\\beta_m \\to 0$, choose $N_0 \\in \\mathbb{N}$ such that $|\\beta_m| < \\frac{\\varepsilon}{2(\\alpha + 1)}$ for all $m \\ge N_0$. Then for every $N \\ge K + N_0$, we have $N - k \\ge N_0$ whenever $0 \\le k \\le K$, so\n$$\\begin{aligned}\n|E_N| &\\le \\sum_{k=0}^{K} |a_k| |\\beta_{N-k}| + \\sum_{k=K+1}^{N} |a_k| |\\beta_{N-k}| \\\\\n&\\le \\frac{\\varepsilon}{2(\\alpha + 1)} \\sum_{k=0}^{K} |a_k| + M \\sum_{k=K+1}^{N} |a_k| \\\\\n&< \\frac{\\varepsilon}{2} + M \\cdot \\frac{\\varepsilon}{2M} = \\varepsilon.\n\\end{aligned}$$\nHence $E_N \\to 0$, and $\\lim_{N \\to \\infty} C_N = AB$.",
+      "takeaway": "Writing $C_N = A_N B + \\sum a_k \\beta_{N-k}$ and splitting at $K$ shows how absolute convergence of one factor tames the sliding errors $\\beta_{N-k} \\to 0$."
+    },
+    {
+      "id": "main-lv5-26",
+      "track": "main",
+      "level": 5,
+      "order": 26,
+      "title": "Cauchy-Hadamard Radius of Convergence Theorem",
+      "tags": ["power-series", "radius-of-convergence", "root-test"],
+      "prerequisites": ["main-lv5-15", "main-lv5-02"],
+      "statement": "Consider a power series $\\sum_{n=0}^{\\infty} a_n x^n$, let $\\alpha = \\limsup_{n \\to \\infty} |a_n|^{1/n} \\in [0, \\infty]$, and define the radius of convergence $R = \\frac{1}{\\alpha}$ (with $R = \\infty$ if $\\alpha = 0$ and $R = 0$ if $\\alpha = \\infty$). Prove that:\n1. If $|x| < R$, then $\\sum_{n=0}^{\\infty} a_n x^n$ converges absolutely.\n2. If $|x| > R$, then $\\sum_{n=0}^{\\infty} a_n x^n$ diverges.",
+      "definitions": [
+        {
+          "term": "Root $\\limsup$ of Power Terms",
+          "body": "For any fixed $x \\in \\mathbb{R}$, $\\limsup_{n \\to \\infty} |a_n x^n|^{1/n} = |x| \\limsup_{n \\to \\infty} |a_n|^{1/n} = \\alpha |x|$ (with $0 \\cdot x = 0$, and $\\infty \\cdot |x| = \\infty$ for $x \\neq 0$)."
+        }
+      ],
+      "hints": [
+        "Apply Cauchy's Root Test (Theorem 5.15) directly to the sequence $c_n = a_n x^n$.",
+        "Check $\\limsup |c_n|^{1/n} = |x| \\alpha$.",
+        "Verify $|x| < R \\iff |x|\\alpha < 1$ (including $\\alpha = 0$) and $|x| > R \\iff |x|\\alpha > 1$ (including $\\alpha = \\infty$)."
+      ],
+      "proof": "For $x = 0$, only the $n = 0$ term $a_0$ can be nonzero, so the series converges trivially (and $0 \\le R$ always). Now assume $x \\neq 0$, and set $c_n = a_n x^n$. Since $|c_n|^{1/n} = |x| |a_n|^{1/n}$ and $|x| > 0$, we have\n$$L(x) := \\limsup_{n \\to \\infty} |c_n|^{1/n} = |x| \\alpha$$\n(with $L(x) = 0$ if $\\alpha = 0$, and $L(x) = \\infty$ if $\\alpha = \\infty$).\n\n1. If $|x| < R$, then either $\\alpha = 0$ (giving $L(x) = 0 < 1$) or $0 < \\alpha < \\infty$ and $|x| < \\frac{1}{\\alpha}$ (giving $L(x) = |x|\\alpha < 1$). By Cauchy's Root Test (Theorem 5.15(1)), $\\sum_{n=0}^{\\infty} |a_n x^n|$ converges.\n\n2. If $|x| > R$, then either $\\alpha = \\infty$ (giving $L(x) = \\infty > 1$) or $0 < \\alpha < \\infty$ and $|x| > \\frac{1}{\\alpha}$ (giving $L(x) = |x|\\alpha > 1$). By Cauchy's Root Test (Theorem 5.15(2)), $\\sum_{n=0}^{\\infty} a_n x^n$ diverges.",
+      "takeaway": "Cauchy-Hadamard is Cauchy's Root Test rescaled by $|x|$: the convergence boundary sits right at $|x|\\alpha = 1$."
+    },
+    {
+      "id": "main-lv5-27",
+      "track": "main",
+      "level": 5,
+      "order": 27,
+      "title": "Ratio Formula for Radius of Convergence",
+      "tags": ["power-series", "ratio-test", "radius-of-convergence"],
+      "prerequisites": ["main-lv5-16", "main-lv5-26"],
+      "statement": "Suppose $a_n \\neq 0$ for all sufficiently large $n$ and the limit $L = \\lim_{n \\to \\infty} \\left|\\frac{a_{n+1}}{a_n}\\right|$ exists in $[0, \\infty]$. Prove that the radius of convergence of $\\sum_{n=0}^{\\infty} a_n x^n$ is $R = \\frac{1}{L}$ (with $R = \\infty$ if $L = 0$ and $R = 0$ if $L = \\infty$).",
+      "definitions": [
+        {
+          "term": "Limit of Ratio Implies Limit of Root",
+          "body": "By Theorem 5.16, when $\\lim_{n \\to \\infty} |a_{n+1}/a_n| = L$ exists, $\\liminf |a_n|^{1/n} = \\limsup |a_n|^{1/n} = L$."
+        }
+      ],
+      "hints": [
+        "Invoke Theorem 5.16 on the tail $|a_n| > 0$: $\\liminf |a_{n+1}/a_n| \\le \\liminf |a_n|^{1/n} \\le \\limsup |a_n|^{1/n} \\le \\limsup |a_{n+1}/a_n|$.",
+        "Deduce $\\limsup |a_n|^{1/n} = L$.",
+        "Apply Cauchy-Hadamard (Theorem 5.26)."
+      ],
+      "proof": "Since $a_n \\neq 0$ for all $n \\ge K$ and $\\lim_{n \\to \\infty} \\frac{|a_{n+1}|}{|a_n|} = L$ exists in $[0, \\infty]$, we have\n$$\\liminf_{n \\to \\infty} \\frac{|a_{n+1}|}{|a_n|} = \\limsup_{n \\to \\infty} \\frac{|a_{n+1}|}{|a_n|} = L.$$\nApplying Theorem 5.16 to the positive sequence $b_n = 1$ for $1 \\le n < K$ and $b_n = |a_n| > 0$ for $n \\ge K$ (whose ratios satisfy $\\frac{b_{n+1}}{b_n} = \\frac{|a_{n+1}|}{|a_n|} \\to L$ and whose tail coincides with $|a_n|$) gives $\\limsup_{n \\to \\infty} |a_n|^{1/n} = \\limsup_{n \\to \\infty} b_n^{1/n} = L$. By the Cauchy-Hadamard Theorem (Theorem 5.26), the radius of convergence is $R = \\frac{1}{L}$.",
+      "takeaway": "Whenever $|a_{n+1}/a_n|$ converges, it coincides with $\\limsup |a_n|^{1/n}$, giving a fast practical formula for $R$."
+    },
+    {
+      "id": "main-lv5-28",
+      "track": "main",
+      "level": 5,
+      "order": 28,
+      "title": "Term-by-Term Differentiation of Power Series",
+      "tags": ["power-series", "differentiation", "taylor"],
+      "prerequisites": ["main-lv5-26", "main-lv3-12"],
+      "statement": "Let $f(x) = \\sum_{n=0}^{\\infty} a_n x^n$ have radius of convergence $R > 0$. Prove that:\n1. The differentiated series $g(x) = \\sum_{n=1}^{\\infty} n a_n x^{n-1}$ also has radius of convergence $R$.\n2. $f$ is differentiable on $(-R, R)$ and $f'(x) = g(x) = \\sum_{n=1}^{\\infty} n a_n x^{n-1}$ for all $|x| < R$.",
+      "definitions": [
+        {
+          "term": "Difference Quotient Expansion",
+          "body": "For $x \\neq c$ and $n \\ge 2$, $\\frac{x^n - c^n}{x - c} - n c^{n-1} = \\sum_{k=1}^{n-1} c^{n-1-k}(x^k - c^k)$."
+        }
+      ],
+      "hints": [
+        "For (1), use $\\lim_{n \\to \\infty} n^{1/n} = 1$ (Theorem 3.12) to show $\\limsup |n a_n|^{1/n} = \\limsup |a_n|^{1/n}$.",
+        "For (2), fix $c \\in (-R, R)$ and choose $r$ with $|c| < r < R$. For $x \\in [-r, r] \\setminus \\{c\\}$, use $|x^k - c^k| = |x - c||\\sum_{j=0}^{k-1} x^j c^{k-1-j}| \\le k r^{k-1}|x - c|$.",
+        "Deduce $\\left|\\frac{f(x) - f(c)}{x - c} - g(c)\\right| \\le |x - c| \\sum_{n=2}^\\infty \\frac{n(n - 1)}{2}|a_n| r^{n-2}$, where the coefficient sum converges because $r < R$!"
+      ],
+      "proof": "1. Since $\\lim_{n \\to \\infty} n^{1/n} = 1$ (Theorem 3.12), we have\n$$\\limsup_{n \\to \\infty} |n a_n|^{1/n} = \\left(\\lim_{n \\to \\infty} n^{1/n}\\right)\\left(\\limsup_{n \\to \\infty} |a_n|^{1/n}\\right) = \\limsup_{n \\to \\infty} |a_n|^{1/n},$$\nand multiplying or dividing by $|x|$ when $x \\neq 0$ leaves convergence behavior unchanged. Thus $\\sum_{n=1}^{\\infty} n a_n x^{n-1}$ (and similarly $\\sum_{n=2}^{\\infty} n(n - 1) a_n x^{n-2}$) has the same radius of convergence $R$.\n\n2. Fix any $c \\in (-R, R)$, choose $r$ with $|c| < r < R$, and consider any $x \\in [-r, r] \\setminus \\{c\\}$. Using the algebraic identity\n$$\\frac{x^n - c^n}{x - c} - n c^{n-1} = \\sum_{k=0}^{n-1} (x^k c^{n-1-k} - c^{n-1}) = \\sum_{k=1}^{n-1} c^{n-1-k}(x^k - c^k)$$\nfor $n \\ge 2$, and noting $|x^k - c^k| = |x - c|\\left|\\sum_{j=0}^{k-1} x^j c^{k-1-j}\\right| \\le |x - c| k r^{k-1}$, we obtain\n$$\\left|\\frac{x^n - c^n}{x - c} - n c^{n-1}\\right| \\le |x - c| \\sum_{k=1}^{n-1} r^{n-1-k} k r^{k-1} = |x - c| \\frac{n(n - 1)}{2} r^{n-2}.$$\nBy Linearity (Theorem 5.3) and Theorem 5.18 (note $\\frac{x^n - c^n}{x - c} - n c^{n-1} = 0$ for $n = 0, 1$),\n$$\\left|\\frac{f(x) - f(c)}{x - c} - g(c)\\right| = \\left|\\sum_{n=2}^{\\infty} a_n\\left(\\frac{x^n - c^n}{x - c} - n c^{n-1}\\right)\\right| \\le |x - c| \\sum_{n=2}^{\\infty} \\frac{n(n - 1)}{2} |a_n| r^{n-2}.$$\nBecause $r < R$, $S := \\sum_{n=2}^{\\infty} \\frac{n(n - 1)}{2}|a_n| r^{n-2} < \\infty$ is a finite constant by part (1) and Theorem 5.26. Letting $x \\to c$ gives $S|x - c| \\to 0$, so by the Squeeze Theorem $f'(c) = g(c)$.",
+      "takeaway": "Because $n^{1/n} \\to 1$, differentiating preserves radius $R$, and the $O(|x-c|)$ bound via $\\sum n(n-1)|a_n|r^{n-2}$ justifies taking the limit term-by-term."
+    },
+    {
+      "id": "main-lv5-29",
+      "track": "main",
+      "level": 5,
+      "order": 29,
+      "title": "Term-by-Term Integration of Power Series",
+      "tags": ["power-series", "integration", "ftc"],
+      "prerequisites": ["main-lv5-26", "main-lv4-34", "main-lv4-36", "main-lv4-42"],
+      "statement": "Let $f(x) = \\sum_{n=0}^{\\infty} a_n x^n$ have radius of convergence $R > 0$. Prove that for every $x \\in (-R, R)$,\n$$\\int_0^x f(t)\\,dt = \\sum_{n=0}^{\\infty} \\frac{a_n}{n + 1} x^{n+1},$$\nand the integrated series also has radius of convergence $R$.",
+      "definitions": [
+        {
+          "term": "Truncation Remainder Bound",
+          "body": "For $|t| \\le |x| < R$, $f(t) = S_N(t) + R_N(t)$ where $S_N(t) = \\sum_{n=0}^N a_n t^n$ and $|R_N(t)| \\le \\sum_{n=N+1}^\\infty |a_n| |x|^n$."
+        }
+      ],
+      "hints": [
+        "Note $f$ is differentiable on $(-R, R)$ (Theorem 5.28), hence continuous and integrable on $[0, x]$ (or $[x, 0]$).",
+        "Split $f(t) = \\sum_{n=0}^N a_n t^n + R_N(t)$, integrate the finite polynomial term-by-term using Linearity (Theorem 4.34) and FTC Part II (Theorem 4.42).",
+        "Bound $\\left|\\int_0^x R_N(t)\\,dt\\right| \\le |x| \\sum_{n=N+1}^\\infty |a_n||x|^n$, which tends to $0$ as $N \\to \\infty$ because $|x| < R$!"
+      ],
+      "proof": "First, since $\\lim_{n \\to \\infty} (n + 1)^{1/n} = 1$, Cauchy-Hadamard (Theorem 5.26) ensures $\\sum_{n=0}^\\infty \\frac{a_n}{n+1} x^{n+1}$ has radius of convergence $R$. By Theorem 5.28 and Theorem 4.7, $f$ is continuous on $(-R, R)$, so $f$ is integrable on the closed interval between $0$ and $x$ (Theorem 4.33).\n\nFix $x \\in (-R, R)$ (assume $x \\ge 0$; for $x < 0$ the same bound holds with $|x| = -x$). For each $N \\ge 0$, write\n$$f(t) = S_N(t) + R_N(t), \\quad S_N(t) = \\sum_{n=0}^{N} a_n t^n, \\quad R_N(t) = \\sum_{n=N+1}^{\\infty} a_n t^n.$$\nFor every $t$ between $0$ and $x$, $|t| \\le |x| < R$, so Theorem 5.18 gives\n$$|R_N(t)| \\le \\sum_{n=N+1}^{\\infty} |a_n| |t|^n \\le \\sum_{n=N+1}^{\\infty} |a_n| |x|^n =: E_N.$$\nBy Linearity and FTC Part II (Theorems 4.34 and 4.42),\n$$\\int_0^x f(t)\\,dt - \\sum_{n=0}^{N} \\frac{a_n}{n + 1} x^{n+1} = \\int_0^x f(t)\\,dt - \\int_0^x S_N(t)\\,dt = \\int_0^x R_N(t)\\,dt.$$\nApplying the Integral Triangle Inequality and Monotonicity (Theorem 4.36) gives\n$$\\left|\\int_0^x R_N(t)\\,dt\\right| \\le |x| E_N = |x| \\sum_{n=N+1}^{\\infty} |a_n| |x|^n.$$\nSince $\\sum_{n=0}^{\\infty} |a_n| |x|^n$ converges (Theorem 5.26), its tail $E_N \\to 0$ as $N \\to \\infty$. Letting $N \\to \\infty$ proves $\\int_0^x f(t)\\,dt = \\sum_{n=0}^{\\infty} \\frac{a_n}{n + 1} x^{n+1}$.",
+      "takeaway": "On $[-|x|, |x|] \\subset (-R, R)$, the geometric tail of $|a_n||x|^n$ bounds the remainder uniformly, letting the integral pass through the sum."
+    },
+    {
+      "id": "main-lv5-30",
+      "track": "main",
+      "level": 5,
+      "order": 30,
+      "title": "Uniqueness and Taylor Formula for Power Series Coefficients",
+      "tags": ["power-series", "taylor", "uniqueness"],
+      "prerequisites": ["main-lv5-28", "main-lv1-29"],
+      "statement": "Let $f(x) = \\sum_{n=0}^{\\infty} a_n x^n$ have radius of convergence $R > 0$. Prove that $f$ is infinitely differentiable on $(-R, R)$ and for every integer $k \\ge 0$,\n$$a_k = \\frac{f^{(k)}(0)}{k!}.$$\nConsequently, if $\\sum_{n=0}^\\infty a_n x^n = \\sum_{n=0}^\\infty b_n x^n$ on any neighborhood $(-r, r)$ ($r > 0$), then $a_k = b_k$ for all $k \\ge 0$.",
+      "definitions": [
+        {
+          "term": "Falling Factorial",
+          "body": "For $n \\ge k \\ge 1$, $\\frac{n!}{(n - k)!} = n(n - 1)\\cdots(n - k + 1)$."
+        }
+      ],
+      "hints": [
+        "Apply Theorem 5.28 repeatedly by induction on $k \\ge 0$ to compute $f^{(k)}(x)$ on $(-R, R)$.",
+        "Show $f^{(k)}(x) = \\sum_{n=k}^\\infty \\frac{n!}{(n-k)!} a_n x^{n-k}$.",
+        "Evaluate at $x = 0$: every term with $n > k$ has a positive power of $0$, leaving $f^{(k)}(0) = k! a_k$."
+      ],
+      "proof": "We prove by induction on $k \\ge 0$ that $f$ is $k$ times differentiable on $(-R, R)$ and\n$$f^{(k)}(x) = \\sum_{n=k}^{\\infty} \\frac{n!}{(n - k)!} a_n x^{n-k} = \\sum_{m=0}^{\\infty} \\frac{(m + k)!}{m!} a_{m+k} x^m$$\nwith radius of convergence $R$. For $k = 0$, this is the given series $f(x) = \\sum_{n=0}^\\infty a_n x^n$. Assuming the statement holds for $k$, applying Theorem 5.28 to the power series $f^{(k)}(x)$ shows $f^{(k)}$ is differentiable on $(-R, R)$ with radius of convergence $R$ and derivative\n$$f^{(k+1)}(x) = \\sum_{m=1}^{\\infty} m \\frac{(m + k)!}{m!} a_{m+k} x^{m-1} = \\sum_{n=k+1}^{\\infty} \\frac{n!}{(n - (k + 1))!} a_n x^{n-(k+1)},$$\ncompleting the induction.\n\nEvaluating at $x = 0$ leaves only the $n = k$ ($m = 0$) constant term:\n$$f^{(k)}(0) = k!\\, a_k \\implies a_k = \\frac{f^{(k)}(0)}{k!}.$$\nIf two power series agree on $(-r, r)$ ($r > 0$), their derivatives at $0$ agree to all orders, forcing $a_k = \\frac{f^{(k)}(0)}{k!} = b_k$ for all $k \\ge 0$.",
+      "takeaway": "Repeated term-by-term differentiation isolates $a_k = f^{(k)}(0)/k!$, proving power series representations are unique."
+    },
+    {
+      "id": "main-lv5-31",
+      "track": "main",
+      "level": 5,
+      "order": 31,
+      "title": "Abel's Limit Theorem",
+      "tags": ["power-series", "abel", "boundary-continuity"],
+      "prerequisites": ["main-lv2-23", "main-lv5-26"],
+      "statement": "Suppose $\\sum_{n=0}^{\\infty} a_n = S$ converges. Prove Abel's Limit Theorem: the power series $f(x) = \\sum_{n=0}^{\\infty} a_n x^n$ converges on $[0, 1]$ and\n$$\\lim_{x \\to 1^-} \\sum_{n=0}^{\\infty} a_n x^n = S.$$",
+      "definitions": [
+        {
+          "term": "Abel Summation Representation",
+          "body": "Writing $s_n = \\sum_{k=0}^n a_k$ and $s_{-1} = 0$, $a_n = s_n - s_{n-1}$, so $\\sum_{n=0}^N a_n x^n = s_N x^N + (1 - x)\\sum_{n=0}^{N-1} s_n x^n$."
+        }
+      ],
+      "hints": [
+        "Since $\\sum a_n$ converges, $a_n$ is bounded, so $R \\ge 1$; for $x \\in [0, 1)$, rewrite $\\sum_{n=0}^N a_n x^n$ via summation by parts (Theorem 2.23).",
+        "Let $N \\to \\infty$ for fixed $x \\in [0, 1)$ (so $x^N \\to 0$ and $s_n \\to S$ bounded) to obtain $f(x) = (1 - x)\\sum_{n=0}^\\infty s_n x^n$.",
+        "Use $(1 - x)\\sum_{n=0}^\\infty x^n = 1$ to write $f(x) - S = (1 - x)\\sum_{n=0}^\\infty (s_n - S) x^n$, and split at $K$ where $|s_n - S| < \\frac{\\varepsilon}{2}$ for $n > K$!"
+      ],
+      "proof": "Let $s_n = \\sum_{k=0}^n a_k$ (and $s_{-1} = 0$). Since $s_n \\to S$, $(s_n)$ is bounded by some $M > 0$ (Theorem 3.2), and $a_n$ is bounded so $\\limsup |a_n|^{1/n} \\le 1$, giving $R \\ge 1$.\n\nFor any $x \\in [0, 1)$ and $N \\ge 1$, summation by parts (Theorem 2.23) gives\n$$\\sum_{n=0}^{N} a_n x^n = \\sum_{n=0}^{N} (s_n - s_{n-1}) x^n = s_N x^N + (1 - x)\\sum_{n=0}^{N-1} s_n x^n.$$\nAs $N \\to \\infty$ (with $x \\in [0, 1)$ fixed), $s_N x^N \\to S \\cdot 0 = 0$ and $\\sum |s_n x^n| \\le \\sum M x^n < \\infty$, so\n$$f(x) = (1 - x)\\sum_{n=0}^{\\infty} s_n x^n \\quad \\text{for all } x \\in [0, 1).$$\nSince $(1 - x)\\sum_{n=0}^\\infty x^n = 1$ (Theorem 5.1), subtracting $S = (1 - x)\\sum_{n=0}^\\infty S x^n$ gives\n$$f(x) - S = (1 - x)\\sum_{n=0}^{\\infty} (s_n - S) x^n.$$\nGiven $\\varepsilon > 0$, choose $K \\in \\mathbb{N}$ such that $|s_n - S| < \\frac{\\varepsilon}{2}$ for all $n > K$. Set $C = \\sum_{n=0}^K |s_n - S|$ and pick $\\delta = \\min\\left(1, \\frac{\\varepsilon}{2(C + 1)}\\right) > 0$. Then for every $x \\in (1 - \\delta, 1)$,\n$$\\begin{aligned}\n|f(x) - S| &\\le (1 - x)\\sum_{n=0}^{K} |s_n - S| x^n + (1 - x)\\sum_{n=K+1}^{\\infty} |s_n - S| x^n \\\\\n&\\le (1 - x) C + (1 - x) \\cdot \\frac{\\varepsilon}{2} \\sum_{n=K+1}^{\\infty} x^n \\\\\n&< \\frac{\\varepsilon}{2} + \\frac{\\varepsilon}{2} (1 - x)\\frac{1}{1 - x} = \\varepsilon.\n\\end{aligned}$$\nHence $\\lim_{x \\to 1^-} f(x) = S$.",
+      "takeaway": "Abel's identity $f(x) - S = (1 - x)\\sum (s_n - S)x^n$ acts as a weighted average that turns $s_n \\to S$ into radial continuity up to $x = 1$."
+    },
+    {
+      "id": "main-lv5-32",
+      "track": "main",
+      "level": 5,
+      "order": 32,
+      "title": "Convergence of Taylor Series for $e^x$, $\\sin x$, and $\\cos x$",
+      "tags": ["taylor", "exponential", "trigonometry"],
+      "prerequisites": ["main-lv5-14", "main-lv4-28"],
+      "statement": "Prove that for every real number $x \\in \\mathbb{R}$, the Maclaurin series of $e^x$, $\\sin x$, and $\\cos x$ converge to the respective functions:\n$$e^x = \\sum_{n=0}^{\\infty} \\frac{x^n}{n!}, \\quad \\sin x = \\sum_{k=0}^{\\infty} (-1)^k \\frac{x^{2k+1}}{(2k + 1)!}, \\quad \\cos x = \\sum_{k=0}^{\\infty} (-1)^k \\frac{x^{2k}}{(2k)!}.$$",
+      "definitions": [
+        {
+          "term": "Uniform Derivative Bound for $\\sin x$ and $\\cos x$",
+          "body": "For all $n \\ge 0$ and all $t \\in \\mathbb{R}$, $|\\frac{d^n}{dt^n}\\sin t| \\le 1$ and $|\\frac{d^n}{dt^n}\\cos t| \\le 1$."
+        }
+      ],
+      "hints": [
+        "First show $\\lim_{n \\to \\infty} \\frac{M^n}{n!} = 0$ for every $M > 0$ using the Ratio Test for sequences (Theorem 3.14).",
+        "Apply Taylor's Theorem with Lagrange Remainder (Theorem 4.28) around $a = 0$: $|R_n(x)| = \\frac{|f^{(n+1)}(c)|}{(n+1)!} |x|^{n+1}$.",
+        "Bound $|f^{(n+1)}(c)|$ by $e^{|x|}$ (for $e^x$, since $e^t$ is increasing) or $1$ (for $\\sin x, \\cos x$), then let $n \\to \\infty$."
+      ],
+      "proof": "First, for any fixed $M \\ge 0$, let $u_n = \\frac{M^n}{n!}$ ($n \\ge 1$). If $M = 0$, $u_n = 0 \\to 0$; if $M > 0$, $\\frac{u_{n+1}}{u_n} = \\frac{M}{n + 1} \\to 0 < 1$, so Theorem 3.14 yields $\\lim_{n \\to \\infty} \\frac{M^n}{n!} = 0$.\n\nFor $f(t) = e^t$: $f^{(n)}(t) = e^t$ and $f^{(n)}(0) = 1$ for all $n \\ge 0$. Fixing any $x \\in \\mathbb{R}$, Theorem 4.28 gives $c$ strictly between $0$ and $x$ such that\n$$\\left|e^x - \\sum_{k=0}^{n} \\frac{x^k}{k!}\\right| = \\frac{e^c}{(n + 1)!} |x|^{n+1} \\le e^{|x|} \\frac{|x|^{n+1}}{(n + 1)!},$$\nsince $c \\le |x|$ and $e^t$ is increasing. As $n \\to \\infty$, the right-hand side converges to $e^{|x|} \\cdot 0 = 0$, so $e^x = \\sum_{n=0}^{\\infty} \\frac{x^n}{n!}$.\n\nFor $\\sin x$ and $\\cos x$: every derivative of $\\sin t$ or $\\cos t$ is $\\pm \\sin t$ or $\\pm \\cos t$, so $|f^{(n+1)}(c)| \\le 1$ everywhere. At $0$, the derivatives of $\\sin$ alternate $0, 1, 0, -1, \\dots$ and those of $\\cos$ alternate $1, 0, -1, 0, \\dots$. By Theorem 4.28, for both functions,\n$$|R_n(x)| = \\frac{|f^{(n+1)}(c)|}{(n + 1)!} |x|^{n+1} \\le \\frac{|x|^{n+1}}{(n + 1)!} \\to 0 \\quad \\text{as } n \\to \\infty.$$\nHence both Maclaurin series converge to $\\sin x$ and $\\cos x$ for every $x \\in \\mathbb{R}$.",
+      "takeaway": "Showing $R_n(x) \\to 0$ via Lagrange remainder and $|x|^{n+1}/(n+1)! \\to 0$ proves analyticity of $e^x$, $\\sin x$, and $\\cos x$ across $\\mathbb{R}$."
+    },
+    {
+      "id": "main-lv5-33",
+      "track": "main",
+      "level": 5,
+      "order": 33,
+      "title": "Irrationality of $e$",
+      "tags": ["series", "irrationality", "contradiction"],
+      "prerequisites": ["main-lv5-01", "main-lv5-32"],
+      "statement": "Prove that Euler's number $e = \\sum_{k=0}^{\\infty} \\frac{1}{k!}$ is irrational.",
+      "definitions": [
+        {
+          "term": "Factorial Tail Comparison",
+          "body": "For $n \\ge 1$ and $k \\ge n + 1$, $\\frac{n!}{k!} = \\frac{1}{(n+1)(n+2)\\cdots k} \\le \\frac{1}{(n+1)^{k-n}}$."
+        }
+      ],
+      "hints": [
+        "Assume for contradiction that $e = \\frac{p}{q}$ with integers $p, q \\ge 1$.",
+        "Multiply $e = \\sum_{k=0}^\\infty \\frac{1}{k!}$ by $q!$ (or $n!$ for any integer $n \\ge q$ with $n \\ge 2$) and split into an integer prefix $\\sum_{k=0}^n \\frac{n!}{k!}$ plus the positive tail $T = \\sum_{k=n+1}^\\infty \\frac{n!}{k!}$.",
+        "Bound $0 < T \\le \\sum_{m=1}^\\infty \\frac{1}{(n+1)^m} = \\frac{1}{n} < 1$, contradicting that $T$ must be an integer!"
+      ],
+      "proof": "Suppose for contradiction that $e \\in \\mathbb{Q}$, so $e = \\frac{p}{q}$ for some integers $p, q \\ge 1$. Set $n = \\max(q, 2) \\ge 2$. Since $e = \\sum_{k=0}^{\\infty} \\frac{1}{k!}$ (Theorem 5.32), multiplying by $n!$ gives\n$$n!\\, e = \\sum_{k=0}^{n} \\frac{n!}{k!} + \\sum_{k=n+1}^{\\infty} \\frac{n!}{k!}.$$\nObserve that:\n1. $n!\\, e = n! \\cdot \\frac{p}{q} = \\left(\\frac{n!}{q}\\right) p$ is an integer because $q \\le n$ implies $q \\mid n!$.\n2. Each term $\\frac{n!}{k!}$ for $0 \\le k \\le n$ is an integer, so $M := \\sum_{k=0}^n \\frac{n!}{k!} \\in \\mathbb{Z}$.\n\nTherefore, the tail $T := n!\\, e - M = \\sum_{k=n+1}^{\\infty} \\frac{n!}{k!}$ must also be an integer. However, every term in $T$ is strictly positive, so $T > 0$, while for $k = n + m$ ($m \\ge 1$),\n$$\\frac{n!}{(n + m)!} = \\frac{1}{(n + 1)(n + 2)\\cdots(n + m)} \\le \\frac{1}{(n + 1)^m}.$$\nBy Direct Comparison (Theorem 5.10) and the Geometric Series Formula (Theorem 5.1),\n$$0 < T \\le \\sum_{m=1}^{\\infty} \\frac{1}{(n + 1)^m} = \\frac{\\frac{1}{n + 1}}{1 - \\frac{1}{n + 1}} = \\frac{1}{n} \\le \\frac{1}{2} < 1.$$\nNo integer lies strictly between $0$ and $1$, a contradiction. Therefore $e$ is irrational.",
+      "takeaway": "Multiplying $e = \\sum 1/k!$ by $n!$ turns the prefix into an integer while leaving a remainder strictly trapped in $(0, 1/n)$."
+    },
+    {
+      "id": "main-lv5-34",
+      "track": "main",
+      "level": 5,
+      "order": 34,
+      "title": "Convergence of the Mercator Series for $\\ln(1 + x)$",
+      "tags": ["power-series", "logarithm", "abel"],
+      "prerequisites": ["main-lv5-01", "main-lv5-19", "main-lv5-29", "main-lv5-31", "main-lv4-42"],
+      "statement": "Prove that for every $x \\in (-1, 1]$,\n$$\\ln(1 + x) = \\sum_{n=1}^{\\infty} (-1)^{n-1} \\frac{x^n}{n},$$\nand deduce that $\\ln 2 = \\sum_{n=1}^{\\infty} \\frac{(-1)^{n-1}}{n}$.",
+      "definitions": [
+        {
+          "term": "Integral Formula for $\\ln(1 + x)$",
+          "body": "For $x > -1$, $\\ln(1 + x) = \\int_1^{1+x} \\frac{1}{s}\\,ds = \\int_0^x \\frac{1}{1 + t}\\,dt$."
+        }
+      ],
+      "hints": [
+        "For $|t| < 1$, expand $\\frac{1}{1 + t} = \\sum_{n=0}^\\infty (-1)^n t^n$ (Theorem 5.1).",
+        "For any $x \\in (-1, 1)$, integrate term-by-term from $0$ to $x$ via Theorem 5.29 to get $\\ln(1 + x) = \\sum_{n=1}^\\infty (-1)^{n-1}\\frac{x^n}{n}$.",
+        "At $x = 1$, note $\\sum (-1)^{n-1}/n$ converges by Leibniz (Theorem 5.19), then apply Abel's Limit Theorem (Theorem 5.31) and continuity of $\\ln(1+x)$ at $x = 1$."
+      ],
+      "proof": "For $|t| < 1$, the Geometric Series Theorem (Theorem 5.1) gives\n$$\\frac{1}{1 + t} = \\sum_{n=0}^{\\infty} (-1)^n t^n$$\nwith radius of convergence $R = 1$. Fix any $x \\in (-1, 1)$. By Term-by-Term Integration of Power Series (Theorem 5.29) and $u$-substitution $s = 1 + t$ (Theorem 4.44),\n$$\\ln(1 + x) = \\int_1^{1+x} \\frac{1}{s}\\,ds = \\int_0^x \\frac{1}{1 + t}\\,dt = \\sum_{n=0}^{\\infty} (-1)^n \\frac{x^{n+1}}{n + 1} = \\sum_{n=1}^{\\infty} (-1)^{n-1} \\frac{x^n}{n}.$$\n\nAt the right endpoint $x = 1$, the series $\\sum_{n=1}^{\\infty} \\frac{(-1)^{n-1}}{n}$ converges by the Alternating Series Test (Theorem 5.19) to some sum $S$. Because $\\ln(1 + x) = \\int_1^{1+x} \\frac{dt}{t}$ is continuous on $(-1, \\infty)$ (Theorem 4.40), taking $x \\to 1^-$ and invoking Abel's Limit Theorem (Theorem 5.31) yields\n$$\\ln 2 = \\lim_{x \\to 1^-} \\ln(1 + x) = \\lim_{x \\to 1^-} \\sum_{n=1}^{\\infty} (-1)^{n-1} \\frac{x^n}{n} = S = \\sum_{n=1}^{\\infty} \\frac{(-1)^{n-1}}{n}.$$",
+      "takeaway": "Integrate the geometric series $\\frac{1}{1+t}$ inside $(-1, 1)$ and use Abel's Limit Theorem to bridge cleanly onto the endpoint $x = 1$."
+    },
+    {
+      "id": "main-lv5-35",
+      "track": "main",
+      "level": 5,
+      "order": 35,
+      "title": "Cauchy's Smooth Non-Analytic Function",
+      "tags": ["taylor", "smooth-functions", "counterexample"],
+      "prerequisites": ["main-lv5-32", "main-lv4-26"],
+      "statement": "Define $f: \\mathbb{R} \\to \\mathbb{R}$ by\n$$f(x) = \\begin{cases} e^{-1/x^2}, & x \\neq 0, \\\\ 0, & x = 0. \\end{cases}$$\nProve that $f$ is infinitely differentiable on all of $\\mathbb{R}$ with $f^{(n)}(0) = 0$ for every integer $n \\ge 0$. Consequently, the Maclaurin series of $f$ converges everywhere to $0$, yet agrees with $f(x)$ only at $x = 0$.",
+      "definitions": [
+        {
+          "term": "Exponential Dominance Over Polynomials",
+          "body": "For every integer $m \\ge 0$, $e^u = \\sum_{k=0}^\\infty \\frac{u^k}{k!} > \\frac{u^{m+1}}{(m+1)!}$ for $u > 0$, so $\\lim_{u \\to \\infty} u^m e^{-u} = 0$."
+        }
+      ],
+      "hints": [
+        "First show $\\lim_{x \\to 0} x^{-k} e^{-1/x^2} = 0$ for every integer $k \\ge 0$ using $e^u > \\frac{u^m}{m!}$ with $u = 1/x^2 \\to \\infty$.",
+        "Prove by induction on $n \\ge 0$ that for $x \\neq 0$, $f^{(n)}(x) = P_n(1/x) e^{-1/x^2}$ for some polynomial $P_n$.",
+        "Use the difference quotient $\\lim_{x \\to 0} \\frac{f^{(n)}(x) - 0}{x - 0}$ and Step 1 to deduce $f^{(n+1)}(0) = 0$."
+      ],
+      "proof": "First, for any $u > 0$ and integer $m \\ge 0$, Theorem 5.32 gives $e^u > \\frac{u^{m+1}}{(m+1)!}$, so $0 < u^m e^{-u} < \\frac{(m + 1)!}{u}$. Thus for every integer $k \\ge 0$, writing $u = 1/x^2$ and choosing $m$ with $2m \\ge k$ shows $|x|^{-k} e^{-1/x^2} \\le u^m e^{-u} \\to 0$ as $x \\to 0$ (Squeeze Theorem).\n\nNext, we prove by induction on $n \\ge 0$ that:\n(a) $f$ is $n$ times differentiable on $\\mathbb{R}$,\n(b) $f^{(n)}(x) = P_n(1/x) e^{-1/x^2}$ for $x \\neq 0$ (for some polynomial $P_n$), and\n(c) $f^{(n)}(0) = 0$.\n\nBase case ($n = 0$): $P_0(t) = 1$ and $f(0) = 0$.\n\nInductive step: Assume (a)–(c) hold for $n$. For $x \\neq 0$, differentiating $P_n(1/x) e^{-1/x^2}$ by the Product and Chain Rules gives\n$$f^{(n+1)}(x) = \\left(-\\frac{1}{x^2} P_n'(1/x) + \\frac{2}{x^3} P_n(1/x)\\right) e^{-1/x^2} = P_{n+1}(1/x) e^{-1/x^2},$$\nwhere $P_{n+1}(t) = -t^2 P_n'(t) + 2t^3 P_n(t)$ is a polynomial. At $x = 0$, the difference quotient is\n$$\\frac{f^{(n)}(x) - f^{(n)}(0)}{x - 0} = \\frac{1}{x} P_n(1/x) e^{-1/x^2},$$\nwhich is a finite linear combination of terms $c_k x^{-k} e^{-1/x^2}$ ($k \\ge 1$). By the opening limit, each term tends to $0$ as $x \\to 0$, so $f^{(n+1)}(0) = 0$.\n\nHence $f^{(n)}(0) = 0$ for all $n \\ge 0$. Its Maclaurin series $\\sum_{n=0}^{\\infty} \\frac{0}{n!} x^n = 0$ converges everywhere, yet $f(x) = e^{-1/x^2} > 0$ for every $x \\neq 0$.",
+      "takeaway": "Infinite differentiability ($C^\\infty$) does not guarantee analyticity: $e^{-1/x^2}$ decays faster than every power of $x$, wiping out all derivatives at $0$."
+    }
+  ]
+}

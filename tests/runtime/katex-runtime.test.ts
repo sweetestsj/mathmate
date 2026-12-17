@@ -51,6 +51,8 @@ describe('real-runtime KaTeX and pack validator CLI', () => {
           const html = renderMathTextToHtml(text);
           expect(html.length).toBeGreaterThan(0);
           expect(html).not.toContain('katex-error');
+          const visibleHtml = html.replace(/<annotation[^>]*>[\s\S]*?<\/annotation>/g, '');
+          expect(visibleHtml).not.toContain('$');
           if (text.includes('$')) {
             expect(html).toContain('class="katex"');
           }

@@ -17,29 +17,38 @@ import { loadAllTheorems, loadCurriculumPacks } from '../../src/data/packs';
 describe('packs-loader integration', () => {
   it('loads packs eagerly via Vite glob and passes curriculum validator', () => {
     const packs = loadCurriculumPacks();
-    expect(packs.length).toBeGreaterThanOrEqual(4);
+    expect(packs).toHaveLength(6);
 
     const validation = validateCurriculum(packs);
     expect(validation.ok).toBe(true);
     expect(validation.errors).toEqual([]);
+    expect(validation.theoremCount).toBe(235);
 
     const theorems = loadAllTheorems();
-    expect(theorems.length).toBe(validation.theoremCount);
+    expect(theorems).toHaveLength(235);
     expect(theorems[0]?.id).toBe('main-lv1-01');
 
     const lv1 = theorems.filter((t) => t.track === 'main' && t.level === 1);
     const lv2 = theorems.filter((t) => t.track === 'main' && t.level === 2);
     const lv3 = theorems.filter((t) => t.track === 'main' && t.level === 3);
     const lv4 = theorems.filter((t) => t.track === 'main' && t.level === 4);
+    const lv5 = theorems.filter((t) => t.track === 'main' && t.level === 5);
+    const lv6 = theorems.filter((t) => t.track === 'main' && t.level === 6);
     expect(lv1).toHaveLength(35);
     expect(lv2).toHaveLength(35);
     expect(lv3).toHaveLength(40);
     expect(lv4).toHaveLength(45);
+    expect(lv5).toHaveLength(35);
+    expect(lv6).toHaveLength(45);
+    expect(lv5[0]?.id).toBe('main-lv5-01');
+    expect(lv5[lv5.length - 1]?.id).toBe('main-lv5-35');
+    expect(lv6[0]?.id).toBe('main-lv6-01');
+    expect(lv6[lv6.length - 1]?.id).toBe('main-lv6-45');
   }, 30_000);
 
   it('wires curriculum, hints, review queue, and backup end-to-end', () => {
     const theorems = loadAllTheorems();
-    expect(theorems.length).toBeGreaterThanOrEqual(155);
+    expect(theorems).toHaveLength(235);
 
     const first = theorems[0]!;
     const second = theorems[1]!;
@@ -107,6 +116,47 @@ describe('packs-loader integration', () => {
       const content = fs.readFileSync(path.join(coreDir, file), 'utf8');
       for (const pattern of forbiddenPatterns) {
         expect(content).not.toMatch(pattern);
+      }
+    }
+  });
+
+  it('forbids forward Theorem L.O citations across Main-track theorem prose', () => {
+    const theorems = loadAllTheorems();
+    const mainTheorems = theorems.filter((t) => t.track === 'main');
+    const mainKeys = new Set(mainTheorems.map((t) => `${t.level}.${t.order}`));
+
+    for (const theorem of mainTheorems) {
+      const fields = [
+        theorem.title,
+        theorem.statement,
+        ...theorem.definitions.flatMap((d) => [d.term, d.body]),
+        ...theorem.hints,
+        theorem.proof,
+        theorem.takeaway,
+      ];
+
+      for (const text of fields) {
+        const citationGroups = text.matchAll(
+          /Theorems?\s+([0-9]+\.[0-9]+(?:\s*(?:,|and)\s*[0-9]+\.[0-9]+)*)/g,
+        );
+        for (const group of citationGroups) {
+          const refs = group[1]!.matchAll(/([0-9]+)\.([0-9]+)/g);
+          for (const ref of refs) {
+            const refLevel = Number(ref[1]);
+            const refOrder = Number(ref[2]);
+            expect(
+              mainKeys.has(`${refLevel}.${refOrder}`),
+              `${theorem.id} references nonexistent Theorem ${refLevel}.${refOrder}`,
+            ).toBe(true);
+            const isPriorTheorem =
+              refLevel < theorem.level ||
+              (refLevel === theorem.level && refOrder < theorem.order);
+            expect(
+              isPriorTheorem,
+              `${theorem.id} contains forward or self citation Theorem ${refLevel}.${refOrder}`,
+            ).toBe(true);
+          }
+        }
       }
     }
   });
