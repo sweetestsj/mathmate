@@ -24,7 +24,7 @@ Fast, isolated, deterministic tests exercising `src/core/` (and build-manifest p
 - `tests/unit/store.test.ts`: Monotonic `gen++` concurrency race tests (slow hydration resolving after user status/theme/theorem/wakeLock/import actions, pre-hydration cross-tab delta merging without wiping DB state, out-of-order persistence resolution, cache-hit fast paths, no-op `gen` stability), monotonic hint depth, pre-paint dark-theme preservation with non-empty progress, idempotent listener notifications, fail-closed backup import, and React `useMathmateStore` wiring.
 - `tests/unit/wakelock.test.ts`: Monotonic `gen++` Wake Lock race safety (rapid toggle-off releasing stale sentinel on late resolution, `true -> false -> true` ordering), `visibilitychange` re-acquisition after OS release, and unsupported/denied fallbacks.
 - `tests/unit/pwa-audit.test.ts`: Unit tests for `extractPrecacheEntries` and `auditDistDirectory` (`scripts/verify-pwa.mjs`), verifying detection of missing main JS bundles, missing KaTeX `.woff2` fonts, duplicate precache entries, precached `_headers`, and subpath manifest validation.
-- `tests/unit/docker-config.test.ts`: Pure unit tests validating `.dockerignore` exclusions, multi-stage `Dockerfile` (`deps`, `dev`, `test`, `builder`, `prod`), `docker-compose.yml` service/profile/port/healthcheck wiring, and `docker/nginx.conf` PWA cache-header parity with `public/_headers` (plus security-header preservation across Nginx `location` blocks).
+- `tests/unit/docker-config.test.ts`: Pure unit tests validating `.dockerignore` exclusions, multi-stage `Dockerfile` (`deps`, `dev`, `test`, `builder`, `prod`), `docker-compose.yml` service/profile/port/healthcheck wiring (including `/mathmate/` `VITE_BASE_PATH` defaults on `app` and `dev`), and `docker/nginx.conf` (`absolute_redirect off;`, `/mathmate` redirect, `/mathmate/*` + root `/` PWA cache-header parity with `public/_headers`, 404 asset handling, and security-header preservation across Nginx `location` blocks).
 
 ## Tier 2 — Integration Tests (`tests/integration/`)
 
@@ -64,7 +64,7 @@ Every pull request and push to `main` executes:
 
 ## Docker Compose Isolated Test & Runtime Verification
 
-To validate the full suite and production Nginx PWA headers inside clean containers:
+To validate the full suite and production Nginx PWA headers inside clean containers (covering both `/mathmate/` subpath hosting and `/` root parity for Tailscale Funnel path stripping):
 
 ```bash
 # 1. Validate Compose configuration schema
@@ -73,16 +73,30 @@ docker compose config --quiet
 # 2. Run typecheck + pack validation + 3-tier Vitest suite + production build inside the isolated test container
 docker compose run --rm --build test
 
-# 3. Boot production Nginx container and wait for /healthz
+# 3. Boot production Nginx container (defaults to VITE_BASE_PATH=/mathmate/) and wait for /healthz
 docker compose up -d --build --wait app
 
-# 4. Verify endpoints and PWA cache headers
+# 4. Verify subpath endpoints, relative redirect, 404 asset handling, SPA fallback, and root parity
+curl -i http://127.0.0.1:8080/mathmate          # 301 with relative Location: /mathmate/
+curl -i http://127.0.0.1:8080/mathmate/         # 200, Cache-Control: no-cache
+curl -i http://127.0.0.1:8080/mathmate/sw.js
+curl -i http://127.0.0.1:8080/mathmate/manifest.webmanifest
+curl -i http://127.0.0.1:8080/mathmate/assets/missing.js   # 404 without immutable header
+curl -i http://127.0.0.1:8080/mathmate/some/spa/route      # 200 index.html, no-cache
+curl -i http://127.0.0.1:8080/mathmate/healthz
 curl -i http://127.0.0.1:8080/healthz
 curl -i http://127.0.0.1:8080/
 curl -i http://127.0.0.1:8080/sw.js
 curl -i http://127.0.0.1:8080/manifest.webmanifest
+curl -i http://127.0.0.1:8080/assets/missing.js            # 404 without immutable header
 
-# 5. Clean up containers
+# 5. (Optional) Expose & verify via Tailscale Funnel
+tailscale funnel --bg --set-path=/mathmate http://127.0.0.1:8080
+tailscale funnel status
+# Tear down Funnel rule when done:
+# tailscale funnel --set-path=/mathmate off
+
+# 6. Clean up containers
 docker compose down --remove-orphans
 ```
 
