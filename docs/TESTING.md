@@ -26,18 +26,18 @@ Fast, isolated, deterministic tests exercising `src/core/` with zero DOM, storag
 ## Tier 2 — Integration Tests (`tests/integration/`)
 
 - `tests/integration/packs-loader.test.ts`:
-  - Exercises `src/data/packs.ts` eager Vite glob loading (`import.meta.glob`) combined with `validateCurriculum` (asserting 10 packs and 390 theorems: 305 across `main-lv1`–`main-lv8`, 45 in `side-linear-algebra`, and 40 in `side-number-theory`) and `src/core/` progression/hints/backup modules.
-  - Enforces zero forward, self, or nonexistent `Theorem L.O` (Main-track) and `LA · k` / `NT · k` (Side-track) citations across all theorem prose fields (`title`, `statement`, `definitions`, `hints`, `proof`, `takeaway`), plus self-contained prerequisites on side tracks.
+  - Exercises `src/data/packs.ts` eager Vite glob loading (`import.meta.glob`) combined with `validateCurriculum` (asserting 12 packs and 475 theorems: 305 across `main-lv1`–`main-lv8`, 45 in `side-linear-algebra`, 40 in `side-number-theory`, 45 in `side-abstract-algebra`, and 40 in `side-topology`) and `src/core/` progression/hints/backup modules.
+  - Enforces zero forward, self, or nonexistent `Theorem L.O` (Main-track) and `LA · k` / `NT · k` / `AA · k` / `TOP · k` (Side-track) citations across all theorem prose fields (`title`, `statement`, `definitions`, `hints`, `proof`, `takeaway`), plus self-contained prerequisites on side tracks.
   - Enforces the `src/core/` purity boundary statically by verifying no core module references DOM (`window`, `document`), storage (`localStorage`, `sessionStorage`, `indexedDB`), network (`fetch`, `XMLHttpRequest`), or Node (`node:*`) APIs.
 - `tests/integration/storage-sync.test.ts`:
   - Real `fake-indexeddb` persistence round-trips across DB close/reopen, dark-mode reload preservation with progress and no persisted settings, atomic backup replacement, cross-tab `BroadcastChannel` sync with `tabId` self-echo filtering, `localStorage` `storage` event fallback, and private-mode/unavailable IndexedDB fallback.
 - `tests/integration/app-ui.test.tsx`:
-  - Full React Testing Library + JSDOM UI integration tests verifying `StudyScreen` theorem & KaTeX rendering, `MathText` DOM idempotency, `Definitions & Allowed Tools` toggle + reset + prerequisite chips, progressive `HintLadder` 1→2→3→4 + reset, bottom bar `Revisit` / `With Hints` / `Solved` persistence + advancement through end-of-sequence, `CurriculumDrawer` (all 12 sections, theorem jumps, `Review Queue`, `Escape` close & body scroll lock), Theme / Wake Lock toggles, and JSON Export / Import roundtrip.
+  - Full React Testing Library + JSDOM UI integration tests verifying `StudyScreen` theorem & KaTeX rendering, `MathText` DOM idempotency, `Definitions & Allowed Tools` toggle + reset + prerequisite chips, progressive `HintLadder` 1→2→3→4 + reset, bottom bar `Revisit` / `With Hints` / `Solved` persistence + advancement through end-of-sequence, `CurriculumDrawer` (all 12 populated sections, theorem jumps, `Review Queue`, `Escape` close & body scroll lock), Theme / Wake Lock toggles, and JSON Export / Import roundtrip.
 
 ## Tier 3 — Real-Runtime Tests (`tests/runtime/`)
 
 - `tests/runtime/katex-runtime.test.ts`:
-  - Reads every real `.json` pack file from `packs/` on disk (all 390 theorems across `main-lv1.json`–`main-lv8.json`, `side-linear-algebra.json`, and `side-number-theory.json`) and validates them with `validateCurriculumPacks` (which includes strict KaTeX validation).
+  - Reads every real `.json` pack file from `packs/` on disk (all 475 theorems across `main-lv1.json`–`main-lv8.json`, `side-linear-algebra.json`, `side-number-theory.json`, `side-abstract-algebra.json`, and `side-topology.json`) and validates them with `validateCurriculumPacks` (which includes strict KaTeX validation).
   - Runs the real KaTeX engine (`renderMathTextToHtml`) across every field of every theorem on disk plus nested `\text{...}` `$...$` and malformed-brace regression cases, confirming zero `katex-error` nodes, zero unrendered visible `$` outside `<annotation>`, and valid `.katex` markup output (with `30_000 ms` timeout headroom for full-curriculum scaling).
   - Spawns `scripts/validate-packs.ts` via `tsx` as a real subprocess, verifying exit code `0` on `packs/` and exit code `1` with clear `stderr` diagnostics on a temporary invalid-pack fixture (with `30_000 ms` timeout headroom).
 - `tests/runtime/indexeddb-runtime.test.ts`:
