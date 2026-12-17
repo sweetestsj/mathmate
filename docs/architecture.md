@@ -16,12 +16,20 @@ src/core/           Pure, deterministic, side-effect-free domain engine
  ├── curriculum.ts  Ordering, section summaries, non-blocking progression, review queue
  ├── hints.ts       Progressive 0 -> 4 hint ladder state machine & monotonic max tier
  ├── math.ts        Inline `$...$` / display `$$...$$` parser + KaTeX renderer/validator
- ├── backup.ts      JSON backup serializer & fail-closed v0/v1 parser/migrator
+ ├── backup.ts      JSON backup serializer & fail-closed v0/v1 parser/migrator/sanitizers
  └── validator.ts   Schema, contiguous order, DAG prerequisite, and strict KaTeX checks
      │
      ▼
+src/storage/        Thin browser persistence & cross-tab synchronization shell
+ ├── db.ts          IndexedDB (`mathmate-db`, v1) wrapper with atomic backup replace & fallback
+ └── sync.ts        `BroadcastChannel('mathmate-sync')` + `storage` fallback & theme mirror
+     │
+     ▼
+src/state/store.ts  Concurrency-safe (`gen++`) store, 0 ms optimistic updates, React hook
+     │
+     ▼
 scripts/validate-packs.ts   Build-time CLI running `src/core/validator.ts` on `packs/*.json`
-src/App.tsx / src/main.tsx  Minimal React + Tailwind CSS v4 + bundled KaTeX shell
+index.html / src/App.tsx    Synchronous anti-flash pre-paint script + hydration-guarded React shell
 ```
 
 ### Pure Core Invariant (`src/core/`)
@@ -82,3 +90,19 @@ The hint state machine operates over discrete tiers `HintTier = 0 | 1 | 2 | 3 | 
 
 - `src/core/validator.ts` verifies pack-level and theorem-level schema completeness, safe slug IDs (`[A-Za-z0-9][A-Za-z0-9_-]*`, disallowing reserved `Object.prototype` keys), globally unique theorem IDs, contiguous 1-based `order` per pack, existence of all `prerequisites`, strictly preceding same-pack prerequisite order, global cycle freedom (3-color DFS), and strict KaTeX correctness across every math-bearing field (`title`, `statement`, `definitions[].term`, `definitions[].body`, `hints[0..2]`, `proof`, `takeaway`).
 - `vite.config.ts` supports configurable `VITE_BASE_PATH` (defaulting to `'./'` for relative static hosting on GitHub Pages or Cloudflare Pages), bundles KaTeX CSS and all `.woff2`/`.woff`/`.ttf` math fonts into `dist/assets/`, and configures Workbox precaching via `vite-plugin-pwa`.
+
+## 7. IndexedDB Persistence, Cross-Tab Sync & Concurrency-Safe Store
+
+- **IndexedDB storage (`src/storage/db.ts`)**:
+  - Opens `mathmate-db` (schema version `1`) with object stores `progress` (`keyPath: 'theoremId'`) and `settings` (key `'app'`), plus `onupgradeneeded` migration hooks (`runDefaultSchemaMigrations` + optional `onUpgrade`, aborting the upgrade transaction cleanly if a migration throws).
+  - Reuses pure `src/core/backup.ts` sanitizers (`sanitizeAppSettings`, `sanitizeProgressEntry`, `sanitizeProgressMap`) on both reads and writes so legacy or partial entries migrate cleanly and corrupt records fail closed.
+  - `replaceAllState` performs `progress.clear()`, all `progress.put(...)`, and `settings.put(...)` inside a single `'readwrite'` IndexedDB transaction so backup imports commit or roll back atomically.
+  - Fails closed without throwing when `indexedDB` is unavailable, blocked, or throws in private browsing (`available: false`).
+- **Cross-tab live sync & anti-flash startup (`src/storage/sync.ts`, `index.html`)**:
+  - `createSyncTransport` uses `BroadcastChannel('mathmate-sync')` with an automatic `localStorage` `storage` event fallback, filtering self-echoes by per-tab `tabId` and sanitizing incoming payloads fail-closed.
+  - Mirrors only `'light' | 'dark'` to `localStorage` (`mathmate:theme`). A synchronous `<head>` script in `index.html` reads `mathmate:theme` (falling back to `prefers-color-scheme: dark` only when unset) and sets `document.documentElement.dataset.theme`, `.dark`, and `<meta name="theme-color">` before first paint.
+- **Concurrency-safe store (`src/state/store.ts`)**:
+  - Mutating async actions (`hydrate`, `setTheoremStatus`, `recordHintReveal`, `setCurrentTheorem`, `setTheme`, `setWakeLockPreferred`, `importBackupJson`, `handleCrossTabMessage`) increment a monotonic generation counter (`gen++`) after no-op early-return checks (including `hydrate()` cache-hit fast paths).
+  - User mutations update memory optimistically (`0 ms`) and persist asynchronously; if an older hydration or persistence promise resolves after a newer local mutation or full replacement (`myNonDeltaGen !== nonDeltaGen` / `myGen !== gen`), stale writes are discarded cleanly.
+  - Partial pre-hydration cross-tab deltas (`progress-updated`, `settings-updated`) arriving before initial `hydrate()` finishes are buffered and merged cleanly on top of loaded DB state (preserving all pre-existing IDB records while letting newer timestamps win).
+  - Preserves the pre-paint theme mirror whenever `!hasPersistedSettings` (even when `progress` is non-empty), tracks `hydrated`, exposes idempotent `useMathmateStore` via `useSyncExternalStore`, and exposes `exportBackupJson()` / fail-closed `importBackupJson()`.

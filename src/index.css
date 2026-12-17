@@ -10,6 +10,16 @@
   --paper-accent: #8c3b2b;
 }
 
+:root[data-theme="dark"],
+:root.dark {
+  color-scheme: dark;
+  --paper-bg: #191714;
+  --paper-card: #221f1b;
+  --paper-ink: #ece5d8;
+  --paper-border: #332e27;
+  --paper-accent: #d9826c;
+}
+
 html,
 body {
   margin: 0;
