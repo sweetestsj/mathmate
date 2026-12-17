@@ -28,6 +28,7 @@ Fast, isolated, deterministic tests exercising `src/core/` with zero DOM, storag
 - `tests/integration/packs-loader.test.ts`:
   - Exercises `src/data/packs.ts` eager Vite glob loading (`import.meta.glob`) combined with `validateCurriculum` (asserting 12 packs and 475 theorems: 305 across `main-lv1`–`main-lv8`, 45 in `side-linear-algebra`, 40 in `side-number-theory`, 45 in `side-abstract-algebra`, and 40 in `side-topology`) and `src/core/` progression/hints/backup modules.
   - Enforces zero forward, self, or nonexistent `Theorem L.O` (Main-track) and `LA · k` / `NT · k` / `AA · k` / `TOP · k` (Side-track) citations across all theorem prose fields (`title`, `statement`, `definitions`, `hints`, `proof`, `takeaway`), plus self-contained prerequisites on side tracks.
+  - Enforces zero raw Markdown `**` tokens in non-math prose (`parseMathSegments` text segments) across all 475 theorems.
   - Enforces the `src/core/` purity boundary statically by verifying no core module references DOM (`window`, `document`), storage (`localStorage`, `sessionStorage`, `indexedDB`), network (`fetch`, `XMLHttpRequest`), or Node (`node:*`) APIs.
 - `tests/integration/storage-sync.test.ts`:
   - Real `fake-indexeddb` persistence round-trips across DB close/reopen, dark-mode reload preservation with progress and no persisted settings, atomic backup replacement, cross-tab `BroadcastChannel` sync with `tabId` self-echo filtering, `localStorage` `storage` event fallback, and private-mode/unavailable IndexedDB fallback.

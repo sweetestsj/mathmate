@@ -10,6 +10,7 @@ import {
   getTheoremNumberLabel,
 } from '../../src/core/curriculum';
 import { computeMaxHintTier, revealNextHint } from '../../src/core/hints';
+import { parseMathSegments } from '../../src/core/math';
 import { validateCurriculum } from '../../src/core/validator';
 import type { AppSettings, ProgressMap } from '../../src/core/types';
 import { loadAllTheorems, loadCurriculumPacks } from '../../src/data/packs';
@@ -229,6 +230,34 @@ describe('packs-loader integration', () => {
               refOrder < theorem.order,
               `${theorem.id} contains forward or self citation ${code} · ${refOrder}`,
             ).toBe(true);
+          }
+        }
+      }
+    }
+  });
+
+  it('forbids raw Markdown ** tokens in non-math prose across all 475 theorems', () => {
+    const theorems = loadAllTheorems();
+    expect(theorems).toHaveLength(475);
+
+    for (const theorem of theorems) {
+      const fields = [
+        theorem.title,
+        theorem.statement,
+        ...theorem.definitions.flatMap((d) => [d.term, d.body]),
+        ...theorem.hints,
+        theorem.proof,
+        theorem.takeaway,
+      ];
+
+      for (const text of fields) {
+        const segments = parseMathSegments(text);
+        for (const seg of segments) {
+          if (seg.type === 'text') {
+            expect(
+              seg.value,
+              `${theorem.id} contains raw Markdown ** token in non-math prose`,
+            ).not.toContain('**');
           }
         }
       }
