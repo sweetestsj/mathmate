@@ -26,17 +26,17 @@ Fast, isolated, deterministic tests exercising `src/core/` with zero DOM, storag
 ## Tier 2 — Integration Tests (`tests/integration/`)
 
 - `tests/integration/packs-loader.test.ts`:
-  - Exercises `src/data/packs.ts` eager Vite glob loading (`import.meta.glob`) combined with `validateCurriculum` and `src/core/` progression/hints/backup modules.
+  - Exercises `src/data/packs.ts` eager Vite glob loading (`import.meta.glob`) combined with `validateCurriculum` (asserting 35 theorems in `main-lv1` and 35 in `main-lv2`) and `src/core/` progression/hints/backup modules.
   - Enforces the `src/core/` purity boundary statically by verifying no core module references DOM (`window`, `document`), storage (`localStorage`, `sessionStorage`, `indexedDB`), network (`fetch`, `XMLHttpRequest`), or Node (`node:*`) APIs.
 - `tests/integration/storage-sync.test.ts`:
   - Real `fake-indexeddb` persistence round-trips across DB close/reopen, dark-mode reload preservation with progress and no persisted settings, atomic backup replacement, cross-tab `BroadcastChannel` sync with `tabId` self-echo filtering, `localStorage` `storage` event fallback, and private-mode/unavailable IndexedDB fallback.
 - `tests/integration/app-ui.test.tsx`:
-  - Full React Testing Library + JSDOM UI integration tests verifying `StudyScreen` theorem & KaTeX rendering, `MathText` DOM idempotency, `Definitions & Allowed Tools` toggle + reset + prerequisite chips, progressive `HintLadder` 1→2→3→4 + reset, bottom bar `Revisit` / `With Hints` / `Solved` persistence + advancement, `CurriculumDrawer` (all 12 sections, theorem jumps, `Review Queue`, `Escape` close & body scroll lock), Theme / Wake Lock toggles, and JSON Export / Import roundtrip.
+  - Full React Testing Library + JSDOM UI integration tests verifying `StudyScreen` theorem & KaTeX rendering, `MathText` DOM idempotency, `Definitions & Allowed Tools` toggle + reset + prerequisite chips, progressive `HintLadder` 1→2→3→4 + reset, bottom bar `Revisit` / `With Hints` / `Solved` persistence + advancement through end-of-sequence, `CurriculumDrawer` (all 12 sections, theorem jumps, `Review Queue`, `Escape` close & body scroll lock), Theme / Wake Lock toggles, and JSON Export / Import roundtrip.
 
 ## Tier 3 — Real-Runtime Tests (`tests/runtime/`)
 
 - `tests/runtime/katex-runtime.test.ts`:
-  - Reads every real `.json` pack file from `packs/` on disk and validates them with `validateCurriculumPacks`.
+  - Reads every real `.json` pack file from `packs/` on disk (all 70 theorems across `main-lv1.json` and `main-lv2.json`) and validates them with `validateCurriculumPacks`.
   - Runs the real KaTeX engine (`renderMathTextToHtml` and `validateMathTextStrict`) across every field of every theorem on disk plus nested `\text{...}` `$...$` and malformed-brace regression cases, confirming zero `katex-error` nodes and valid `.katex` markup output.
   - Spawns `scripts/validate-packs.ts` via `tsx` as a real subprocess, verifying exit code `0` on `packs/` and exit code `1` with clear `stderr` diagnostics on a temporary invalid-pack fixture.
 - `tests/runtime/indexeddb-runtime.test.ts`:

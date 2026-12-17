@@ -5,6 +5,7 @@ import { IDBFactory } from 'fake-indexeddb';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MathText } from '../../src/components/MathText';
 import { StudyScreen } from '../../src/components/StudyScreen';
+import { getSectionsSummary, getSectionTheorems } from '../../src/core/curriculum';
 import { loadAllTheorems } from '../../src/data/packs';
 import { createMathmateStore, type MathmateStore } from '../../src/state/store';
 import { createMathmateDb } from '../../src/storage/db';
@@ -36,6 +37,8 @@ function createTestStore(): MathmateStore {
 
 describe('Warm-Paper Textbook StudyScreen & CurriculumDrawer UI integration', () => {
   const theorems = loadAllTheorems();
+  const lv1Count = getSectionTheorems(theorems, 'main-1').length;
+  const emptySectionCount = getSectionsSummary(theorems).filter((s) => s.total === 0).length;
   const storesToCleanup: MathmateStore[] = [];
 
   beforeEach(() => {
@@ -61,7 +64,7 @@ describe('Warm-Paper Textbook StudyScreen & CurriculumDrawer UI integration', ()
     const { container } = render(<StudyScreen theorems={theorems} store={store} />);
 
     expect(screen.getByText('THEOREM 1.1')).toBeInTheDocument();
-    expect(screen.getByText(/Main · Lv\. 1 · 1\/3/)).toBeInTheDocument();
+    expect(screen.getByText(`Main · Lv. 1 · 1/${lv1Count}`)).toBeInTheDocument();
     expect(container.querySelectorAll('.katex').length).toBeGreaterThan(0);
     expect(container.querySelectorAll('.katex-error')).toHaveLength(0);
 
@@ -80,14 +83,14 @@ describe('Warm-Paper Textbook StudyScreen & CurriculumDrawer UI integration', ()
     // Tap Solved -> advances to Theorem 1.2 and resets Definitions to collapsed
     fireEvent.click(screen.getByRole('button', { name: 'Solved' }));
     expect(screen.getByText('THEOREM 1.2')).toBeInTheDocument();
-    expect(screen.getByText(/Main · Lv\. 1 · 2\/3/)).toBeInTheDocument();
+    expect(screen.getByText(`Main · Lv. 1 · 2/${lv1Count}`)).toBeInTheDocument();
 
     const defButton2 = screen.getByRole('button', { name: /definitions & allowed tools/i });
     expect(defButton2).toHaveAttribute('aria-expanded', 'false');
 
     // Open definitions on 1.2 and jump via clickable prerequisite chip back to 1.1
     fireEvent.click(defButton2);
-    const prereqChip = screen.getByRole('button', { name: /THEOREM 1\.1/i });
+    const prereqChip = screen.getByRole('button', { name: /THEOREM 1\.1\b.*Sum of Two Even Integers/i });
     fireEvent.click(prereqChip);
     expect(screen.getByText('THEOREM 1.1')).toBeInTheDocument();
   });
@@ -132,7 +135,7 @@ describe('Warm-Paper Textbook StudyScreen & CurriculumDrawer UI integration', ()
 
     render(<StudyScreen theorems={theorems} store={store} />);
 
-    // 1.1 Solved -> 1.2 Revisit -> 1.3 With Hints (end of sequence)
+    // 1.1 Solved -> 1.2 Revisit -> 1.3 With Hints -> 1.4
     fireEvent.click(screen.getByRole('button', { name: 'Solved' }));
     expect(screen.getByText('THEOREM 1.2')).toBeInTheDocument();
 
@@ -140,7 +143,15 @@ describe('Warm-Paper Textbook StudyScreen & CurriculumDrawer UI integration', ()
     expect(screen.getByText('THEOREM 1.3')).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'With Hints' }));
-    expect(screen.getByText('THEOREM 1.3')).toBeInTheDocument();
+    expect(screen.getByText('THEOREM 1.4')).toBeInTheDocument();
+
+    // Jump to final theorem and tap Solved to verify end-of-sequence notice
+    const lastTheorem = theorems[theorems.length - 1]!;
+    await store.setCurrentTheorem(lastTheorem.id);
+    await waitFor(() => {
+      expect(screen.getByText('THEOREM 2.35')).toBeInTheDocument();
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Solved' }));
     expect(screen.getByRole('status')).toHaveTextContent(/end of the currently loaded sequence/i);
 
     expect(store.getSnapshot().progress['main-lv1-01']?.status).toBe('solved');
@@ -154,15 +165,17 @@ describe('Warm-Paper Textbook StudyScreen & CurriculumDrawer UI integration', ()
 
     // All 8 Main Levels + 4 Side Tracks are visible (including Coming soon for unauthored levels)
     expect(within(dialog).getByText('Proof Foundations')).toBeInTheDocument();
+    expect(within(dialog).getByText('Inequalities & Combinatorics')).toBeInTheDocument();
     expect(within(dialog).getByText('Entry-Level Grad Analysis')).toBeInTheDocument();
     expect(within(dialog).getByText('Linear Algebra')).toBeInTheDocument();
     expect(within(dialog).getByText('Number Theory')).toBeInTheDocument();
     expect(within(dialog).getByText('Abstract Algebra')).toBeInTheDocument();
     expect(within(dialog).getByText('General Topology')).toBeInTheDocument();
-    expect(within(dialog).getAllByText(/Coming soon · 0 theorems/).length).toBe(11);
+    expect(within(dialog).getAllByText(/Coming soon · 0 theorems/).length).toBe(emptySectionCount);
 
-    // Jump to Theorem 1.1 directly from expanded Curriculum Map section
-    fireEvent.click(within(dialog).getByRole('button', { name: /THEOREM 1\.1/i }));
+    // Jump to Theorem 1.1 directly from Curriculum Map (expand Lv. 1 if not expanded)
+    fireEvent.click(within(dialog).getByRole('button', { name: /Proof Foundations/i }));
+    fireEvent.click(within(dialog).getByRole('button', { name: /THEOREM 1\.1\s+Sum of Two Even Integers/i }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(screen.getByText('THEOREM 1.1')).toBeInTheDocument();
 
