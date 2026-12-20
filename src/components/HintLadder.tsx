@@ -1,7 +1,9 @@
 import {
   canRevealFullProof,
   canRevealNextIncrementalHint,
+  getFullProofActionLabel,
   getRevealHintActionLabel,
+  INITIAL_COLLAPSED_HINTS,
   isFullProofVisible,
   isHintTierVisible,
   MAX_HINT_TIER,
@@ -17,8 +19,12 @@ export interface HintLadderProps {
   tier: HintTier;
   maxReachedTier: HintTier;
   fullProofVisible?: boolean;
+  collapsedHints?: Readonly<Record<1 | 2 | 3, boolean>>;
   onRevealNext: (nextTier: HintTier) => void;
   onRevealFullProof?: () => void;
+  onToggleFullProof?: () => void;
+  onToggleHint?: (tier: 1 | 2 | 3) => void;
+  onHideAllHints?: () => void;
 }
 
 const TIER_TITLES: Record<1 | 2 | 3, string> = {
@@ -27,18 +33,43 @@ const TIER_TITLES: Record<1 | 2 | 3, string> = {
   3: 'HINT III — PROOF OUTLINE',
 };
 
+function ChevronIcon({ expanded }: { expanded: boolean }) {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className={`shrink-0 transition-transform ${expanded ? 'rotate-180' : ''}`}
+    >
+      <path d="m6 9 6 6 6-6" />
+    </svg>
+  );
+}
+
 export function HintLadder({
   theorem,
   tier,
   maxReachedTier,
-  fullProofVisible = false,
+  fullProofVisible,
+  collapsedHints = INITIAL_COLLAPSED_HINTS,
   onRevealNext,
   onRevealFullProof,
+  onToggleFullProof,
+  onToggleHint,
+  onHideAllHints,
 }: HintLadderProps) {
   const normalizedTier = normalizeHintTier(tier);
   const proofVisible = isFullProofVisible(normalizedTier, fullProofVisible);
-  const showIncrementalButton = canRevealNextIncrementalHint(normalizedTier, proofVisible);
-  const showFullProofButton = canRevealFullProof(normalizedTier, proofVisible);
+  const showIncrementalButton = canRevealNextIncrementalHint(normalizedTier);
+  const canRevealProof = canRevealFullProof(normalizedTier, fullProofVisible);
+  const canHideProof = Boolean(onToggleFullProof);
+  const showHideHintsButton = normalizedTier > 0 && Boolean(onHideAllHints);
   const nextIncrementalTier = revealNextIncrementalHint(normalizedTier);
 
   const handleRevealIncrementalClick = (): void => {
@@ -46,8 +77,12 @@ export function HintLadder({
     onRevealNext(nextIncrementalTier);
   };
 
-  const handleRevealFullProofClick = (): void => {
-    if (!showFullProofButton) return;
+  const handleToggleFullProofClick = (): void => {
+    if (onToggleFullProof) {
+      onToggleFullProof();
+      return;
+    }
+    if (!canRevealProof) return;
     if (onRevealFullProof) {
       onRevealFullProof();
     } else {
@@ -66,26 +101,95 @@ export function HintLadder({
       {([1, 2, 3] as const).map((targetTier) => {
         if (!isHintTierVisible(normalizedTier, targetTier)) return null;
         const hintBody = theorem.hints[targetTier - 1] ?? '';
+        const isCollapsed = collapsedHints[targetTier] === true;
+        const panelId = `hint-panel-${targetTier}`;
         return (
           <div
             key={targetTier}
-            className="rounded-xl border border-[var(--paper-border)] bg-[var(--paper-card)] px-4 py-3.5 sm:px-5"
+            className="rounded-xl border border-[var(--paper-border)] bg-[var(--paper-card)] overflow-hidden"
           >
-            <div className="textbook-label mb-1.5 text-[var(--paper-accent)]">
-              {TIER_TITLES[targetTier]}
-            </div>
-            <div className="text-[1rem] leading-[1.7] text-[var(--paper-ink)]">
-              <MathText text={hintBody} paragraphs />
-            </div>
+            <button
+              type="button"
+              aria-expanded={!isCollapsed}
+              aria-controls={panelId}
+              onClick={() => onToggleHint?.(targetTier)}
+              className="flex w-full min-h-[44px] items-center justify-between gap-2 px-4 py-2.5 sm:px-5 text-left transition-colors hover:bg-[var(--paper-elevated)]"
+            >
+              <span className="textbook-label text-[var(--paper-accent)]">
+                {TIER_TITLES[targetTier]}
+              </span>
+              <span className="font-ui inline-flex shrink-0 items-center gap-1 text-xs font-medium text-[var(--paper-muted)]">
+                <span>{isCollapsed ? 'Show' : 'Hide'}</span>
+                <ChevronIcon expanded={!isCollapsed} />
+              </span>
+            </button>
+            {!isCollapsed ? (
+              <div
+                id={panelId}
+                className="border-t border-[var(--paper-border)] px-4 py-3.5 sm:px-5 text-[1rem] leading-[1.7] text-[var(--paper-ink)]"
+              >
+                <MathText text={hintBody} paragraphs />
+              </div>
+            ) : null}
           </div>
         );
       })}
 
+      {showIncrementalButton || showHideHintsButton ? (
+        <div
+          className={
+            showIncrementalButton
+              ? 'flex flex-wrap items-stretch gap-2'
+              : 'flex justify-end'
+          }
+        >
+          {showIncrementalButton ? (
+            <button
+              type="button"
+              onClick={handleRevealIncrementalClick}
+              className="font-ui flex flex-1 min-w-[200px] min-h-[44px] items-center justify-between gap-2 rounded-xl border border-[var(--paper-border)] bg-[var(--paper-elevated)] px-3.5 sm:px-4 py-3 text-left text-sm font-medium text-[var(--paper-ink)] transition-colors hover:border-[var(--paper-accent)] hover:text-[var(--paper-accent)] active:scale-[0.995]"
+            >
+              <span>{getRevealHintActionLabel(normalizedTier)}</span>
+              <span className="textbook-label shrink-0 text-[var(--paper-muted)]" aria-hidden="true">
+                {nextIncrementalTier}/{MAX_INCREMENTAL_HINT_TIER}
+              </span>
+            </button>
+          ) : null}
+
+          {showHideHintsButton ? (
+            <button
+              type="button"
+              aria-label="Hide all hints"
+              onClick={() => onHideAllHints?.()}
+              className="font-ui inline-flex shrink-0 min-h-[44px] items-center justify-center whitespace-nowrap rounded-xl border border-[var(--paper-border)] bg-[var(--paper-card)] px-3.5 py-2.5 text-xs font-medium text-[var(--paper-muted)] transition-colors hover:border-[var(--paper-accent)] hover:text-[var(--paper-accent)] active:scale-[0.995]"
+            >
+              Hide hints
+            </button>
+          ) : null}
+        </div>
+      ) : null}
+
       {proofVisible ? (
-        <div className="rounded-xl border border-[var(--paper-border)] bg-[var(--paper-card)] px-4 py-4 sm:px-5 space-y-4">
+        <div
+          id="full-proof-panel"
+          className="rounded-xl border border-[var(--paper-border)] bg-[var(--paper-card)] px-4 py-4 sm:px-5 space-y-4"
+        >
           <div>
-            <div className="textbook-label mb-2 text-[var(--paper-accent)]">
-              FULL PROOF
+            <div className="mb-2 flex items-center justify-between gap-2">
+              <div className="textbook-label text-[var(--paper-accent)]">
+                FULL PROOF
+              </div>
+              {canHideProof ? (
+                <button
+                  type="button"
+                  aria-label="Hide Full Proof"
+                  onClick={handleToggleFullProofClick}
+                  className="font-ui -my-2 -mr-1.5 inline-flex min-h-[44px] shrink-0 items-center gap-1 rounded-lg px-2.5 text-xs font-medium text-[var(--paper-muted)] transition-colors hover:bg-[var(--paper-elevated)] hover:text-[var(--paper-accent)]"
+                >
+                  <span>Hide</span>
+                  <ChevronIcon expanded />
+                </button>
+              ) : null}
             </div>
             <div className="text-[1.02rem] leading-[1.75] text-[var(--paper-ink)]">
               <MathText text={theorem.proof} paragraphs />
@@ -103,36 +207,23 @@ export function HintLadder({
         </div>
       ) : null}
 
-      {showIncrementalButton || showFullProofButton ? (
-        <div className="space-y-2.5">
-          {showIncrementalButton ? (
-            <button
-              type="button"
-              onClick={handleRevealIncrementalClick}
-              className="font-ui flex w-full min-h-[44px] items-center justify-between rounded-xl border border-[var(--paper-border)] bg-[var(--paper-elevated)] px-4 py-3 text-left text-sm font-medium text-[var(--paper-ink)] transition-colors hover:border-[var(--paper-accent)] hover:text-[var(--paper-accent)] active:scale-[0.995]"
-            >
-              <span>{getRevealHintActionLabel(normalizedTier)}</span>
-              <span className="textbook-label text-[var(--paper-muted)]" aria-hidden="true">
-                {nextIncrementalTier}/{MAX_INCREMENTAL_HINT_TIER}
-              </span>
-            </button>
-          ) : null}
-
-          {showFullProofButton ? (
-            <button
-              type="button"
-              onClick={handleRevealFullProofClick}
-              className={`font-ui flex w-full min-h-[44px] items-center justify-between rounded-xl border px-4 py-3 text-left text-sm font-medium text-[var(--paper-accent)] transition-colors hover:border-[var(--paper-accent)] hover:bg-[var(--paper-accent-soft)] active:scale-[0.995] ${
-                showIncrementalButton
-                  ? 'border-[var(--paper-accent)]/35 bg-[var(--paper-card)]'
-                  : 'border-[var(--paper-accent)]/45 bg-[var(--paper-elevated)]'
-              }`}
-            >
-              <span>{getRevealHintActionLabel(MAX_INCREMENTAL_HINT_TIER)}</span>
-            </button>
-          ) : null}
-        </div>
-      ) : null}
+      <button
+        type="button"
+        aria-expanded={proofVisible}
+        aria-controls={proofVisible ? 'full-proof-panel' : undefined}
+        disabled={proofVisible && !canHideProof}
+        onClick={handleToggleFullProofClick}
+        className={`font-ui flex w-full min-h-[44px] items-center justify-between gap-2 rounded-xl border px-4 py-3 text-left text-sm font-medium transition-colors active:scale-[0.995] disabled:opacity-60 disabled:pointer-events-none ${
+          proofVisible
+            ? 'border-[var(--paper-border)] bg-[var(--paper-elevated)] text-[var(--paper-muted)] hover:border-[var(--paper-accent)] hover:text-[var(--paper-accent)]'
+            : showIncrementalButton
+              ? 'border-[var(--paper-accent)]/35 bg-[var(--paper-card)] text-[var(--paper-accent)] hover:border-[var(--paper-accent)] hover:bg-[var(--paper-accent-soft)]'
+              : 'border-[var(--paper-accent)]/45 bg-[var(--paper-elevated)] text-[var(--paper-accent)] hover:border-[var(--paper-accent)] hover:bg-[var(--paper-accent-soft)]'
+        }`}
+      >
+        <span>{getFullProofActionLabel(proofVisible)}</span>
+        <ChevronIcon expanded={proofVisible} />
+      </button>
     </section>
   );
 }
