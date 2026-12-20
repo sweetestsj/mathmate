@@ -20,6 +20,12 @@ const HINT_REVEAL_ACTION_LABELS: Record<HintTier, string> = {
   4: 'Full Proof Revealed',
 };
 
+export const INITIAL_COLLAPSED_HINTS: Readonly<Record<1 | 2 | 3, boolean>> = Object.freeze({
+  1: false,
+  2: false,
+  3: false,
+});
+
 /**
  * Normalizes untrusted hint tier values into a valid HintTier (0..4).
  * Fails closed to 0 on non-number, NaN, non-integer, or negative inputs;
@@ -75,22 +81,47 @@ export function getRevealHintActionLabel(currentTier: HintTier): string {
   return HINT_REVEAL_ACTION_LABELS[normalizeHintTier(currentTier)];
 }
 
+export function getFullProofActionLabel(fullProofVisible: boolean): string {
+  return fullProofVisible === true
+    ? 'Hide Full Proof & Takeaway'
+    : 'Reveal Full Proof & Takeaway';
+}
+
+export function toggleHintCollapsed(
+  collapsed: Readonly<Record<1 | 2 | 3, boolean>>,
+  tier: 1 | 2 | 3,
+): Record<1 | 2 | 3, boolean> {
+  const safe = collapsed && typeof collapsed === 'object' ? collapsed : INITIAL_COLLAPSED_HINTS;
+  const next: Record<1 | 2 | 3, boolean> = {
+    1: safe[1] === true,
+    2: safe[2] === true,
+    3: safe[3] === true,
+  };
+  if (tier === 1 || tier === 2 || tier === 3) {
+    next[tier] = !next[tier];
+  }
+  return next;
+}
+
 export function canRevealMoreHints(currentTier: HintTier): boolean {
   return normalizeHintTier(currentTier) < MAX_HINT_TIER;
 }
 
 export function canRevealNextIncrementalHint(
   currentTier: HintTier,
-  fullProofVisible?: boolean,
+  _fullProofVisible?: boolean,
 ): boolean {
-  return !fullProofVisible && normalizeHintTier(currentTier) < MAX_INCREMENTAL_HINT_TIER;
+  return normalizeHintTier(currentTier) < MAX_INCREMENTAL_HINT_TIER;
 }
 
 export function isFullProofVisible(
   currentTier: HintTier,
   fullProofVisible?: boolean,
 ): boolean {
-  return Boolean(fullProofVisible) || normalizeHintTier(currentTier) >= MAX_HINT_TIER;
+  if (typeof fullProofVisible === 'boolean') {
+    return fullProofVisible;
+  }
+  return normalizeHintTier(currentTier) >= MAX_HINT_TIER;
 }
 
 export function canRevealFullProof(

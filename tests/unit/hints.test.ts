@@ -4,9 +4,11 @@ import {
   canRevealMoreHints,
   canRevealNextIncrementalHint,
   computeMaxHintTier,
+  getFullProofActionLabel,
   getHintLabel,
   getRevealHintActionLabel,
   HINT_TIERS,
+  INITIAL_COLLAPSED_HINTS,
   isFullProofVisible,
   isHintTierVisible,
   MAX_HINT_TIER,
@@ -14,6 +16,7 @@ import {
   normalizeHintTier,
   revealNextHint,
   revealNextIncrementalHint,
+  toggleHintCollapsed,
 } from '../../src/core/hints';
 import type { HintTier } from '../../src/core/types';
 
@@ -65,6 +68,15 @@ describe('hints state machine', () => {
     expect(getRevealHintActionLabel(3)).toContain('Full Proof');
     expect(getRevealHintActionLabel(4)).toBe('Full Proof Revealed');
 
+    expect(getFullProofActionLabel(false)).toBe('Reveal Full Proof & Takeaway');
+    expect(getFullProofActionLabel(true)).toBe('Hide Full Proof & Takeaway');
+    expect(getFullProofActionLabel('true' as unknown as boolean)).toBe(
+      'Reveal Full Proof & Takeaway',
+    );
+    expect(getFullProofActionLabel(null as unknown as boolean)).toBe(
+      'Reveal Full Proof & Takeaway',
+    );
+
     expect(canRevealMoreHints(0)).toBe(true);
     expect(canRevealMoreHints(3)).toBe(true);
     expect(canRevealMoreHints(4)).toBe(false);
@@ -89,17 +101,18 @@ describe('hints state machine', () => {
     expect(revealNextIncrementalHint(null as unknown as HintTier)).toBe(1);
   });
 
-  it('tracks incremental hint availability independently from Full Proof visibility', () => {
+  it('keeps incremental hints revealable even while Full Proof is unfolded', () => {
     expect(canRevealNextIncrementalHint(0)).toBe(true);
     expect(canRevealNextIncrementalHint(1, false)).toBe(true);
     expect(canRevealNextIncrementalHint(2, false)).toBe(true);
     expect(canRevealNextIncrementalHint(3, false)).toBe(false);
     expect(canRevealNextIncrementalHint(4, false)).toBe(false);
 
-    expect(canRevealNextIncrementalHint(0, true)).toBe(false);
-    expect(canRevealNextIncrementalHint(1, true)).toBe(false);
-    expect(canRevealNextIncrementalHint(2, true)).toBe(false);
+    expect(canRevealNextIncrementalHint(0, true)).toBe(true);
+    expect(canRevealNextIncrementalHint(1, true)).toBe(true);
+    expect(canRevealNextIncrementalHint(2, true)).toBe(true);
     expect(canRevealNextIncrementalHint(3, true)).toBe(false);
+    expect(canRevealNextIncrementalHint(4, true)).toBe(false);
 
     // Fail-closed invalid tier inputs
     expect(canRevealNextIncrementalHint(-5 as HintTier)).toBe(true);
@@ -107,10 +120,11 @@ describe('hints state machine', () => {
     expect(canRevealNextIncrementalHint('3' as unknown as HintTier)).toBe(true);
     expect(canRevealNextIncrementalHint(null as unknown as HintTier)).toBe(true);
     expect(canRevealNextIncrementalHint(99 as HintTier)).toBe(false);
-    expect(canRevealNextIncrementalHint(-5 as HintTier, true)).toBe(false);
+    expect(canRevealNextIncrementalHint(-5 as HintTier, true)).toBe(true);
+    expect(canRevealNextIncrementalHint(99 as HintTier, true)).toBe(false);
   });
 
-  it('computes Full Proof visibility and revealability with fail-closed normalization', () => {
+  it('respects explicit Full Proof boolean overrides and falls back cleanly when omitted', () => {
     for (const tier of [0, 1, 2, 3] as const) {
       expect(isFullProofVisible(tier)).toBe(false);
       expect(isFullProofVisible(tier, false)).toBe(false);
@@ -121,12 +135,16 @@ describe('hints state machine', () => {
       expect(canRevealFullProof(tier, true)).toBe(false);
     }
 
+    // Explicit false allows folding Full Proof back even when tier >= 4
     expect(isFullProofVisible(4)).toBe(true);
-    expect(isFullProofVisible(4, false)).toBe(true);
+    expect(isFullProofVisible(4, undefined)).toBe(true);
+    expect(isFullProofVisible(4, false)).toBe(false);
+    expect(isFullProofVisible(4, true)).toBe(true);
     expect(canRevealFullProof(4)).toBe(false);
-    expect(canRevealFullProof(4, false)).toBe(false);
+    expect(canRevealFullProof(4, false)).toBe(true);
+    expect(canRevealFullProof(4, true)).toBe(false);
 
-    // Fail-closed invalid inputs
+    // Fail-closed invalid tier and non-boolean override inputs
     expect(isFullProofVisible(-3 as HintTier)).toBe(false);
     expect(isFullProofVisible(2.5 as HintTier)).toBe(false);
     expect(isFullProofVisible(Number.NaN as HintTier)).toBe(false);
@@ -136,7 +154,38 @@ describe('hints state machine', () => {
 
     expect(isFullProofVisible('4' as unknown as HintTier, true)).toBe(true);
     expect(canRevealFullProof('4' as unknown as HintTier, true)).toBe(false);
+    expect(isFullProofVisible(0, 'false' as unknown as boolean)).toBe(false);
+    expect(isFullProofVisible(4, 'false' as unknown as boolean)).toBe(true);
+    expect(isFullProofVisible(4, null as unknown as boolean)).toBe(true);
     expect(isFullProofVisible(99 as HintTier)).toBe(true);
+    expect(isFullProofVisible(99 as HintTier, false)).toBe(false);
     expect(canRevealFullProof(99 as HintTier)).toBe(false);
+    expect(canRevealFullProof(99 as HintTier, false)).toBe(true);
+  });
+
+  it('toggles individual collapsed hints immutably and fails closed on invalid input', () => {
+    expect(Object.isFrozen(INITIAL_COLLAPSED_HINTS)).toBe(true);
+    expect(INITIAL_COLLAPSED_HINTS).toEqual({ 1: false, 2: false, 3: false });
+
+    const step1 = toggleHintCollapsed(INITIAL_COLLAPSED_HINTS, 1);
+    expect(step1).toEqual({ 1: true, 2: false, 3: false });
+    expect(INITIAL_COLLAPSED_HINTS).toEqual({ 1: false, 2: false, 3: false });
+
+    const step2 = toggleHintCollapsed(step1, 3);
+    expect(step2).toEqual({ 1: true, 2: false, 3: true });
+    expect(step1).toEqual({ 1: true, 2: false, 3: false });
+
+    const step3 = toggleHintCollapsed(step2, 1);
+    expect(step3).toEqual({ 1: false, 2: false, 3: true });
+
+    // Invalid tiers leave map normalized without stray keys or mutation
+    expect(toggleHintCollapsed(step2, 4 as unknown as 1)).toEqual({ 1: true, 2: false, 3: true });
+    expect(toggleHintCollapsed(step2, 0 as unknown as 1)).toEqual({ 1: true, 2: false, 3: true });
+    expect(toggleHintCollapsed(step2, '1' as unknown as 1)).toEqual({ 1: true, 2: false, 3: true });
+    expect(toggleHintCollapsed(null as unknown as Record<1 | 2 | 3, boolean>, 2)).toEqual({
+      1: false,
+      2: true,
+      3: false,
+    });
   });
 });

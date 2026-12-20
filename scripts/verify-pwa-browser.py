@@ -266,20 +266,56 @@ def run_root_audit(browser, root_url):
         def_btn.click()
         assert def_btn.get_attribute("aria-expanded") == "false"
 
+        # Unfold Full Proof from tier 0 -> Hide Full Proof & Takeaway visible, Reveal Hint I still clickable
         assert page.get_by_role("button", name=re.compile(r"Reveal Full Proof & Takeaway", re.I)).count() == 1
+        page.get_by_role("button", name="Reveal Full Proof & Takeaway", exact=True).click()
+        page.get_by_text("FULL PROOF", exact=True).wait_for(state="visible")
+        page.get_by_text("TAKEAWAY", exact=True).wait_for(state="visible")
+        hide_bottom_btn = page.get_by_role("button", name="Hide Full Proof & Takeaway", exact=True)
+        assert hide_bottom_btn.get_attribute("aria-expanded") == "true"
+        assert page.get_by_role("button", name="Hide Full Proof", exact=True).is_visible()
+
+        # Reveal Hint I while Full Proof is unfolded -> collapses/expands individually -> Hide all hints
         page.get_by_role("button", name=re.compile(r"Reveal Hint I", re.I)).click()
         page.get_by_text("HINT I — DIRECTION", exact=True).wait_for(state="visible")
-        assert page.get_by_role("button", name=re.compile(r"Reveal Full Proof & Takeaway", re.I)).count() == 1
+        hint1_toggle = page.get_by_role("button", name=re.compile(r"HINT I — DIRECTION", re.I))
+        assert hint1_toggle.get_attribute("aria-expanded") == "true"
+        hint1_toggle.click()
+        assert hint1_toggle.get_attribute("aria-expanded") == "false"
+        hint1_toggle.click()
+        assert hint1_toggle.get_attribute("aria-expanded") == "true"
+        page.get_by_role("button", name="Hide all hints", exact=True).click()
+        page.get_by_text("HINT I — DIRECTION", exact=True).wait_for(state="hidden")
+        assert page.get_by_text("FULL PROOF", exact=True).is_visible()
+
+        # Fold Full Proof back via bottom toggle, re-open, and fold via header Hide button
+        hide_bottom_btn.click()
+        page.get_by_text("FULL PROOF", exact=True).wait_for(state="hidden")
+        reveal_bottom_btn = page.get_by_role("button", name="Reveal Full Proof & Takeaway", exact=True)
+        assert reveal_bottom_btn.get_attribute("aria-expanded") == "false"
+        page.get_by_text(re.compile(r"previously reached tier 4/4", re.I)).wait_for(state="visible")
+
+        reveal_bottom_btn.click()
+        page.get_by_text("FULL PROOF", exact=True).wait_for(state="visible")
+        page.get_by_role("button", name="Hide Full Proof", exact=True).click()
+        page.get_by_text("FULL PROOF", exact=True).wait_for(state="hidden")
+
+        # Walk incremental hints 1 -> 2 -> 3 -> Full Proof and verify 390px layout & Takeaway clearance
+        page.get_by_role("button", name=re.compile(r"Reveal Hint I", re.I)).click()
+        page.get_by_text("HINT I — DIRECTION", exact=True).wait_for(state="visible")
+        assert page.get_by_role("button", name="Reveal Full Proof & Takeaway", exact=True).count() == 1
         page.get_by_role("button", name=re.compile(r"Reveal Hint II", re.I)).click()
         page.get_by_text("HINT II — KEY IDEA", exact=True).wait_for(state="visible")
-        assert page.get_by_role("button", name=re.compile(r"Reveal Full Proof & Takeaway", re.I)).count() == 1
+        assert_katex_and_viewport(page, "THEOREM 1.1", "hint-tier-2")
+        assert page.get_by_role("button", name="Reveal Full Proof & Takeaway", exact=True).count() == 1
         page.get_by_role("button", name=re.compile(r"Reveal Hint III", re.I)).click()
         page.get_by_text("HINT III — PROOF OUTLINE", exact=True).wait_for(state="visible")
-        assert page.get_by_role("button", name=re.compile(r"Reveal Full Proof & Takeaway", re.I)).count() == 1
-        page.get_by_role("button", name=re.compile(r"Reveal Full Proof", re.I)).click()
+        assert page.get_by_role("button", name="Reveal Full Proof & Takeaway", exact=True).count() == 1
+        page.get_by_role("button", name="Reveal Full Proof & Takeaway", exact=True).click()
         page.get_by_text("FULL PROOF", exact=True).wait_for(state="visible")
         page.get_by_text("TAKEAWAY", exact=True).wait_for(state="visible")
         assert page.get_by_role("button", name=re.compile(r"Reveal ", re.I)).count() == 0
+        assert page.get_by_role("button", name="Hide Full Proof & Takeaway", exact=True).is_visible()
 
         assert_katex_and_viewport(page, "THEOREM 1.1", "hint-tier-4")
         clearance = page.evaluate(
@@ -302,7 +338,7 @@ def run_root_audit(browser, root_url):
         assert clearance and clearance["takeawayBottom"] <= clearance["navTop"], (
             f"Takeaway card overlapped by fixed bottom bar: {clearance}"
         )
-        print(f"[audit c] Definitions, Hint Ladder 1->4 & Takeaway clearance (gap={clearance['gap']:.1f}px): PASS")
+        print(f"[audit c] Definitions, Foldable Proof & Hints 1->4, Takeaway clearance (gap={clearance['gap']:.1f}px): PASS")
 
         # (d) 1-tap Bottom Bar (With Hints, Revisit, Solved) persists to real IndexedDB & advances
         page.get_by_role("button", name="With Hints", exact=True).click()

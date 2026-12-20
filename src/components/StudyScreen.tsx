@@ -10,7 +10,12 @@ import {
   getTheoremById,
   getTheoremNumberLabel,
 } from '../core/curriculum';
-import { MAX_HINT_TIER, normalizeHintTier } from '../core/hints';
+import {
+  INITIAL_COLLAPSED_HINTS,
+  MAX_HINT_TIER,
+  normalizeHintTier,
+  toggleHintCollapsed,
+} from '../core/hints';
 import type { HintTier, ProgressMap, Theorem, TheoremStatus } from '../core/types';
 import { useWakeLock } from '../hooks/useWakeLock';
 import { mathmateStore, useMathmateStore, type MathmateStore } from '../state/store';
@@ -65,6 +70,9 @@ function TheoremWorkspace({
   // Keyed by theorem.id in parent, so all local workspace state resets on every theorem switch
   const [definitionsOpen, setDefinitionsOpen] = useState(false);
   const [hintTier, setHintTier] = useState<HintTier>(0);
+  const [collapsedHints, setCollapsedHints] = useState<Record<1 | 2 | 3, boolean>>(() => ({
+    ...INITIAL_COLLAPSED_HINTS,
+  }));
   const [fullProofVisible, setFullProofVisible] = useState(false);
 
   const record = progress[theorem.id];
@@ -77,16 +85,33 @@ function TheoremWorkspace({
 
   const handleRevealNext = (nextTier: HintTier): void => {
     const normalized = normalizeHintTier(nextTier);
-    setHintTier(normalized);
     if (normalized >= MAX_HINT_TIER) {
       setFullProofVisible(true);
+      onRevealHint(theorem.id, MAX_HINT_TIER);
+      return;
+    }
+    setHintTier(normalized);
+    if (normalized === 1 || normalized === 2 || normalized === 3) {
+      setCollapsedHints((prev) => ({ ...prev, [normalized]: false }));
     }
     onRevealHint(theorem.id, normalized);
   };
 
-  const handleRevealFullProof = (): void => {
-    setFullProofVisible(true);
-    onRevealHint(theorem.id, MAX_HINT_TIER);
+  const handleToggleHint = (tier: 1 | 2 | 3): void => {
+    setCollapsedHints((prev) => toggleHintCollapsed(prev, tier));
+  };
+
+  const handleHideAllHints = (): void => {
+    setHintTier(0);
+    setCollapsedHints({ ...INITIAL_COLLAPSED_HINTS });
+  };
+
+  const handleToggleFullProof = (): void => {
+    const next = !fullProofVisible;
+    setFullProofVisible(next);
+    if (next) {
+      onRevealHint(theorem.id, MAX_HINT_TIER);
+    }
   };
 
   return (
@@ -194,8 +219,11 @@ function TheoremWorkspace({
         tier={hintTier}
         maxReachedTier={maxReachedTier}
         fullProofVisible={fullProofVisible}
+        collapsedHints={collapsedHints}
         onRevealNext={handleRevealNext}
-        onRevealFullProof={handleRevealFullProof}
+        onToggleFullProof={handleToggleFullProof}
+        onToggleHint={handleToggleHint}
+        onHideAllHints={handleHideAllHints}
       />
     </>
   );

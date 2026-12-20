@@ -143,17 +143,24 @@ describe('Warm-Paper Textbook StudyScreen & CurriculumDrawer UI integration', ()
     fireEvent.click(hint3Btn);
     expect(screen.getByText('HINT III — PROOF OUTLINE')).toBeInTheDocument();
 
-    // Tier 3: Full Proof button is the sole reveal button (zero duplicates)
+    // Tier 3: Reveal Full Proof is the sole reveal button alongside Hide all hints
     const hintsRegion = screen.getByRole('region', { name: 'Progressive hints' });
-    const tier3Buttons = within(hintsRegion).getAllByRole('button');
-    expect(tier3Buttons).toHaveLength(1);
-    expect(tier3Buttons[0]).toHaveAccessibleName('Reveal Full Proof & Takeaway');
+    const tier3RevealButtons = within(hintsRegion).getAllByRole('button', { name: /Reveal/i });
+    expect(tier3RevealButtons).toHaveLength(1);
+    expect(tier3RevealButtons[0]).toHaveAccessibleName('Reveal Full Proof & Takeaway');
+    expect(within(hintsRegion).getByRole('button', { name: 'Hide all hints' })).toBeInTheDocument();
 
-    fireEvent.click(tier3Buttons[0]!);
+    fireEvent.click(tier3RevealButtons[0]!);
     expect(screen.getByText('FULL PROOF')).toBeInTheDocument();
     expect(screen.getByText('TAKEAWAY')).toBeInTheDocument();
     expect(store.getSnapshot().progress['main-lv1-01']?.maxHintTier).toBe(4);
     expect(screen.queryByRole('button', { name: /Reveal/i })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Hide Full Proof' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Hide Full Proof & Takeaway' })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    );
+    expect(screen.getByRole('button', { name: 'Hide all hints' })).toBeInTheDocument();
 
     // Advance via With Hints -> Theorem 1.2 starts cleanly at tier 0 with both buttons visible
     fireEvent.click(screen.getByRole('button', { name: 'With Hints' }));
@@ -164,7 +171,7 @@ describe('Warm-Paper Textbook StudyScreen & CurriculumDrawer UI integration', ()
     expect(screen.getAllByRole('button', { name: /Reveal Full Proof & Takeaway/i })).toHaveLength(1);
   });
 
-  it('reveals Full Proof directly from tier 0 or partial hints without expanding unseen hints and resets on theorem switch', async () => {
+  it('reveals Full Proof directly from tier 0 or partial hints while keeping incremental hints revealable and resets on theorem switch', async () => {
     const store = createTestStore();
     storesToCleanup.push(store);
     await store.hydrate();
@@ -179,7 +186,11 @@ describe('Warm-Paper Textbook StudyScreen & CurriculumDrawer UI integration', ()
     expect(screen.queryByText('HINT II — KEY IDEA')).not.toBeInTheDocument();
     expect(screen.queryByText('HINT III — PROOF OUTLINE')).not.toBeInTheDocument();
     expect(screen.queryByText(/Hints start hidden for paper practice/i)).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /Reveal/i })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Reveal Hint I · Direction/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Hide Full Proof & Takeaway' })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    );
     expect(store.getSnapshot().progress['main-lv1-01']?.maxHintTier).toBe(4);
 
     // Switch to Theorem 1.2 -> resets both hintTier and fullProofVisible
@@ -190,7 +201,7 @@ describe('Warm-Paper Textbook StudyScreen & CurriculumDrawer UI integration', ()
     expect(screen.getByRole('button', { name: /Reveal Hint I/i })).toBeInTheDocument();
     expect(screen.getAllByRole('button', { name: /Reveal Full Proof & Takeaway/i })).toHaveLength(1);
 
-    // Reveal Hint I then jump to Full Proof -> Hint I stays visible, Hints II-III stay hidden, proof follows Hint I
+    // Reveal Hint I then jump to Full Proof -> Hint I stays visible, Hints II-III stay hidden, Reveal Hint II stays available
     fireEvent.click(screen.getByRole('button', { name: /Reveal Hint I/i }));
     expect(screen.getByText('HINT I — DIRECTION')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /Reveal Full Proof & Takeaway/i }));
@@ -204,7 +215,9 @@ describe('Warm-Paper Textbook StudyScreen & CurriculumDrawer UI integration', ()
     ).toBeTruthy();
     expect(screen.queryByText('HINT II — KEY IDEA')).not.toBeInTheDocument();
     expect(screen.queryByText('HINT III — PROOF OUTLINE')).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /Reveal/i })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Reveal Hint II · Key Idea/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Hide all hints' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Hide Full Proof & Takeaway' })).toBeInTheDocument();
     expect(store.getSnapshot().progress['main-lv1-02']?.maxHintTier).toBe(4);
 
     // Switch back to Theorem 1.1 via Curriculum Map -> resets workspace and shows previously-reached tier 4/4 note
@@ -224,9 +237,107 @@ describe('Warm-Paper Textbook StudyScreen & CurriculumDrawer UI integration', ()
     expect(screen.getAllByRole('button', { name: /Reveal Full Proof & Takeaway/i })).toHaveLength(1);
   });
 
-  it('falls back to onRevealNext(4) when HintLadder omits onRevealFullProof', () => {
+  it('folds Full Proof cleanly via header or bottom toggle, reveals hints while open, toggles individual hints, and hides all hints monotonically', async () => {
+    const store = createTestStore();
+    storesToCleanup.push(store);
+    await store.hydrate();
+
+    render(<StudyScreen theorems={theorems} store={store} />);
+
+    // Unfold Full Proof directly at tier 0
+    const bottomReveal = screen.getByRole('button', { name: 'Reveal Full Proof & Takeaway' });
+    expect(bottomReveal).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(bottomReveal);
+    expect(screen.getByText('FULL PROOF')).toBeInTheDocument();
+    expect(store.getSnapshot().progress['main-lv1-01']?.maxHintTier).toBe(4);
+
+    // Fold back via bottom toggle -> returns to Reveal button, maxHintTier stays 4, caption returns
+    const bottomHide = screen.getByRole('button', { name: 'Hide Full Proof & Takeaway' });
+    expect(bottomHide).toHaveAttribute('aria-expanded', 'true');
+    fireEvent.click(bottomHide);
+    expect(screen.queryByText('FULL PROOF')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Reveal Full Proof & Takeaway' })).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    );
+    expect(screen.getByText(/previously reached tier 4\/4/i)).toBeInTheDocument();
+    expect(store.getSnapshot().progress['main-lv1-01']?.maxHintTier).toBe(4);
+
+    // Re-open and fold via card header Hide button
+    fireEvent.click(screen.getByRole('button', { name: 'Reveal Full Proof & Takeaway' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Hide Full Proof' }));
+    expect(screen.queryByText('FULL PROOF')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Reveal Full Proof & Takeaway' })).toBeInTheDocument();
+
+    // Re-open Full Proof at tier 0 and reveal Hint I & Hint II ABOVE Full Proof
+    fireEvent.click(screen.getByRole('button', { name: 'Reveal Full Proof & Takeaway' }));
+    const hint1Reveal = screen.getByRole('button', { name: /Reveal Hint I · Direction/i });
+    fireEvent.click(hint1Reveal);
+    const hint1Heading = screen.getByText('HINT I — DIRECTION');
+    const fullProofHeading = screen.getByText('FULL PROOF');
+    expect(
+      hint1Heading.compareDocumentPosition(fullProofHeading) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(store.getSnapshot().progress['main-lv1-01']?.maxHintTier).toBe(4);
+
+    fireEvent.click(screen.getByRole('button', { name: /Reveal Hint II · Key Idea/i }));
+
+    // Individually collapse and expand HINT I and HINT II without affecting the other
+    const hint1Header = screen.getByRole('button', { name: /HINT I — DIRECTION/i });
+    const hint2Header = screen.getByRole('button', { name: /HINT II — KEY IDEA/i });
+    expect(hint1Header).toHaveAttribute('aria-expanded', 'true');
+    expect(hint2Header).toHaveAttribute('aria-expanded', 'true');
+    expect(document.getElementById('hint-panel-1')).toBeInTheDocument();
+    expect(document.getElementById('hint-panel-2')).toBeInTheDocument();
+
+    fireEvent.click(hint1Header);
+    expect(hint1Header).toHaveAttribute('aria-expanded', 'false');
+    expect(document.getElementById('hint-panel-1')).not.toBeInTheDocument();
+    expect(hint2Header).toHaveAttribute('aria-expanded', 'true');
+    expect(document.getElementById('hint-panel-2')).toBeInTheDocument();
+
+    fireEvent.click(hint1Header);
+    expect(hint1Header).toHaveAttribute('aria-expanded', 'true');
+    expect(document.getElementById('hint-panel-1')).toBeInTheDocument();
+
+    // Collapse HINT I again, then click Hide hints -> resets to tier 0 while keeping Full Proof unfolded & maxHintTier=4
+    fireEvent.click(hint1Header);
+    expect(hint1Header).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(screen.getByRole('button', { name: 'Hide all hints' }));
+    expect(screen.queryByText('HINT I — DIRECTION')).not.toBeInTheDocument();
+    expect(screen.queryByText('HINT II — KEY IDEA')).not.toBeInTheDocument();
+    expect(screen.getByText('FULL PROOF')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Reveal Hint I · Direction/i })).toBeInTheDocument();
+    expect(store.getSnapshot().progress['main-lv1-01']?.maxHintTier).toBe(4);
+
+    // Re-revealing Hint I expands it cleanly (collapsed state was cleared)
+    fireEvent.click(screen.getByRole('button', { name: /Reveal Hint I · Direction/i }));
+    expect(screen.getByRole('button', { name: /HINT I — DIRECTION/i })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    );
+    expect(document.getElementById('hint-panel-1')).toBeInTheDocument();
+
+    // Switching theorem resets hintTier, collapsedHints, and fullProofVisible
+    fireEvent.click(screen.getByRole('button', { name: /HINT I — DIRECTION/i }));
+    fireEvent.click(screen.getByRole('button', { name: 'With Hints' }));
+    expect(screen.getByText('THEOREM 1.2')).toBeInTheDocument();
+    expect(screen.queryByText('HINT I — DIRECTION')).not.toBeInTheDocument();
+    expect(screen.queryByText('FULL PROOF')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Reveal Full Proof & Takeaway' })).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    );
+    fireEvent.click(screen.getByRole('button', { name: /Reveal Hint I · Direction/i }));
+    expect(screen.getByRole('button', { name: /HINT I — DIRECTION/i })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    );
+  });
+
+  it('preserves backwards compatibility for standalone HintLadder when optional handlers/props are omitted', () => {
     const onRevealNext = vi.fn();
-    render(
+    const { rerender } = render(
       <HintLadder
         theorem={theorems[0]!}
         tier={1}
@@ -236,9 +347,26 @@ describe('Warm-Paper Textbook StudyScreen & CurriculumDrawer UI integration', ()
     );
 
     expect(screen.getByText('HINT I — DIRECTION')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Hide all hints' })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /Reveal Full Proof & Takeaway/i }));
     expect(onRevealNext).toHaveBeenCalledTimes(1);
     expect(onRevealNext).toHaveBeenCalledWith(4);
+
+    // Omitting fullProofVisible at tier 4 falls back to visible; omitting onToggleFullProof disables hide without calling onRevealNext(4)
+    rerender(
+      <HintLadder
+        theorem={theorems[0]!}
+        tier={4}
+        maxReachedTier={4}
+        onRevealNext={onRevealNext}
+      />,
+    );
+    expect(screen.getByText('FULL PROOF')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Hide Full Proof' })).not.toBeInTheDocument();
+    const bottomHide = screen.getByRole('button', { name: 'Hide Full Proof & Takeaway' });
+    expect(bottomHide).toBeDisabled();
+    fireEvent.click(bottomHide);
+    expect(onRevealNext).toHaveBeenCalledTimes(1);
   });
 
   it('persists Revisit / With Hints / Solved via bottom bar and shows Curriculum Map & Review Queue', async () => {
