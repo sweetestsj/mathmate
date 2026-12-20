@@ -266,15 +266,20 @@ def run_root_audit(browser, root_url):
         def_btn.click()
         assert def_btn.get_attribute("aria-expanded") == "false"
 
+        assert page.get_by_role("button", name=re.compile(r"Reveal Full Proof & Takeaway", re.I)).count() == 1
         page.get_by_role("button", name=re.compile(r"Reveal Hint I", re.I)).click()
         page.get_by_text("HINT I — DIRECTION", exact=True).wait_for(state="visible")
+        assert page.get_by_role("button", name=re.compile(r"Reveal Full Proof & Takeaway", re.I)).count() == 1
         page.get_by_role("button", name=re.compile(r"Reveal Hint II", re.I)).click()
         page.get_by_text("HINT II — KEY IDEA", exact=True).wait_for(state="visible")
+        assert page.get_by_role("button", name=re.compile(r"Reveal Full Proof & Takeaway", re.I)).count() == 1
         page.get_by_role("button", name=re.compile(r"Reveal Hint III", re.I)).click()
         page.get_by_text("HINT III — PROOF OUTLINE", exact=True).wait_for(state="visible")
+        assert page.get_by_role("button", name=re.compile(r"Reveal Full Proof & Takeaway", re.I)).count() == 1
         page.get_by_role("button", name=re.compile(r"Reveal Full Proof", re.I)).click()
         page.get_by_text("FULL PROOF", exact=True).wait_for(state="visible")
         page.get_by_text("TAKEAWAY", exact=True).wait_for(state="visible")
+        assert page.get_by_role("button", name=re.compile(r"Reveal ", re.I)).count() == 0
 
         assert_katex_and_viewport(page, "THEOREM 1.1", "hint-tier-4")
         clearance = page.evaluate(

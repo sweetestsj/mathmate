@@ -3,6 +3,7 @@ import '@testing-library/jest-dom/vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { IDBFactory } from 'fake-indexeddb';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { HintLadder } from '../../src/components/HintLadder';
 import { MathText } from '../../src/components/MathText';
 import { StudyScreen } from '../../src/components/StudyScreen';
 import { getSectionsSummary, getSectionTheorems, getTheoremNumberLabel } from '../../src/core/curriculum';
@@ -95,7 +96,7 @@ describe('Warm-Paper Textbook StudyScreen & CurriculumDrawer UI integration', ()
     expect(screen.getByText('THEOREM 1.1')).toBeInTheDocument();
   });
 
-  it('reveals progressive Hint Ladder tiers 1 -> 2 -> 3 -> 4 and resets on next theorem', async () => {
+  it('reveals progressive Hint Ladder tiers 1 -> 2 -> 3 -> 4 with one non-duplicated Full Proof button and resets on next theorem', async () => {
     const store = createTestStore();
     storesToCleanup.push(store);
     await store.hydrate();
@@ -104,28 +105,140 @@ describe('Warm-Paper Textbook StudyScreen & CurriculumDrawer UI integration', ()
 
     expect(screen.queryByText('HINT I — DIRECTION')).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: /Reveal Hint I/i }));
+    // Tier 0: incremental Hint I (1/3) + single Full Proof button below it
+    const hint1Btn = screen.getByRole('button', { name: /Reveal Hint I · Direction/i });
+    expect(hint1Btn).toHaveTextContent('1/3');
+    const fullProofBtns0 = screen.getAllByRole('button', { name: /Reveal Full Proof & Takeaway/i });
+    expect(fullProofBtns0).toHaveLength(1);
+    expect(
+      hint1Btn.compareDocumentPosition(fullProofBtns0[0]!) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+
+    fireEvent.click(hint1Btn);
     expect(screen.getByText('HINT I — DIRECTION')).toBeInTheDocument();
     expect(screen.queryByText('HINT II — KEY IDEA')).not.toBeInTheDocument();
     expect(store.getSnapshot().progress['main-lv1-01']?.maxHintTier).toBe(1);
 
-    fireEvent.click(screen.getByRole('button', { name: /Reveal Hint II/i }));
+    // Tier 1: incremental Hint II (2/3) + single Full Proof button below it
+    const hint2Btn = screen.getByRole('button', { name: /Reveal Hint II · Key Idea/i });
+    expect(hint2Btn).toHaveTextContent('2/3');
+    const fullProofBtns1 = screen.getAllByRole('button', { name: /Reveal Full Proof & Takeaway/i });
+    expect(fullProofBtns1).toHaveLength(1);
+    expect(
+      hint2Btn.compareDocumentPosition(fullProofBtns1[0]!) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+
+    fireEvent.click(hint2Btn);
     expect(screen.getByText('HINT II — KEY IDEA')).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: /Reveal Hint III/i }));
+    // Tier 2: incremental Hint III (3/3) + single Full Proof button below it
+    const hint3Btn = screen.getByRole('button', { name: /Reveal Hint III · Proof Outline/i });
+    expect(hint3Btn).toHaveTextContent('3/3');
+    const fullProofBtns2 = screen.getAllByRole('button', { name: /Reveal Full Proof & Takeaway/i });
+    expect(fullProofBtns2).toHaveLength(1);
+    expect(
+      hint3Btn.compareDocumentPosition(fullProofBtns2[0]!) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+
+    fireEvent.click(hint3Btn);
     expect(screen.getByText('HINT III — PROOF OUTLINE')).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: /Reveal Full Proof/i }));
+    // Tier 3: Full Proof button is the sole reveal button (zero duplicates)
+    const hintsRegion = screen.getByRole('region', { name: 'Progressive hints' });
+    const tier3Buttons = within(hintsRegion).getAllByRole('button');
+    expect(tier3Buttons).toHaveLength(1);
+    expect(tier3Buttons[0]).toHaveAccessibleName('Reveal Full Proof & Takeaway');
+
+    fireEvent.click(tier3Buttons[0]!);
     expect(screen.getByText('FULL PROOF')).toBeInTheDocument();
     expect(screen.getByText('TAKEAWAY')).toBeInTheDocument();
     expect(store.getSnapshot().progress['main-lv1-01']?.maxHintTier).toBe(4);
     expect(screen.queryByRole('button', { name: /Reveal/i })).not.toBeInTheDocument();
 
-    // Advance via With Hints -> Theorem 1.2 starts cleanly at tier 0
+    // Advance via With Hints -> Theorem 1.2 starts cleanly at tier 0 with both buttons visible
     fireEvent.click(screen.getByRole('button', { name: 'With Hints' }));
     expect(screen.getByText('THEOREM 1.2')).toBeInTheDocument();
     expect(screen.queryByText('HINT I — DIRECTION')).not.toBeInTheDocument();
+    expect(screen.queryByText('FULL PROOF')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Reveal Hint I/i })).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: /Reveal Full Proof & Takeaway/i })).toHaveLength(1);
+  });
+
+  it('reveals Full Proof directly from tier 0 or partial hints without expanding unseen hints and resets on theorem switch', async () => {
+    const store = createTestStore();
+    storesToCleanup.push(store);
+    await store.hydrate();
+
+    render(<StudyScreen theorems={theorems} store={store} />);
+
+    // Jump straight to Full Proof from tier 0 on Theorem 1.1
+    fireEvent.click(screen.getByRole('button', { name: /Reveal Full Proof & Takeaway/i }));
+    expect(screen.getByText('FULL PROOF')).toBeInTheDocument();
+    expect(screen.getByText('TAKEAWAY')).toBeInTheDocument();
+    expect(screen.queryByText('HINT I — DIRECTION')).not.toBeInTheDocument();
+    expect(screen.queryByText('HINT II — KEY IDEA')).not.toBeInTheDocument();
+    expect(screen.queryByText('HINT III — PROOF OUTLINE')).not.toBeInTheDocument();
+    expect(screen.queryByText(/Hints start hidden for paper practice/i)).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Reveal/i })).not.toBeInTheDocument();
+    expect(store.getSnapshot().progress['main-lv1-01']?.maxHintTier).toBe(4);
+
+    // Switch to Theorem 1.2 -> resets both hintTier and fullProofVisible
+    fireEvent.click(screen.getByRole('button', { name: 'With Hints' }));
+    expect(screen.getByText('THEOREM 1.2')).toBeInTheDocument();
+    expect(screen.queryByText('FULL PROOF')).not.toBeInTheDocument();
+    expect(screen.queryByText('HINT I — DIRECTION')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Reveal Hint I/i })).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: /Reveal Full Proof & Takeaway/i })).toHaveLength(1);
+
+    // Reveal Hint I then jump to Full Proof -> Hint I stays visible, Hints II-III stay hidden, proof follows Hint I
+    fireEvent.click(screen.getByRole('button', { name: /Reveal Hint I/i }));
+    expect(screen.getByText('HINT I — DIRECTION')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Reveal Full Proof & Takeaway/i }));
+
+    const hint1Heading = screen.getByText('HINT I — DIRECTION');
+    const fullProofHeading = screen.getByText('FULL PROOF');
+    expect(fullProofHeading).toBeInTheDocument();
+    expect(screen.getByText('TAKEAWAY')).toBeInTheDocument();
+    expect(
+      hint1Heading.compareDocumentPosition(fullProofHeading) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(screen.queryByText('HINT II — KEY IDEA')).not.toBeInTheDocument();
+    expect(screen.queryByText('HINT III — PROOF OUTLINE')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Reveal/i })).not.toBeInTheDocument();
+    expect(store.getSnapshot().progress['main-lv1-02']?.maxHintTier).toBe(4);
+
+    // Switch back to Theorem 1.1 via Curriculum Map -> resets workspace and shows previously-reached tier 4/4 note
+    fireEvent.click(screen.getByRole('button', { name: 'Open curriculum map and review queue' }));
+    const dialog = screen.getByRole('dialog');
+    const lv1Toggle = within(dialog).getByRole('button', { name: /Proof Foundations/i });
+    if (lv1Toggle.getAttribute('aria-expanded') !== 'true') {
+      fireEvent.click(lv1Toggle);
+    }
+    fireEvent.click(within(dialog).getByRole('button', { name: /THEOREM 1\.1\s+Sum of Two Even Integers/i }));
+
+    expect(screen.getByText('THEOREM 1.1')).toBeInTheDocument();
+    expect(screen.queryByText('FULL PROOF')).not.toBeInTheDocument();
+    expect(screen.queryByText('HINT I — DIRECTION')).not.toBeInTheDocument();
+    expect(screen.getByText(/previously reached tier 4\/4/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Reveal Hint I/i })).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: /Reveal Full Proof & Takeaway/i })).toHaveLength(1);
+  });
+
+  it('falls back to onRevealNext(4) when HintLadder omits onRevealFullProof', () => {
+    const onRevealNext = vi.fn();
+    render(
+      <HintLadder
+        theorem={theorems[0]!}
+        tier={1}
+        maxReachedTier={1}
+        onRevealNext={onRevealNext}
+      />,
+    );
+
+    expect(screen.getByText('HINT I — DIRECTION')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Reveal Full Proof & Takeaway/i }));
+    expect(onRevealNext).toHaveBeenCalledTimes(1);
+    expect(onRevealNext).toHaveBeenCalledWith(4);
   });
 
   it('persists Revisit / With Hints / Solved via bottom bar and shows Curriculum Map & Review Queue', async () => {
