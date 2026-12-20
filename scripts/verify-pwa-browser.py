@@ -154,7 +154,9 @@ def wait_for_sw_activated(page, timeout_ms=20000):
 
 
 def assert_katex_and_viewport(page, expected_theorem_label, label):
-    page.get_by_text(expected_theorem_label, exact=True).wait_for(state="visible", timeout=10000)
+    page.locator("article").get_by_text(expected_theorem_label, exact=True).wait_for(
+        state="visible", timeout=10000
+    )
     metrics = page.evaluate(
         """() => {
             const katexCount = document.querySelectorAll('.katex').length;
@@ -525,11 +527,73 @@ def run_root_audit(browser, root_url):
         assert_katex_and_viewport(page, "TOP · 40", "offline-topology")
         page.get_by_text("General Topology · 40/40", exact=True).wait_for(state="visible")
 
-        assert not errors, f"Runtime errors detected during root PWA audit:\n" + "\n".join(errors)
         print(
             f"[audit g] True Offline Mode (cached={cache_summary['totalCached']}, woff2={cache_summary['woff2Count']}, "
             f"loadedFonts={len(set(loaded_katex_fonts))}, offline Lv.8 + Topology jumps, 0 errors): PASS"
         )
+
+        # (h) Proof drill-down flow offline at 390x844 mobile viewport
+        page.get_by_role("button", name="Open curriculum map and review queue").click()
+        dialog = page.get_by_role("dialog")
+        dialog.get_by_role("button", name=re.compile(r"Proof Foundations", re.I)).click()
+        dialog.get_by_role("button", name=re.compile(r"THEOREM 1\.16\b")).click()
+        dialog.wait_for(state="hidden")
+        assert_katex_and_viewport(page, "THEOREM 1.16", "drilldown-root")
+
+        page.get_by_role("button", name=re.compile(r"Definitions & Allowed Tools", re.I)).click()
+        linked_def = page.locator("#definitions-drawer-panel").get_by_role(
+            "button", name=re.compile(r"Practice underlying proof: THEOREM 1\.10\b")
+        )
+        linked_def.wait_for(state="visible")
+        assert_katex_and_viewport(page, "THEOREM 1.16", "drilldown-root-defs")
+        linked_def.click()
+
+        assert_katex_and_viewport(page, "THEOREM 1.10", "drilldown-depth-1")
+        crumb_nav = page.get_by_role("navigation", name="Proof drill-down breadcrumb")
+        crumb_nav.get_by_role("button", name=re.compile(r"Return to THEOREM 1\.16\b")).wait_for(
+            state="visible"
+        )
+
+        # Drill down second level via prerequisite chip showing Base proof & prior With Hints status
+        page.get_by_role("button", name=re.compile(r"Definitions & Allowed Tools", re.I)).click()
+        prereq_1_1 = page.locator("#definitions-drawer-panel").get_by_role(
+            "button", name=re.compile(r"THEOREM 1\.1\b")
+        )
+        prereq_1_1.wait_for(state="visible")
+        prereq_1_1_text = prereq_1_1.inner_text()
+        assert "Base proof" in prereq_1_1_text, f"Expected 'Base proof' on THEOREM 1.1 chip: {prereq_1_1_text}"
+        assert "With Hints" in prereq_1_1_text, f"Expected 'With Hints' status on THEOREM 1.1 chip: {prereq_1_1_text}"
+        prereq_1_7_text = page.locator("#definitions-drawer-panel").get_by_role(
+            "button", name=re.compile(r"THEOREM 1\.7\b")
+        ).inner_text()
+        assert "1 deeper" in prereq_1_7_text, f"Expected '1 deeper' on THEOREM 1.7 chip: {prereq_1_7_text}"
+        prereq_1_1.click()
+
+        assert_katex_and_viewport(page, "THEOREM 1.1", "drilldown-depth-2")
+        crumb_nav = page.get_by_role("navigation", name="Proof drill-down breadcrumb")
+        crumb_nav.get_by_role("button", name=re.compile(r"Jump back to THEOREM 1\.16\b")).wait_for(
+            state="visible"
+        )
+        crumb_nav.get_by_role("button", name=re.compile(r"Jump back to THEOREM 1\.10\b")).wait_for(
+            state="visible"
+        )
+
+        # Primitive definitions on THEOREM 1.1 stay non-clickable
+        page.get_by_role("button", name=re.compile(r"Definitions & Allowed Tools", re.I)).click()
+        lv1_def_buttons = page.locator("#definitions-drawer-panel").get_by_role("button").count()
+        assert lv1_def_buttons == 0, f"Expected 0 clickable buttons in THEOREM 1.1 definitions, got {lv1_def_buttons}"
+
+        # Return cleanly up both levels
+        crumb_nav.get_by_role("button", name=re.compile(r"Return to THEOREM 1\.10\b")).click()
+        assert_katex_and_viewport(page, "THEOREM 1.10", "drilldown-return-1")
+        page.get_by_role("navigation", name="Proof drill-down breadcrumb").get_by_role(
+            "button", name=re.compile(r"Return to THEOREM 1\.16\b")
+        ).click()
+        assert_katex_and_viewport(page, "THEOREM 1.16", "drilldown-return-root")
+        assert page.get_by_role("navigation", name="Proof drill-down breadcrumb").count() == 0
+
+        assert not errors, f"Runtime errors detected during root PWA audit:\n" + "\n".join(errors)
+        print("[audit h] Offline 2-level proof drill-down (1.16 -> 1.10 -> 1.1, Base proof, Return, 390px): PASS")
     finally:
         context.close()
 

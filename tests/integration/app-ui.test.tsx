@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import '@testing-library/jest-dom/vitest';
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { IDBFactory } from 'fake-indexeddb';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { HintLadder } from '../../src/components/HintLadder';
@@ -533,5 +533,205 @@ describe('Warm-Paper Textbook StudyScreen & CurriculumDrawer UI integration', ()
     rerender(<MathText text="Let $n = 2k$." className="b" />);
     const secondKatexNode = container.querySelector('.katex');
     expect(secondKatexNode).toBe(firstKatexNode);
+  });
+
+  it('supports multi-level proof drill-down from linked definitions & prerequisites with breadcrumb return stack and bottom-bar pop', async () => {
+    const store = createTestStore();
+    storesToCleanup.push(store);
+    await store.hydrate();
+
+    render(<StudyScreen theorems={theorems} store={store} />);
+
+    // Primitive definitions on THEOREM 1.1 remain non-clickable
+    fireEvent.click(screen.getByRole('button', { name: /definitions & allowed tools/i }));
+    const lv1Panel = document.getElementById('definitions-drawer-panel')!;
+    expect(within(lv1Panel).getByText('Even Integer')).toBeInTheDocument();
+    expect(within(lv1Panel).queryAllByRole('button')).toHaveLength(0);
+    expect(screen.queryByRole('navigation', { name: 'Proof drill-down breadcrumb' })).not.toBeInTheDocument();
+
+    // Jump via Curriculum Map to THEOREM 1.16 (definition cites Theorem 1.10)
+    fireEvent.click(screen.getByRole('button', { name: 'Open curriculum map and review queue' }));
+    const mapDialog = screen.getByRole('dialog');
+    fireEvent.click(within(mapDialog).getByRole('button', { name: /THEOREM 1\.16\b/i }));
+    expect(screen.getByText('THEOREM 1.16')).toBeInTheDocument();
+    expect(screen.queryByRole('navigation', { name: 'Proof drill-down breadcrumb' })).not.toBeInTheDocument();
+
+    // Level 1 drill-down via clickable linked definition card (Quadratic Residues Modulo 4 -> THEOREM 1.10)
+    fireEvent.click(screen.getByRole('button', { name: /definitions & allowed tools/i }));
+    const lv16Panel = document.getElementById('definitions-drawer-panel')!;
+    const linkedDefBtn = within(lv16Panel).getByRole('button', {
+      name: /Practice underlying proof: THEOREM 1\.10/i,
+    });
+    expect(linkedDefBtn).toHaveTextContent(/THEOREM 1\.10/);
+    fireEvent.click(linkedDefBtn);
+
+    expect(screen.getByText('THEOREM 1.10')).toBeInTheDocument();
+    const crumb1 = screen.getByRole('navigation', { name: 'Proof drill-down breadcrumb' });
+    expect(within(crumb1).getByText('Drilling down')).toBeInTheDocument();
+    expect(within(crumb1).getByRole('button', { name: /Return to THEOREM 1\.16/i })).toBeInTheDocument();
+    expect(within(crumb1).queryByRole('list')).not.toBeInTheDocument();
+
+    // Level 2 drill-down via Prerequisite chip (THEOREM 1.1 shows "Base proof")
+    fireEvent.click(screen.getByRole('button', { name: /definitions & allowed tools/i }));
+    const lv10Panel = document.getElementById('definitions-drawer-panel')!;
+    const basePrereqBtn = within(lv10Panel).getByRole('button', { name: /THEOREM 1\.1\b/i });
+    expect(basePrereqBtn).toHaveTextContent('Base proof');
+    expect(within(lv10Panel).getByRole('button', { name: /THEOREM 1\.7\b/i })).toHaveTextContent(
+      '1 deeper',
+    );
+    fireEvent.click(basePrereqBtn);
+
+    expect(within(screen.getByRole('article')).getByText('THEOREM 1.1')).toBeInTheDocument();
+    const crumb2 = screen.getByRole('navigation', { name: 'Proof drill-down breadcrumb' });
+    expect(within(crumb2).getByRole('button', { name: /Return to THEOREM 1\.10/i })).toBeInTheDocument();
+    const trailList = within(crumb2).getByRole('list');
+    expect(within(trailList).getByRole('button', { name: /Jump back to THEOREM 1\.16/i })).toBeInTheDocument();
+    expect(within(trailList).getByRole('button', { name: /Jump back to THEOREM 1\.10/i })).toBeInTheDocument();
+    expect(within(trailList).getByText('THEOREM 1.1')).toHaveAttribute('aria-current', 'page');
+
+    // Bottom bar "Solved" while drilled down persists status AND pops back to THEOREM 1.10
+    fireEvent.click(screen.getByRole('button', { name: 'Solved' }));
+    expect(store.getSnapshot().progress['main-lv1-01']?.status).toBe('solved');
+    expect(screen.getByText('THEOREM 1.10')).toBeInTheDocument();
+    expect(
+      within(screen.getByRole('navigation', { name: 'Proof drill-down breadcrumb' })).getByRole(
+        'button',
+        { name: /Return to THEOREM 1\.16/i },
+      ),
+    ).toBeInTheDocument();
+
+    // Reopen definitions on 1.10 -> THEOREM 1.1 prerequisite chip now reflects Solved status
+    fireEvent.click(screen.getByRole('button', { name: /definitions & allowed tools/i }));
+    expect(
+      within(document.getElementById('definitions-drawer-panel')!).getByRole('button', {
+        name: /THEOREM 1\.1\b/i,
+      }),
+    ).toHaveTextContent('Solved');
+
+    // Click Return to go back to THEOREM 1.16 -> breadcrumb disappears
+    fireEvent.click(screen.getByRole('button', { name: /Return to THEOREM 1\.16/i }));
+    expect(screen.getByText('THEOREM 1.16')).toBeInTheDocument();
+    expect(screen.queryByRole('navigation', { name: 'Proof drill-down breadcrumb' })).not.toBeInTheDocument();
+
+    // Drill down 2 levels again and jump directly to root ancestor via breadcrumb trail
+    fireEvent.click(screen.getByRole('button', { name: /definitions & allowed tools/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Practice underlying proof: THEOREM 1\.10/i }));
+    fireEvent.click(screen.getByRole('button', { name: /definitions & allowed tools/i }));
+    fireEvent.click(screen.getByRole('button', { name: /THEOREM 1\.1\b/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Jump back to THEOREM 1\.16/i }));
+    expect(screen.getByText('THEOREM 1.16')).toBeInTheDocument();
+    expect(screen.queryByRole('navigation', { name: 'Proof drill-down breadcrumb' })).not.toBeInTheDocument();
+
+    // Jumping via Curriculum Map clears any active drillStack
+    fireEvent.click(screen.getByRole('button', { name: /definitions & allowed tools/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Practice underlying proof: THEOREM 1\.10/i }));
+    expect(screen.getByRole('navigation', { name: 'Proof drill-down breadcrumb' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Open curriculum map and review queue' }));
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: /THEOREM 1\.2\b/i }));
+    expect(screen.getByText('THEOREM 1.2')).toBeInTheDocument();
+    expect(screen.queryByRole('navigation', { name: 'Proof drill-down breadcrumb' })).not.toBeInTheDocument();
+  });
+
+  it('invalidates drillStack on cross-tab settings-updated and state-replaced without resurrecting stale breadcrumbs', async () => {
+    const store = createTestStore();
+    storesToCleanup.push(store);
+    await store.hydrate();
+
+    render(<StudyScreen theorems={theorems} store={store} />);
+
+    const drill116To110 = () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Open curriculum map and review queue' }));
+      fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: /THEOREM 1\.16\b/i }));
+      fireEvent.click(screen.getByRole('button', { name: /definitions & allowed tools/i }));
+      fireEvent.click(screen.getByRole('button', { name: /Practice underlying proof: THEOREM 1\.10/i }));
+      expect(within(screen.getByRole('article')).getByText('THEOREM 1.10')).toBeInTheDocument();
+      expect(screen.getByRole('navigation', { name: 'Proof drill-down breadcrumb' })).toBeInTheDocument();
+    };
+
+    // 1. Cross-tab settings-updated to unrelated theorem clears breadcrumb and Solved advances forward
+    drill116To110();
+    act(() => {
+      store.handleCrossTabMessage({
+        tabId: 'other-tab',
+        type: 'settings-updated',
+        settings: { theme: 'light', currentTheoremId: 'main-lv1-03', wakeLockPreferred: false },
+        timestamp: 1700000000010,
+      });
+    });
+    expect(within(screen.getByRole('article')).getByText('THEOREM 1.3')).toBeInTheDocument();
+    expect(screen.queryByRole('navigation', { name: 'Proof drill-down breadcrumb' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Solved' }));
+    expect(within(screen.getByRole('article')).getByText('THEOREM 1.4')).toBeInTheDocument();
+
+    // 2. Cross-tab settings-updated to parent avoids self-return AND round-trip back never resurrects breadcrumb
+    drill116To110();
+    act(() => {
+      store.handleCrossTabMessage({
+        tabId: 'other-tab',
+        type: 'settings-updated',
+        settings: { theme: 'light', currentTheoremId: 'main-lv1-16', wakeLockPreferred: false },
+        timestamp: 1700000000020,
+      });
+    });
+    expect(within(screen.getByRole('article')).getByText('THEOREM 1.16')).toBeInTheDocument();
+    expect(screen.queryByRole('navigation', { name: 'Proof drill-down breadcrumb' })).not.toBeInTheDocument();
+    act(() => {
+      store.handleCrossTabMessage({
+        tabId: 'other-tab',
+        type: 'settings-updated',
+        settings: { theme: 'light', currentTheoremId: 'main-lv1-10', wakeLockPreferred: false },
+        timestamp: 1700000000030,
+      });
+    });
+    expect(within(screen.getByRole('article')).getByText('THEOREM 1.10')).toBeInTheDocument();
+    expect(screen.queryByRole('navigation', { name: 'Proof drill-down breadcrumb' })).not.toBeInTheDocument();
+
+    // 3. Cross-tab state-replaced to a different theorem clears breadcrumb
+    drill116To110();
+    act(() => {
+      store.handleCrossTabMessage({
+        tabId: 'other-tab',
+        type: 'state-replaced',
+        settings: { theme: 'light', currentTheoremId: 'main-lv1-08', wakeLockPreferred: false },
+        progress: {},
+        timestamp: 1700000000040,
+      });
+    });
+    expect(within(screen.getByRole('article')).getByText('THEOREM 1.8')).toBeInTheDocument();
+    expect(screen.queryByRole('navigation', { name: 'Proof drill-down breadcrumb' })).not.toBeInTheDocument();
+
+    // 4. Cross-tab state-replaced landing on the exact same theorem still clears breadcrumb
+    drill116To110();
+    act(() => {
+      store.handleCrossTabMessage({
+        tabId: 'other-tab',
+        type: 'state-replaced',
+        settings: { theme: 'light', currentTheoremId: 'main-lv1-10', wakeLockPreferred: false },
+        progress: {},
+        timestamp: 1700000000050,
+      });
+    });
+    expect(within(screen.getByRole('article')).getByText('THEOREM 1.10')).toBeInTheDocument();
+    expect(screen.queryByRole('navigation', { name: 'Proof drill-down breadcrumb' })).not.toBeInTheDocument();
+
+    // 5. Non-navigating cross-tab progress/theme updates preserve active drill-down session
+    drill116To110();
+    act(() => {
+      store.handleCrossTabMessage({
+        tabId: 'other-tab',
+        type: 'progress-updated',
+        theoremId: 'main-lv1-01',
+        record: { status: 'solved', maxHintTier: 0, updatedAt: 1700000000060 },
+        timestamp: 1700000000060,
+      });
+      store.handleCrossTabMessage({
+        tabId: 'other-tab',
+        type: 'settings-updated',
+        settings: { theme: 'dark', currentTheoremId: 'main-lv1-10', wakeLockPreferred: false },
+        timestamp: 1700000000070,
+      });
+    });
+    expect(screen.getByRole('navigation', { name: 'Proof drill-down breadcrumb' })).toBeInTheDocument();
+    expect(document.documentElement.dataset.theme).toBe('dark');
   });
 });

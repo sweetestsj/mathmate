@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useSyncExternalStore } from 'react';
 import {
   createTheoremIndex,
   getHeaderLabel,
@@ -10,6 +10,14 @@ import {
   getTheoremById,
   getTheoremNumberLabel,
 } from '../core/curriculum';
+import {
+  clearDrillDown,
+  getUnderlyingProofCount,
+  jumpToDrillDownIndex,
+  popDrillDown,
+  pushDrillDown,
+  resolveDefinitionTheorem,
+} from '../core/drilldown';
 import {
   INITIAL_COLLAPSED_HINTS,
   MAX_HINT_TIER,
@@ -29,10 +37,11 @@ export interface StudyScreenProps {
 }
 
 interface TheoremWorkspaceProps {
+  theorems: readonly Theorem[];
   theorem: Theorem;
   theoremIndex: ReadonlyMap<string, Theorem>;
   progress: Readonly<ProgressMap>;
-  onSelectTheorem: (theoremId: string) => void;
+  onDrillDown: (theoremId: string) => void;
   onRevealHint: (theoremId: string, nextTier: HintTier) => void;
 }
 
@@ -60,11 +69,39 @@ function StatusBadge({ status }: { status: TheoremStatus }) {
   );
 }
 
+function getStatusMeta(
+  status: TheoremStatus,
+): { label: string; dotClass: string; textClass: string } | null {
+  if (status === 'solved') {
+    return {
+      label: 'Solved',
+      dotClass: 'bg-[var(--paper-solved)]',
+      textClass: 'text-[var(--paper-solved)]',
+    };
+  }
+  if (status === 'with-hints') {
+    return {
+      label: 'With Hints',
+      dotClass: 'bg-[var(--paper-accent)]',
+      textClass: 'text-[var(--paper-accent)]',
+    };
+  }
+  if (status === 'revisit') {
+    return {
+      label: 'Revisit',
+      dotClass: 'bg-[var(--paper-revisit)]',
+      textClass: 'text-[var(--paper-revisit)]',
+    };
+  }
+  return null;
+}
+
 function TheoremWorkspace({
+  theorems,
   theorem,
   theoremIndex,
   progress,
-  onSelectTheorem,
+  onDrillDown,
   onRevealHint,
 }: TheoremWorkspaceProps) {
   // Keyed by theorem.id in parent, so all local workspace state resets on every theorem switch
@@ -79,9 +116,26 @@ function TheoremWorkspace({
   const currentStatus = record?.status ?? 'unseen';
   const maxReachedTier = record?.maxHintTier ?? 0;
 
-  const resolvedPrerequisites = theorem.prerequisites
-    .map((id) => theoremIndex.get(id))
-    .filter((item): item is Theorem => Boolean(item));
+  const resolvedDefinitions = useMemo(
+    () =>
+      theorem.definitions.map((def) => ({
+        def,
+        target: resolveDefinitionTheorem(theorem, def, theorems, theoremIndex),
+      })),
+    [theorem, theorems, theoremIndex],
+  );
+
+  const resolvedPrerequisites = useMemo(
+    () =>
+      theorem.prerequisites
+        .map((id) => theoremIndex.get(id))
+        .filter((item): item is Theorem => Boolean(item))
+        .map((prereq) => ({
+          theorem: prereq,
+          underlyingCount: getUnderlyingProofCount(prereq, theoremIndex),
+        })),
+    [theorem, theoremIndex],
+  );
 
   const handleRevealNext = (nextTier: HintTier): void => {
     const normalized = normalizeHintTier(nextTier);
@@ -168,19 +222,75 @@ function TheoremWorkspace({
             id="definitions-drawer-panel"
             className="border-t border-[var(--paper-border)] bg-[var(--paper-bg)] px-4 py-4 sm:px-5 space-y-4"
           >
-            {theorem.definitions.length > 0 ? (
-              <dl className="space-y-3">
-                {theorem.definitions.map((def, idx) => (
-                  <div key={`${idx}:${def.term}`}>
-                    <dt className="text-[0.95rem] font-semibold text-[var(--paper-ink)]">
-                      <MathText text={def.term} />
-                    </dt>
-                    <dd className="mt-0.5 text-[0.95rem] leading-[1.65] text-[var(--paper-muted)]">
-                      <MathText text={def.body} />
-                    </dd>
-                  </div>
-                ))}
-              </dl>
+            {resolvedDefinitions.length > 0 ? (
+              <ul className="space-y-2.5">
+                {resolvedDefinitions.map(({ def, target }, idx) => {
+                  if (target) {
+                    const targetLabel = getTheoremNumberLabel(target);
+                    const targetStatus = getStatusMeta(progress[target.id]?.status ?? 'unseen');
+                    return (
+                      <li key={`${idx}:${def.term}`}>
+                        <button
+                          type="button"
+                          onClick={() => onDrillDown(target.id)}
+                          aria-label={`Practice underlying proof: ${targetLabel} · ${target.title}`}
+                          className="group block w-full min-h-[44px] rounded-xl border border-[var(--paper-border)] bg-[var(--paper-card)] px-3.5 py-3 text-left transition-colors hover:border-[var(--paper-accent)] active:bg-[var(--paper-elevated)]"
+                        >
+                          <span className="flex flex-wrap items-start justify-between gap-x-2.5 gap-y-1">
+                            <span className="min-w-0 text-[0.95rem] font-semibold text-[var(--paper-ink)] transition-colors group-hover:text-[var(--paper-accent)]">
+                              <MathText text={def.term} />
+                            </span>
+                            <span className="font-ui mt-0.5 flex shrink-0 items-center gap-1.5 text-[0.7rem]">
+                              {targetStatus ? (
+                                <span
+                                  className={`inline-flex items-center gap-1 whitespace-nowrap font-medium ${targetStatus.textClass}`}
+                                >
+                                  <span
+                                    aria-hidden="true"
+                                    className={`h-1.5 w-1.5 rounded-full ${targetStatus.dotClass}`}
+                                  />
+                                  {targetStatus.label}
+                                </span>
+                              ) : null}
+                              <span className="whitespace-nowrap font-semibold tracking-wide text-[var(--paper-accent)]">
+                                {targetLabel}
+                              </span>
+                              <svg
+                                width="14"
+                                height="14"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                aria-hidden="true"
+                                className="shrink-0 text-[var(--paper-muted)] transition-colors group-hover:text-[var(--paper-accent)]"
+                              >
+                                <path d="m9 18 6-6-6-6" />
+                              </svg>
+                            </span>
+                          </span>
+                          <span className="mt-1 block text-[0.94rem] leading-[1.6] text-[var(--paper-muted)]">
+                            <MathText text={def.body} />
+                          </span>
+                        </button>
+                      </li>
+                    );
+                  }
+
+                  return (
+                    <li key={`${idx}:${def.term}`} className="px-0.5 py-1">
+                      <div className="text-[0.95rem] font-semibold text-[var(--paper-ink)]">
+                        <MathText text={def.term} />
+                      </div>
+                      <div className="mt-0.5 text-[0.95rem] leading-[1.65] text-[var(--paper-muted)]">
+                        <MathText text={def.body} />
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
             ) : (
               <p className="font-ui text-xs text-[var(--paper-muted)]">
                 No additional definitions beyond standard axioms.
@@ -193,20 +303,43 @@ function TheoremWorkspace({
                   Prerequisites
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  {resolvedPrerequisites.map((prereq) => (
-                    <button
-                      key={prereq.id}
-                      type="button"
-                      onClick={() => onSelectTheorem(prereq.id)}
-                      className="font-ui min-h-[44px] rounded-lg border border-[var(--paper-border)] bg-[var(--paper-card)] px-3 py-2 text-left text-xs text-[var(--paper-ink)] transition-colors hover:border-[var(--paper-accent)] hover:text-[var(--paper-accent)]"
-                    >
-                      <span className="font-semibold text-[var(--paper-accent)]">
-                        {getTheoremNumberLabel(prereq)}
-                      </span>
-                      {' · '}
-                      <MathText text={prereq.title} />
-                    </button>
-                  ))}
+                  {resolvedPrerequisites.map(({ theorem: prereq, underlyingCount }) => {
+                    const prereqLabel = getTheoremNumberLabel(prereq);
+                    const prereqStatus = getStatusMeta(progress[prereq.id]?.status ?? 'unseen');
+                    const depthLabel =
+                      underlyingCount === 0 ? 'Base proof' : `${underlyingCount} deeper`;
+
+                    return (
+                      <button
+                        key={prereq.id}
+                        type="button"
+                        onClick={() => onDrillDown(prereq.id)}
+                        className="font-ui flex min-h-[44px] max-w-full flex-col items-start justify-center gap-0.5 rounded-xl border border-[var(--paper-border)] bg-[var(--paper-card)] px-3 py-2 text-left text-xs text-[var(--paper-ink)] transition-colors hover:border-[var(--paper-accent)] hover:text-[var(--paper-accent)]"
+                      >
+                        <span className="max-w-full">
+                          <span className="font-semibold text-[var(--paper-accent)]">
+                            {prereqLabel}
+                          </span>
+                          {' · '}
+                          <MathText text={prereq.title} />
+                        </span>
+                        <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[0.68rem] text-[var(--paper-muted)]">
+                          <span>{depthLabel}</span>
+                          {prereqStatus ? (
+                            <span
+                              className={`inline-flex items-center gap-1 font-medium ${prereqStatus.textClass}`}
+                            >
+                              <span
+                                aria-hidden="true"
+                                className={`h-1.5 w-1.5 rounded-full ${prereqStatus.dotClass}`}
+                              />
+                              {prereqStatus.label}
+                            </span>
+                          ) : null}
+                        </span>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
             ) : null}
@@ -233,6 +366,11 @@ export function StudyScreen({ theorems, store = mathmateStore }: StudyScreenProp
   const state = useMathmateStore(undefined, store);
   const wakeLock = useWakeLock(state.settings.wakeLockPreferred);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [drillState, setDrillState] = useState<{
+    theoremId: string | null;
+    externalNavGen: number;
+    stack: string[];
+  }>({ theoremId: null, externalNavGen: 0, stack: [] });
   const [endReachedForId, setEndReachedForId] = useState<string | null>(null);
 
   const theoremIndex = useMemo(() => createTheoremIndex(theorems), [theorems]);
@@ -250,6 +388,31 @@ export function StudyScreen({ theorems, store = mathmateStore }: StudyScreenProp
       null
     );
   }, [state.hydrated, state.settings.currentTheoremId, state.progress, theorems]);
+
+  const externalNavGen = useSyncExternalStore(
+    store.subscribe,
+    () => store.getExternalNavGeneration?.() ?? 0,
+    () => store.getExternalNavGeneration?.() ?? 0,
+  );
+  const drillStack =
+    activeTheorem &&
+    drillState.theoremId === activeTheorem.id &&
+    drillState.externalNavGen === externalNavGen
+      ? drillState.stack
+      : [];
+
+  const drillAncestors = useMemo(
+    () =>
+      drillStack
+        .map((id, stackIndex) => {
+          const item = theoremIndex.get(id);
+          return item ? { stackIndex, theorem: item } : null;
+        })
+        .filter(
+          (entry): entry is { stackIndex: number; theorem: Theorem } => entry !== null,
+        ),
+    [drillStack, theoremIndex],
+  );
 
   const endReached = Boolean(activeTheorem && endReachedForId === activeTheorem.id);
 
@@ -276,16 +439,89 @@ export function StudyScreen({ theorems, store = mathmateStore }: StudyScreenProp
     }
   };
 
-  const handleSelectTheorem = (theoremId: string): void => {
+  const resolveValidPop = (
+    stack: readonly string[],
+  ): { targetId: string | null; nextStack: string[] } => {
+    let cursor = popDrillDown(stack);
+    while (cursor.targetId && !theoremIndex.has(cursor.targetId)) {
+      cursor = popDrillDown(cursor.nextStack);
+    }
+    return cursor;
+  };
+
+  const handleJumpToTheorem = (theoremId: string): void => {
+    setDrillState({ theoremId: null, externalNavGen, stack: clearDrillDown() });
     setEndReachedForId(null);
     void store.setCurrentTheorem(theoremId);
     scrollToTopCleanly();
+  };
+
+  const handleDrillDown = (targetTheoremId: string): void => {
+    if (!activeTheorem || !theoremIndex.has(targetTheoremId)) return;
+    setDrillState((prev) => {
+      const currentStack =
+        prev.theoremId === activeTheorem.id && prev.externalNavGen === externalNavGen
+          ? prev.stack
+          : [];
+      return {
+        theoremId: targetTheoremId,
+        externalNavGen,
+        stack: pushDrillDown(currentStack, activeTheorem.id, targetTheoremId),
+      };
+    });
+    setEndReachedForId(null);
+    void store.setCurrentTheorem(targetTheoremId);
+    scrollToTopCleanly();
+  };
+
+  const handleReturnDrillDown = (): void => {
+    const { targetId, nextStack } = resolveValidPop(drillStack);
+    setDrillState({ theoremId: targetId, externalNavGen, stack: nextStack });
+    setEndReachedForId(null);
+    if (targetId) {
+      void store.setCurrentTheorem(targetId);
+      scrollToTopCleanly();
+    }
+  };
+
+  const handleJumpDrillDown = (index: number): void => {
+    const { targetId, nextStack } = jumpToDrillDownIndex(drillStack, index);
+    if (!targetId || !theoremIndex.has(targetId)) {
+      setDrillState({ theoremId: null, externalNavGen, stack: clearDrillDown() });
+      return;
+    }
+    setDrillState({ theoremId: targetId, externalNavGen, stack: nextStack });
+    setEndReachedForId(null);
+    void store.setCurrentTheorem(targetId);
+    scrollToTopCleanly();
+  };
+
+  const handleImportBackup = async (raw: unknown) => {
+    const result = await store.importBackupJson(raw);
+    if (result.ok) {
+      const nextNavGen = store.getExternalNavGeneration?.() ?? externalNavGen;
+      setDrillState({ theoremId: null, externalNavGen: nextNavGen, stack: clearDrillDown() });
+      setEndReachedForId(null);
+    }
+    return result;
   };
 
   const handleOutcome = (status: Exclude<TheoremStatus, 'unseen'>): void => {
     if (!activeTheorem) return;
 
     void store.setTheoremStatus(activeTheorem.id, status);
+
+    if (drillStack.length > 0) {
+      const { targetId, nextStack } = resolveValidPop(drillStack);
+      setDrillState({ theoremId: targetId, externalNavGen, stack: nextStack });
+      if (targetId) {
+        setEndReachedForId(null);
+        void store.setCurrentTheorem(targetId);
+        scrollToTopCleanly();
+        return;
+      }
+    }
+
     const updatedSnapshot = store.getSnapshot();
     const next = getNextTheorem(theorems, updatedSnapshot.progress, activeTheorem.id);
 
@@ -422,12 +658,84 @@ export function StudyScreen({ theorems, store = mathmateStore }: StudyScreenProp
           </div>
         ) : activeTheorem ? (
           <>
+            {drillAncestors.length > 0 ? (() => {
+              const parentEntry = drillAncestors[drillAncestors.length - 1]!;
+              const parentLabel = getTheoremNumberLabel(parentEntry.theorem);
+              return (
+                <nav
+                  aria-label="Proof drill-down breadcrumb"
+                  className="mb-3 rounded-xl border border-[var(--paper-border)] bg-[var(--paper-card)] px-3 py-2 sm:px-4"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <button
+                      type="button"
+                      onClick={handleReturnDrillDown}
+                      aria-label={`Return to ${parentLabel} · ${parentEntry.theorem.title}`}
+                      className="font-ui inline-flex min-h-[44px] min-w-0 items-center gap-1.5 rounded-lg px-2 py-1.5 text-left text-xs sm:text-sm font-medium text-[var(--paper-accent)] transition-colors hover:bg-[var(--paper-elevated)] hover:text-[var(--paper-accent-hover)]"
+                    >
+                      <svg
+                        width="16"
+                        height="16"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                        className="shrink-0"
+                      >
+                        <path d="m15 18-6-6 6-6" />
+                      </svg>
+                      <span className="truncate">Return to {parentLabel}</span>
+                    </button>
+                    <span className="textbook-label shrink-0 text-[var(--paper-muted)]">
+                      Drilling down
+                    </span>
+                  </div>
+
+                  {drillAncestors.length >= 2 ? (
+                    <ol className="font-ui mt-1 flex max-w-full items-center gap-1 overflow-x-auto border-t border-[var(--paper-border)] pt-1.5 text-xs text-[var(--paper-muted)]">
+                      {drillAncestors.map((entry) => {
+                        const label = getTheoremNumberLabel(entry.theorem);
+                        return (
+                          <li
+                            key={`${entry.stackIndex}:${entry.theorem.id}`}
+                            className="flex shrink-0 items-center gap-1"
+                          >
+                            <button
+                              type="button"
+                              onClick={() => handleJumpDrillDown(entry.stackIndex)}
+                              aria-label={`Jump back to ${label} · ${entry.theorem.title}`}
+                              className="min-h-[44px] whitespace-nowrap rounded-lg px-2 py-1 text-left transition-colors hover:bg-[var(--paper-elevated)] hover:text-[var(--paper-accent)]"
+                            >
+                              {label}
+                            </button>
+                            <span aria-hidden="true" className="opacity-60">
+                              ›
+                            </span>
+                          </li>
+                        );
+                      })}
+                      <li
+                        aria-current="page"
+                        className="shrink-0 whitespace-nowrap px-1.5 font-semibold text-[var(--paper-ink)]"
+                      >
+                        {getTheoremNumberLabel(activeTheorem)}
+                      </li>
+                    </ol>
+                  ) : null}
+                </nav>
+              );
+            })() : null}
+
             <TheoremWorkspace
               key={activeTheorem.id}
+              theorems={theorems}
               theorem={activeTheorem}
               theoremIndex={theoremIndex}
               progress={state.progress}
-              onSelectTheorem={handleSelectTheorem}
+              onDrillDown={handleDrillDown}
               onRevealHint={(id, tier) => void store.recordHintReveal(id, tier)}
             />
 
@@ -487,9 +795,9 @@ export function StudyScreen({ theorems, store = mathmateStore }: StudyScreenProp
         progress={state.progress}
         activeTheoremId={activeTheorem?.id ?? null}
         onClose={() => setDrawerOpen(false)}
-        onSelectTheorem={handleSelectTheorem}
+        onSelectTheorem={handleJumpToTheorem}
         onExportBackup={() => store.exportBackupJson()}
-        onImportBackup={(raw) => store.importBackupJson(raw)}
+        onImportBackup={handleImportBackup}
       />
     </div>
   );

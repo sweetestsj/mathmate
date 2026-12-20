@@ -50,6 +50,7 @@ export interface HydrateOptions {
 export interface MathmateStore {
   getSnapshot(): MathmateState;
   getGeneration(): number;
+  getExternalNavGeneration?(): number;
   subscribe(listener: () => void): () => void;
   hydrate(options?: HydrateOptions): Promise<MathmateState>;
   setTheoremStatus(theoremId: string, status: TheoremStatus): Promise<void>;
@@ -162,6 +163,7 @@ export function createMathmateStore(options: MathmateStoreOptions = {}): Mathmat
 
   let gen = 0;
   let nonDeltaGen = 0;
+  let externalNavGen = 0;
   let destroyed = false;
   let sync: SyncTransport | null = null;
   let pendingCrossTabProgress: ProgressMap = {};
@@ -237,6 +239,9 @@ export function createMathmateStore(options: MathmateStoreOptions = {}): Mathmat
         return;
       }
       gen += 1;
+      if (nextSettings.currentTheoremId !== state.settings.currentTheoremId) {
+        externalNavGen += 1;
+      }
       if (!state.hydrated) {
         pendingCrossTabSettings = nextSettings;
       }
@@ -254,6 +259,7 @@ export function createMathmateStore(options: MathmateStoreOptions = {}): Mathmat
     if (parsed.type === 'state-replaced') {
       gen += 1;
       nonDeltaGen += 1;
+      externalNavGen += 1;
       pendingCrossTabProgress = {};
       pendingCrossTabSettings = null;
       const nextSettings = sanitizeAppSettings(parsed.settings, {
@@ -264,12 +270,15 @@ export function createMathmateStore(options: MathmateStoreOptions = {}): Mathmat
       });
       writeMirroredTheme(nextSettings.theme, storageOverride);
       applyThemeToDocument(nextSettings.theme, docOverride);
-      commitState({
+      const changed = commitState({
         ...state,
         hydrated: true,
         settings: nextSettings,
         progress: nextProgress,
       });
+      if (!changed) {
+        notifyListeners();
+      }
     }
   };
 
@@ -625,6 +634,7 @@ export function createMathmateStore(options: MathmateStoreOptions = {}): Mathmat
 
     const myGen = ++gen;
     nonDeltaGen += 1;
+    externalNavGen += 1;
     pendingCrossTabProgress = {};
     pendingCrossTabSettings = null;
 
@@ -634,12 +644,15 @@ export function createMathmateStore(options: MathmateStoreOptions = {}): Mathmat
     writeMirroredTheme(nextSettings.theme, storageOverride);
     applyThemeToDocument(nextSettings.theme, docOverride);
 
-    commitState({
+    const changed = commitState({
       ...state,
       hydrated: true,
       settings: nextSettings,
       progress: nextProgress,
     });
+    if (!changed) {
+      notifyListeners();
+    }
 
     sync.publish({
       type: 'state-replaced',
@@ -692,6 +705,7 @@ export function createMathmateStore(options: MathmateStoreOptions = {}): Mathmat
   return {
     getSnapshot: () => state,
     getGeneration: () => gen,
+    getExternalNavGeneration: () => externalNavGen,
     subscribe,
     hydrate,
     setTheoremStatus,

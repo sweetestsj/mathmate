@@ -14,6 +14,7 @@ src/data/packs.ts   Eager Vite glob importer (`import.meta.glob`)
 src/core/           Pure, deterministic, side-effect-free domain engine
  ├── types.ts       Schema, section metadata (8 Main + 4 Side), progress, backup types
  ├── curriculum.ts  Ordering, section summaries, non-blocking progression, review queue
+ ├── drilldown.ts   Definition-to-theorem resolver, cycle-safe prerequisite DAG traversal, drill-down stack
  ├── hints.ts       Progressive 0 -> 4 hint ladder state machine & monotonic max tier
  ├── math.ts        Inline `$...$` / display `$$...$$` parser + KaTeX renderer/validator
  ├── backup.ts      JSON backup serializer & fail-closed v0/v1 parser/migrator/sanitizers
@@ -62,6 +63,20 @@ Modules under `src/core/` contain **zero** DOM (`window`, `document`), storage (
 - `getNextUnfinishedTheorem` prefers `'unseen'` theorems (searching forward from `afterId` and wrapping around) before falling back to `'revisit'` / `'with-hints'`, ensuring review items never block forward progression.
 - `getReviewQueue` returns `'revisit'` and `'with-hints'` theorems in strict structured order.
 
+### Proof Drill-Down Engine (`src/core/drilldown.ts`)
+
+- `TheoremDefinition` supports an optional `theoremId?: string` field (100% backwards-compatible with existing packs).
+- `normalizeConceptTitle` gently strips LaTeX delimiters/wrappers (retaining distinguishing math tokens such as digits in `\sqrt{2}` vs `\sqrt{3}`), parentheticals, possessives, diacritics, punctuation, and leading articles, with ASCII/plain-string fast paths.
+- `isStrictlyPriorTheorem(candidate, current)` forbids self-links, allows declared `prerequisites`, requires `compareTheorems(candidate, current) < 0` within the same track, allows side tracks to reference foundational Main Spine theorems, and prevents Main Spine from implicitly matching into side tracks unless explicitly declared as a prerequisite.
+- `resolveDefinitionTheorem(theorem, definition, theorems, theoremIndex)` resolves fail-closed in deterministic priority order:
+  1. Explicit `definition.theoremId` (authoritative; fails closed if invalid or non-prior).
+  2. Explicit theorem label citations in `definition.term` then `definition.body` (`Theorem L.O`, `LA · N`, `NT · N`, `AA · N`, `TOP · N`), picking highest meaningful token overlap with `definition.term` and breaking ties toward the concluding headline citation.
+  3. Direct match against `theorem.prerequisites` (exact normalized match, then whole-phrase match with optional plural `s` when both titles have length `>= 6`).
+  4. Exact normalized title match (`length >= 4`) against strictly prior same-track theorems (preferred) or Main Spine theorems for side tracks.
+- Priority 2 (label lookup) and Priority 4 (normalized-title lookup) share a `WeakMap<readonly Theorem[], ...>` cache keyed by the `theorems` array reference (with length/head/tail mutation guards) so full-corpus resolution runs in `O(1)` per definition (`~13–14 ms` warm across all 475 theorems + transitive ancestors).
+- `getPrerequisiteAncestors` / `getUnderlyingProofCount` perform cycle-safe iterative traversal over `prerequisites`, returning unique sorted transitive ancestors excluding `theorem.id` (`0` = `Base proof`).
+- Pure immutable stack helpers (`pushDrillDown`, `popDrillDown`, `jumpToDrillDownIndex`, `clearDrillDown`) guard against empty/equal IDs, consecutive duplicates, and cycles (truncating to the existing ancestor index when re-entering an ancestor).
+
 ## 3. Hint Ladder (`src/core/hints.ts`)
 
 The hint state machine operates over discrete tiers `HintTier = 0 | 1 | 2 | 3 | 4`:
@@ -108,7 +123,8 @@ The hint state machine operates over discrete tiers `HintTier = 0 | 1 | 2 | 3 | 
   - Mutating async actions (`hydrate`, `setTheoremStatus`, `recordHintReveal`, `setCurrentTheorem`, `setTheme`, `setWakeLockPreferred`, `importBackupJson`, `handleCrossTabMessage`) increment a monotonic generation counter (`gen++`) after no-op early-return checks (including `hydrate()` cache-hit fast paths).
   - User mutations update memory optimistically (`0 ms`) and persist asynchronously; if an older hydration or persistence promise resolves after a newer local mutation or full replacement (`myNonDeltaGen !== nonDeltaGen` / `myGen !== gen`), stale writes are discarded cleanly.
   - Partial pre-hydration cross-tab deltas (`progress-updated`, `settings-updated`) arriving before initial `hydrate()` finishes are buffered and merged cleanly on top of loaded DB state (preserving all pre-existing IDB records while letting newer timestamps win).
-  - Preserves the pre-paint theme mirror whenever `!hasPersistedSettings` (even when `progress` is non-empty), tracks `hydrated`, exposes idempotent `useMathmateStore` via `useSyncExternalStore`, and exposes `exportBackupJson()` / fail-closed `importBackupJson()`.
+  - Preserves the pre-paint theme mirror whenever `!hasPersistedSettings` (even when `progress` is non-empty), tracks `hydrated`, exposes `getExternalNavGeneration()` (incremented on cross-tab `currentTheoremId` changes, cross-tab `state-replaced`, and `importBackupJson`), exposes idempotent `useMathmateStore` via `useSyncExternalStore`, and exposes `exportBackupJson()` / fail-closed `importBackupJson()`.
+  - In `StudyScreen`, `drillState` binds `drillStack` to `{ theoremId, externalNavGen }` (zero `useEffect` loops) so any external cross-tab jump (including jumping to the parent theorem or round-tripping back) or `state-replaced` backup import (even landing on the same theorem ID) immediately derives `[]`, while non-navigating progress/theme sync preserves the active drill-down session.
 
 ## 8. Warm-Paper Textbook UI, Wake Lock & PWA (`src/components/`, `src/hooks/`)
 
@@ -116,9 +132,10 @@ The hint state machine operates over discrete tiers `HintTier = 0 | 1 | 2 | 3 | 
 - **Idempotent math rendering (`src/components/MathText.tsx`)**: Memoized `{ __html }` rendering via `renderMathTextToHtml` prevents redundant `innerHTML` writes when math strings are unchanged.
 - **Study Screen & Progressive Hint Ladder (`src/components/StudyScreen.tsx`, `src/components/HintLadder.tsx`)**:
   - Sticky calm header with section pill, Screen Wake Lock toggle, Light/Dark toggle, and Curriculum Map button.
-  - Theorem workspace keyed by `theorem.id` so `Definitions & Allowed Tools` (including clickable prerequisite jump chips) resets to collapsed and `HintLadder` resets `hintTier` (`0`), `collapsedHints` (`{ 1: false, 2: false, 3: false }`), and `fullProofVisible` (`false`) on every theorem transition.
+  - Calm **Drill-Down Breadcrumb Bar** (`nav[aria-label="Proof drill-down breadcrumb"]`) rendered above the theorem card whenever `drillStack.length > 0`, featuring a primary `← Return to <Parent>` button (`min-h-[44px]`), a `Drilling down` context label, and (at depth `>= 2`) a horizontally scrollable ancestor trail allowing 1-tap jumps back to any ancestor. Jumping via `CurriculumDrawer` (Curriculum Map / Review Queue) or successful backup import clears `drillStack`.
+  - Theorem workspace keyed by `theorem.id` so `Definitions & Allowed Tools` and `HintLadder` reset (`hintTier = 0`, `collapsedHints = { 1: false, 2: false, 3: false }`, `fullProofVisible = false`) on every theorem transition. Inside `Definitions & Allowed Tools`, items matching a strictly prior theorem via `resolveDefinitionTheorem` render as full-width clickable warm-paper cards (`min-h-[44px]`) showing theorem label, status indicator (`Solved` / `With Hints` / `Revisit`), and chevron; pure primitive axioms/definitions remain non-clickable text entries. Prerequisite chips display depth cues (`Base proof` or `<N> deeper`), status indicators, and push onto `drillStack`.
   - `HintLadder` renders revealed incremental hint cards (`1..3`) with accessible full-width collapsible headers (`aria-expanded`), keeps the incremental hint controls row (`Reveal Hint I / II / III` with `1/3..3/3` counter whenever `tier < 3`, plus a compact `Hide hints` button whenever `tier > 0` to reset back to tier `0`) directly below the hints even while Full Proof is unfolded, renders a header `Hide` control on the `FULL PROOF` card, and keeps the bottom Full Proof toggle button (`Reveal Full Proof & Takeaway` / `Hide Full Proof & Takeaway`, `aria-expanded`) always accessible below the card. Folding hints or Full Proof is purely local view state and never reduces persisted `maxHintTier`.
-  - Fixed 1-tap bottom bar (`Revisit` | `With Hints` | `Solved`) commits optimistic status updates (`0 ms`) and immediately advances via `getNextTheorem`.
+  - Fixed 1-tap bottom bar (`Revisit` | `With Hints` | `Solved`) commits optimistic status updates (`0 ms`); when `drillStack.length > 0` it pops back up to the parent theorem for bottom-up proof work, and when `drillStack.length === 0` it advances via `getNextTheorem`.
 - **Curriculum Map, Review Queue & Backup (`src/components/CurriculumDrawer.tsx`)**: Slide-over modal with `Escape` / backdrop close and body scroll lock, displaying all 8 Main Levels + 4 Side Tracks (expanding to individual theorems or graceful `Coming soon · 0 theorems`), optional manual `Review Queue`, and 1-tap JSON Export / Import controls.
 - **Screen Wake Lock (`src/hooks/useWakeLock.ts`)**: `createWakeLockController` guards `navigator.wakeLock.request('screen')` with `gen++` so rapid toggle-offs or superseded requests immediately release stale sentinels; automatically re-acquires on `visibilitychange` (`visible`) and degrades gracefully when unsupported or denied.
 - **PWA assets & end-to-end audit (`public/`, `vite.config.ts`, `scripts/verify-pwa.mjs`, `scripts/verify-pwa-browser.py`)**: Standalone manifest (`display: 'standalone'`, `orientation: 'portrait-primary'`) with `icon.svg`, `pwa-192x192.png`, `pwa-512x512.png`, and `apple-touch-icon.png` precached offline by Workbox (`68` unique entries), verified in real headless Chrome at mobile viewport (`390x844`, DPR 2) across online and `offline: true` reload scenarios.
