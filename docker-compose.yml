@@ -7,7 +7,8 @@ services:
       args:
         VITE_BASE_PATH: ${VITE_BASE_PATH:-/mathmate/}
     ports:
-      - "${MATHMATE_PORT:-8080}:8080"
+      # Default host port 5445 = 1000 + (0xc74f0c2d % 9000) from sha256("mathmate")
+      - "${MATHMATE_PORT:-5445}:8080"
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/healthz"]
       interval: 5s

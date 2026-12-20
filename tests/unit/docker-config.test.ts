@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -133,7 +134,10 @@ describe('Docker & Docker Compose configuration', () => {
     expect(appBlock).not.toContain('profiles:');
     expect(appBlock).toMatch(/target:\s*prod/);
     expect(appBlock).toContain('VITE_BASE_PATH: ${VITE_BASE_PATH:-/mathmate/}');
-    expect(appBlock).toContain('${MATHMATE_PORT:-8080}:8080');
+    expect(appBlock).toContain('${MATHMATE_PORT:-5445}:8080');
+    const digest = crypto.createHash('sha256').update('mathmate').digest('hex');
+    const derivedPort = 1000 + (parseInt(digest.slice(0, 8), 16) % 9000);
+    expect(derivedPort).toBe(5445);
     expect(appBlock).toContain('http://127.0.0.1:8080/healthz');
 
     const devBlock = devMatch![1]!;
