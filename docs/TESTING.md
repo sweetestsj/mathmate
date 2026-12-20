@@ -24,7 +24,8 @@ Fast, isolated, deterministic tests exercising `src/core/` (and build-manifest p
 - `tests/unit/store.test.ts`: Monotonic `gen++` concurrency race tests (slow hydration resolving after user status/theme/theorem/wakeLock/import actions, pre-hydration cross-tab delta merging without wiping DB state, out-of-order persistence resolution, cache-hit fast paths, no-op `gen` stability), monotonic hint depth, pre-paint dark-theme preservation with non-empty progress, idempotent listener notifications, fail-closed backup import, and React `useMathmateStore` wiring.
 - `tests/unit/wakelock.test.ts`: Monotonic `gen++` Wake Lock race safety (rapid toggle-off releasing stale sentinel on late resolution, `true -> false -> true` ordering), `visibilitychange` re-acquisition after OS release, and unsupported/denied fallbacks.
 - `tests/unit/pwa-audit.test.ts`: Unit tests for `extractPrecacheEntries` and `auditDistDirectory` (`scripts/verify-pwa.mjs`), verifying detection of missing main JS bundles, missing KaTeX `.woff2` fonts, duplicate precache entries, precached `_headers`, and subpath manifest validation.
-- `tests/unit/docker-config.test.ts`: Pure unit tests validating `.dockerignore` exclusions, multi-stage `Dockerfile` (`deps`, `dev`, `test`, `builder`, `prod`), `docker-compose.yml` service/profile/port/healthcheck wiring (including `${MATHMATE_PORT:-5445}:8080` with `sha256("mathmate")` port derivation and `/mathmate/` `VITE_BASE_PATH` defaults on `app` and `dev`), and `docker/nginx.conf` (`absolute_redirect off;`, `/mathmate` redirect, `/mathmate/*` + root `/` PWA cache-header parity with `public/_headers`, 404 asset handling, and security-header preservation across Nginx `location` blocks).
+- `tests/unit/docker-config.test.ts`: Pure unit tests validating `.dockerignore` exclusions, multi-stage `Dockerfile` (`deps`, `dev`, `test` with `bash` + `git` + `python3`, `builder`, `prod`), `docker-compose.yml` service/profile/port/healthcheck wiring (including explicit `127.0.0.1:${MATHMATE_PORT:-5445}:8080` and `127.0.0.1:${MATHMATE_DEV_PORT:-5173}:5173` loopback bindings with `sha256("mathmate")` port derivation and `/mathmate/` `VITE_BASE_PATH` defaults on `app` and `dev`), and `docker/nginx.conf` (`absolute_redirect off;`, `/mathmate` redirect, `/mathmate/*` + root `/` PWA cache-header parity with `public/_headers`, 404 asset handling, and security-header preservation across Nginx `location` blocks).
+- `tests/unit/mac-autodeploy.test.ts`: Pure/deterministic unit and subprocess tests covering `scripts/mac-auto-deploy.sh` and `scripts/install-mac-autodeploy.sh`: executable bits (`0o111`), `#!/usr/bin/env bash` + `set -euo pipefail`, `bash -n` syntax validation, graceful exit `0` on missing repo / missing `.git` / failing mocked `docker info`, non-blocking lockdir skipping active PID and recovering stale dead PID, silent exit `0` when `HEAD == origin/main` (real temp bare git remote + clone), `git pull --ff-only origin main` + mocked `docker compose up -d --build --force-recreate` with UTC old → new SHA logs when `origin/main` advances, valid XML plist generation (`com.mathmate.autodeploy`, `RunAtLoad`, `StartInterval = 60`, `MATHMATE_DIR`, `mathmate-autodeploy.log`, XML-escaping of `&<>"'`), `chmod +x` repair, idempotent `launchctl bootout` (including label fallback) + `bootstrap`, `--dry-run`, `--uninstall`, and fail-closed unknown-flag rejection.
 
 ## Tier 2 — Integration Tests (`tests/integration/`)
 
@@ -73,8 +74,9 @@ docker compose config --quiet
 # 2. Run typecheck + pack validation + 3-tier Vitest suite + production build inside the isolated test container
 docker compose run --rm --build test
 
-# 3. Boot production Nginx container (defaults to VITE_BASE_PATH=/mathmate/, host port 5445 -> container port 8080) and wait for /healthz
+# 3. Boot production Nginx container (defaults to VITE_BASE_PATH=/mathmate/, loopback 127.0.0.1:5445 -> container port 8080) and wait for /healthz
 docker compose up -d --build --wait app
+docker compose ps   # verify 127.0.0.1:5445->8080/tcp
 
 # 4. Verify subpath endpoints, relative redirect, 404 asset handling, SPA fallback, and root parity
 curl -i http://127.0.0.1:5445/mathmate          # 301 with relative Location: /mathmate/
@@ -100,3 +102,4 @@ tailscale funnel status
 docker compose down --remove-orphans
 ```
 
+After every merge to `main`, follow `AGENTS.md` §6 and poll the live deployed URL every `60s` for up to `30 min` until HTTP `200` and a change-specific check confirm the new build is live before reporting completion.

@@ -95,6 +95,7 @@ describe('Docker & Docker Compose configuration', () => {
     expect(dockerfile).toContain('5173');
 
     expect(dockerfile).toMatch(/^FROM\s+deps\s+AS\s+test$/m);
+    expect(dockerfile).toMatch(/RUN\s+apk\s+add\s+--no-cache\s+bash\s+git\s+python3/);
     expect(dockerfile).toContain(
       'npm run typecheck && npm run validate:packs && npm run test && npm run build',
     );
@@ -134,7 +135,7 @@ describe('Docker & Docker Compose configuration', () => {
     expect(appBlock).not.toContain('profiles:');
     expect(appBlock).toMatch(/target:\s*prod/);
     expect(appBlock).toContain('VITE_BASE_PATH: ${VITE_BASE_PATH:-/mathmate/}');
-    expect(appBlock).toContain('${MATHMATE_PORT:-5445}:8080');
+    expect(appBlock).toContain('"127.0.0.1:${MATHMATE_PORT:-5445}:8080"');
     const digest = crypto.createHash('sha256').update('mathmate').digest('hex');
     const derivedPort = 1000 + (parseInt(digest.slice(0, 8), 16) % 9000);
     expect(derivedPort).toBe(5445);
@@ -144,7 +145,7 @@ describe('Docker & Docker Compose configuration', () => {
     expect(devBlock).toMatch(/profiles:\s*\[\s*["']?dev["']?\s*\]/);
     expect(devBlock).toMatch(/target:\s*dev/);
     expect(devBlock).toContain('VITE_BASE_PATH: ${VITE_BASE_PATH:-/mathmate/}');
-    expect(devBlock).toContain('${MATHMATE_DEV_PORT:-5173}:5173');
+    expect(devBlock).toContain('"127.0.0.1:${MATHMATE_DEV_PORT:-5173}:5173"');
     expect(devBlock).toContain('.:/app');
     expect(devBlock).toContain('/app/node_modules');
 
