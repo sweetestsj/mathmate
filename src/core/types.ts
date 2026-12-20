@@ -42,6 +42,83 @@ export interface CurriculumPack {
   theorems: Theorem[];
 }
 
+export type AxiomCategory =
+  | 'logic'
+  | 'integers'
+  | 'sets'
+  | 'analysis'
+  | 'structures';
+
+export const AXIOM_CATEGORIES: readonly AxiomCategory[] = [
+  'logic',
+  'integers',
+  'sets',
+  'analysis',
+  'structures',
+] as const;
+
+export type AxiomKind = 'axiom' | 'definition';
+
+export const AXIOM_KINDS: readonly AxiomKind[] = ['axiom', 'definition'] as const;
+
+export interface AxiomCategoryMeta {
+  key: AxiomCategory;
+  displayName: string;
+  shortLabel: string;
+  description: string;
+}
+
+export const ALL_AXIOM_CATEGORIES: readonly AxiomCategoryMeta[] = [
+  {
+    key: 'logic',
+    displayName: 'Logic & Proof Rules',
+    shortLabel: 'Logic',
+    description: 'Foundational inference rules, induction principles, and counting axioms.',
+  },
+  {
+    key: 'integers',
+    displayName: 'Integers & Arithmetic',
+    shortLabel: 'Integers',
+    description: 'Parity, closure, divisibility, primes, modular arithmetic, and rationals.',
+  },
+  {
+    key: 'sets',
+    displayName: 'Sets, Functions & Relations',
+    shortLabel: 'Sets',
+    description: 'Extensionality, operations, maps, equivalence relations, and countability.',
+  },
+  {
+    key: 'analysis',
+    displayName: 'Real Analysis & Ordered Field',
+    shortLabel: 'Analysis',
+    description: 'Ordered field axioms, completeness, limits, continuity, calculus, and series.',
+  },
+  {
+    key: 'structures',
+    displayName: 'Algebra, Metric & Topology',
+    shortLabel: 'Structures',
+    description: 'Vector spaces, inner products, groups, rings, metrics, topologies, and measures.',
+  },
+] as const;
+
+export interface AxiomEntry {
+  id: string;
+  category: AxiomCategory;
+  order: number;
+  kind: AxiomKind;
+  title: string;
+  aliases: string[];
+  statement: string;
+  intuition: string;
+  tags: string[];
+}
+
+export interface AxiomsPack {
+  packId: string;
+  title: string;
+  axioms: AxiomEntry[];
+}
+
 export type SectionKey =
   | 'main-1'
   | 'main-2'

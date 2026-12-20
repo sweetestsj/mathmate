@@ -7,6 +7,7 @@ import { HintLadder } from '../../src/components/HintLadder';
 import { MathText } from '../../src/components/MathText';
 import { StudyScreen } from '../../src/components/StudyScreen';
 import { getSectionsSummary, getSectionTheorems, getTheoremNumberLabel } from '../../src/core/curriculum';
+import { loadAllAxioms } from '../../src/data/axioms';
 import { loadAllTheorems } from '../../src/data/packs';
 import { createMathmateStore, type MathmateStore } from '../../src/state/store';
 import { createMathmateDb } from '../../src/storage/db';
@@ -38,6 +39,7 @@ function createTestStore(): MathmateStore {
 
 describe('Warm-Paper Textbook StudyScreen & CurriculumDrawer UI integration', () => {
   const theorems = loadAllTheorems();
+  const axioms = loadAllAxioms();
   const lv1Count = getSectionTheorems(theorems, 'main-1').length;
   const emptySectionCount = getSectionsSummary(theorems).filter((s) => s.total === 0).length;
   const storesToCleanup: MathmateStore[] = [];
@@ -421,10 +423,10 @@ describe('Warm-Paper Textbook StudyScreen & CurriculumDrawer UI integration', ()
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(screen.getByText('THEOREM 1.1')).toBeInTheDocument();
 
-    // Reopen drawer and switch to Review Queue tab -> lists 1.2 and 1.3, excludes 1.1 (Solved)
+    // Reopen drawer and switch to Review tab -> lists 1.2 and 1.3, excludes 1.1 (Solved)
     fireEvent.click(screen.getByRole('button', { name: 'Open curriculum map and review queue' }));
     const dialog2 = screen.getByRole('dialog');
-    fireEvent.click(within(dialog2).getByRole('tab', { name: /Review Queue \(2\)/i }));
+    fireEvent.click(within(dialog2).getByRole('tab', { name: /Review \(2\)/i }));
     expect(within(dialog2).getByText(/Main · Lv\. 1 · THEOREM 1\.2/)).toBeInTheDocument();
     expect(within(dialog2).getByText(/Main · Lv\. 1 · THEOREM 1\.3/)).toBeInTheDocument();
     expect(within(dialog2).queryByText(/THEOREM 1\.1/)).not.toBeInTheDocument();
@@ -540,13 +542,14 @@ describe('Warm-Paper Textbook StudyScreen & CurriculumDrawer UI integration', ()
     storesToCleanup.push(store);
     await store.hydrate();
 
-    render(<StudyScreen theorems={theorems} store={store} />);
+    render(<StudyScreen theorems={theorems} axioms={axioms} store={store} />);
 
-    // Primitive definitions on THEOREM 1.1 remain non-clickable
+    // Primitive definitions on THEOREM 1.1 are now 100% clickable canonical axiom/bedrock cards
     fireEvent.click(screen.getByRole('button', { name: /definitions & allowed tools/i }));
     const lv1Panel = document.getElementById('definitions-drawer-panel')!;
     expect(within(lv1Panel).getByText('Even Integer')).toBeInTheDocument();
-    expect(within(lv1Panel).queryAllByRole('button')).toHaveLength(0);
+    expect(within(lv1Panel).getByText('Integer Closure under Addition')).toBeInTheDocument();
+    expect(within(lv1Panel).getAllByRole('button')).toHaveLength(2);
     expect(screen.queryByRole('navigation', { name: 'Proof drill-down breadcrumb' })).not.toBeInTheDocument();
 
     // Jump via Curriculum Map to THEOREM 1.16 (definition cites Theorem 1.10)
@@ -733,5 +736,122 @@ describe('Warm-Paper Textbook StudyScreen & CurriculumDrawer UI integration', ()
     });
     expect(screen.getByRole('navigation', { name: 'Proof drill-down breadcrumb' })).toBeInTheDocument();
     expect(document.documentElement.dataset.theme).toBe('dark');
+  });
+
+  it('opens canonical Axiom View and local definition view from Definitions & Allowed Tools with calm return footer', async () => {
+    const store = createTestStore();
+    storesToCleanup.push(store);
+    await store.hydrate();
+
+    const { container } = render(<StudyScreen theorems={theorems} axioms={axioms} store={store} />);
+
+    // Click Even Integer on THEOREM 1.1 -> opens canonical Axiom View
+    fireEvent.click(screen.getByRole('button', { name: /definitions & allowed tools/i }));
+    const evenBtn = screen.getByRole('button', { name: /View bedrock definition: Even Integer/i });
+    fireEvent.click(evenBtn);
+
+    expect(screen.getByRole('heading', { name: /Even & Odd Integers/i })).toBeInTheDocument();
+    expect(screen.getByText(/WHY IT'S BEDROCK/i)).toBeInTheDocument();
+    expect(container.querySelectorAll('.katex-error')).toHaveLength(0);
+    expect(screen.getByRole('button', { name: /Back to THEOREM 1\.1/i })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Solved' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Revisit' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'With Hints' })).not.toBeInTheDocument();
+
+    const usedSection = screen.getByRole('region', { name: 'Theorems built on this axiom' });
+    expect(within(usedSection).getByRole('button', { name: /THEOREM 1\.1\b/i })).toBeInTheDocument();
+
+    // Return via calm bottom bar button
+    fireEvent.click(screen.getByRole('button', { name: /Back to THEOREM 1\.1/i }));
+    expect(within(screen.getByRole('article')).getByText('THEOREM 1.1')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Solved' })).toBeInTheDocument();
+
+    // Jump to THEOREM 1.8 and open a local bedrock definition (Zero-Product Property)
+    fireEvent.click(screen.getByRole('button', { name: 'Open curriculum map and review queue' }));
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: /THEOREM 1\.8\b/i }));
+    fireEvent.click(screen.getByRole('button', { name: /definitions & allowed tools/i }));
+    fireEvent.click(screen.getByRole('button', { name: /View bedrock definition: Zero-Product Property/i }));
+
+    expect(screen.getByText(/BEDROCK DEFINITION · THEOREM 1\.8/i)).toBeInTheDocument();
+    expect(screen.getByText(/WHY IT'S BEDROCK/i)).toBeInTheDocument();
+    expect(screen.getByText(/introduced locally for THEOREM 1\.8/i)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Solved' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Back to THEOREM 1\.8/i }));
+    expect(within(screen.getByRole('article')).getByText('THEOREM 1.8')).toBeInTheDocument();
+  });
+
+  it('supports multi-level drill-down to an axiom, Axioms drawer tab browsing, jumping to dependent theorem, and cross-tab invalidation', async () => {
+    const store = createTestStore();
+    storesToCleanup.push(store);
+    await store.hydrate();
+
+    render(<StudyScreen theorems={theorems} axioms={axioms} store={store} />);
+
+    // Multi-level trail: THEOREM 1.16 -> THEOREM 1.10 -> Congruence Modulo m
+    fireEvent.click(screen.getByRole('button', { name: 'Open curriculum map and review queue' }));
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: /THEOREM 1\.16\b/i }));
+    fireEvent.click(screen.getByRole('button', { name: /definitions & allowed tools/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Practice underlying proof: THEOREM 1\.10/i }));
+    fireEvent.click(screen.getByRole('button', { name: /definitions & allowed tools/i }));
+    fireEvent.click(screen.getByRole('button', { name: /View bedrock definition: Congruence Modulo/i }));
+
+    const axiomCrumb = screen.getByRole('navigation', { name: 'Axiom drill-down breadcrumb' });
+    const trail = within(axiomCrumb).getByRole('list');
+    expect(within(trail).getByRole('button', { name: /Jump back to THEOREM 1\.16/i })).toBeInTheDocument();
+    expect(within(trail).getByRole('button', { name: /Jump back to THEOREM 1\.10/i })).toBeInTheDocument();
+    fireEvent.click(within(trail).getByRole('button', { name: /Jump back to THEOREM 1\.16/i }));
+    expect(within(screen.getByRole('article')).getByText('THEOREM 1.16')).toBeInTheDocument();
+
+    // Open Curriculum Drawer -> Axioms (39) tab -> all 5 categories rendered -> select Completeness Axiom
+    fireEvent.click(screen.getByRole('button', { name: 'Open curriculum map and review queue' }));
+    const dialog = screen.getByRole('dialog');
+    fireEvent.click(within(dialog).getByRole('tab', { name: /Axioms \(39\)/i }));
+    expect(within(dialog).getByText('Logic & Proof Rules')).toBeInTheDocument();
+    expect(within(dialog).getByText('Integers & Arithmetic')).toBeInTheDocument();
+    expect(within(dialog).getByText('Sets, Functions & Relations')).toBeInTheDocument();
+    expect(within(dialog).getByText('Real Analysis & Ordered Field')).toBeInTheDocument();
+    expect(within(dialog).getByText('Algebra, Metric & Topology')).toBeInTheDocument();
+
+    fireEvent.click(within(dialog).getByRole('button', { name: /Least Upper Bound Axiom \(Completeness\)/i }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Least Upper Bound Axiom \(Completeness\)/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Return to Study/i })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Solved' })).not.toBeInTheDocument();
+
+    // Non-navigating cross-tab progress update keeps Axiom View open & live-updates theorem chip status
+    act(() => {
+      store.handleCrossTabMessage({
+        tabId: 'other-tab',
+        type: 'progress-updated',
+        theoremId: 'main-lv3-17',
+        record: { status: 'solved', maxHintTier: 0, updatedAt: 1700000000090 },
+        timestamp: 1700000000090,
+      });
+    });
+    const usedRegion = screen.getByRole('region', { name: 'Theorems built on this axiom' });
+    const lv317Chip = within(usedRegion).getByRole('button', { name: /THEOREM 3\.17\b/i });
+    expect(lv317Chip).toHaveTextContent('Solved');
+
+    // Clicking dependent theorem jumps directly there and closes Axiom View
+    fireEvent.click(lv317Chip);
+    expect(within(screen.getByRole('article')).getByText('THEOREM 3.17')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Solved' })).toBeInTheDocument();
+
+    // Cross-tab navigation clears active Axiom View cleanly
+    fireEvent.click(screen.getByRole('button', { name: 'Open curriculum map and review queue' }));
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: /Even & Odd Integers/i }));
+    expect(screen.getByRole('heading', { name: /Even & Odd Integers/i })).toBeInTheDocument();
+
+    act(() => {
+      store.handleCrossTabMessage({
+        tabId: 'other-tab',
+        type: 'settings-updated',
+        settings: { theme: 'light', currentTheoremId: 'main-lv1-05', wakeLockPreferred: false },
+        timestamp: 1700000000100,
+      });
+    });
+    expect(within(screen.getByRole('article')).getByText('THEOREM 1.5')).toBeInTheDocument();
+    expect(screen.queryByRole('navigation', { name: 'Axiom drill-down breadcrumb' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Solved' })).toBeInTheDocument();
   });
 });

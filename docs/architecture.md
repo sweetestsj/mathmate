@@ -5,33 +5,35 @@ Mathmate is an offline-first, mobile-first Progressive Web App (PWA) designed as
 ## 1. Layer Boundaries
 
 ```
-packs/*.json        Static offline curriculum packs (JSON)
+packs/*.json          Static offline curriculum packs (12 theorem packs + `axioms.json`)
      │
      ▼
-src/data/packs.ts   Eager Vite glob importer (`import.meta.glob`)
+src/data/packs.ts     Eager Vite glob importer (`import.meta.glob`, excluding `axioms.json`)
+src/data/axioms.ts    Static loader for `packs/axioms.json` (39 bedrock entries)
      │
      ▼
-src/core/           Pure, deterministic, side-effect-free domain engine
- ├── types.ts       Schema, section metadata (8 Main + 4 Side), progress, backup types
- ├── curriculum.ts  Ordering, section summaries, non-blocking progression, review queue
- ├── drilldown.ts   Definition-to-theorem resolver, cycle-safe prerequisite DAG traversal, drill-down stack
- ├── hints.ts       Progressive 0 -> 4 hint ladder state machine & monotonic max tier
- ├── math.ts        Inline `$...$` / display `$$...$$` parser + KaTeX renderer/validator
- ├── backup.ts      JSON backup serializer & fail-closed v0/v1 parser/migrator/sanitizers
- └── validator.ts   Schema, contiguous order, DAG prerequisite, and strict KaTeX checks
+src/core/             Pure, deterministic, side-effect-free domain engine
+ ├── types.ts         Schema, section/axiom metadata (8 Main + 4 Side + 5 Axiom categories), backup types
+ ├── curriculum.ts    Ordering, section summaries, non-blocking progression, review queue
+ ├── drilldown.ts     Definition-to-theorem resolver, cycle-safe prerequisite DAG traversal, drill-down stack
+ ├── axioms.ts        Cached axiom lookup, category grouping, unified `DefinitionTarget` resolver, reverse index
+ ├── hints.ts         Progressive 0 -> 4 hint ladder state machine & monotonic max tier
+ ├── math.ts          Inline `$...$` / display `$$...$$` parser + KaTeX renderer/validator
+ ├── backup.ts        JSON backup serializer & fail-closed v0/v1 parser/migrator/sanitizers
+ └── validator.ts     Schema, contiguous order, DAG prerequisite, axiom alias-collision, and strict KaTeX checks
      │
      ▼
-src/storage/        Thin browser persistence & cross-tab synchronization shell
- ├── db.ts          IndexedDB (`mathmate-db`, v1) wrapper with atomic backup replace & fallback
- └── sync.ts        `BroadcastChannel('mathmate-sync')` + `storage` fallback & theme mirror
+src/storage/          Thin browser persistence & cross-tab synchronization shell
+ ├── db.ts            IndexedDB (`mathmate-db`, v1) wrapper with atomic backup replace & fallback
+ └── sync.ts          `BroadcastChannel('mathmate-sync')` + `storage` fallback & theme mirror
      │
      ▼
-src/state/store.ts  Concurrency-safe (`gen++`) store, 0 ms optimistic updates, React hook
+src/state/store.ts    Concurrency-safe (`gen++`) store, 0 ms optimistic updates, React hook
      │
      ▼
 src/hooks/useWakeLock.ts    Race-safe (`gen++`) Screen Wake Lock + visibilitychange re-acquire
-src/components/             Warm-Paper Textbook UI (`StudyScreen`, `HintLadder`, `CurriculumDrawer`, `MathText`)
-scripts/validate-packs.ts   Build-time CLI running `src/core/validator.ts` on `packs/*.json`
+src/components/             Warm-Paper Textbook UI (`StudyScreen`, `AxiomView`, `HintLadder`, `CurriculumDrawer`, `MathText`)
+scripts/validate-packs.ts   Build-time CLI running `src/core/validator.ts` on theorem packs + `packs/axioms.json`
 index.html / src/App.tsx    Synchronous anti-flash pre-paint script + hydration-guarded React shell
 ```
 
@@ -77,6 +79,16 @@ Modules under `src/core/` contain **zero** DOM (`window`, `document`), storage (
 - `getPrerequisiteAncestors` / `getUnderlyingProofCount` perform cycle-safe iterative traversal over `prerequisites`, returning unique sorted transitive ancestors excluding `theorem.id` (`0` = `Base proof`).
 - Pure immutable stack helpers (`pushDrillDown`, `popDrillDown`, `jumpToDrillDownIndex`, `clearDrillDown`) guard against empty/equal IDs, consecutive duplicates, and cycles (truncating to the existing ancestor index when re-entering an ancestor).
 
+### Primitive Axioms & Bedrock Definitions (`packs/axioms.json`, `src/core/axioms.ts`)
+
+- `packs/axioms.json` curates **39** textbook-grade bedrock entries (`kind: 'axiom' | 'definition'`) across 5 ordered categories: `logic` (8), `integers` (8), `sets` (5), `analysis` (11), and `structures` (7). It is explicitly excluded from `loadCurriculumPacks()` in `src/data/packs.ts` and loaded separately via `src/data/axioms.ts`.
+- `resolveDefinitionTarget(theorem, definition, theorems, theoremIndex, axioms)` unifies every `Definitions & Allowed Tools` entry into a discriminated union `DefinitionTarget`:
+  1. `{ kind: 'theorem', theorem }` — strictly prior theorem from `resolveDefinitionTheorem` (always takes precedence).
+  2. `{ kind: 'axiom', axiom }` — canonical bedrock entry matched via `matchAxiomByTerm` (exact normalized match against `title` or curated `aliases`, backed by a `WeakMap` O(1) lookup table).
+  3. `{ kind: 'local-definition', definition, sourceTheoremId }` — fallback so **100%** of all 477 definitions across 475 theorems remain clickable and drill-downable.
+- `getTheoremsUsingAxiom(axiom, theorems, theoremIndex, axioms)` maintains a nested `WeakMap`-cached reverse index mapping each canonical axiom ID to sorted unique theorems whose definitions resolve to that axiom (excluding definitions shadowed by a prior theorem), returning shallow copies to prevent cache mutation.
+- `groupAxiomsByCategory(axioms)` returns ordered category groups for the drawer's `Axioms` tab.
+
 ## 3. Hint Ladder (`src/core/hints.ts`)
 
 The hint state machine operates over discrete tiers `HintTier = 0 | 1 | 2 | 3 | 4`:
@@ -105,7 +117,7 @@ The hint state machine operates over discrete tiers `HintTier = 0 | 1 | 2 | 3 | 
 
 ## 6. Pack Validation & Offline PWA Build
 
-- `src/core/validator.ts` verifies pack-level and theorem-level schema completeness, safe slug IDs (`[A-Za-z0-9][A-Za-z0-9_-]*`, disallowing reserved `Object.prototype` keys), globally unique theorem IDs, contiguous 1-based `order` per pack, existence of all `prerequisites`, strictly preceding same-pack prerequisite order, global cycle freedom (3-color DFS), and strict KaTeX correctness across every math-bearing field (`title`, `statement`, `definitions[].term`, `definitions[].body`, `hints[0..2]`, `proof`, `takeaway`).
+- `src/core/validator.ts` verifies pack-level and theorem-level schema completeness, safe slug IDs (`[A-Za-z0-9][A-Za-z0-9_-]*`, disallowing reserved `Object.prototype` keys), globally unique theorem IDs, contiguous 1-based `order` per pack, existence of all `prerequisites`, strictly preceding same-pack prerequisite order, global cycle freedom (3-color DFS), and strict KaTeX correctness across every math-bearing field (`title`, `statement`, `definitions[].term`, `definitions[].body`, `hints[0..2]`, `proof`, `takeaway`). `validateAxiomsPack` validates `packs/axioms.json` with safe unique IDs, contiguous 1-based `order`, valid `category`/`kind`, strict KaTeX across `title`/`aliases`/`statement`/`intuition`, zero raw `**` Markdown in non-math prose, and zero normalized term/alias collisions within or across axioms. `scripts/validate-packs.ts` validates both theorem packs and `packs/axioms.json` (requiring `packs/axioms.json` on default runs).
 - `vite.config.ts` supports configurable `VITE_BASE_PATH` (defaulting to `'./'` for relative static hosting on Cloudflare Pages, and set to `'/mathmate/'` for GitHub Pages), sets `manifest.start_url` and `manifest.scope` cleanly for both relative and subpath roots (while keeping icon `src` relative to `manifest.webmanifest` so `vite-plugin-pwa` hashes them from `public/`), bundles KaTeX CSS and all `.woff2`/`.woff`/`.ttf` math fonts into `dist/assets/`, sets `workbox.maximumFileSizeToCacheInBytes: 5 * 1024 * 1024` so the full 475-theorem bundle (`~1.86 MB` JS, `~2.92 MiB` total precache) is never dropped by Workbox's default `2 MiB` ceiling, and restricts `workbox.globPatterns` to `['**/*.{js,css,html,woff,woff2,ttf}']` so `includeAssets` + manifest entries precache each icon/manifest exactly once with zero duplicates.
 - **Static hosting & SPA fallback (`public/_headers`, `.github/workflows/deploy.yml`)**: Mathmate uses no path-based client routing (`currentTheoremId` is stored in IndexedDB) and registers Workbox's `NavigationRoute` for in-scope navigations; omitting `public/404.html` preserves Cloudflare Pages' built-in 200 SPA fallback while `public/_headers` sets `Cache-Control: no-cache` on `/sw.js`, `/registerSW.js`, `/manifest.webmanifest`, and `/index.html`, and `public, max-age=31536000, immutable` on hashed `/assets/*`. `.github/workflows/deploy.yml` builds with `VITE_BASE_PATH=/mathmate/` and deploys `dist/` to GitHub Pages.
 
@@ -133,10 +145,11 @@ The hint state machine operates over discrete tiers `HintTier = 0 | 1 | 2 | 3 | 
 - **Study Screen & Progressive Hint Ladder (`src/components/StudyScreen.tsx`, `src/components/HintLadder.tsx`)**:
   - Sticky calm header with section pill, Screen Wake Lock toggle, Light/Dark toggle, and Curriculum Map button.
   - Calm **Drill-Down Breadcrumb Bar** (`nav[aria-label="Proof drill-down breadcrumb"]`) rendered above the theorem card whenever `drillStack.length > 0`, featuring a primary `← Return to <Parent>` button (`min-h-[44px]`), a `Drilling down` context label, and (at depth `>= 2`) a horizontally scrollable ancestor trail allowing 1-tap jumps back to any ancestor. Jumping via `CurriculumDrawer` (Curriculum Map / Review Queue) or successful backup import clears `drillStack`.
-  - Theorem workspace keyed by `theorem.id` so `Definitions & Allowed Tools` and `HintLadder` reset (`hintTier = 0`, `collapsedHints = { 1: false, 2: false, 3: false }`, `fullProofVisible = false`) on every theorem transition. Inside `Definitions & Allowed Tools`, items matching a strictly prior theorem via `resolveDefinitionTheorem` render as full-width clickable warm-paper cards (`min-h-[44px]`) showing theorem label, status indicator (`Solved` / `With Hints` / `Revisit`), and chevron; pure primitive axioms/definitions remain non-clickable text entries. Prerequisite chips display depth cues (`Base proof` or `<N> deeper`), status indicators, and push onto `drillStack`.
+  - Theorem workspace keyed by `theorem.id` so `Definitions & Allowed Tools` and `HintLadder` reset (`hintTier = 0`, `collapsedHints = { 1: false, 2: false, 3: false }`, `fullProofVisible = false`) on every theorem transition. Inside `Definitions & Allowed Tools`, **100%** of entries are clickable warm-paper cards (`min-h-[44px]`) routed via `resolveDefinitionTarget`: prior theorems show theorem label, status indicator, and chevron; canonical axioms/definitions show `AXIOM` or `DEFINITION` badges and open `AxiomView`; local definitions show `DEFINITION` and open a local bedrock view. Prerequisite chips display depth cues (`Base proof` or `<N> deeper`), status indicators, and push onto `drillStack`.
+  - **Axiom / Bedrock View (`src/components/AxiomView.tsx`)**: Renders canonical axioms/definitions and local bedrock definitions without overwriting persisted `currentTheoremId` or `drillStack`. Features a calm breadcrumb bar (multi-level trail when reached via proof drill-down, `Return to Study` when browsed from the `Axioms` tab), formal KaTeX statement, `WHY IT'S BEDROCK` callout box, clickable `"Theorems Built on This"` chips (live-updated from `progress`), and a single full-width bottom-bar return button (`Back to <Parent>` / `Return to <Active Theorem>`) replacing `Revisit | With Hints | Solved`. Bound to `{ externalNavGen, originTheoremId }` so cross-tab navigation or backup import dismisses stale overlays while non-navigating progress/theme updates keep the view live.
   - `HintLadder` renders revealed incremental hint cards (`1..3`) with accessible full-width collapsible headers (`aria-expanded`), keeps the incremental hint controls row (`Reveal Hint I / II / III` with `1/3..3/3` counter whenever `tier < 3`, plus a compact `Hide hints` button whenever `tier > 0` to reset back to tier `0`) directly below the hints even while Full Proof is unfolded, renders a header `Hide` control on the `FULL PROOF` card, and keeps the bottom Full Proof toggle button (`Reveal Full Proof & Takeaway` / `Hide Full Proof & Takeaway`, `aria-expanded`) always accessible below the card. Folding hints or Full Proof is purely local view state and never reduces persisted `maxHintTier`.
   - Fixed 1-tap bottom bar (`Revisit` | `With Hints` | `Solved`) commits optimistic status updates (`0 ms`); when `drillStack.length > 0` it pops back up to the parent theorem for bottom-up proof work, and when `drillStack.length === 0` it advances via `getNextTheorem`.
-- **Curriculum Map, Review Queue & Backup (`src/components/CurriculumDrawer.tsx`)**: Slide-over modal with `Escape` / backdrop close and body scroll lock, displaying all 8 Main Levels + 4 Side Tracks (expanding to individual theorems or graceful `Coming soon · 0 theorems`), optional manual `Review Queue`, and 1-tap JSON Export / Import controls.
+- **Curriculum Map, Axioms Index, Review Queue & Backup (`src/components/CurriculumDrawer.tsx`)**: Slide-over modal with `Escape` / backdrop close, body scroll lock, and 3 compact mobile-safe tabs (`Curriculum`, `Axioms (N)`, `Review (N)` fitting cleanly at `360px` with `>= 44px` tap targets): all 8 Main Levels + 4 Side Tracks, categorized Axioms & Bedrock Definitions with `AXIOM`/`DEF` badges and theorem usage counts, optional manual `Review` queue, and 1-tap JSON Export / Import controls.
 - **Screen Wake Lock (`src/hooks/useWakeLock.ts`)**: `createWakeLockController` guards `navigator.wakeLock.request('screen')` with `gen++` so rapid toggle-offs or superseded requests immediately release stale sentinels; automatically re-acquires on `visibilitychange` (`visible`) and degrades gracefully when unsupported or denied.
 - **PWA assets & end-to-end audit (`public/`, `vite.config.ts`, `scripts/verify-pwa.mjs`, `scripts/verify-pwa-browser.py`)**: Standalone manifest (`display: 'standalone'`, `orientation: 'portrait-primary'`) with `icon.svg`, `pwa-192x192.png`, `pwa-512x512.png`, and `apple-touch-icon.png` precached offline by Workbox (`68` unique entries), verified in real headless Chrome at mobile viewport (`390x844`, DPR 2) across online and `offline: true` reload scenarios.
 

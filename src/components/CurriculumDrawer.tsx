@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react';
+import { getTheoremsUsingAxiom, groupAxiomsByCategory } from '../core/axioms';
 import {
+  createTheoremIndex,
   getReviewQueue,
   getSectionKey,
   getSectionMetaForTheorem,
@@ -8,22 +10,34 @@ import {
   getTheoremById,
   getTheoremNumberLabel,
 } from '../core/curriculum';
-import type { ProgressMap, SectionKey, Theorem } from '../core/types';
+import {
+  ALL_AXIOM_CATEGORIES,
+  type AxiomCategory,
+  type AxiomEntry,
+  type ProgressMap,
+  type SectionKey,
+  type Theorem,
+} from '../core/types';
 import type { ImportBackupResult } from '../state/store';
 import { MathText } from './MathText';
 
 export interface CurriculumDrawerProps {
   open: boolean;
   theorems: readonly Theorem[];
+  axioms?: readonly AxiomEntry[];
   progress: Readonly<ProgressMap>;
   activeTheoremId: string | null;
+  activeAxiomId?: string | null;
   onClose: () => void;
   onSelectTheorem: (theoremId: string) => void;
+  onSelectAxiom?: (axiomId: string) => void;
   onExportBackup: () => string;
   onImportBackup: (raw: unknown) => Promise<ImportBackupResult>;
 }
 
-type DrawerTab = 'map' | 'review';
+type DrawerTab = 'map' | 'axioms' | 'review';
+
+const EMPTY_AXIOMS: readonly AxiomEntry[] = [];
 
 interface BackupFeedback {
   kind: 'success' | 'error';
@@ -40,10 +54,13 @@ function getBackupFilename(date = new Date()): string {
 export function CurriculumDrawer({
   open,
   theorems,
+  axioms = EMPTY_AXIOMS,
   progress,
   activeTheoremId,
+  activeAxiomId = null,
   onClose,
   onSelectTheorem,
+  onSelectAxiom,
   onExportBackup,
   onImportBackup,
 }: CurriculumDrawerProps) {
@@ -52,9 +69,13 @@ export function CurriculumDrawer({
     const current = getTheoremById(theorems, activeTheoremId);
     return current ? getSectionKey(current) : 'main-1';
   });
+  const [expandedAxiomCategories, setExpandedAxiomCategories] = useState<
+    ReadonlySet<AxiomCategory>
+  >(() => new Set(ALL_AXIOM_CATEGORIES.map((c) => c.key)));
   const [feedback, setFeedback] = useState<BackupFeedback | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
+  const theoremIndex = useMemo(() => createTheoremIndex(theorems), [theorems]);
   const sections = useMemo(
     () => getSectionsSummary(theorems, progress),
     [theorems, progress],
@@ -63,6 +84,17 @@ export function CurriculumDrawer({
     () => getReviewQueue(theorems, progress),
     [theorems, progress],
   );
+  const axiomGroups = useMemo(() => groupAxiomsByCategory(axioms), [axioms]);
+  const axiomUsageCounts = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const axiom of axioms) {
+      counts.set(
+        axiom.id,
+        getTheoremsUsingAxiom(axiom, theorems, theoremIndex, axioms).length,
+      );
+    }
+    return counts;
+  }, [axioms, theorems, theoremIndex]);
 
   // Sync default expanded section to active theorem whenever drawer opens
   useEffect(() => {
@@ -102,6 +134,23 @@ export function CurriculumDrawer({
   const handleJump = (theoremId: string): void => {
     onSelectTheorem(theoremId);
     onClose();
+  };
+
+  const handleJumpAxiom = (axiomId: string): void => {
+    onSelectAxiom?.(axiomId);
+    onClose();
+  };
+
+  const toggleAxiomCategory = (category: AxiomCategory): void => {
+    setExpandedAxiomCategories((prev) => {
+      const next = new Set(prev);
+      if (next.has(category)) {
+        next.delete(category);
+      } else {
+        next.add(category);
+      }
+      return next;
+    });
   };
 
   const handleExport = (): void => {
@@ -201,33 +250,46 @@ export function CurriculumDrawer({
         <div
           role="tablist"
           aria-label="Drawer sections"
-          className="font-ui grid grid-cols-2 border-b border-[var(--paper-border)] bg-[var(--paper-card)] px-3 pt-2 gap-2"
+          className="font-ui grid grid-cols-3 border-b border-[var(--paper-border)] bg-[var(--paper-card)] px-2 pt-2 gap-1"
         >
           <button
             type="button"
             role="tab"
             aria-selected={activeTab === 'map'}
             onClick={() => setActiveTab('map')}
-            className={`min-h-[44px] rounded-t-lg border-b-2 px-3 py-2 text-sm font-medium transition-colors ${
+            className={`min-h-[44px] whitespace-nowrap rounded-t-lg border-b-2 px-1.5 py-2 text-[0.8rem] sm:text-sm font-medium transition-colors ${
               activeTab === 'map'
                 ? 'border-[var(--paper-accent)] text-[var(--paper-accent)] bg-[var(--paper-bg)]'
                 : 'border-transparent text-[var(--paper-muted)] hover:text-[var(--paper-ink)]'
             }`}
           >
-            Curriculum Map
+            Curriculum
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'axioms'}
+            onClick={() => setActiveTab('axioms')}
+            className={`min-h-[44px] whitespace-nowrap rounded-t-lg border-b-2 px-1.5 py-2 text-[0.8rem] sm:text-sm font-medium transition-colors ${
+              activeTab === 'axioms'
+                ? 'border-[var(--paper-accent)] text-[var(--paper-accent)] bg-[var(--paper-bg)]'
+                : 'border-transparent text-[var(--paper-muted)] hover:text-[var(--paper-ink)]'
+            }`}
+          >
+            Axioms ({axioms.length})
           </button>
           <button
             type="button"
             role="tab"
             aria-selected={activeTab === 'review'}
             onClick={() => setActiveTab('review')}
-            className={`min-h-[44px] rounded-t-lg border-b-2 px-3 py-2 text-sm font-medium transition-colors ${
+            className={`min-h-[44px] whitespace-nowrap rounded-t-lg border-b-2 px-1.5 py-2 text-[0.8rem] sm:text-sm font-medium transition-colors ${
               activeTab === 'review'
                 ? 'border-[var(--paper-accent)] text-[var(--paper-accent)] bg-[var(--paper-bg)]'
                 : 'border-transparent text-[var(--paper-muted)] hover:text-[var(--paper-ink)]'
             }`}
           >
-            Review Queue ({reviewQueue.length})
+            Review ({reviewQueue.length})
           </button>
         </div>
 
@@ -354,6 +416,104 @@ export function CurriculumDrawer({
                   </div>
                 );
               })}
+            </div>
+          ) : activeTab === 'axioms' ? (
+            <div className="space-y-3">
+              <p className="font-ui text-xs leading-relaxed text-[var(--paper-muted)] px-0.5">
+                Bedrock axioms and foundational definitions taken without further proof.
+              </p>
+
+              {axiomGroups.length === 0 || axioms.length === 0 ? (
+                <div className="rounded-xl border border-[var(--paper-border)] bg-[var(--paper-card)] p-5 text-center">
+                  <p className="text-base text-[var(--paper-ink)]">
+                    No axioms pack loaded.
+                  </p>
+                </div>
+              ) : (
+                axiomGroups.map((group) => {
+                  if (group.axioms.length === 0) return null;
+                  const isExpanded = expandedAxiomCategories.has(group.meta.key);
+                  return (
+                    <div
+                      key={group.meta.key}
+                      className="rounded-xl border border-[var(--paper-border)] bg-[var(--paper-card)] overflow-hidden"
+                    >
+                      <button
+                        type="button"
+                        aria-expanded={isExpanded}
+                        onClick={() => toggleAxiomCategory(group.meta.key)}
+                        className="flex w-full min-h-[48px] items-center justify-between gap-2 px-3.5 py-2.5 text-left transition-colors hover:bg-[var(--paper-elevated)]"
+                      >
+                        <div className="min-w-0">
+                          <div className="textbook-label text-[var(--paper-accent)]">
+                            {group.meta.displayName}
+                          </div>
+                          <div className="font-ui mt-0.5 text-[11px] text-[var(--paper-muted)]">
+                            {group.axioms.length}{' '}
+                            {group.axioms.length === 1 ? 'entry' : 'entries'}
+                          </div>
+                        </div>
+                        <svg
+                          width="16"
+                          height="16"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          aria-hidden="true"
+                          className={`shrink-0 text-[var(--paper-muted)] transition-transform ${
+                            isExpanded ? 'rotate-180' : ''
+                          }`}
+                        >
+                          <path d="m6 9 6 6 6-6" />
+                        </svg>
+                      </button>
+
+                      {isExpanded ? (
+                        <ul className="border-t border-[var(--paper-border)] bg-[var(--paper-bg)] divide-y divide-[var(--paper-border)]">
+                          {group.axioms.map((axiom) => {
+                            const useCount = axiomUsageCounts.get(axiom.id) ?? 0;
+                            const isCurrent = axiom.id === activeAxiomId;
+                            return (
+                              <li key={axiom.id}>
+                                <button
+                                  type="button"
+                                  onClick={() => handleJumpAxiom(axiom.id)}
+                                  className={`flex w-full min-h-[44px] items-center justify-between gap-2 px-3.5 py-2.5 text-left transition-colors hover:bg-[var(--paper-card)] ${
+                                    isCurrent ? 'bg-[var(--paper-accent-soft)]' : ''
+                                  }`}
+                                >
+                                  <div className="flex min-w-0 flex-1 items-center gap-2">
+                                    <span
+                                      className={`font-ui shrink-0 rounded-full px-1.5 py-0.5 text-[9px] font-semibold tracking-wider ${
+                                        axiom.kind === 'axiom'
+                                          ? 'bg-[var(--paper-accent-soft)] text-[var(--paper-accent)]'
+                                          : 'border border-[var(--paper-border)] bg-[var(--paper-card)] text-[var(--paper-muted)]'
+                                      }`}
+                                    >
+                                      {axiom.kind === 'axiom' ? 'AXIOM' : 'DEF'}
+                                    </span>
+                                    <span className="truncate text-sm text-[var(--paper-ink)]">
+                                      <MathText text={axiom.title} />
+                                    </span>
+                                  </div>
+                                  <span className="font-ui shrink-0 whitespace-nowrap text-[11px] text-[var(--paper-muted)]">
+                                    {useCount > 0
+                                      ? `${useCount} ${useCount === 1 ? 'use' : 'uses'}`
+                                      : 'Core'}
+                                  </span>
+                                </button>
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      ) : null}
+                    </div>
+                  );
+                })
+              )}
             </div>
           ) : (
             <div className="space-y-2.5">

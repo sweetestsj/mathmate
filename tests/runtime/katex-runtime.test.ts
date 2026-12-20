@@ -4,13 +4,17 @@ import os from 'node:os';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { renderMathTextToHtml, validateMathTextStrict } from '../../src/core/math';
-import { validateCurriculumPacks, type PackInput } from '../../src/core/validator';
-import type { CurriculumPack } from '../../src/core/types';
+import {
+  validateAxiomsPack,
+  validateCurriculumPacks,
+  type PackInput,
+} from '../../src/core/validator';
+import type { AxiomsPack, CurriculumPack } from '../../src/core/types';
 
 function loadDiskPacks(packsDir: string): PackInput[] {
   const files = fs
     .readdirSync(packsDir)
-    .filter((f) => f.endsWith('.json'))
+    .filter((f) => f.endsWith('.json') && f !== 'axioms.json')
     .sort((a, b) => a.localeCompare(b));
 
   return files.map((file) => {
@@ -122,6 +126,65 @@ describe('real-runtime KaTeX and pack validator CLI', () => {
       expect(failRun.stderr).toContain('Validation failed');
       expect(failRun.stderr).toContain('must precede');
       expect(failRun.stderr).toContain('Unclosed math delimiter');
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  }, 30_000);
+
+  it('validates and renders every entry in packs/axioms.json with real KaTeX and rejects broken axioms.json in CLI', () => {
+    const axiomsPath = path.join(packsDir, 'axioms.json');
+    const axiomsPack = JSON.parse(fs.readFileSync(axiomsPath, 'utf8')) as AxiomsPack;
+    const validation = validateAxiomsPack(axiomsPack, 'packs/axioms.json');
+    expect(validation.ok).toBe(true);
+    expect(validation.errors).toEqual([]);
+    expect(validation.axiomCount).toBe(39);
+
+    for (const entry of axiomsPack.axioms) {
+      const fields = [entry.title, ...entry.aliases, entry.statement, entry.intuition];
+      for (const text of fields) {
+        const html = renderMathTextToHtml(text);
+        expect(html.length).toBeGreaterThan(0);
+        expect(html).not.toContain('katex-error');
+        const visibleHtml = html.replace(/<annotation[^>]*>[\s\S]*?<\/annotation>/g, '');
+        expect(visibleHtml).not.toContain('$');
+        if (text.includes('$')) {
+          expect(html).toContain('class="katex"');
+        }
+      }
+    }
+
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mathmate-bad-axioms-'));
+    try {
+      fs.writeFileSync(
+        path.join(tmpDir, 'axioms.json'),
+        JSON.stringify({
+          packId: 'bad-axioms',
+          title: 'Broken',
+          axioms: [
+            {
+              id: 'bad-ax',
+              category: 'logic',
+              order: 1,
+              kind: 'axiom',
+              title: 'Unclosed $x',
+              aliases: [],
+              statement: 'Has **bold**.',
+              intuition: 'Ok.',
+              tags: ['logic'],
+            },
+          ],
+        }),
+        'utf8',
+      );
+
+      const failRun = spawnSync(tsxBin, [validatorScript, '--dir', tmpDir], {
+        cwd: repoRoot,
+        encoding: 'utf8',
+      });
+      expect(failRun.status).toBe(1);
+      expect(failRun.stderr).toContain('Axioms validation failed');
+      expect(failRun.stderr).toContain('Unclosed math delimiter');
+      expect(failRun.stderr).toContain('raw Markdown "**"');
     } finally {
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }
