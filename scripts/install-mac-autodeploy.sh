@@ -1,5 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
+unset CDPATH
+
+# Preserve caller-provided launchctl binary when already on PATH (e.g., mocked PATH in tests),
+# then ensure Homebrew/system paths are exported for minimal environments (e.g., env -i).
+LAUNCHCTL_BIN="$(command -v launchctl 2>/dev/null || true)"
+export PATH="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:${PATH:-}"
+if [[ -z "${LAUNCHCTL_BIN}" ]]; then
+  LAUNCHCTL_BIN="$(command -v launchctl 2>/dev/null || true)"
+fi
 
 LABEL="com.mathmate.autodeploy"
 LAUNCH_AGENTS_DIR="${LAUNCH_AGENTS_DIR:-${HOME}/Library/LaunchAgents}"
@@ -71,7 +80,7 @@ if [[ "${UNINSTALL}" -eq 1 ]]; then
     exit 0
   fi
 
-  launchctl bootout "${DOMAIN}/${LABEL}" 2>/dev/null || true
+  "${LAUNCHCTL_BIN:-launchctl}" bootout "${DOMAIN}/${LABEL}" 2>/dev/null || true
   rm -f "${PLIST_PATH}"
   echo "Uninstalled ${LABEL} and removed ${PLIST_PATH}."
   exit 0
@@ -158,10 +167,10 @@ fi
 
 mv -f "${TMP_PLIST}" "${PLIST_PATH}"
 
-launchctl bootout "${DOMAIN}" "${PLIST_PATH}" 2>/dev/null \
-  || launchctl bootout "${DOMAIN}/${LABEL}" 2>/dev/null \
+"${LAUNCHCTL_BIN:-launchctl}" bootout "${DOMAIN}" "${PLIST_PATH}" 2>/dev/null \
+  || "${LAUNCHCTL_BIN:-launchctl}" bootout "${DOMAIN}/${LABEL}" 2>/dev/null \
   || true
-launchctl bootstrap "${DOMAIN}" "${PLIST_PATH}"
+"${LAUNCHCTL_BIN:-launchctl}" bootstrap "${DOMAIN}" "${PLIST_PATH}"
 
 echo "Installed ${LABEL}:"
 echo "  Plist:  ${PLIST_PATH}"

@@ -1,4 +1,4 @@
-import { execFileSync, spawnSync } from 'node:child_process';
+import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -83,6 +83,35 @@ function parsePlistWithPython(plistPath: string): Record<string, unknown> {
   return JSON.parse(output) as Record<string, unknown>;
 }
 
+function spawnBashAsync(
+  scriptPath: string,
+  env: NodeJS.ProcessEnv,
+): Promise<{ status: number | null; stdout: string; stderr: string }> {
+  return new Promise((resolve) => {
+    const child = spawn('bash', [scriptPath], { env });
+    let stdout = '';
+    let stderr = '';
+    child.stdout.on('data', (chunk) => {
+      stdout += String(chunk);
+    });
+    child.stderr.on('data', (chunk) => {
+      stderr += String(chunk);
+    });
+    child.on('close', (status) => {
+      resolve({ status, stdout, stderr });
+    });
+  });
+}
+
+function listLockArtifacts(lockDir: string): string[] {
+  const parent = path.dirname(lockDir);
+  const base = path.basename(lockDir);
+  if (!fs.existsSync(parent)) return [];
+  return fs
+    .readdirSync(parent)
+    .filter((entry) => entry === base || entry.startsWith(`${base}.`));
+}
+
 afterEach(() => {
   while (tempDirs.length > 0) {
     const dir = tempDirs.pop();
@@ -93,7 +122,7 @@ afterEach(() => {
 });
 
 describe('macOS LaunchAgent auto-deploy scripts', () => {
-  it('both scripts exist, are executable, use strict bash mode, and pass bash -n', () => {
+  it('both scripts exist, are executable, use strict bash mode with unset CDPATH, and pass bash -n', () => {
     for (const scriptPath of [deployScriptPath, installScriptPath]) {
       expect(fs.existsSync(scriptPath)).toBe(true);
       const stat = fs.statSync(scriptPath);
@@ -102,16 +131,15 @@ describe('macOS LaunchAgent auto-deploy scripts', () => {
       const content = fs.readFileSync(scriptPath, 'utf8');
       expect(content.startsWith('#!/usr/bin/env bash\n')).toBe(true);
       expect(content).toContain('set -euo pipefail');
+      expect(content).toContain('unset CDPATH');
+      expect(content).toContain(
+        'export PATH="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:${PATH:-}"',
+      );
 
       const syntax = spawnSync('bash', ['-n', scriptPath], { encoding: 'utf8' });
       expect(syntax.status).toBe(0);
       expect(syntax.stderr).toBe('');
     }
-
-    const deployContent = fs.readFileSync(deployScriptPath, 'utf8');
-    expect(deployContent).toContain(
-      'export PATH="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:${PATH:-}"',
-    );
   });
 
   it('mac-auto-deploy.sh exits 0 gracefully with UTC log when repo or .git is missing', () => {
@@ -131,7 +159,7 @@ describe('macOS LaunchAgent auto-deploy scripts', () => {
     expect(missingResult.stdout).toMatch(
       /^\[\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z\] Repository not found/,
     );
-    expect(fs.existsSync(lockDir)).toBe(false);
+    expect(listLockArtifacts(lockDir)).toEqual([]);
 
     const noGitDir = path.join(tmp, 'plain-dir');
     fs.mkdirSync(noGitDir);
@@ -147,7 +175,7 @@ describe('macOS LaunchAgent auto-deploy scripts', () => {
     expect(noGitResult.stdout).toMatch(
       /^\[\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z\] Repository not found/,
     );
-    expect(fs.existsSync(lockDir)).toBe(false);
+    expect(listLockArtifacts(lockDir)).toEqual([]);
   });
 
   it('mac-auto-deploy.sh exits 0 gracefully when docker info fails (e.g. Colima starting)', () => {
@@ -183,15 +211,16 @@ exit 99
       /^\[\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z\] Docker daemon is not ready yet/,
     );
     expect(fs.readFileSync(callsLog, 'utf8').trim()).toBe('info');
-    expect(fs.existsSync(lockDir)).toBe(false);
+    expect(listLockArtifacts(lockDir)).toEqual([]);
   });
 
   it('mac-auto-deploy.sh exits 0 quietly without rebuilding when HEAD == origin/main', () => {
-    const { cloneDir } = createBareGitFixture();
+    const { cloneDir, initialSha } = createBareGitFixture();
     const tmp = makeTempDir('mathmate-unchanged-');
     const mockBin = path.join(tmp, 'bin');
     const lockDir = path.join(tmp, 'autodeploy.lock');
     const callsLog = path.join(tmp, 'docker-calls.log');
+    const stateFile = path.join(cloneDir, '.git/mathmate-last-deployed-sha');
 
     writeExecutable(
       path.join(mockBin, 'docker'),
@@ -218,7 +247,8 @@ exit 99
     expect(result.stdout).toBe('');
     expect(result.stderr).toBe('');
     expect(fs.readFileSync(callsLog, 'utf8').trim()).toBe('info');
-    expect(fs.existsSync(lockDir)).toBe(false);
+    expect(fs.readFileSync(stateFile, 'utf8').trim()).toBe(initialSha);
+    expect(listLockArtifacts(lockDir)).toEqual([]);
   });
 
   it('mac-auto-deploy.sh pulls and invokes docker compose up -d --build --force-recreate when origin/main advances', () => {
@@ -229,6 +259,7 @@ exit 99
     const mockBin = path.join(tmp, 'bin');
     const lockDir = path.join(tmp, 'autodeploy.lock');
     const callsLog = path.join(tmp, 'docker-calls.log');
+    const stateFile = path.join(cloneDir, '.git/mathmate-last-deployed-sha');
 
     writeExecutable(
       path.join(mockBin, 'docker'),
@@ -260,15 +291,82 @@ exit 0
     }).trim();
     expect(updatedHead).toBe(newSha);
     expect(fs.readFileSync(path.join(cloneDir, 'README.md'), 'utf8')).toBe('v2\n');
+    expect(fs.readFileSync(stateFile, 'utf8').trim()).toBe(newSha);
 
     const calls = fs.readFileSync(callsLog, 'utf8').trim().split('\n');
     expect(calls).toHaveLength(2);
     expect(calls[0]?.endsWith('|info')).toBe(true);
     expect(calls[1]).toBe(`${cloneDir}|compose up -d --build --force-recreate`);
-    expect(fs.existsSync(lockDir)).toBe(false);
+    expect(listLockArtifacts(lockDir)).toEqual([]);
   });
 
-  it('mac-auto-deploy.sh skips when locked by a live PID and recovers stale dead-PID locks', () => {
+  it('mac-auto-deploy.sh retries automatically on the next tick after a transient docker compose failure', () => {
+    const { cloneDir, pusherDir, initialSha } = createBareGitFixture();
+    const newSha = pushCommit(pusherDir, 'v2-transient\n', 'advance main');
+
+    const tmp = makeTempDir('mathmate-retry-');
+    const mockBin = path.join(tmp, 'bin');
+    const lockDir = path.join(tmp, 'autodeploy.lock');
+    const callsLog = path.join(tmp, 'docker-calls.log');
+    const failFlag = path.join(tmp, 'fail-compose');
+    const stateFile = path.join(cloneDir, '.git/mathmate-last-deployed-sha');
+    fs.writeFileSync(failFlag, '1', 'utf8');
+
+    writeExecutable(
+      path.join(mockBin, 'docker'),
+      `#!/usr/bin/env bash
+echo "$*" >> "${callsLog}"
+if [[ "\${1:-}" == "compose" && -f "${failFlag}" ]]; then
+  echo "simulated transient build failure" >&2
+  exit 1
+fi
+exit 0
+`,
+    );
+
+    const env = {
+      ...process.env,
+      PATH: `${mockBin}:${process.env.PATH ?? ''}`,
+      MATHMATE_DIR: cloneDir,
+      MATHMATE_LOCK_DIR: lockDir,
+    };
+
+    // Tick 1: git pull succeeds, docker compose fails -> state file stays at initialSha
+    const tick1 = spawnSync('bash', [deployScriptPath], { encoding: 'utf8', env });
+    expect(tick1.status).not.toBe(0);
+    expect(tick1.stdout).toContain(`${initialSha} -> ${newSha}`);
+    expect(tick1.stderr).toContain('simulated transient build failure');
+    expect(
+      execFileSync('git', ['rev-parse', 'HEAD'], { cwd: cloneDir, encoding: 'utf8' }).trim(),
+    ).toBe(newSha);
+    expect(fs.readFileSync(stateFile, 'utf8').trim()).toBe(initialSha);
+    expect(listLockArtifacts(lockDir)).toEqual([]);
+
+    // Tick 2: docker compose recovers -> retries deploy and updates state file to newSha
+    fs.unlinkSync(failFlag);
+    fs.writeFileSync(callsLog, '', 'utf8');
+    const tick2 = spawnSync('bash', [deployScriptPath], { encoding: 'utf8', env });
+    expect(tick2.status).toBe(0);
+    expect(tick2.stdout).toContain('Pending deploy detected');
+    expect(tick2.stdout).toContain(`Deploy complete: now at ${newSha}.`);
+    expect(fs.readFileSync(callsLog, 'utf8').trim().split('\n')).toEqual([
+      'info',
+      'compose up -d --build --force-recreate',
+    ]);
+    expect(fs.readFileSync(stateFile, 'utf8').trim()).toBe(newSha);
+    expect(listLockArtifacts(lockDir)).toEqual([]);
+
+    // Tick 3: HEAD == origin/main == last deployed -> silent no-op
+    fs.writeFileSync(callsLog, '', 'utf8');
+    const tick3 = spawnSync('bash', [deployScriptPath], { encoding: 'utf8', env });
+    expect(tick3.status).toBe(0);
+    expect(tick3.stdout).toBe('');
+    expect(tick3.stderr).toBe('');
+    expect(fs.readFileSync(callsLog, 'utf8').trim()).toBe('info');
+    expect(listLockArtifacts(lockDir)).toEqual([]);
+  });
+
+  it('mac-auto-deploy.sh skips when locked by a live PID and recovers dead, missing, empty, corrupt, 0, and leading-zero PIDs', () => {
     const { cloneDir, pusherDir } = createBareGitFixture();
     const newSha = pushCommit(pusherDir, 'v2-lock-recovery\n', 'update');
 
@@ -285,37 +383,30 @@ exit 0
 `,
     );
 
+    const env = {
+      ...process.env,
+      PATH: `${mockBin}:${process.env.PATH ?? ''}`,
+      MATHMATE_DIR: cloneDir,
+      MATHMATE_LOCK_DIR: lockDir,
+    };
+
     // 1. Live PID (current test process) blocks concurrent deploy cleanly
     fs.mkdirSync(lockDir);
     fs.writeFileSync(path.join(lockDir, 'pid'), `${process.pid}\n`, 'utf8');
 
-    const skipped = spawnSync('bash', [deployScriptPath], {
-      encoding: 'utf8',
-      env: {
-        ...process.env,
-        PATH: `${mockBin}:${process.env.PATH ?? ''}`,
-        MATHMATE_DIR: cloneDir,
-        MATHMATE_LOCK_DIR: lockDir,
-      },
-    });
+    const skipped = spawnSync('bash', [deployScriptPath], { encoding: 'utf8', env });
     expect(skipped.status).toBe(0);
     expect(skipped.stdout).toContain('already active');
     expect(fs.existsSync(callsLog)).toBe(false);
     expect(fs.existsSync(lockDir)).toBe(true);
+    fs.rmSync(lockDir, { recursive: true, force: true });
 
-    // 2. Dead PID (spawn and wait for a short-lived subshell) is recovered cleanly
+    // 2. Dead PID is recovered cleanly and completes deploy
     const deadPid = execFileSync('bash', ['-c', 'echo $$'], { encoding: 'utf8' }).trim();
+    fs.mkdirSync(lockDir);
     fs.writeFileSync(path.join(lockDir, 'pid'), `${deadPid}\n`, 'utf8');
 
-    const recovered = spawnSync('bash', [deployScriptPath], {
-      encoding: 'utf8',
-      env: {
-        ...process.env,
-        PATH: `${mockBin}:${process.env.PATH ?? ''}`,
-        MATHMATE_DIR: cloneDir,
-        MATHMATE_LOCK_DIR: lockDir,
-      },
-    });
+    const recovered = spawnSync('bash', [deployScriptPath], { encoding: 'utf8', env });
     expect(recovered.status).toBe(0);
     expect(recovered.stdout).toContain(`Removing stale lock held by dead PID ${deadPid}.`);
     expect(recovered.stdout).toContain(`Deploy complete: now at ${newSha}.`);
@@ -323,14 +414,117 @@ exit 0
       'info',
       'compose up -d --build --force-recreate',
     ]);
-    expect(fs.existsSync(lockDir)).toBe(false);
+    expect(listLockArtifacts(lockDir)).toEqual([]);
+
+    // 3. Missing, empty, whitespace, 0, leading-zero, negative, and corrupt PID files never deadlock
+    const invalidPidCases: Array<{ label: string; content: string | null }> = [
+      { label: 'missing', content: null },
+      { label: 'empty', content: '' },
+      { label: 'whitespace', content: '   \n' },
+      { label: 'zero', content: '0\n' },
+      { label: 'leading-zeros', content: '000000000\n' },
+      { label: 'negative', content: '-1\n' },
+      { label: 'corrupt', content: 'notapid\n' },
+    ];
+
+    for (const testCase of invalidPidCases) {
+      fs.mkdirSync(lockDir);
+      if (testCase.content !== null) {
+        fs.writeFileSync(path.join(lockDir, 'pid'), testCase.content, 'utf8');
+      }
+      const res = spawnSync('bash', [deployScriptPath], { encoding: 'utf8', env });
+      expect(res.status, `case=${testCase.label}`).toBe(0);
+      expect(res.stdout, `case=${testCase.label}`).toContain('missing/invalid PID');
+      expect(listLockArtifacts(lockDir), `case=${testCase.label}`).toEqual([]);
+    }
   });
 
-  it('install-mac-autodeploy.sh writes valid XML plist (with XML escaping), repairs +x, reloads launchctl idempotently, supports --dry-run and --uninstall', () => {
+  it('mac-auto-deploy.sh allows at most one deploy under concurrent stale-lock contention', async () => {
+    const { cloneDir, pusherDir } = createBareGitFixture();
+    const newSha = pushCommit(pusherDir, 'v2-race\n', 'advance main');
+
+    const tmp = makeTempDir('mathmate-race-');
+    const mockBin = path.join(tmp, 'bin');
+    const lockDir = path.join(tmp, 'autodeploy.lock');
+    const deployLog = path.join(tmp, 'deploy-runs.log');
+
+    writeExecutable(
+      path.join(mockBin, 'docker'),
+      `#!/usr/bin/env bash
+if [[ "\${1:-}" == "compose" ]]; then
+  echo "$$|$*" >> "${deployLog}"
+  sleep 0.5
+fi
+exit 0
+`,
+    );
+
+    const deadPid = execFileSync('bash', ['-c', 'echo $$'], { encoding: 'utf8' }).trim();
+    fs.mkdirSync(lockDir);
+    fs.writeFileSync(path.join(lockDir, 'pid'), `${deadPid}\n`, 'utf8');
+
+    const env = {
+      ...process.env,
+      PATH: `${mockBin}:${process.env.PATH ?? ''}`,
+      MATHMATE_DIR: cloneDir,
+      MATHMATE_LOCK_DIR: lockDir,
+    };
+
+    const results = await Promise.all([
+      spawnBashAsync(deployScriptPath, env),
+      spawnBashAsync(deployScriptPath, env),
+      spawnBashAsync(deployScriptPath, env),
+      spawnBashAsync(deployScriptPath, env),
+      spawnBashAsync(deployScriptPath, env),
+    ]);
+
+    for (const res of results) {
+      expect(res.status).toBe(0);
+    }
+
+    const deploys = fs.readFileSync(deployLog, 'utf8').trim().split('\n');
+    expect(deploys).toHaveLength(1);
+    expect(deploys[0]?.endsWith('|compose up -d --build --force-recreate')).toBe(true);
+    expect(
+      fs.readFileSync(path.join(cloneDir, '.git/mathmate-last-deployed-sha'), 'utf8').trim(),
+    ).toBe(newSha);
+    expect(listLockArtifacts(lockDir)).toEqual([]);
+  });
+
+  it('mac-auto-deploy.sh releases lock cleanly when git fetch fails', () => {
+    const { bareDir, cloneDir } = createBareGitFixture();
+    fs.rmSync(bareDir, { recursive: true, force: true });
+
+    const tmp = makeTempDir('mathmate-git-fail-');
+    const mockBin = path.join(tmp, 'bin');
+    const lockDir = path.join(tmp, 'autodeploy.lock');
+
+    writeExecutable(
+      path.join(mockBin, 'docker'),
+      `#!/usr/bin/env bash
+exit 0
+`,
+    );
+
+    const result = spawnSync('bash', [deployScriptPath], {
+      encoding: 'utf8',
+      env: {
+        ...process.env,
+        PATH: `${mockBin}:${process.env.PATH ?? ''}`,
+        MATHMATE_DIR: cloneDir,
+        MATHMATE_LOCK_DIR: lockDir,
+      },
+    });
+
+    expect(result.status).not.toBe(0);
+    expect(listLockArtifacts(lockDir)).toEqual([]);
+  });
+
+  it('install-mac-autodeploy.sh writes valid XML plist (escaping &<>"\'), repairs +x, works under env -i, reloads launchctl idempotently, and supports --dry-run and --uninstall', () => {
     const tmp = makeTempDir('mathmate-install-');
     const fakeHome = path.join(tmp, 'home');
-    // Include XML special characters to guard against Bash 5.2 patsub_replacement bugs
-    const repoDir = path.join(tmp, "repo & <test> 'math'");
+    // Include all 5 XML special characters to guard against Bash 5.2 patsub_replacement bugs
+    const repoDir = path.join(tmp, `repo & <test> "q" 'math'`);
     const scriptCopy = path.join(repoDir, 'scripts/mac-auto-deploy.sh');
     fs.mkdirSync(path.dirname(scriptCopy), { recursive: true });
     fs.copyFileSync(deployScriptPath, scriptCopy);
@@ -364,15 +558,18 @@ exit 0
       MATHMATE_DIR: repoDir,
     };
 
-    // --dry-run makes zero filesystem or launchctl changes
-    const dryRun = spawnSync('bash', [installScriptPath, '--dry-run'], {
+    // --dry-run works even under a minimal environment (no inherited PATH)
+    const minimalDryRun = spawnSync('bash', [installScriptPath, '--dry-run'], {
       encoding: 'utf8',
-      env: baseEnv,
+      env: {
+        HOME: fakeHome,
+        MATHMATE_DIR: repoDir,
+      },
     });
-    expect(dryRun.status).toBe(0);
-    expect(dryRun.stdout).toContain('[dry-run]');
-    expect(dryRun.stdout).toContain('com.mathmate.autodeploy');
-    expect(dryRun.stdout).toContain('&amp; &lt;test&gt; &apos;math&apos;');
+    expect(minimalDryRun.status).toBe(0);
+    expect(minimalDryRun.stdout).toContain('[dry-run]');
+    expect(minimalDryRun.stdout).toContain('com.mathmate.autodeploy');
+    expect(minimalDryRun.stdout).toContain('&amp; &lt;test&gt; &quot;q&quot; &apos;math&apos;');
     expect(fs.existsSync(plistPath)).toBe(false);
     expect(fs.existsSync(launchctlLog)).toBe(false);
     expect(fs.statSync(scriptCopy).mode & 0o111).toBe(0);
@@ -393,7 +590,7 @@ exit 0
     expect(rawPlist).toContain('<key>RunAtLoad</key>\n  <true/>');
     expect(rawPlist).toContain('<key>StartInterval</key>\n  <integer>60</integer>');
     expect(rawPlist).toContain('mathmate-autodeploy.log');
-    expect(rawPlist).toContain('&amp; &lt;test&gt; &apos;math&apos;');
+    expect(rawPlist).toContain('&amp; &lt;test&gt; &quot;q&quot; &apos;math&apos;');
 
     const parsed = parsePlistWithPython(plistPath);
     expect(parsed.Label).toBe('com.mathmate.autodeploy');
