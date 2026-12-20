@@ -110,6 +110,31 @@ Open `https://<your-node>.<tailnet>.ts.net/mathmate/` in Android Chrome (wait 1�
 tailscale funnel --set-path=/mathmate off
 ```
 
+### macOS Auto-Deploy (Colima + LaunchAgent)
+
+`docker-compose.yml` binds host ports explicitly to `127.0.0.1` (`127.0.0.1:${MATHMATE_PORT:-5445}:8080` and `127.0.0.1:${MATHMATE_DEV_PORT:-5173}:5173`) so Colima SSH port-forwarding on macOS stays reliable.
+
+Install the `launchd` LaunchAgent (`com.mathmate.autodeploy`) on a Mac mini to poll `origin/main` every `60s` (`RunAtLoad = true`, `StartInterval = 60`), skip quietly when unchanged, skip gracefully before Colima/Docker finishes starting or if a build already holds `/tmp/mathmate-autodeploy.lock`, and run `git pull --ff-only origin main && docker compose up -d --build --force-recreate` when `origin/main` advances:
+
+```bash
+cd ~/projects/mathmate && git pull && bash scripts/install-mac-autodeploy.sh
+```
+
+Useful commands:
+
+```bash
+# Inspect auto-deploy logs (UTC timestamps + old -> new SHAs)
+tail -f ~/Library/Logs/mathmate-autodeploy.log
+
+# Preview generated LaunchAgent plist without modifying launchd or disk
+bash scripts/install-mac-autodeploy.sh --dry-run
+
+# Uninstall LaunchAgent and remove ~/Library/LaunchAgents/com.mathmate.autodeploy.plist
+bash scripts/install-mac-autodeploy.sh --uninstall
+```
+
+Override the checkout path via `MATHMATE_DIR=/path/to/mathmate` if not using `~/projects/mathmate` (the installer also detects its own parent repo automatically). See [AGENTS.md](./AGENTS.md) §6 for the standing **Auto-Deploy + Auto-Merge + Live-Verification Discipline** (local verification → PR & auto-merge → live-site polling every `60s` up to `30 min` → report only once live).
+
 ---
 
 ## Install on Android Home Screen (PWA)

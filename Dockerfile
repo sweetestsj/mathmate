@@ -9,7 +9,7 @@ EXPOSE 5173
 CMD ["npm", "run", "dev", "--", "--host", "0.0.0.0", "--port", "5173"]
 
 FROM deps AS test
-RUN apk add --no-cache python3
+RUN apk add --no-cache bash git python3
 COPY . .
 CMD ["sh", "-c", "npm run typecheck && npm run validate:packs && npm run test && npm run build"]
 

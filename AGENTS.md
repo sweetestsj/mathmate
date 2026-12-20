@@ -40,3 +40,9 @@ Each theorem entry contains:
 - `hints` (tuple of 3 strings: `[direction, keyIdea, proofOutline]`)
 - `proof` (string, complete rigorous proof)
 - `takeaway` (string, 1–2 sentence reusable technique)
+
+## 6. Auto-Deploy + Auto-Merge + Live-Verification Discipline
+1. **Local verification first:** Run the full local verification suite (`npm run typecheck`, `npm run validate:packs`, `npm run test`, `npm run build`, and `docker compose` validation when container/deploy files change) before opening or updating a PR.
+2. **PR & Auto-Merge:** Push a focused feature branch (`issue-<n>-<slug>`), open a non-draft PR with `Closes #<n>`, watch CI checks to green, obtain both Reviewer (`reviewer:approved`) and Adversarial QA (`qa:approved`) approvals with zero `:changes` labels, squash-merge and delete the branch, label the linked issue `status:done`, and sync local `main`.
+3. **Mandatory Live-Site Verification:** After every merge to `main`, poll the live deployed URL every `60s` for up to `30 min` until HTTP `200` and a change-specific check (health endpoint, asset/bundle marker, or UI/behavior check) confirm the new build is live. If a regression or deploy failure is found, fix, re-ship, and re-verify before closing out.
+4. **Report only once live:** Report a merged change as shipped/complete only after live-site verification passes (or clearly report a verified external blocker if the host is unreachable).

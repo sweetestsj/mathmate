@@ -8,7 +8,7 @@ services:
         VITE_BASE_PATH: ${VITE_BASE_PATH:-/mathmate/}
     ports:
       # Default host port 5445 = 1000 + (0xc74f0c2d % 9000) from sha256("mathmate")
-      - "${MATHMATE_PORT:-5445}:8080"
+      - "127.0.0.1:${MATHMATE_PORT:-5445}:8080"
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/healthz"]
       interval: 5s
@@ -25,7 +25,7 @@ services:
     environment:
       VITE_BASE_PATH: ${VITE_BASE_PATH:-/mathmate/}
     ports:
-      - "${MATHMATE_DEV_PORT:-5173}:5173"
+      - "127.0.0.1:${MATHMATE_DEV_PORT:-5173}:5173"
     volumes:
       - .:/app
       - /app/node_modules
