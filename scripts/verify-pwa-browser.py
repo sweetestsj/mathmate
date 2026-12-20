@@ -630,7 +630,12 @@ def run_root_audit(browser, root_url):
         dialog.wait_for(state="hidden")
         assert_katex_and_viewport(page, "Least Upper Bound Axiom (Completeness)", "axiom-drawer-browse")
         assert page.get_by_role("button", name="Solved", exact=True).count() == 0
-        page.get_by_role("button", name=re.compile(r"Return to THEOREM 1\.16\b")).click()
+        page.get_by_role("navigation", name="Axiom drill-down breadcrumb").get_by_role(
+            "button", name=re.compile(r"Return to THEOREM 1\.16\b")
+        ).wait_for(state="visible")
+        page.get_by_role("navigation", name="Axiom navigation controls").get_by_role(
+            "button", name="Return to THEOREM 1.16", exact=True
+        ).click()
         assert_katex_and_viewport(page, "THEOREM 1.16", "axiom-drawer-return")
 
         assert not errors, f"Runtime errors detected during root PWA audit:\n" + "\n".join(errors)

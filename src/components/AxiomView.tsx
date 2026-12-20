@@ -94,12 +94,9 @@ export function AxiomView({
       ? `This foundational definition or notation is introduced locally for ${originLabel} rather than proved as a separate theorem in Mathmate. Unpack it directly when constructing your proof.`
       : 'This foundational definition or notation is treated as bedrock for the current theorem rather than proved further in Mathmate.';
 
-  const backButtonLabel =
-    mode === 'drilldown' && originLabel
-      ? `Return to ${originLabel}`
-      : 'Return to Study';
+  const backButtonLabel = originLabel ? `Return to ${originLabel}` : 'Return to Study';
   const backAriaLabel =
-    mode === 'drilldown' && originTheorem && originLabel
+    originTheorem && originLabel
       ? `Return to ${originLabel} · ${originTheorem.title}`
       : 'Return to Study';
 

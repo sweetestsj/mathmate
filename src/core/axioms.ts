@@ -127,7 +127,7 @@ interface CachedReverseAxiomIndex {
 
 const reverseIndexCache = new WeakMap<
   readonly Theorem[],
-  WeakMap<readonly AxiomEntry[], CachedReverseAxiomIndex>
+  WeakMap<ReadonlyMap<string, Theorem>, WeakMap<readonly AxiomEntry[], CachedReverseAxiomIndex>>
 >();
 
 function getReverseAxiomIndex(
@@ -140,9 +140,15 @@ function getReverseAxiomIndex(
   const axiomFirstId = axioms[0]?.id;
   const axiomLastId = axioms[axioms.length - 1]?.id;
 
-  let inner = reverseIndexCache.get(theorems);
-  if (inner) {
-    const cached = inner.get(axioms);
+  let byIndex = reverseIndexCache.get(theorems);
+  if (!byIndex) {
+    byIndex = new WeakMap();
+    reverseIndexCache.set(theorems, byIndex);
+  }
+
+  let byAxioms = byIndex.get(theoremIndex);
+  if (byAxioms) {
+    const cached = byAxioms.get(axioms);
     if (
       cached &&
       cached.theoremLen === theorems.length &&
@@ -155,8 +161,8 @@ function getReverseAxiomIndex(
       return cached;
     }
   } else {
-    inner = new WeakMap();
-    reverseIndexCache.set(theorems, inner);
+    byAxioms = new WeakMap();
+    byIndex.set(theoremIndex, byAxioms);
   }
 
   const byAxiomBuckets = new Map<string, Theorem[]>();
@@ -195,7 +201,7 @@ function getReverseAxiomIndex(
     axiomLastId,
     byAxiomId: byAxiomBuckets,
   };
-  inner.set(axioms, built);
+  byAxioms.set(axioms, built);
   return built;
 }
 

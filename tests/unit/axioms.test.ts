@@ -270,5 +270,41 @@ describe('axioms pure core and validator', () => {
       subset.push(axEven);
       expect(matchAxiomByTerm('Even Integer', subset)?.id).toBe('ax-even');
     });
+
+    it('keys reverseIndexCache on theoremIndex so empty Map never poisons createTheoremIndex lookups', () => {
+      const axCustom = makeAxiom({
+        id: 'ax-foo',
+        order: 1,
+        title: 'Custom Term',
+        aliases: [],
+      });
+      const earlier = makeTheorem({
+        id: 'main-lv1-01',
+        order: 1,
+        title: 'Earlier Theorem',
+        definitions: [],
+      });
+      const later = makeTheorem({
+        id: 'main-lv1-02',
+        order: 2,
+        title: 'Later Theorem',
+        prerequisites: ['main-lv1-01'],
+        definitions: [{ term: 'Custom Term', body: 'See earlier', theoremId: 'main-lv1-01' }],
+      });
+      const thms: readonly Theorem[] = [earlier, later];
+      const axs: readonly AxiomEntry[] = [axCustom];
+
+      // First call with empty Map cannot resolve theoremId -> falls back to matching axiom
+      expect(getTheoremsUsingAxiom(axCustom, thms, new Map(), axs).map((t) => t.id)).toEqual([
+        'main-lv1-02',
+      ]);
+
+      // Subsequent call with real theoremIndex on identical thms/axs must resolve theoremId -> []
+      const realIndex = createTheoremIndex(thms);
+      expect(getTheoremsUsingAxiom(axCustom, thms, realIndex, axs)).toEqual([]);
+
+      // Fresh shallow copy of thms also returns []
+      expect(getTheoremsUsingAxiom(axCustom, [...thms], realIndex, axs)).toEqual([]);
+    });
   });
 });

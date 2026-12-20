@@ -815,7 +815,10 @@ describe('Warm-Paper Textbook StudyScreen & CurriculumDrawer UI integration', ()
     fireEvent.click(within(dialog).getByRole('button', { name: /Least Upper Bound Axiom \(Completeness\)/i }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(screen.getByRole('heading', { name: /Least Upper Bound Axiom \(Completeness\)/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Return to Study/i })).toBeInTheDocument();
+    const browseCrumb = screen.getByRole('navigation', { name: 'Axiom drill-down breadcrumb' });
+    const browseFooter = screen.getByRole('navigation', { name: 'Axiom navigation controls' });
+    expect(within(browseCrumb).getByRole('button', { name: /Return to THEOREM 1\.16/i })).toBeInTheDocument();
+    expect(within(browseFooter).getByRole('button', { name: /Return to THEOREM 1\.16/i })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Solved' })).not.toBeInTheDocument();
 
     // Non-navigating cross-tab progress update keeps Axiom View open & live-updates theorem chip status

@@ -140,7 +140,7 @@
       "order": 13,
       "kind": "definition",
       "title": "Prime & Composite Numbers",
-      "aliases": ["Prime Number", "Composite Number", "Prime Number and Prime Divisor Existence", "Prime & Coprime Integers", "Prime Divisor Existence"],
+      "aliases": ["Prime Number", "Composite Number"],
       "statement": "An integer $p > 1$ is prime if its only positive divisors are $1$ and $p$. An integer $n > 1$ is composite if it is not prime—equivalently, $n = ab$ for integers $a, b$ satisfying $1 < a < n$ and $1 < b < n$.",
       "intuition": "Primes are the multiplicative atoms of $\\mathbb{Z}$, and the integer $1$ is deliberately excluded so factorizations remain unique. Whenever a proof assumes $n$ is composite, immediately split it into $n = ab$ with strictly smaller factors $1 < a, b < n$.",
       "tags": ["integers", "primes", "definition"]
@@ -173,7 +173,7 @@
       "order": 16,
       "kind": "definition",
       "title": "Rational & Irrational Numbers",
-      "aliases": ["Rational Number", "Irrational Number", "Rational Number in Lowest Terms", "Positive Rational Number"],
+      "aliases": ["Rational Number", "Irrational Number", "Rational Number in Lowest Terms"],
       "statement": "A real number $x \\in \\mathbb{R}$ is rational ($x \\in \\mathbb{Q}$) if $x = a/b$ for integers $a, b \\in \\mathbb{Z}$ with $b \\ne 0$. Every rational can be written in lowest terms with $b > 0$ and $\\gcd(a, b) = 1$. A real number is irrational if $x \\in \\mathbb{R} \\setminus \\mathbb{Q}$.",
       "intuition": "Writing a rational in lowest terms adds the powerful coprimality condition $\\gcd(a, b) = 1$, which is the engine behind contradiction proofs like the irrationality of $\\sqrt{2}$. Note that irrationality is defined negatively, which is why contradiction is usually the cleanest proof strategy.",
       "tags": ["integers", "rationals", "definition"]
@@ -195,7 +195,7 @@
       "order": 18,
       "kind": "definition",
       "title": "Set Operations ($\\cup, \\cap, \\setminus, A^c$)",
-      "aliases": ["Intersection and Union", "Set Complement and Equality", "Arbitrary Intersection"],
+      "aliases": ["Intersection and Union", "Arbitrary Intersection"],
       "statement": "For sets $A, B$ inside a universe $U$: $A \\cup B = \\{x : x \\in A \\lor x \\in B\\}$, $A \\cap B = \\{x : x \\in A \\land x \\in B\\}$, $A \\setminus B = \\{x : x \\in A \\land x \\notin B\\}$, and $A^c = U \\setminus A$. For an indexed family $\\{A_i\\}_{i \\in I}$, $x \\in \\bigcup_{i \\in I} A_i$ iff $\\exists i \\in I,\\, x \\in A_i$, and $x \\in \\bigcap_{i \\in I} A_i$ iff $\\forall i \\in I,\\, x \\in A_i$.",
       "intuition": "Set operations mirror logical connectives verbatim: union is 'or', intersection is 'and', complement is 'not', and arbitrary unions/intersections translate to $\\exists$ and $\\forall$. Every set identity reduces directly to propositional logic.",
       "tags": ["sets", "operations", "definition"]
@@ -206,7 +206,7 @@
       "order": 19,
       "kind": "definition",
       "title": "Injection, Surjection & Bijection",
-      "aliases": ["Injective Function", "Surjective Function", "Bijection", "Injective and Surjective Functions", "Bijection and Identity Map"],
+      "aliases": ["Injective Function", "Surjective Function", "Bijection", "Injective and Surjective Functions"],
       "statement": "A function $f : X \\to Y$ is injective (one-to-one) if $f(x_1) = f(x_2) \\implies x_1 = x_2$ for all $x_1, x_2 \\in X$; surjective (onto) if for every $y \\in Y$ there exists $x \\in X$ with $f(x) = y$; and bijective if it is both injective and surjective.",
       "intuition": "These three templates dictate the exact opening lines of map proofs: assume $f(x_1) = f(x_2)$ to prove injectivity, start with an arbitrary $y \\in Y$ and solve for $x$ to prove surjectivity, and combine both to establish a bijection (or construct a two-sided inverse).",
       "tags": ["sets", "functions", "definition"]
@@ -250,7 +250,7 @@
       "order": 23,
       "kind": "definition",
       "title": "Absolute Value",
-      "aliases": ["Symmetry of Absolute Difference"],
+      "aliases": [],
       "statement": "For any real number $x \\in \\mathbb{R}$, its absolute value is defined by\n\n$$|x| = \\begin{cases} x & \\text{if } x \\ge 0, \\\\ -x & \\text{if } x < 0. \\end{cases}$$\n\nEquivalently, for $\\varepsilon \\ge 0$, $|x - a| \\le \\varepsilon \\iff a - \\varepsilon \\le x \\le a + \\varepsilon$.",
       "intuition": "Absolute value turns signed order comparisons into distance on the real line. Its two-sided interval equivalence is the bridge between algebra and every $\\varepsilon$-neighborhood proof in analysis.",
       "tags": ["analysis", "distance", "definition"]
@@ -305,7 +305,7 @@
       "order": 28,
       "kind": "definition",
       "title": "Function Limit ($\\varepsilon$-$\\delta$)",
-      "aliases": ["Limit of a Function", "Epsilon-Delta Limit", "Right-Hand and Left-Hand Limits"],
+      "aliases": ["Limit of a Function", "Epsilon-Delta Limit"],
       "statement": "Let $f$ be defined on a punctured neighborhood of $c \\in \\mathbb{R}$. We write $\\lim_{x \\to c} f(x) = L$ if for every $\\varepsilon > 0$, there exists $\\delta > 0$ such that for all $x$ in the domain of $f$,\n\n$$0 < |x - c| < \\delta \\implies |f(x) - L| < \\varepsilon.$$",
       "intuition": "The strict inequality $0 < |x - c|$ is crucial: the limit depends strictly on behavior near $c$, never on $f(c)$ itself. In proofs, you typically work backward from $|f(x) - L|$ to choose $\\delta$ as a function of $\\varepsilon$ and $c$.",
       "tags": ["analysis", "limits", "epsilon-delta"]
@@ -315,8 +315,8 @@
       "category": "analysis",
       "order": 29,
       "kind": "definition",
-      "title": "Continuity",
-      "aliases": ["Continuous Function", "Continuity at a Point", "Continuity at c", "Domain Continuity", "Continuity on a Closed Interval"],
+      "title": "Real Continuity ($\\varepsilon$-$\\delta$)",
+      "aliases": ["Continuous Function", "Continuity at a Point", "Continuity at c", "Domain Continuity", "Epsilon-Delta Continuity"],
       "statement": "A function $f : D \\to \\mathbb{R}$ is continuous at $c \\in D$ if for every $\\varepsilon > 0$, there exists $\\delta > 0$ such that for all $x \\in D$,\n\n$$|x - c| < \\delta \\implies |f(x) - f(c)| < \\varepsilon.$$\n\nIt is continuous on $D$ if it is continuous at every point $c \\in D$.",
       "intuition": "Dropping $0 <$ from the limit definition forces the limit to agree with the actual value $f(c)$, automatically covering isolated points too. Globally, continuity is what guarantees small input perturbations cause small output changes—and no sudden jumps.",
       "tags": ["analysis", "continuity", "definition"]
@@ -338,7 +338,7 @@
       "order": 31,
       "kind": "definition",
       "title": "Darboux & Riemann Integral Definition",
-      "aliases": ["Darboux Integral", "Riemann Integral", "Darboux Integrability", "Lower and Upper Darboux Sums", "Common Refinement and Darboux Integrals"],
+      "aliases": ["Darboux Integral", "Riemann Integral", "Darboux Integrability", "Lower and Upper Darboux Sums"],
       "statement": "For a bounded function $f : [a, b] \\to \\mathbb{R}$ and a partition $P = \\{a = x_0 < x_1 < \\dots < x_n = b\\}$, set $m_i = \\inf_{[x_{i-1}, x_i]} f$, $M_i = \\sup_{[x_{i-1}, x_i]} f$, $L(f, P) = \\sum m_i \\Delta x_i$, and $U(f, P) = \\sum M_i \\Delta x_i$. Then $f$ is Darboux (Riemann) integrable if\n\n$$\\sup_P L(f, P) = \\inf_P U(f, P),$$\n\nand their common value is denoted $\\int_a^b f(x)\\,dx$.",
       "intuition": "Using $\\inf$ and $\\sup$ directly avoids choosing sample points in every subinterval, turning integrability into a clean squeeze between lower and upper estimates. The core proof criterion is finding a single partition $P$ with $U(f, P) - L(f, P) < \\varepsilon$.",
       "tags": ["analysis", "integration", "darboux"]
@@ -360,7 +360,7 @@
       "order": 33,
       "kind": "axiom",
       "title": "Vector Space Axioms",
-      "aliases": ["Vector Space", "Finite-Dimensional Vector Space"],
+      "aliases": ["Vector Space"],
       "statement": "A vector space over a field $F$ is a set $V$ equipped with addition $(u, v) \\mapsto u + v$ and scalar multiplication $(a, v) \\mapsto av$ such that $(V, +)$ is an abelian group with identity $0$, and for all $a, b \\in F$ and $u, v \\in V$: $1v = v$, $(ab)v = a(bv)$, $a(u + v) = au + av$, and $(a + b)v = av + bv$.",
       "intuition": "These eight axioms distill everything common to $\\mathbb{R}^n$, polynomials, matrices, and function spaces. Proving a theorem directly from the axioms means it holds simultaneously across geometry, algebra, and differential equations.",
       "tags": ["structures", "linear-algebra", "axiom"]
@@ -371,7 +371,7 @@
       "order": 34,
       "kind": "axiom",
       "title": "Inner Product & Norm Axioms",
-      "aliases": ["Inner Product", "Inner Product Space", "Real Inner Product", "Norm", "Norm on a Real Vector Space", "Euclidean Norm"],
+      "aliases": ["Inner Product", "Inner Product Space", "Real Inner Product", "Norm", "Norm on a Real Vector Space"],
       "statement": "A norm on a vector space $V$ over $\\mathbb{R}$ (or $\\mathbb{C}$) satisfies $\\|v\\| \\ge 0$ (with $\\|v\\| = 0 \\iff v = 0$), $\\|av\\| = |a|\\,\\|v\\|$, and the triangle inequality $\\|u + v\\| \\le \\|u\\| + \\|v\\|$. An inner product $\\langle \\cdot, \\cdot \\rangle$ is positive-definite, conjugate-symmetric ($\\langle v, u \\rangle = \\overline{\\langle u, v \\rangle}$), and linear in its first argument, inducing the norm $\\|v\\| = \\sqrt{\\langle v, v \\rangle}$.",
       "intuition": "A norm adds length and distance to a vector space, while an inner product adds angle and orthogonality. These axioms capture Euclidean geometry inside abstract spaces—even infinite-dimensional ones like $L^2$.",
       "tags": ["structures", "inner-product", "norm"]
@@ -404,7 +404,7 @@
       "order": 37,
       "kind": "axiom",
       "title": "Metric Space Axioms",
-      "aliases": ["Metric Space", "Metric Axioms", "Metric Subspace"],
+      "aliases": ["Metric Space", "Metric Axioms"],
       "statement": "A metric space $(X, d)$ is a set $X$ with a distance function $d : X \\times X \\to [0, \\infty)$ such that for all $x, y, z \\in X$: (1) positive definiteness ($d(x, y) = 0 \\iff x = y$), (2) symmetry ($d(x, y) = d(y, x)$), and (3) the triangle inequality ($d(x, z) \\le d(x, y) + d(y, z)$).",
       "intuition": "A metric strips $\\mathbb{R}$ down to just the three rules of distance—enough to define open balls, limits, Cauchy sequences, completeness, and continuity on spaces of functions, strings, or curves.",
       "tags": ["structures", "metric-spaces", "axiom"]
@@ -415,7 +415,7 @@
       "order": 38,
       "kind": "axiom",
       "title": "Topological Space Axioms",
-      "aliases": ["Topological Space", "Topology", "Open Set", "Open Set in R", "Open Neighborhood", "Subspace Topology"],
+      "aliases": ["Topological Space", "Topology"],
       "statement": "A topological space $(X, \\mathcal{T})$ consists of a set $X$ and a collection $\\mathcal{T} \\subseteq \\mathcal{P}(X)$ of open sets such that: (1) $\\emptyset, X \\in \\mathcal{T}$, (2) arbitrary unions of sets in $\\mathcal{T}$ lie in $\\mathcal{T}$, and (3) finite intersections of sets in $\\mathcal{T}$ lie in $\\mathcal{T}$.",
       "intuition": "Topology drops numerical distance entirely and keeps only the qualitative pattern of open neighborhoods. The asymmetry—arbitrary unions but only finite intersections—is precisely what preserves continuity, compactness, and connectedness across every space.",
       "tags": ["structures", "topology", "axiom"]
@@ -426,7 +426,7 @@
       "order": 39,
       "kind": "axiom",
       "title": "$\\sigma$-Algebra & Measure Axioms",
-      "aliases": ["Sigma-Algebra", "Measure", "Measure Space", "Measure Axioms", "Monotonicity of a Measure"],
+      "aliases": ["Sigma-Algebra", "Measure", "Measure Space", "Measure Axioms"],
       "statement": "A collection $\\mathcal{M} \\subseteq \\mathcal{P}(X)$ is a $\\sigma$-algebra if $\\emptyset \\in \\mathcal{M}$, $E \\in \\mathcal{M} \\implies E^c \\in \\mathcal{M}$, and $\\mathcal{M}$ is closed under countable unions. A measure $\\mu : \\mathcal{M} \\to [0, \\infty]$ satisfies $\\mu(\\emptyset) = 0$ and countable additivity: for pairwise disjoint $E_n \\in \\mathcal{M}$,\n\n$$\\mu\\!\\left(\\bigcup_{n=1}^{\\infty} E_n\\right) = \\sum_{n=1}^{\\infty} \\mu(E_n).$$",
       "intuition": "You cannot assign a translation-invariant length consistently to every subset of $\\mathbb{R}$, so measure theory restricts to a $\\sigma$-algebra closed under countable limits. Countable additivity is the exact axiom that powers Fatou's Lemma and Lebesgue convergence theorems.",
       "tags": ["structures", "measure-theory", "axiom"]

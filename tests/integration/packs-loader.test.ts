@@ -377,7 +377,7 @@ describe('packs-loader integration', () => {
     expect(totalDefs).toBe(477);
     expect(theoremCount + axiomCount + localCount).toBe(totalDefs);
     expect(theoremCount).toBeGreaterThanOrEqual(40);
-    expect(axiomCount).toBeGreaterThanOrEqual(60);
+    expect(axiomCount).toBeGreaterThanOrEqual(45);
     expect(localCount).toBeGreaterThan(0);
 
     // Spot-check THEOREM 1.1 primitive definitions resolve to canonical axioms
@@ -387,14 +387,36 @@ describe('packs-loader integration', () => {
     expect(lv101Def0?.kind === 'axiom' && lv101Def0.axiom.id).toBe('axiom-even-odd');
     expect(lv101Def1?.kind === 'axiom' && lv101Def1.axiom.id).toBe('axiom-integer-closure');
 
-    // Spot-check ampersand aliases on side tracks
-    const nt05 = theoremIndex.get('side-nt-05')!;
-    const nt05Target = resolveDefinitionTarget(nt05, nt05.definitions[0]!, theorems, theoremIndex, axioms);
-    expect(nt05Target?.kind === 'axiom' && nt05Target.axiom.id).toBe('axiom-prime-composite');
-
+    // Spot-check faithful side-track matches
     const aa35 = theoremIndex.get('side-aa-35')!;
     const aa35Target = resolveDefinitionTarget(aa35, aa35.definitions[0]!, theorems, theoremIndex, axioms);
     expect(aa35Target?.kind === 'axiom' && aa35Target.axiom.id).toBe('axiom-ring-field-axioms');
+
+    const top01 = theoremIndex.get('side-top-01')!;
+    const top01Target = resolveDefinitionTarget(top01, top01.definitions[0]!, theorems, theoremIndex, axioms);
+    expect(top01Target?.kind === 'axiom' && top01Target.axiom.id).toBe('axiom-topological-space');
+
+    // Regression: specialized / distinct definitions must stay local-definition (never misleadingly match a broader axiom)
+    const mustBeLocal = [
+      'side-top-11', // Continuity (Open-Set Definition) != real epsilon-delta continuity
+      'side-nt-05', // Prime & Coprime Integers
+      'side-nt-08', // Prime Divisor Existence
+      'main-lv1-21', // Prime Number and Prime Divisor Existence
+      'main-lv3-33', // Open Neighborhood
+      'main-lv6-05', // Open Set in R
+      'main-lv8-04', // Monotonicity of a Measure
+      'main-lv3-21', // Right-Hand and Left-Hand Limits
+      'main-lv4-30', // Common Refinement and Darboux Integrals
+      'side-top-09', // Subspace Topology
+      'side-la-09', // Finite-Dimensional Vector Space
+    ];
+    for (const id of mustBeLocal) {
+      const thm = theoremIndex.get(id)!;
+      const target = resolveDefinitionTarget(thm, thm.definitions[0]!, theorems, theoremIndex, axioms);
+      expect(target?.kind, `Expected ${id} ("${thm.definitions[0]!.term}") to stay local-definition`).toBe(
+        'local-definition',
+      );
+    }
 
     // Reverse index includes THEOREM 1.1 under Even & Odd Integers
     const evenAxiom = axioms.find((a) => a.id === 'axiom-even-odd')!;
