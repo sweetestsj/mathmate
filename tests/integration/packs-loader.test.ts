@@ -3,12 +3,19 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parseBackup, serializeBackup } from '../../src/core/backup';
 import {
+  createTheoremIndex,
   getHeaderLabel,
   getNextTheorem,
   getReviewQueue,
   getSectionsSummary,
   getTheoremNumberLabel,
 } from '../../src/core/curriculum';
+import {
+  getPrerequisiteAncestors,
+  getUnderlyingProofCount,
+  isStrictlyPriorTheorem,
+  resolveDefinitionTheorem,
+} from '../../src/core/drilldown';
 import { computeMaxHintTier, revealNextHint } from '../../src/core/hints';
 import { parseMathSegments } from '../../src/core/math';
 import { validateCurriculum } from '../../src/core/validator';
@@ -262,5 +269,58 @@ describe('packs-loader integration', () => {
         }
       }
     }
+  });
+
+  it('resolves definition drill-down links cleanly across all 475 theorems with zero self or forward links', () => {
+    const theorems = loadAllTheorems();
+    const theoremIndex = createTheoremIndex(theorems);
+    const linkedByTrack = new Map<string, number>();
+    let totalLinked = 0;
+
+    for (const theorem of theorems) {
+      const ancestors = getPrerequisiteAncestors(theorem, theoremIndex);
+      expect(getUnderlyingProofCount(theorem, theoremIndex)).toBe(ancestors.length);
+      expect(ancestors.some((a) => a.id === theorem.id)).toBe(false);
+      expect(new Set(ancestors.map((a) => a.id)).size).toBe(ancestors.length);
+
+      for (const def of theorem.definitions) {
+        const resolved = resolveDefinitionTheorem(theorem, def, theorems, theoremIndex);
+        if (!resolved) continue;
+
+        totalLinked += 1;
+        linkedByTrack.set(theorem.track, (linkedByTrack.get(theorem.track) ?? 0) + 1);
+        expect(resolved.id, `${theorem.id} resolved definition "${def.term}" to itself`).not.toBe(
+          theorem.id,
+        );
+        expect(
+          isStrictlyPriorTheorem(resolved, theorem),
+          `${theorem.id} resolved definition "${def.term}" to non-prior ${resolved.id}`,
+        ).toBe(true);
+      }
+    }
+
+    // All 44 explicit citations + 2 high-confidence prerequisite phrase matches across Main + 4 Side tracks
+    expect(totalLinked).toBeGreaterThanOrEqual(40);
+    expect(linkedByTrack.get('main') ?? 0).toBeGreaterThan(0);
+    expect(linkedByTrack.get('linear-algebra') ?? 0).toBeGreaterThan(0);
+    expect(linkedByTrack.get('number-theory') ?? 0).toBeGreaterThan(0);
+    expect(linkedByTrack.get('abstract-algebra') ?? 0).toBeGreaterThan(0);
+    expect(linkedByTrack.get('topology') ?? 0).toBeGreaterThan(0);
+
+    // Spot-check key multi-citation and primitive definitions
+    const lv101 = theoremIndex.get('main-lv1-01')!;
+    for (const def of lv101.definitions) {
+      expect(resolveDefinitionTheorem(lv101, def, theorems, theoremIndex)).toBeNull();
+    }
+
+    const lv116 = theoremIndex.get('main-lv1-16')!;
+    expect(
+      resolveDefinitionTheorem(lv116, lv116.definitions[0]!, theorems, theoremIndex)?.id,
+    ).toBe('main-lv1-10');
+
+    const lv411 = theoremIndex.get('main-lv4-11')!;
+    expect(
+      resolveDefinitionTheorem(lv411, lv411.definitions[0]!, theorems, theoremIndex)?.id,
+    ).toBe('main-lv3-33');
   });
 });

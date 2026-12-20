@@ -16,6 +16,7 @@ export const TRACK_IDS: readonly TrackId[] = [
 export interface TheoremDefinition {
   term: string;
   body: string;
+  theoremId?: string;
 }
 
 export interface Theorem {
