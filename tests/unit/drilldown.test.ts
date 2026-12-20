@@ -380,6 +380,48 @@ describe('drilldown core engine', () => {
         ),
       ).toBeNull();
     });
+
+    it('keeps WeakMap lookup cache consistent across repeated calls and array mutations', () => {
+      const mutableTheorems = [...theorems];
+      const current = index.get('side-la-03')!;
+
+      // Repeated warm lookup hits WeakMap cache cleanly
+      expect(
+        resolveDefinitionTheorem(
+          current,
+          { term: 'Triangle Inequality', body: 'Distance bound.' },
+          mutableTheorems,
+          index,
+        )?.id,
+      ).toBe('main-lv1-01');
+      expect(
+        resolveDefinitionTheorem(
+          current,
+          { term: 'Triangle Inequality', body: 'Distance bound.' },
+          mutableTheorems,
+          index,
+        )?.id,
+      ).toBe('main-lv1-01');
+
+      // Mutating array length invalidates cached lookup
+      const extra = makeTheorem({
+        id: 'main-lv9-01',
+        track: 'main',
+        level: 8,
+        order: 50,
+        title: 'Unique Extra Lemma',
+      });
+      mutableTheorems.push(extra);
+      const nextIndex = new Map([...index, [extra.id, extra]]);
+      expect(
+        resolveDefinitionTheorem(
+          current,
+          { term: 'Unique Extra Lemma', body: 'Added later.' },
+          mutableTheorems,
+          nextIndex,
+        )?.id,
+      ).toBe('main-lv9-01');
+    });
   });
 
   describe('getPrerequisiteAncestors & getUnderlyingProofCount', () => {

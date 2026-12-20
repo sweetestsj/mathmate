@@ -527,4 +527,85 @@ describe('mathmateStore concurrency and state machine', () => {
     expect(store.getSnapshot().storageAvailable).toBe(false);
     store.destroy();
   });
+
+  it('tracks externalNavGen for cross-tab navigation changes and state replacements only', async () => {
+    const store = createMathmateStore({
+      db: createMockDb(),
+      sync: createMockSync('tab-a').transport,
+      storage: createMemoryStorage(),
+      document: null,
+      now: () => 500,
+    });
+    await store.hydrate();
+    expect(store.getExternalNavGeneration?.()).toBe(0);
+
+    // Local navigation and theme updates do not increment externalNavGen
+    await store.setCurrentTheorem('main-lv1-10');
+    await store.setTheme('dark');
+    expect(store.getExternalNavGeneration?.()).toBe(0);
+
+    // Cross-tab theme/progress updates with same currentTheoremId do not increment externalNavGen
+    store.handleCrossTabMessage({
+      tabId: 'tab-b',
+      type: 'settings-updated',
+      settings: { theme: 'light', currentTheoremId: 'main-lv1-10', wakeLockPreferred: false },
+      timestamp: 501,
+    });
+    store.handleCrossTabMessage({
+      tabId: 'tab-b',
+      type: 'progress-updated',
+      theoremId: 'main-lv1-01',
+      record: { status: 'solved', maxHintTier: 0, updatedAt: 502 },
+      timestamp: 502,
+    });
+    expect(store.getExternalNavGeneration?.()).toBe(0);
+
+    // Cross-tab navigation to another theorem increments externalNavGen
+    store.handleCrossTabMessage({
+      tabId: 'tab-b',
+      type: 'settings-updated',
+      settings: { theme: 'light', currentTheoremId: 'main-lv1-16', wakeLockPreferred: false },
+      timestamp: 503,
+    });
+    expect(store.getExternalNavGeneration?.()).toBe(1);
+
+    // Cross-tab state-replaced increments externalNavGen even if currentTheoremId matches
+    store.handleCrossTabMessage({
+      tabId: 'tab-b',
+      type: 'state-replaced',
+      settings: { theme: 'light', currentTheoremId: 'main-lv1-16', wakeLockPreferred: false },
+      progress: {},
+      timestamp: 504,
+    });
+    expect(store.getExternalNavGeneration?.()).toBe(2);
+
+    // Identical state-replaced still increments externalNavGen and notifies subscribers
+    let notified = 0;
+    const unsub = store.subscribe(() => {
+      notified += 1;
+    });
+    store.handleCrossTabMessage({
+      tabId: 'tab-b',
+      type: 'state-replaced',
+      settings: { theme: 'light', currentTheoremId: 'main-lv1-16', wakeLockPreferred: false },
+      progress: {},
+      timestamp: 505,
+    });
+    unsub();
+    expect(store.getExternalNavGeneration?.()).toBe(3);
+    expect(notified).toBe(1);
+
+    // Local backup import increments externalNavGen
+    const res = await store.importBackupJson(
+      JSON.stringify({
+        version: 1,
+        exportedAt: 506,
+        settings: { theme: 'light', currentTheoremId: 'main-lv1-02', wakeLockPreferred: false },
+        progress: {},
+      }),
+    );
+    expect(res.ok).toBe(true);
+    expect(store.getExternalNavGeneration?.()).toBe(4);
+    store.destroy();
+  });
 });

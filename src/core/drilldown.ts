@@ -217,21 +217,76 @@ function parseLabelCitations(text: string): ParsedCitation[] {
   return matches.map((m) => m.citation);
 }
 
-function findTheoremByCitation(
-  theorems: readonly Theorem[],
-  citation: ParsedCitation,
-): Theorem | null {
+interface CachedCurriculumLookup {
+  length: number;
+  firstId: string | undefined;
+  lastId: string | undefined;
+  byLabel: ReadonlyMap<string, Theorem>;
+  byNormalizedTitle: ReadonlyMap<string, readonly Theorem[]>;
+}
+
+const curriculumLookupCache = new WeakMap<readonly Theorem[], CachedCurriculumLookup>();
+
+function makeLabelKey(track: TrackId, level: number, order: number): string {
+  return `${track}:${level}:${order}`;
+}
+
+function getCurriculumLookup(theorems: readonly Theorem[]): CachedCurriculumLookup {
+  const firstId = theorems[0]?.id;
+  const lastId = theorems[theorems.length - 1]?.id;
+  const cached = curriculumLookupCache.get(theorems);
+  if (
+    cached &&
+    cached.length === theorems.length &&
+    cached.firstId === firstId &&
+    cached.lastId === lastId
+  ) {
+    return cached;
+  }
+
+  const byLabel = new Map<string, Theorem>();
+  const byTitleBuckets = new Map<string, Theorem[]>();
+
   for (const candidate of theorems) {
     if (!isValidTheoremNode(candidate)) continue;
-    if (
-      candidate.track === citation.track &&
-      candidate.level === citation.level &&
-      candidate.order === citation.order
-    ) {
-      return candidate;
+    const labelKey = makeLabelKey(candidate.track, candidate.level, candidate.order);
+    if (!byLabel.has(labelKey)) {
+      byLabel.set(labelKey, candidate);
+    }
+
+    const normTitle = normalizeConceptTitle(candidate.title);
+    if (normTitle.length >= MIN_GLOBAL_TITLE_LEN) {
+      let bucket = byTitleBuckets.get(normTitle);
+      if (!bucket) {
+        bucket = [];
+        byTitleBuckets.set(normTitle, bucket);
+      }
+      bucket.push(candidate);
     }
   }
-  return null;
+
+  for (const bucket of byTitleBuckets.values()) {
+    if (bucket.length > 1) {
+      bucket.sort(compareTheorems);
+    }
+  }
+
+  const built: CachedCurriculumLookup = {
+    length: theorems.length,
+    firstId,
+    lastId,
+    byLabel,
+    byNormalizedTitle: byTitleBuckets,
+  };
+  curriculumLookupCache.set(theorems, built);
+  return built;
+}
+
+function findTheoremByCitation(
+  lookup: CachedCurriculumLookup,
+  citation: ParsedCitation,
+): Theorem | null {
+  return lookup.byLabel.get(makeLabelKey(citation.track, citation.level, citation.order)) ?? null;
 }
 
 /**
@@ -264,7 +319,7 @@ export function isStrictlyPriorTheorem(candidate: Theorem, current: Theorem): bo
 
 function pickBestCitationCandidate(
   citations: readonly ParsedCitation[],
-  theorems: readonly Theorem[],
+  lookup: CachedCurriculumLookup,
   current: Theorem,
   termForScoring: string,
 ): Theorem | null {
@@ -272,7 +327,7 @@ function pickBestCitationCandidate(
   const validCandidates: Theorem[] = [];
 
   for (const citation of citations) {
-    const target = findTheoremByCitation(theorems, citation);
+    const target = findTheoremByCitation(lookup, citation);
     if (!target || seenIds.has(target.id)) continue;
     if (!isStrictlyPriorTheorem(target, current)) continue;
     seenIds.add(target.id);
@@ -345,25 +400,28 @@ export function resolveDefinitionTheorem(
 
   // 2. Explicit theorem label citation in term, then body
   const termCitations = parseLabelCitations(definition.term);
-  if (termCitations.length > 0) {
-    const matchedFromTerm = pickBestCitationCandidate(
-      termCitations,
-      theorems,
-      theorem,
-      definition.term,
-    );
-    if (matchedFromTerm) return matchedFromTerm;
-  }
-
   const bodyCitations = parseLabelCitations(definition.body);
-  if (bodyCitations.length > 0) {
-    const matchedFromBody = pickBestCitationCandidate(
-      bodyCitations,
-      theorems,
-      theorem,
-      definition.term,
-    );
-    if (matchedFromBody) return matchedFromBody;
+  if (termCitations.length > 0 || bodyCitations.length > 0) {
+    const lookup = getCurriculumLookup(theorems);
+    if (termCitations.length > 0) {
+      const matchedFromTerm = pickBestCitationCandidate(
+        termCitations,
+        lookup,
+        theorem,
+        definition.term,
+      );
+      if (matchedFromTerm) return matchedFromTerm;
+    }
+
+    if (bodyCitations.length > 0) {
+      const matchedFromBody = pickBestCitationCandidate(
+        bodyCitations,
+        lookup,
+        theorem,
+        definition.term,
+      );
+      if (matchedFromBody) return matchedFromBody;
+    }
   }
 
   const normTerm = normalizeConceptTitle(definition.term);
@@ -412,35 +470,25 @@ export function resolveDefinitionTheorem(
     }
   }
 
-  // 4. Exact normalized title match against any strictly prior theorem
+  // 4. Exact normalized title match against any strictly prior theorem (O(1) via WeakMap cache)
   if (normTerm.length < MIN_GLOBAL_TITLE_LEN) return null;
 
-  const sameTrackMatches: Theorem[] = [];
-  const mainSpineMatches: Theorem[] = [];
+  const lookup = getCurriculumLookup(theorems);
+  const titleMatches = lookup.byNormalizedTitle.get(normTerm);
+  if (!titleMatches || titleMatches.length === 0) return null;
 
-  for (const candidate of theorems) {
-    if (!isValidTheoremNode(candidate)) continue;
+  let firstMainSpineMatch: Theorem | null = null;
+  for (const candidate of titleMatches) {
     if (!isStrictlyPriorTheorem(candidate, theorem)) continue;
-    if (normalizeConceptTitle(candidate.title) !== normTerm) continue;
-
     if (candidate.track === theorem.track) {
-      sameTrackMatches.push(candidate);
-    } else if (candidate.track === 'main') {
-      mainSpineMatches.push(candidate);
+      return candidate;
+    }
+    if (candidate.track === 'main' && !firstMainSpineMatch) {
+      firstMainSpineMatch = candidate;
     }
   }
 
-  if (sameTrackMatches.length > 0) {
-    sameTrackMatches.sort(compareTheorems);
-    return sameTrackMatches[0]!;
-  }
-
-  if (mainSpineMatches.length > 0) {
-    mainSpineMatches.sort(compareTheorems);
-    return mainSpineMatches[0]!;
-  }
-
-  return null;
+  return firstMainSpineMatch;
 }
 
 /**

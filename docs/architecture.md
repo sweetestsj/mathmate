@@ -73,6 +73,7 @@ Modules under `src/core/` contain **zero** DOM (`window`, `document`), storage (
   2. Explicit theorem label citations in `definition.term` then `definition.body` (`Theorem L.O`, `LA · N`, `NT · N`, `AA · N`, `TOP · N`), picking highest meaningful token overlap with `definition.term` and breaking ties toward the concluding headline citation.
   3. Direct match against `theorem.prerequisites` (exact normalized match, then whole-phrase match with optional plural `s` when both titles have length `>= 6`).
   4. Exact normalized title match (`length >= 4`) against strictly prior same-track theorems (preferred) or Main Spine theorems for side tracks.
+- Priority 2 (label lookup) and Priority 4 (normalized-title lookup) share a `WeakMap<readonly Theorem[], ...>` cache keyed by the `theorems` array reference (with length/head/tail mutation guards) so full-corpus resolution runs in `O(1)` per definition (`~13–14 ms` warm across all 475 theorems + transitive ancestors).
 - `getPrerequisiteAncestors` / `getUnderlyingProofCount` perform cycle-safe iterative traversal over `prerequisites`, returning unique sorted transitive ancestors excluding `theorem.id` (`0` = `Base proof`).
 - Pure immutable stack helpers (`pushDrillDown`, `popDrillDown`, `jumpToDrillDownIndex`, `clearDrillDown`) guard against empty/equal IDs, consecutive duplicates, and cycles (truncating to the existing ancestor index when re-entering an ancestor).
 
@@ -122,7 +123,8 @@ The hint state machine operates over discrete tiers `HintTier = 0 | 1 | 2 | 3 | 
   - Mutating async actions (`hydrate`, `setTheoremStatus`, `recordHintReveal`, `setCurrentTheorem`, `setTheme`, `setWakeLockPreferred`, `importBackupJson`, `handleCrossTabMessage`) increment a monotonic generation counter (`gen++`) after no-op early-return checks (including `hydrate()` cache-hit fast paths).
   - User mutations update memory optimistically (`0 ms`) and persist asynchronously; if an older hydration or persistence promise resolves after a newer local mutation or full replacement (`myNonDeltaGen !== nonDeltaGen` / `myGen !== gen`), stale writes are discarded cleanly.
   - Partial pre-hydration cross-tab deltas (`progress-updated`, `settings-updated`) arriving before initial `hydrate()` finishes are buffered and merged cleanly on top of loaded DB state (preserving all pre-existing IDB records while letting newer timestamps win).
-  - Preserves the pre-paint theme mirror whenever `!hasPersistedSettings` (even when `progress` is non-empty), tracks `hydrated`, exposes idempotent `useMathmateStore` via `useSyncExternalStore`, and exposes `exportBackupJson()` / fail-closed `importBackupJson()`.
+  - Preserves the pre-paint theme mirror whenever `!hasPersistedSettings` (even when `progress` is non-empty), tracks `hydrated`, exposes `getExternalNavGeneration()` (incremented on cross-tab `currentTheoremId` changes, cross-tab `state-replaced`, and `importBackupJson`), exposes idempotent `useMathmateStore` via `useSyncExternalStore`, and exposes `exportBackupJson()` / fail-closed `importBackupJson()`.
+  - In `StudyScreen`, `drillState` binds `drillStack` to `{ theoremId, externalNavGen }` (zero `useEffect` loops) so any external cross-tab jump (including jumping to the parent theorem or round-tripping back) or `state-replaced` backup import (even landing on the same theorem ID) immediately derives `[]`, while non-navigating progress/theme sync preserves the active drill-down session.
 
 ## 8. Warm-Paper Textbook UI, Wake Lock & PWA (`src/components/`, `src/hooks/`)
 

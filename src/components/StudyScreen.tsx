@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useSyncExternalStore } from 'react';
 import {
   createTheoremIndex,
   getHeaderLabel,
@@ -366,22 +366,14 @@ export function StudyScreen({ theorems, store = mathmateStore }: StudyScreenProp
   const state = useMathmateStore(undefined, store);
   const wakeLock = useWakeLock(state.settings.wakeLockPreferred);
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [drillStack, setDrillStack] = useState<string[]>([]);
+  const [drillState, setDrillState] = useState<{
+    theoremId: string | null;
+    externalNavGen: number;
+    stack: string[];
+  }>({ theoremId: null, externalNavGen: 0, stack: [] });
   const [endReachedForId, setEndReachedForId] = useState<string | null>(null);
 
   const theoremIndex = useMemo(() => createTheoremIndex(theorems), [theorems]);
-  const drillAncestors = useMemo(
-    () =>
-      drillStack
-        .map((id, stackIndex) => {
-          const item = theoremIndex.get(id);
-          return item ? { stackIndex, theorem: item } : null;
-        })
-        .filter(
-          (entry): entry is { stackIndex: number; theorem: Theorem } => entry !== null,
-        ),
-    [drillStack, theoremIndex],
-  );
   const reviewCount = useMemo(
     () => getReviewQueue(theorems, state.progress).length,
     [theorems, state.progress],
@@ -396,6 +388,31 @@ export function StudyScreen({ theorems, store = mathmateStore }: StudyScreenProp
       null
     );
   }, [state.hydrated, state.settings.currentTheoremId, state.progress, theorems]);
+
+  const externalNavGen = useSyncExternalStore(
+    store.subscribe,
+    () => store.getExternalNavGeneration?.() ?? 0,
+    () => store.getExternalNavGeneration?.() ?? 0,
+  );
+  const drillStack =
+    activeTheorem &&
+    drillState.theoremId === activeTheorem.id &&
+    drillState.externalNavGen === externalNavGen
+      ? drillState.stack
+      : [];
+
+  const drillAncestors = useMemo(
+    () =>
+      drillStack
+        .map((id, stackIndex) => {
+          const item = theoremIndex.get(id);
+          return item ? { stackIndex, theorem: item } : null;
+        })
+        .filter(
+          (entry): entry is { stackIndex: number; theorem: Theorem } => entry !== null,
+        ),
+    [drillStack, theoremIndex],
+  );
 
   const endReached = Boolean(activeTheorem && endReachedForId === activeTheorem.id);
 
@@ -433,7 +450,7 @@ export function StudyScreen({ theorems, store = mathmateStore }: StudyScreenProp
   };
 
   const handleJumpToTheorem = (theoremId: string): void => {
-    setDrillStack(clearDrillDown());
+    setDrillState({ theoremId: null, externalNavGen, stack: clearDrillDown() });
     setEndReachedForId(null);
     void store.setCurrentTheorem(theoremId);
     scrollToTopCleanly();
@@ -441,7 +458,17 @@ export function StudyScreen({ theorems, store = mathmateStore }: StudyScreenProp
 
   const handleDrillDown = (targetTheoremId: string): void => {
     if (!activeTheorem || !theoremIndex.has(targetTheoremId)) return;
-    setDrillStack((prev) => pushDrillDown(prev, activeTheorem.id, targetTheoremId));
+    setDrillState((prev) => {
+      const currentStack =
+        prev.theoremId === activeTheorem.id && prev.externalNavGen === externalNavGen
+          ? prev.stack
+          : [];
+      return {
+        theoremId: targetTheoremId,
+        externalNavGen,
+        stack: pushDrillDown(currentStack, activeTheorem.id, targetTheoremId),
+      };
+    });
     setEndReachedForId(null);
     void store.setCurrentTheorem(targetTheoremId);
     scrollToTopCleanly();
@@ -449,7 +476,7 @@ export function StudyScreen({ theorems, store = mathmateStore }: StudyScreenProp
 
   const handleReturnDrillDown = (): void => {
     const { targetId, nextStack } = resolveValidPop(drillStack);
-    setDrillStack(nextStack);
+    setDrillState({ theoremId: targetId, externalNavGen, stack: nextStack });
     setEndReachedForId(null);
     if (targetId) {
       void store.setCurrentTheorem(targetId);
@@ -460,10 +487,10 @@ export function StudyScreen({ theorems, store = mathmateStore }: StudyScreenProp
   const handleJumpDrillDown = (index: number): void => {
     const { targetId, nextStack } = jumpToDrillDownIndex(drillStack, index);
     if (!targetId || !theoremIndex.has(targetId)) {
-      setDrillStack(clearDrillDown());
+      setDrillState({ theoremId: null, externalNavGen, stack: clearDrillDown() });
       return;
     }
-    setDrillStack(nextStack);
+    setDrillState({ theoremId: targetId, externalNavGen, stack: nextStack });
     setEndReachedForId(null);
     void store.setCurrentTheorem(targetId);
     scrollToTopCleanly();
@@ -472,7 +499,8 @@ export function StudyScreen({ theorems, store = mathmateStore }: StudyScreenProp
   const handleImportBackup = async (raw: unknown) => {
     const result = await store.importBackupJson(raw);
     if (result.ok) {
-      setDrillStack(clearDrillDown());
+      const nextNavGen = store.getExternalNavGeneration?.() ?? externalNavGen;
+      setDrillState({ theoremId: null, externalNavGen: nextNavGen, stack: clearDrillDown() });
       setEndReachedForId(null);
     }
     return result;
@@ -485,7 +513,7 @@ export function StudyScreen({ theorems, store = mathmateStore }: StudyScreenProp
 
     if (drillStack.length > 0) {
       const { targetId, nextStack } = resolveValidPop(drillStack);
-      setDrillStack(nextStack);
+      setDrillState({ theoremId: targetId, externalNavGen, stack: nextStack });
       if (targetId) {
         setEndReachedForId(null);
         void store.setCurrentTheorem(targetId);
