@@ -1,5 +1,11 @@
 import { useMemo, useState, useSyncExternalStore } from 'react';
 import {
+  getAxiomById,
+  getAxiomCategoryMeta,
+  getTheoremsUsingAxiom,
+  resolveDefinitionTarget,
+} from '../core/axioms';
+import {
   createTheoremIndex,
   getHeaderLabel,
   getNextTheorem,
@@ -16,7 +22,6 @@ import {
   jumpToDrillDownIndex,
   popDrillDown,
   pushDrillDown,
-  resolveDefinitionTheorem,
 } from '../core/drilldown';
 import {
   INITIAL_COLLAPSED_HINTS,
@@ -24,24 +29,36 @@ import {
   normalizeHintTier,
   toggleHintCollapsed,
 } from '../core/hints';
-import type { HintTier, ProgressMap, Theorem, TheoremStatus } from '../core/types';
+import type {
+  AxiomEntry,
+  HintTier,
+  ProgressMap,
+  Theorem,
+  TheoremStatus,
+} from '../core/types';
 import { useWakeLock } from '../hooks/useWakeLock';
 import { mathmateStore, useMathmateStore, type MathmateStore } from '../state/store';
+import { AxiomView, type AxiomViewTarget } from './AxiomView';
 import { CurriculumDrawer } from './CurriculumDrawer';
 import { HintLadder } from './HintLadder';
 import { MathText } from './MathText';
 
+const EMPTY_AXIOMS: readonly AxiomEntry[] = [];
+
 export interface StudyScreenProps {
   theorems: readonly Theorem[];
+  axioms?: readonly AxiomEntry[];
   store?: MathmateStore;
 }
 
 interface TheoremWorkspaceProps {
   theorems: readonly Theorem[];
+  axioms: readonly AxiomEntry[];
   theorem: Theorem;
   theoremIndex: ReadonlyMap<string, Theorem>;
   progress: Readonly<ProgressMap>;
   onDrillDown: (theoremId: string) => void;
+  onOpenAxiom: (target: AxiomViewTarget) => void;
   onRevealHint: (theoremId: string, nextTier: HintTier) => void;
 }
 
@@ -98,10 +115,12 @@ function getStatusMeta(
 
 function TheoremWorkspace({
   theorems,
+  axioms,
   theorem,
   theoremIndex,
   progress,
   onDrillDown,
+  onOpenAxiom,
   onRevealHint,
 }: TheoremWorkspaceProps) {
   // Keyed by theorem.id in parent, so all local workspace state resets on every theorem switch
@@ -120,9 +139,9 @@ function TheoremWorkspace({
     () =>
       theorem.definitions.map((def) => ({
         def,
-        target: resolveDefinitionTheorem(theorem, def, theorems, theoremIndex),
+        target: resolveDefinitionTarget(theorem, def, theorems, theoremIndex, axioms),
       })),
-    [theorem, theorems, theoremIndex],
+    [theorem, theorems, theoremIndex, axioms],
   );
 
   const resolvedPrerequisites = useMemo(
@@ -225,15 +244,15 @@ function TheoremWorkspace({
             {resolvedDefinitions.length > 0 ? (
               <ul className="space-y-2.5">
                 {resolvedDefinitions.map(({ def, target }, idx) => {
-                  if (target) {
-                    const targetLabel = getTheoremNumberLabel(target);
-                    const targetStatus = getStatusMeta(progress[target.id]?.status ?? 'unseen');
+                  if (target && target.kind === 'theorem') {
+                    const targetLabel = getTheoremNumberLabel(target.theorem);
+                    const targetStatus = getStatusMeta(progress[target.theorem.id]?.status ?? 'unseen');
                     return (
                       <li key={`${idx}:${def.term}`}>
                         <button
                           type="button"
-                          onClick={() => onDrillDown(target.id)}
-                          aria-label={`Practice underlying proof: ${targetLabel} · ${target.title}`}
+                          onClick={() => onDrillDown(target.theorem.id)}
+                          aria-label={`Practice underlying proof: ${targetLabel} · ${target.theorem.title}`}
                           className="group block w-full min-h-[44px] rounded-xl border border-[var(--paper-border)] bg-[var(--paper-card)] px-3.5 py-3 text-left transition-colors hover:border-[var(--paper-accent)] active:bg-[var(--paper-elevated)]"
                         >
                           <span className="flex flex-wrap items-start justify-between gap-x-2.5 gap-y-1">
@@ -254,6 +273,101 @@ function TheoremWorkspace({
                               ) : null}
                               <span className="whitespace-nowrap font-semibold tracking-wide text-[var(--paper-accent)]">
                                 {targetLabel}
+                              </span>
+                              <svg
+                                width="14"
+                                height="14"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                aria-hidden="true"
+                                className="shrink-0 text-[var(--paper-muted)] transition-colors group-hover:text-[var(--paper-accent)]"
+                              >
+                                <path d="m9 18 6-6-6-6" />
+                              </svg>
+                            </span>
+                          </span>
+                          <span className="mt-1 block text-[0.94rem] leading-[1.6] text-[var(--paper-muted)]">
+                            <MathText text={def.body} />
+                          </span>
+                        </button>
+                      </li>
+                    );
+                  }
+
+                  if (target && target.kind === 'axiom') {
+                    const isAxiom = target.axiom.kind === 'axiom';
+                    return (
+                      <li key={`${idx}:${def.term}`}>
+                        <button
+                          type="button"
+                          onClick={() => onOpenAxiom({ kind: 'axiom', axiom: target.axiom })}
+                          aria-label={`View bedrock ${isAxiom ? 'axiom' : 'definition'}: ${def.term}`}
+                          className="group block w-full min-h-[44px] rounded-xl border border-[var(--paper-border)] bg-[var(--paper-card)] px-3.5 py-3 text-left transition-colors hover:border-[var(--paper-accent)] active:bg-[var(--paper-elevated)]"
+                        >
+                          <span className="flex flex-wrap items-start justify-between gap-x-2.5 gap-y-1">
+                            <span className="min-w-0 text-[0.95rem] font-semibold text-[var(--paper-ink)] transition-colors group-hover:text-[var(--paper-accent)]">
+                              <MathText text={def.term} />
+                            </span>
+                            <span className="font-ui mt-0.5 flex shrink-0 items-center gap-1.5 text-[0.68rem]">
+                              <span
+                                className={`whitespace-nowrap rounded-full px-2 py-0.5 font-semibold tracking-wider ${
+                                  isAxiom
+                                    ? 'bg-[var(--paper-accent-soft)] text-[var(--paper-accent)]'
+                                    : 'border border-[var(--paper-border)] bg-[var(--paper-bg)] text-[var(--paper-muted)]'
+                                }`}
+                              >
+                                {isAxiom ? 'AXIOM' : 'DEFINITION'}
+                              </span>
+                              <svg
+                                width="14"
+                                height="14"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                aria-hidden="true"
+                                className="shrink-0 text-[var(--paper-muted)] transition-colors group-hover:text-[var(--paper-accent)]"
+                              >
+                                <path d="m9 18 6-6-6-6" />
+                              </svg>
+                            </span>
+                          </span>
+                          <span className="mt-1 block text-[0.94rem] leading-[1.6] text-[var(--paper-muted)]">
+                            <MathText text={def.body} />
+                          </span>
+                        </button>
+                      </li>
+                    );
+                  }
+
+                  if (target && target.kind === 'local-definition') {
+                    return (
+                      <li key={`${idx}:${def.term}`}>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onOpenAxiom({
+                              kind: 'local-definition',
+                              definition: def,
+                              sourceTheoremId: theorem.id,
+                            })
+                          }
+                          aria-label={`View bedrock definition: ${def.term}`}
+                          className="group block w-full min-h-[44px] rounded-xl border border-[var(--paper-border)] bg-[var(--paper-card)] px-3.5 py-3 text-left transition-colors hover:border-[var(--paper-accent)] active:bg-[var(--paper-elevated)]"
+                        >
+                          <span className="flex flex-wrap items-start justify-between gap-x-2.5 gap-y-1">
+                            <span className="min-w-0 text-[0.95rem] font-semibold text-[var(--paper-ink)] transition-colors group-hover:text-[var(--paper-accent)]">
+                              <MathText text={def.term} />
+                            </span>
+                            <span className="font-ui mt-0.5 flex shrink-0 items-center gap-1.5 text-[0.68rem]">
+                              <span className="whitespace-nowrap rounded-full border border-[var(--paper-border)] bg-[var(--paper-bg)] px-2 py-0.5 font-semibold tracking-wider text-[var(--paper-muted)]">
+                                DEFINITION
                               </span>
                               <svg
                                 width="14"
@@ -362,7 +476,11 @@ function TheoremWorkspace({
   );
 }
 
-export function StudyScreen({ theorems, store = mathmateStore }: StudyScreenProps) {
+export function StudyScreen({
+  theorems,
+  axioms = EMPTY_AXIOMS,
+  store = mathmateStore,
+}: StudyScreenProps) {
   const state = useMathmateStore(undefined, store);
   const wakeLock = useWakeLock(state.settings.wakeLockPreferred);
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -371,6 +489,12 @@ export function StudyScreen({ theorems, store = mathmateStore }: StudyScreenProp
     externalNavGen: number;
     stack: string[];
   }>({ theoremId: null, externalNavGen: 0, stack: [] });
+  const [axiomViewState, setAxiomViewState] = useState<{
+    mode: 'drilldown' | 'browse';
+    externalNavGen: number;
+    originTheoremId: string | null;
+    target: AxiomViewTarget;
+  } | null>(null);
   const [endReachedForId, setEndReachedForId] = useState<string | null>(null);
 
   const theoremIndex = useMemo(() => createTheoremIndex(theorems), [theorems]);
@@ -400,6 +524,32 @@ export function StudyScreen({ theorems, store = mathmateStore }: StudyScreenProp
     drillState.externalNavGen === externalNavGen
       ? drillState.stack
       : [];
+
+  const activeAxiomView =
+    axiomViewState &&
+    axiomViewState.externalNavGen === externalNavGen &&
+    (axiomViewState.mode === 'browse' ||
+      (activeTheorem && axiomViewState.originTheoremId === activeTheorem.id))
+      ? axiomViewState
+      : null;
+
+  const axiomOriginTheorem = useMemo(() => {
+    if (!activeAxiomView) return null;
+    if (activeAxiomView.originTheoremId) {
+      return theoremIndex.get(activeAxiomView.originTheoremId) ?? activeTheorem;
+    }
+    return activeTheorem;
+  }, [activeAxiomView, theoremIndex, activeTheorem]);
+
+  const activeAxiomUsedInTheorems = useMemo(() => {
+    if (!activeAxiomView || activeAxiomView.target.kind !== 'axiom') return [];
+    return getTheoremsUsingAxiom(
+      activeAxiomView.target.axiom,
+      theorems,
+      theoremIndex,
+      axioms,
+    );
+  }, [activeAxiomView, theorems, theoremIndex, axioms]);
 
   const drillAncestors = useMemo(
     () =>
@@ -450,14 +600,44 @@ export function StudyScreen({ theorems, store = mathmateStore }: StudyScreenProp
   };
 
   const handleJumpToTheorem = (theoremId: string): void => {
+    setAxiomViewState(null);
     setDrillState({ theoremId: null, externalNavGen, stack: clearDrillDown() });
     setEndReachedForId(null);
     void store.setCurrentTheorem(theoremId);
     scrollToTopCleanly();
   };
 
+  const handleOpenAxiomDrillDown = (target: AxiomViewTarget): void => {
+    if (!activeTheorem) return;
+    setAxiomViewState({
+      mode: 'drilldown',
+      externalNavGen,
+      originTheoremId: activeTheorem.id,
+      target,
+    });
+    scrollToTopCleanly();
+  };
+
+  const handleSelectAxiomFromDrawer = (axiomId: string): void => {
+    const axiom = getAxiomById(axioms, axiomId);
+    if (!axiom) return;
+    setAxiomViewState({
+      mode: 'browse',
+      externalNavGen,
+      originTheoremId: activeTheorem?.id ?? null,
+      target: { kind: 'axiom', axiom },
+    });
+    scrollToTopCleanly();
+  };
+
+  const handleCloseAxiomView = (): void => {
+    setAxiomViewState(null);
+    scrollToTopCleanly();
+  };
+
   const handleDrillDown = (targetTheoremId: string): void => {
     if (!activeTheorem || !theoremIndex.has(targetTheoremId)) return;
+    setAxiomViewState(null);
     setDrillState((prev) => {
       const currentStack =
         prev.theoremId === activeTheorem.id && prev.externalNavGen === externalNavGen
@@ -475,6 +655,7 @@ export function StudyScreen({ theorems, store = mathmateStore }: StudyScreenProp
   };
 
   const handleReturnDrillDown = (): void => {
+    setAxiomViewState(null);
     const { targetId, nextStack } = resolveValidPop(drillStack);
     setDrillState({ theoremId: targetId, externalNavGen, stack: nextStack });
     setEndReachedForId(null);
@@ -485,6 +666,7 @@ export function StudyScreen({ theorems, store = mathmateStore }: StudyScreenProp
   };
 
   const handleJumpDrillDown = (index: number): void => {
+    setAxiomViewState(null);
     const { targetId, nextStack } = jumpToDrillDownIndex(drillStack, index);
     if (!targetId || !theoremIndex.has(targetId)) {
       setDrillState({ theoremId: null, externalNavGen, stack: clearDrillDown() });
@@ -500,6 +682,7 @@ export function StudyScreen({ theorems, store = mathmateStore }: StudyScreenProp
     const result = await store.importBackupJson(raw);
     if (result.ok) {
       const nextNavGen = store.getExternalNavGeneration?.() ?? externalNavGen;
+      setAxiomViewState(null);
       setDrillState({ theoremId: null, externalNavGen: nextNavGen, stack: clearDrillDown() });
       setEndReachedForId(null);
     }
@@ -554,9 +737,13 @@ export function StudyScreen({ theorems, store = mathmateStore }: StudyScreenProp
             className="font-ui flex min-h-[44px] min-w-0 items-center gap-1.5 rounded-lg px-2 py-1.5 text-left text-xs font-medium tracking-wide text-[var(--paper-muted)] transition-colors hover:bg-[var(--paper-card)] hover:text-[var(--paper-ink)]"
           >
             <span className="truncate">
-              {activeTheorem
-                ? getHeaderLabel(activeTheorem, sectionTotal)
-                : 'Mathmate'}
+              {activeAxiomView
+                ? activeAxiomView.target.kind === 'axiom'
+                  ? `Axioms · ${getAxiomCategoryMeta(activeAxiomView.target.axiom.category)?.shortLabel ?? 'Foundations'}`
+                  : 'Bedrock Definition'
+                : activeTheorem
+                  ? getHeaderLabel(activeTheorem, sectionTotal)
+                  : 'Mathmate'}
             </span>
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0 opacity-70">
               <path d="m6 9 6 6 6-6" />
@@ -656,6 +843,18 @@ export function StudyScreen({ theorems, store = mathmateStore }: StudyScreenProp
               Loading study session…
             </p>
           </div>
+        ) : activeAxiomView ? (
+          <AxiomView
+            target={activeAxiomView.target}
+            mode={activeAxiomView.mode}
+            originTheorem={axiomOriginTheorem}
+            drillAncestors={activeAxiomView.mode === 'drilldown' ? drillAncestors : []}
+            usedInTheorems={activeAxiomUsedInTheorems}
+            progress={state.progress}
+            onBack={handleCloseAxiomView}
+            onJumpToAncestor={handleJumpDrillDown}
+            onSelectTheorem={handleJumpToTheorem}
+          />
         ) : activeTheorem ? (
           <>
             {drillAncestors.length > 0 ? (() => {
@@ -732,10 +931,12 @@ export function StudyScreen({ theorems, store = mathmateStore }: StudyScreenProp
             <TheoremWorkspace
               key={activeTheorem.id}
               theorems={theorems}
+              axioms={axioms}
               theorem={activeTheorem}
               theoremIndex={theoremIndex}
               progress={state.progress}
               onDrillDown={handleDrillDown}
+              onOpenAxiom={handleOpenAxiomDrillDown}
               onRevealHint={(id, tier) => void store.recordHintReveal(id, tier)}
             />
 
@@ -758,7 +959,48 @@ export function StudyScreen({ theorems, store = mathmateStore }: StudyScreenProp
       </main>
 
       {/* Fixed 1-Tap Bottom Bar */}
-      {state.hydrated && activeTheorem ? (
+      {state.hydrated && activeAxiomView ? (() => {
+        const targetLabel = axiomOriginTheorem
+          ? getTheoremNumberLabel(axiomOriginTheorem)
+          : null;
+        const footerLabel =
+          activeAxiomView.mode === 'drilldown' && targetLabel
+            ? `Back to ${targetLabel}`
+            : targetLabel
+              ? `Return to ${targetLabel}`
+              : 'Return to Study';
+
+        return (
+          <nav
+            aria-label="Axiom navigation controls"
+            className="fixed inset-x-0 bottom-0 z-20 border-t border-[var(--paper-border)] bg-[var(--paper-bg)]/95 backdrop-blur-sm"
+          >
+            <div className="font-ui mx-auto flex max-w-2xl items-center px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+              <button
+                type="button"
+                onClick={handleCloseAxiomView}
+                className="flex w-full min-h-[48px] items-center justify-center gap-2 rounded-xl border border-[var(--paper-border)] bg-[var(--paper-card)] px-4 py-2.5 text-sm font-medium text-[var(--paper-ink)] transition-colors hover:border-[var(--paper-accent)] hover:text-[var(--paper-accent)] active:scale-[0.99]"
+              >
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                  className="shrink-0"
+                >
+                  <path d="m15 18-6-6 6-6" />
+                </svg>
+                <span>{footerLabel}</span>
+              </button>
+            </div>
+          </nav>
+        );
+      })() : state.hydrated && activeTheorem ? (
         <nav
           aria-label="Theorem completion controls"
           className="fixed inset-x-0 bottom-0 z-20 border-t border-[var(--paper-border)] bg-[var(--paper-bg)]/95 backdrop-blur-sm"
@@ -792,10 +1034,15 @@ export function StudyScreen({ theorems, store = mathmateStore }: StudyScreenProp
       <CurriculumDrawer
         open={drawerOpen}
         theorems={theorems}
+        axioms={axioms}
         progress={state.progress}
         activeTheoremId={activeTheorem?.id ?? null}
+        activeAxiomId={
+          activeAxiomView?.target.kind === 'axiom' ? activeAxiomView.target.axiom.id : null
+        }
         onClose={() => setDrawerOpen(false)}
         onSelectTheorem={handleJumpToTheorem}
+        onSelectAxiom={handleSelectAxiomFromDrawer}
         onExportBackup={() => store.exportBackupJson()}
         onImportBackup={handleImportBackup}
       />

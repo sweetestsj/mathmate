@@ -1,18 +1,22 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
-import { validateCurriculumPacks, type PackInput } from '../src/core/validator';
+import {
+  validateAxiomsPack,
+  validateCurriculumPacks,
+  type PackInput,
+} from '../src/core/validator';
 
-function parseDirArg(argv: readonly string[]): string {
+function parseArgs(argv: readonly string[]): { packsDir: string; hasExplicitDir: boolean } {
   const dirFlagIdx = argv.indexOf('--dir');
   if (dirFlagIdx >= 0 && argv[dirFlagIdx + 1]) {
-    return path.resolve(argv[dirFlagIdx + 1]!);
+    return { packsDir: path.resolve(argv[dirFlagIdx + 1]!), hasExplicitDir: true };
   }
-  return path.resolve(process.cwd(), 'packs');
+  return { packsDir: path.resolve(process.cwd(), 'packs'), hasExplicitDir: false };
 }
 
 function main(): void {
-  const packsDir = parseDirArg(process.argv.slice(2));
+  const { packsDir, hasExplicitDir } = parseArgs(process.argv.slice(2));
 
   if (!fs.existsSync(packsDir) || !fs.statSync(packsDir).isDirectory()) {
     console.error(`[validate:packs] Packs directory does not exist: ${packsDir}`);
@@ -32,6 +36,7 @@ function main(): void {
   }
 
   const inputs: PackInput[] = [];
+  let axiomsInput: { source: string; data: unknown } | null = null;
   const parseErrors: string[] = [];
 
   for (const file of files) {
@@ -40,7 +45,11 @@ function main(): void {
     try {
       const raw = fs.readFileSync(fullPath, 'utf8');
       const parsed: unknown = JSON.parse(raw);
-      inputs.push({ source: relPath, pack: parsed });
+      if (file === 'axioms.json') {
+        axiomsInput = { source: relPath, data: parsed };
+      } else {
+        inputs.push({ source: relPath, pack: parsed });
+      }
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
       parseErrors.push(`[${relPath}] Invalid JSON: ${msg}`);
@@ -55,26 +64,61 @@ function main(): void {
     return;
   }
 
-  const result = validateCurriculumPacks(inputs);
-
-  if (!result.ok) {
-    console.error(
-      `[validate:packs] Validation failed with ${result.errors.length} error(s) across ${result.packCount} pack(s):`,
-    );
-    for (const err of result.errors) {
-      const loc = [err.source, err.packId, err.theoremId, err.field]
-        .filter((part): part is string => Boolean(part))
-        .join(' › ');
-      const offsetNote = err.offset !== undefined ? ` (offset ${err.offset})` : '';
-      console.error(`  - [${loc}]${offsetNote}: ${err.message}`);
-    }
+  if (!hasExplicitDir && !axiomsInput) {
+    console.error('[validate:packs] Required axioms pack not found: packs/axioms.json');
     process.exitCode = 1;
     return;
   }
 
-  console.log(
-    `[validate:packs] OK — ${result.packCount} pack(s), ${result.theoremCount} theorem(s) validated with zero errors.`,
-  );
+  let hasErrors = false;
+  let theoremSummary = '';
+  let axiomSummary = '';
+
+  if (inputs.length > 0 || !axiomsInput) {
+    const result = validateCurriculumPacks(inputs);
+    if (!result.ok) {
+      hasErrors = true;
+      console.error(
+        `[validate:packs] Validation failed with ${result.errors.length} error(s) across ${result.packCount} pack(s):`,
+      );
+      for (const err of result.errors) {
+        const loc = [err.source, err.packId, err.theoremId, err.field]
+          .filter((part): part is string => Boolean(part))
+          .join(' › ');
+        const offsetNote = err.offset !== undefined ? ` (offset ${err.offset})` : '';
+        console.error(`  - [${loc}]${offsetNote}: ${err.message}`);
+      }
+    } else {
+      theoremSummary = `${result.packCount} pack(s), ${result.theoremCount} theorem(s)`;
+    }
+  }
+
+  if (axiomsInput) {
+    const axiomResult = validateAxiomsPack(axiomsInput.data, axiomsInput.source);
+    if (!axiomResult.ok) {
+      hasErrors = true;
+      console.error(
+        `[validate:packs] Axioms validation failed with ${axiomResult.errors.length} error(s) in ${axiomsInput.source}:`,
+      );
+      for (const err of axiomResult.errors) {
+        const loc = [err.source, err.packId, err.theoremId, err.field]
+          .filter((part): part is string => Boolean(part))
+          .join(' › ');
+        const offsetNote = err.offset !== undefined ? ` (offset ${err.offset})` : '';
+        console.error(`  - [${loc}]${offsetNote}: ${err.message}`);
+      }
+    } else {
+      axiomSummary = `${axiomResult.axiomCount} axiom(s)`;
+    }
+  }
+
+  if (hasErrors) {
+    process.exitCode = 1;
+    return;
+  }
+
+  const parts = [theoremSummary, axiomSummary].filter(Boolean).join(', ');
+  console.log(`[validate:packs] OK — ${parts} validated with zero errors.`);
 }
 
 main();

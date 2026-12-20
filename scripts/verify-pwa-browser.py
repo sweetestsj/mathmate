@@ -401,13 +401,13 @@ def run_root_audit(browser, root_url):
         # Check Review Queue shows Revisit & With Hints items (1.1 & 1.2) and excludes 1.3 (Solved)
         page.get_by_role("button", name="Open curriculum map and review queue").click()
         dialog = page.get_by_role("dialog")
-        dialog.get_by_role("tab", name=re.compile(r"Review Queue \(2\)")).click()
+        dialog.get_by_role("tab", name=re.compile(r"Review \(2\)")).click()
         dialog.get_by_text(re.compile(r"THEOREM 1\.1")).wait_for(state="visible")
         dialog.get_by_text(re.compile(r"THEOREM 1\.2")).wait_for(state="visible")
         assert dialog.get_by_text(re.compile(r"THEOREM 1\.3")).count() == 0
 
         # Switch back to Curriculum Map tab for Export/Import
-        dialog.get_by_role("tab", name="Curriculum Map").click()
+        dialog.get_by_role("tab", name="Curriculum").click()
         print("[audit e] Curriculum Map (12 sections / 475 theorems), Side Track jump (LA · 45), Review Queue: PASS")
 
         # (f) JSON Backup Export & Import roundtrip
@@ -578,13 +578,28 @@ def run_root_audit(browser, root_url):
             state="visible"
         )
 
-        # Primitive definitions on THEOREM 1.1 stay non-clickable
+        # Primitive definitions on THEOREM 1.1 now drill down cleanly into canonical Axiom/Bedrock Views
         page.get_by_role("button", name=re.compile(r"Definitions & Allowed Tools", re.I)).click()
-        lv1_def_buttons = page.locator("#definitions-drawer-panel").get_by_role("button").count()
-        assert lv1_def_buttons == 0, f"Expected 0 clickable buttons in THEOREM 1.1 definitions, got {lv1_def_buttons}"
+        lv1_def_buttons = page.locator("#definitions-drawer-panel").get_by_role("button")
+        lv1_def_count = lv1_def_buttons.count()
+        assert lv1_def_count == 2, f"Expected 2 clickable bedrock buttons in THEOREM 1.1 definitions, got {lv1_def_count}"
+
+        even_def_btn = page.locator("#definitions-drawer-panel").get_by_role(
+            "button", name=re.compile(r"View bedrock definition: Even Integer", re.I)
+        )
+        even_def_btn.click()
+        page.get_by_role("heading", name=re.compile(r"Even & Odd Integers", re.I)).wait_for(state="visible")
+        page.get_by_text(re.compile(r"WHY IT'S BEDROCK", re.I)).wait_for(state="visible")
+        assert page.get_by_role("button", name="Solved", exact=True).count() == 0, "Expected no Solved button on AxiomView"
+        assert_katex_and_viewport(page, "Even & Odd Integers", "axiom-drilldown-view")
+
+        page.get_by_role("button", name=re.compile(r"Back to THEOREM 1\.1\b")).click()
+        assert_katex_and_viewport(page, "THEOREM 1.1", "axiom-drilldown-return")
 
         # Return cleanly up both levels
-        crumb_nav.get_by_role("button", name=re.compile(r"Return to THEOREM 1\.10\b")).click()
+        page.get_by_role("navigation", name="Proof drill-down breadcrumb").get_by_role(
+            "button", name=re.compile(r"Return to THEOREM 1\.10\b")
+        ).click()
         assert_katex_and_viewport(page, "THEOREM 1.10", "drilldown-return-1")
         page.get_by_role("navigation", name="Proof drill-down breadcrumb").get_by_role(
             "button", name=re.compile(r"Return to THEOREM 1\.16\b")
@@ -592,8 +607,39 @@ def run_root_audit(browser, root_url):
         assert_katex_and_viewport(page, "THEOREM 1.16", "drilldown-return-root")
         assert page.get_by_role("navigation", name="Proof drill-down breadcrumb").count() == 0
 
+        # Open Curriculum Drawer -> verify 3 tabs fit at 390px -> browse Axioms tab -> open Completeness Axiom
+        page.get_by_role("button", name="Open curriculum map and review queue").click()
+        dialog = page.get_by_role("dialog")
+        tablist = dialog.get_by_role("tablist")
+        tablist_metrics = tablist.evaluate(
+            """(el) => ({
+                scrollWidth: el.scrollWidth,
+                clientWidth: el.clientWidth,
+                tabHeights: Array.from(el.querySelectorAll('[role="tab"]')).map((b) => b.getBoundingClientRect().height),
+            })"""
+        )
+        assert tablist_metrics["scrollWidth"] <= tablist_metrics["clientWidth"] + 1, (
+            f"Drawer tablist overflows at 390px: {tablist_metrics}"
+        )
+        assert all(h >= 44 for h in tablist_metrics["tabHeights"]), (
+            f"Drawer tab tap target < 44px: {tablist_metrics}"
+        )
+
+        dialog.get_by_role("tab", name=re.compile(r"Axioms \(39\)")).click()
+        dialog.get_by_role("button", name=re.compile(r"Least Upper Bound Axiom \(Completeness\)", re.I)).click()
+        dialog.wait_for(state="hidden")
+        assert_katex_and_viewport(page, "Least Upper Bound Axiom (Completeness)", "axiom-drawer-browse")
+        assert page.get_by_role("button", name="Solved", exact=True).count() == 0
+        page.get_by_role("navigation", name="Axiom drill-down breadcrumb").get_by_role(
+            "button", name=re.compile(r"Return to THEOREM 1\.16\b")
+        ).wait_for(state="visible")
+        page.get_by_role("navigation", name="Axiom navigation controls").get_by_role(
+            "button", name="Return to THEOREM 1.16", exact=True
+        ).click()
+        assert_katex_and_viewport(page, "THEOREM 1.16", "axiom-drawer-return")
+
         assert not errors, f"Runtime errors detected during root PWA audit:\n" + "\n".join(errors)
-        print("[audit h] Offline 2-level proof drill-down (1.16 -> 1.10 -> 1.1, Base proof, Return, 390px): PASS")
+        print("[audit h] Offline drill-down + AxiomView + 3-tab Axioms drawer (390px): PASS")
     finally:
         context.close()
 

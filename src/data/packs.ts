@@ -8,6 +8,7 @@ const packModules = import.meta.glob<CurriculumPack>('../../packs/*.json', {
 
 export function loadCurriculumPacks(): CurriculumPack[] {
   return Object.entries(packModules)
+    .filter(([filePath]) => !filePath.endsWith('/axioms.json'))
     .sort(([pathA], [pathB]) => pathA.localeCompare(pathB))
     .map(([, pack]) => pack);
 }

@@ -18,8 +18,14 @@ import {
 } from '../../src/core/drilldown';
 import { computeMaxHintTier, revealNextHint } from '../../src/core/hints';
 import { parseMathSegments } from '../../src/core/math';
-import { validateCurriculum } from '../../src/core/validator';
+import {
+  getTheoremsUsingAxiom,
+  groupAxiomsByCategory,
+  resolveDefinitionTarget,
+} from '../../src/core/axioms';
+import { validateAxiomsPack, validateCurriculum } from '../../src/core/validator';
 import type { AppSettings, ProgressMap } from '../../src/core/types';
+import { loadAllAxioms, loadAxiomsPack } from '../../src/data/axioms';
 import { loadAllTheorems, loadCurriculumPacks } from '../../src/data/packs';
 
 describe('packs-loader integration', () => {
@@ -322,5 +328,100 @@ describe('packs-loader integration', () => {
     expect(
       resolveDefinitionTheorem(lv411, lv411.definitions[0]!, theorems, theoremIndex)?.id,
     ).toBe('main-lv3-33');
+  });
+
+  it('loads and validates packs/axioms.json separately and resolves 100% of all 477 theorem definitions', () => {
+    const axiomsPack = loadAxiomsPack();
+    const validation = validateAxiomsPack(axiomsPack, 'packs/axioms.json');
+    expect(validation.ok).toBe(true);
+    expect(validation.errors).toEqual([]);
+    expect(validation.axiomCount).toBe(39);
+
+    const axioms = loadAllAxioms();
+    expect(axioms).toHaveLength(39);
+    const groups = groupAxiomsByCategory(axioms);
+    expect(groups).toHaveLength(5);
+    for (const group of groups) {
+      expect(group.axioms.length).toBeGreaterThanOrEqual(5);
+    }
+
+    const theorems = loadAllTheorems();
+    const theoremIndex = createTheoremIndex(theorems);
+    const axiomIds = new Set(axioms.map((a) => a.id));
+
+    let totalDefs = 0;
+    let theoremCount = 0;
+    let axiomCount = 0;
+    let localCount = 0;
+
+    for (const theorem of theorems) {
+      for (const def of theorem.definitions) {
+        totalDefs += 1;
+        const target = resolveDefinitionTarget(theorem, def, theorems, theoremIndex, axioms);
+        expect(target, `${theorem.id} definition "${def.term}" returned null`).not.toBeNull();
+        if (!target) continue;
+
+        if (target.kind === 'theorem') {
+          theoremCount += 1;
+          expect(isStrictlyPriorTheorem(target.theorem, theorem)).toBe(true);
+        } else if (target.kind === 'axiom') {
+          axiomCount += 1;
+          expect(axiomIds.has(target.axiom.id)).toBe(true);
+        } else {
+          localCount += 1;
+          expect(target.sourceTheoremId).toBe(theorem.id);
+        }
+      }
+    }
+
+    expect(totalDefs).toBe(477);
+    expect(theoremCount + axiomCount + localCount).toBe(totalDefs);
+    expect(theoremCount).toBeGreaterThanOrEqual(40);
+    expect(axiomCount).toBeGreaterThanOrEqual(45);
+    expect(localCount).toBeGreaterThan(0);
+
+    // Spot-check THEOREM 1.1 primitive definitions resolve to canonical axioms
+    const lv101 = theoremIndex.get('main-lv1-01')!;
+    const lv101Def0 = resolveDefinitionTarget(lv101, lv101.definitions[0]!, theorems, theoremIndex, axioms);
+    const lv101Def1 = resolveDefinitionTarget(lv101, lv101.definitions[1]!, theorems, theoremIndex, axioms);
+    expect(lv101Def0?.kind === 'axiom' && lv101Def0.axiom.id).toBe('axiom-even-odd');
+    expect(lv101Def1?.kind === 'axiom' && lv101Def1.axiom.id).toBe('axiom-integer-closure');
+
+    // Spot-check faithful side-track matches
+    const aa35 = theoremIndex.get('side-aa-35')!;
+    const aa35Target = resolveDefinitionTarget(aa35, aa35.definitions[0]!, theorems, theoremIndex, axioms);
+    expect(aa35Target?.kind === 'axiom' && aa35Target.axiom.id).toBe('axiom-ring-field-axioms');
+
+    const top01 = theoremIndex.get('side-top-01')!;
+    const top01Target = resolveDefinitionTarget(top01, top01.definitions[0]!, theorems, theoremIndex, axioms);
+    expect(top01Target?.kind === 'axiom' && top01Target.axiom.id).toBe('axiom-topological-space');
+
+    // Regression: specialized / distinct definitions must stay local-definition (never misleadingly match a broader axiom)
+    const mustBeLocal = [
+      'side-top-11', // Continuity (Open-Set Definition) != real epsilon-delta continuity
+      'side-nt-05', // Prime & Coprime Integers
+      'side-nt-08', // Prime Divisor Existence
+      'main-lv1-21', // Prime Number and Prime Divisor Existence
+      'main-lv3-33', // Open Neighborhood
+      'main-lv6-05', // Open Set in R
+      'main-lv8-04', // Monotonicity of a Measure
+      'main-lv3-21', // Right-Hand and Left-Hand Limits
+      'main-lv4-30', // Common Refinement and Darboux Integrals
+      'side-top-09', // Subspace Topology
+      'side-la-09', // Finite-Dimensional Vector Space
+    ];
+    for (const id of mustBeLocal) {
+      const thm = theoremIndex.get(id)!;
+      const target = resolveDefinitionTarget(thm, thm.definitions[0]!, theorems, theoremIndex, axioms);
+      expect(target?.kind, `Expected ${id} ("${thm.definitions[0]!.term}") to stay local-definition`).toBe(
+        'local-definition',
+      );
+    }
+
+    // Reverse index includes THEOREM 1.1 under Even & Odd Integers
+    const evenAxiom = axioms.find((a) => a.id === 'axiom-even-odd')!;
+    expect(getTheoremsUsingAxiom(evenAxiom, theorems, theoremIndex, axioms).some((t) => t.id === 'main-lv1-01')).toBe(
+      true,
+    );
   });
 });

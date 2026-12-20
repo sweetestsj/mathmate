@@ -35,7 +35,7 @@ See [AGENTS.md](./AGENTS.md), [docs/architecture.md](./docs/architecture.md), an
 | `AA` | `packs/side-abstract-algebra.json` | Abstract Algebra | 45 | Groups, Lagrange & Cayley, Isomorphism Theorems, Sylow theorems, rings, ideals, PIDs/UFDs, fields & Galois intro |
 | `TOP` | `packs/side-topology.json` | General Topology | 40 | Topologies & bases, subspace/product/quotient spaces, continuity, connectedness, compactness, Urysohn & Tietze |
 
-**Total:** **475 theorems** (305 Main Spine + 170 Side Tracks), strictly verified for schema completeness, acyclic prerequisites, and strict-mode KaTeX syntax.
+**Total:** **475 theorems** (305 Main Spine + 170 Side Tracks) plus **39 Primitive Axioms & Bedrock Definitions** (`packs/axioms.json` across Logic & Proof Rules, Integers & Arithmetic, Sets/Functions/Relations, Real Analysis & Ordered Field, and Algebra/Metric/Topology), strictly verified for schema completeness, acyclic prerequisites, zero raw Markdown, and strict-mode KaTeX syntax. Every `Definitions & Allowed Tools` item drills down to its underlying prior theorem, canonical axiom/definition, or local bedrock definition view, and all 39 foundations are directly browsable from the `Axioms` tab inside the drawer.
 
 ---
 
@@ -53,7 +53,7 @@ npm run dev
 # Strict TypeScript check
 npm run typecheck
 
-# Validate all 12 curriculum packs (schema, DAG prerequisites, strict KaTeX)
+# Validate all 12 curriculum packs + packs/axioms.json (schema, DAG prerequisites, strict KaTeX)
 npm run validate:packs
 
 # Run the 3-tier Vitest suite (unit, integration, real-runtime KaTeX/IndexedDB/PWA build)

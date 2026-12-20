@@ -1,10 +1,13 @@
 import {
+  AXIOM_CATEGORIES,
+  AXIOM_KINDS,
   TRACK_IDS,
   type CurriculumPack,
   type Theorem,
   type TrackId,
 } from './types';
-import { getMathValidationIssues } from './math';
+import { normalizeConceptTitle } from './drilldown';
+import { getMathValidationIssues, parseMathSegments } from './math';
 
 export interface PackInput {
   source: string;
@@ -27,7 +30,15 @@ export interface PackValidationResult {
   errors: ValidationError[];
 }
 
+export interface AxiomPackValidationResult {
+  ok: boolean;
+  axiomCount: number;
+  errors: ValidationError[];
+}
+
 const VALID_TRACKS: ReadonlySet<string> = new Set(TRACK_IDS);
+const VALID_AXIOM_CATEGORIES: ReadonlySet<string> = new Set(AXIOM_CATEGORIES);
+const VALID_AXIOM_KINDS: ReadonlySet<string> = new Set(AXIOM_KINDS);
 const FORBIDDEN_IDS: ReadonlySet<string> = new Set([
   '__proto__',
   'constructor',
@@ -561,4 +572,264 @@ export function validateCurriculum(packs: readonly CurriculumPack[]): PackValida
       pack,
     })),
   );
+}
+
+function validateNoRawMarkdownBold(
+  value: unknown,
+  source: string,
+  packId: string | null,
+  entryId: string | null,
+  field: string,
+  errors: ValidationError[],
+): void {
+  if (typeof value !== 'string' || !value.includes('**')) return;
+  const segments = parseMathSegments(value);
+  for (const seg of segments) {
+    if (seg.type === 'text' && seg.value.includes('**')) {
+      errors.push({
+        source,
+        packId,
+        theoremId: entryId,
+        field,
+        message: `${field} contains raw Markdown "**" token in non-math prose`,
+      });
+      return;
+    }
+  }
+}
+
+export function validateAxiomsPack(
+  input: unknown,
+  source = 'packs/axioms.json',
+): AxiomPackValidationResult {
+  const errors: ValidationError[] = [];
+
+  if (!isPlainObject(input)) {
+    errors.push({
+      source,
+      packId: null,
+      theoremId: null,
+      field: 'pack',
+      message: 'Axioms pack root must be a JSON object',
+    });
+    return { ok: false, axiomCount: 0, errors };
+  }
+
+  const rawPackId = input.packId;
+  const packId = isNonEmptyString(rawPackId) ? rawPackId.trim() : null;
+  if (!isValidSafeSlugId(rawPackId)) {
+    errors.push({
+      source,
+      packId,
+      theoremId: null,
+      field: 'packId',
+      message: 'packId must be a safe non-empty slug ID (alphanumeric, hyphen, underscore)',
+    });
+  }
+
+  if (!isNonEmptyString(input.title)) {
+    errors.push({
+      source,
+      packId,
+      theoremId: null,
+      field: 'title',
+      message: 'Axioms pack title must be a non-empty string',
+    });
+  } else {
+    validateNoRawMarkdownBold(input.title, source, packId, null, 'title', errors);
+  }
+
+  if (!Array.isArray(input.axioms) || input.axioms.length === 0) {
+    errors.push({
+      source,
+      packId,
+      theoremId: null,
+      field: 'axioms',
+      message: 'axioms must be a non-empty array',
+    });
+    return { ok: false, axiomCount: 0, errors };
+  }
+
+  const seenIds = new Set<string>();
+  const seenOrders = new Set<number>();
+  const seenNormalizedTerms = new Map<string, string>();
+  const count = input.axioms.length;
+
+  for (let idx = 0; idx < count; idx += 1) {
+    const rawAxiom = input.axioms[idx];
+    const prefix = `axioms[${idx}]`;
+
+    if (!isPlainObject(rawAxiom)) {
+      errors.push({
+        source,
+        packId,
+        theoremId: null,
+        field: prefix,
+        message: 'Axiom entry must be an object',
+      });
+      continue;
+    }
+
+    const rawId = rawAxiom.id;
+    const axiomId = isNonEmptyString(rawId) ? rawId.trim() : null;
+    if (!isValidSafeSlugId(rawId)) {
+      errors.push({
+        source,
+        packId,
+        theoremId: axiomId,
+        field: `${prefix}.id`,
+        message:
+          'Axiom id must be a safe non-empty slug ID and cannot be a reserved Object.prototype key',
+      });
+    } else if (seenIds.has(rawId)) {
+      errors.push({
+        source,
+        packId,
+        theoremId: rawId,
+        field: 'id',
+        message: `Duplicate axiom id "${rawId}"`,
+      });
+    } else {
+      seenIds.add(rawId);
+    }
+
+    if (typeof rawAxiom.category !== 'string' || !VALID_AXIOM_CATEGORIES.has(rawAxiom.category)) {
+      errors.push({
+        source,
+        packId,
+        theoremId: axiomId,
+        field: 'category',
+        message: `Invalid axiom category "${String(rawAxiom.category)}"`,
+      });
+    }
+
+    if (typeof rawAxiom.kind !== 'string' || !VALID_AXIOM_KINDS.has(rawAxiom.kind)) {
+      errors.push({
+        source,
+        packId,
+        theoremId: axiomId,
+        field: 'kind',
+        message: `Invalid axiom kind "${String(rawAxiom.kind)}" (expected "axiom" or "definition")`,
+      });
+    }
+
+    const order = rawAxiom.order;
+    if (typeof order !== 'number' || !Number.isInteger(order) || order < 1) {
+      errors.push({
+        source,
+        packId,
+        theoremId: axiomId,
+        field: 'order',
+        message: `Axiom order must be a positive integer >= 1 (got ${String(order)})`,
+      });
+    } else if (order > count) {
+      errors.push({
+        source,
+        packId,
+        theoremId: axiomId,
+        field: 'order',
+        message: `Axiom order ${order} exceeds pack size ${count} (must be contiguous 1..${count})`,
+      });
+    } else if (seenOrders.has(order)) {
+      errors.push({
+        source,
+        packId,
+        theoremId: axiomId,
+        field: 'order',
+        message: `Duplicate axiom order ${order}`,
+      });
+    } else {
+      seenOrders.add(order);
+    }
+
+    const localTerms = new Set<string>();
+    const registerTerm = (rawTerm: unknown, field: string): void => {
+      if (!isNonEmptyString(rawTerm)) return;
+      const norm = normalizeConceptTitle(rawTerm);
+      if (norm.length === 0) return;
+      if (localTerms.has(norm)) {
+        errors.push({
+          source,
+          packId,
+          theoremId: axiomId,
+          field,
+          message: `Duplicate normalized term/alias "${rawTerm}" within axiom "${axiomId ?? prefix}"`,
+        });
+        return;
+      }
+      localTerms.add(norm);
+      const existingOwner = seenNormalizedTerms.get(norm);
+      if (existingOwner && existingOwner !== axiomId) {
+        errors.push({
+          source,
+          packId,
+          theoremId: axiomId,
+          field,
+          message: `Normalized term/alias "${norm}" collides with axiom "${existingOwner}"`,
+        });
+      } else if (axiomId) {
+        seenNormalizedTerms.set(norm, axiomId);
+      }
+    };
+
+    validateMathField(rawAxiom.title, source, packId, axiomId, 'title', errors);
+    validateNoRawMarkdownBold(rawAxiom.title, source, packId, axiomId, 'title', errors);
+    registerTerm(rawAxiom.title, 'title');
+
+    if (!Array.isArray(rawAxiom.aliases)) {
+      errors.push({
+        source,
+        packId,
+        theoremId: axiomId,
+        field: 'aliases',
+        message: 'aliases must be an array of non-empty strings',
+      });
+    } else {
+      for (let aIdx = 0; aIdx < rawAxiom.aliases.length; aIdx += 1) {
+        const alias = rawAxiom.aliases[aIdx];
+        const field = `aliases[${aIdx}]`;
+        validateMathField(alias, source, packId, axiomId, field, errors);
+        validateNoRawMarkdownBold(alias, source, packId, axiomId, field, errors);
+        registerTerm(alias, field);
+      }
+    }
+
+    validateMathField(rawAxiom.statement, source, packId, axiomId, 'statement', errors);
+    validateNoRawMarkdownBold(rawAxiom.statement, source, packId, axiomId, 'statement', errors);
+
+    validateMathField(rawAxiom.intuition, source, packId, axiomId, 'intuition', errors);
+    validateNoRawMarkdownBold(rawAxiom.intuition, source, packId, axiomId, 'intuition', errors);
+
+    if (
+      !Array.isArray(rawAxiom.tags) ||
+      rawAxiom.tags.length === 0 ||
+      !rawAxiom.tags.every((tag) => isNonEmptyString(tag))
+    ) {
+      errors.push({
+        source,
+        packId,
+        theoremId: axiomId,
+        field: 'tags',
+        message: 'tags must be a non-empty array of non-empty strings',
+      });
+    }
+  }
+
+  for (let expected = 1; expected <= count; expected += 1) {
+    if (!seenOrders.has(expected)) {
+      errors.push({
+        source,
+        packId,
+        theoremId: null,
+        field: 'order',
+        message: `Missing order ${expected} in contiguous 1..${count} sequence`,
+      });
+    }
+  }
+
+  return {
+    ok: errors.length === 0,
+    axiomCount: count,
+    errors,
+  };
 }
