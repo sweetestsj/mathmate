@@ -2,6 +2,7 @@ import type { HintTier } from './types';
 
 export const HINT_TIERS: readonly HintTier[] = [0, 1, 2, 3, 4] as const;
 export const MAX_HINT_TIER: HintTier = 4;
+export const MAX_INCREMENTAL_HINT_TIER = 3 as const;
 
 const HINT_LABELS: Record<HintTier, string> = {
   0: 'No Hints',
@@ -46,6 +47,18 @@ export function revealNextHint(currentTier: HintTier): HintTier {
 }
 
 /**
+ * Advances only the incremental hint tiers (0 -> 1 -> 2 -> 3),
+ * clamped at MAX_INCREMENTAL_HINT_TIER (3) via fail-closed normalization.
+ */
+export function revealNextIncrementalHint(currentTier: HintTier): HintTier {
+  const normalized = normalizeHintTier(currentTier);
+  if (normalized >= MAX_INCREMENTAL_HINT_TIER) {
+    return MAX_INCREMENTAL_HINT_TIER;
+  }
+  return (normalized + 1) as HintTier;
+}
+
+/**
  * Computes the monotonic maximum hint depth reached for a theorem.
  */
 export function computeMaxHintTier(existing: HintTier, revealed: HintTier): HintTier {
@@ -64,6 +77,27 @@ export function getRevealHintActionLabel(currentTier: HintTier): string {
 
 export function canRevealMoreHints(currentTier: HintTier): boolean {
   return normalizeHintTier(currentTier) < MAX_HINT_TIER;
+}
+
+export function canRevealNextIncrementalHint(
+  currentTier: HintTier,
+  fullProofVisible?: boolean,
+): boolean {
+  return !fullProofVisible && normalizeHintTier(currentTier) < MAX_INCREMENTAL_HINT_TIER;
+}
+
+export function isFullProofVisible(
+  currentTier: HintTier,
+  fullProofVisible?: boolean,
+): boolean {
+  return Boolean(fullProofVisible) || normalizeHintTier(currentTier) >= MAX_HINT_TIER;
+}
+
+export function canRevealFullProof(
+  currentTier: HintTier,
+  fullProofVisible?: boolean,
+): boolean {
+  return !isFullProofVisible(currentTier, fullProofVisible);
 }
 
 export function isHintTierVisible(currentTier: HintTier, targetTier: 1 | 2 | 3 | 4): boolean {

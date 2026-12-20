@@ -10,6 +10,7 @@ import {
   getTheoremById,
   getTheoremNumberLabel,
 } from '../core/curriculum';
+import { MAX_HINT_TIER, normalizeHintTier } from '../core/hints';
 import type { HintTier, ProgressMap, Theorem, TheoremStatus } from '../core/types';
 import { useWakeLock } from '../hooks/useWakeLock';
 import { mathmateStore, useMathmateStore, type MathmateStore } from '../state/store';
@@ -61,9 +62,10 @@ function TheoremWorkspace({
   onSelectTheorem,
   onRevealHint,
 }: TheoremWorkspaceProps) {
-  // Keyed by theorem.id in parent, so both start reset on every theorem switch
+  // Keyed by theorem.id in parent, so all local workspace state resets on every theorem switch
   const [definitionsOpen, setDefinitionsOpen] = useState(false);
   const [hintTier, setHintTier] = useState<HintTier>(0);
+  const [fullProofVisible, setFullProofVisible] = useState(false);
 
   const record = progress[theorem.id];
   const currentStatus = record?.status ?? 'unseen';
@@ -74,8 +76,17 @@ function TheoremWorkspace({
     .filter((item): item is Theorem => Boolean(item));
 
   const handleRevealNext = (nextTier: HintTier): void => {
-    setHintTier(nextTier);
-    onRevealHint(theorem.id, nextTier);
+    const normalized = normalizeHintTier(nextTier);
+    setHintTier(normalized);
+    if (normalized >= MAX_HINT_TIER) {
+      setFullProofVisible(true);
+    }
+    onRevealHint(theorem.id, normalized);
+  };
+
+  const handleRevealFullProof = (): void => {
+    setFullProofVisible(true);
+    onRevealHint(theorem.id, MAX_HINT_TIER);
   };
 
   return (
@@ -182,7 +193,9 @@ function TheoremWorkspace({
         theorem={theorem}
         tier={hintTier}
         maxReachedTier={maxReachedTier}
+        fullProofVisible={fullProofVisible}
         onRevealNext={handleRevealNext}
+        onRevealFullProof={handleRevealFullProof}
       />
     </>
   );

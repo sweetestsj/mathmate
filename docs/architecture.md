@@ -72,7 +72,7 @@ The hint state machine operates over discrete tiers `HintTier = 0 | 1 | 2 | 3 | 
 - `3`: Hint III · Proof Outline
 - `4`: Full Proof & Takeaway
 
-`revealNextHint` steps deterministically (`0 → 1 → 2 → 3 → 4 → 4`), and `computeMaxHintTier` enforces monotonic persistence so the deepest hint tier ever viewed for a theorem is preserved.
+`revealNextHint` steps deterministically (`0 → 1 → 2 → 3 → 4 → 4`), while `MAX_INCREMENTAL_HINT_TIER = 3`, `revealNextIncrementalHint` (`0 → 1 → 2 → 3 → 3`), `canRevealNextIncrementalHint(currentTier, fullProofVisible?)`, `isFullProofVisible(currentTier, fullProofVisible?)`, and `canRevealFullProof(currentTier, fullProofVisible?)` decouple incremental hints (`1..3`) from independent Full Proof visibility so users can skip directly to the proof without force-expanding unseen intermediate hints. `computeMaxHintTier` enforces monotonic persistence (`maxHintTier = 4` when Full Proof is revealed directly or incrementally) so the deepest hint tier ever viewed for a theorem is preserved.
 
 ## 4. Math Parsing, Rendering & Strict Validation (`src/core/math.ts`)
 
@@ -116,7 +116,8 @@ The hint state machine operates over discrete tiers `HintTier = 0 | 1 | 2 | 3 | 
 - **Idempotent math rendering (`src/components/MathText.tsx`)**: Memoized `{ __html }` rendering via `renderMathTextToHtml` prevents redundant `innerHTML` writes when math strings are unchanged.
 - **Study Screen & Progressive Hint Ladder (`src/components/StudyScreen.tsx`, `src/components/HintLadder.tsx`)**:
   - Sticky calm header with section pill, Screen Wake Lock toggle, Light/Dark toggle, and Curriculum Map button.
-  - Theorem workspace keyed by `theorem.id` so `Definitions & Allowed Tools` (including clickable prerequisite jump chips) resets to collapsed and `HintLadder` resets to tier `0` on every theorem transition.
+  - Theorem workspace keyed by `theorem.id` so `Definitions & Allowed Tools` (including clickable prerequisite jump chips) resets to collapsed and `HintLadder` resets both `hintTier` (`0`) and `fullProofVisible` (`false`) on every theorem transition.
+  - `HintLadder` renders the next incremental hint button (`1/3`, `2/3`, `3/3`) at tiers `0..2` alongside a single terracotta-accented `Reveal Full Proof & Takeaway` button directly beneath it (and as the sole button at tier `3`, hiding both once revealed). Skipping directly to Full Proof reveals the `FULL PROOF` + `TAKEAWAY` card below whichever hints (`0..3`) are currently visible without expanding unseen intermediate hints, suppresses the hidden-hints paper-practice caption while proof is visible, and records `maxHintTier = 4` monotonically.
   - Fixed 1-tap bottom bar (`Revisit` | `With Hints` | `Solved`) commits optimistic status updates (`0 ms`) and immediately advances via `getNextTheorem`.
 - **Curriculum Map, Review Queue & Backup (`src/components/CurriculumDrawer.tsx`)**: Slide-over modal with `Escape` / backdrop close and body scroll lock, displaying all 8 Main Levels + 4 Side Tracks (expanding to individual theorems or graceful `Coming soon · 0 theorems`), optional manual `Review Queue`, and 1-tap JSON Export / Import controls.
 - **Screen Wake Lock (`src/hooks/useWakeLock.ts`)**: `createWakeLockController` guards `navigator.wakeLock.request('screen')` with `gen++` so rapid toggle-offs or superseded requests immediately release stale sentinels; automatically re-acquires on `visibilitychange` (`visible`) and degrades gracefully when unsupported or denied.
