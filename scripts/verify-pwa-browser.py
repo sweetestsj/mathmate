@@ -1172,6 +1172,8 @@ def run_vertical_scroll_audit(browser, root_url):
         ("Inequalities & Combinatorics", r"THEOREM 2\.10\b", "THEOREM 2.10"),
         ("Inequalities & Combinatorics", r"THEOREM 2\.14\b", "THEOREM 2.14"),
         ("Inequalities & Combinatorics", r"THEOREM 2\.26\b", "THEOREM 2.26"),
+        ("Abstract Algebra", r"AA · 44\b", "AA · 44"),
+        ("General Topology", r"TOP · 17\b", "TOP · 17"),
         ("Inequalities & Combinatorics", r"THEOREM 2\.29\b", "THEOREM 2.29"),
     ]
     baseline_226 = {}
@@ -1219,6 +1221,15 @@ def run_vertical_scroll_audit(browser, root_url):
                         f"[vscroll-{vp_tag}-2.26] Expected tightened examProof scale >= 0.85, got {scales}"
                     )
                     baseline_226[vp["width"]] = scales
+
+                if expected_label in ("AA · 44", "TOP · 17"):
+                    scales = page.evaluate(
+                        """() => Array.from(document.querySelectorAll('#exam-proof-panel .katex-display > .katex'))
+                            .map((el) => Number(el.dataset.fitScale || '1'))"""
+                    )
+                    assert scales and all(s >= 0.75 for s in scales), (
+                        f"[vscroll-{vp_tag}-{expected_label}] Expected tightened examProof scale >= 0.75, got {scales}"
+                    )
 
                 if expected_label == "THEOREM 2.6":
                     proof_scales = page.evaluate(

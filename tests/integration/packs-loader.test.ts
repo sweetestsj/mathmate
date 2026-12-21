@@ -409,6 +409,11 @@ describe('packs-loader integration', () => {
         }
       }
     }
+
+    // Regression lock-in (Issue #48 QA): TOP · 34 must not claim T_1 => T_4
+    const top34 = theorems.find((t) => t.id === 'side-top-34')!;
+    expect(top34.examProof).not.toMatch(/T_1\s*(?:\\Rightarrow|\\implies)\s*T_4/);
+    expect(top34.examProof).toMatch(/Assuming\s*\}\s*T_1/);
   });
 
   it('resolves definition drill-down links cleanly across all 475 theorems with zero self or forward links', () => {
