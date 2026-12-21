@@ -74,19 +74,24 @@ body {
 
 .math-prose .katex {
   font-size: 1.03em;
+  white-space: normal;
+  overflow-wrap: break-word;
 }
 
 .math-prose .katex-display {
   max-width: 100%;
-  overflow-x: auto;
+  overflow-x: clip;
   overflow-y: hidden;
   padding: 0.45rem 0.1rem;
   margin: 0.75rem 0;
-  -webkit-overflow-scrolling: touch;
+  text-align: center;
 }
 
 .math-prose .katex-display > .katex {
   white-space: nowrap;
+  display: inline-block;
+  max-width: none;
+  transition: none !important;
 }
 
 button:focus-visible,
@@ -101,9 +106,9 @@ input:focus-visible {
   *,
   *::before,
   *::after {
-    animation-duration: 0.01ms !important;
+    animation-duration: 0s !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    transition-duration: 0s !important;
     scroll-behavior: auto !important;
   }
 }

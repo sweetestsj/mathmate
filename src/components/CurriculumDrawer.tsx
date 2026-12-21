@@ -301,7 +301,7 @@ export function CurriculumDrawer({
         </div>
 
         {/* Scrollable Content */}
-        <div className="flex-1 overflow-y-auto px-4 py-4">
+        <div className="flex-1 overflow-x-hidden overflow-y-auto px-4 py-4">
           {activeTab === 'map' ? (
             <div className="space-y-2.5">
               {sections.map((section) => {

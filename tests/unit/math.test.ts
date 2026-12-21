@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   MathValidationError,
+  computeFitFontScale,
   getMathValidationIssues,
   parseMathSegments,
   parseMathSegmentsWithDiagnostics,
@@ -181,5 +182,37 @@ describe('math segmenter and KaTeX helpers', () => {
     // Escaped line break `\\` before `text{` is not `\text{...}`
     const escapedBackslashBeforeText = parseMathSegmentsWithDiagnostics('$\\\\text{a $x$}$');
     expect(escapedBackslashBeforeText.segments.length).toBeGreaterThan(1);
+  });
+
+  it('computes proportional fit font scales with safety margin, clamping, and fail-closed guards', () => {
+    // Fits within container (equal or smaller)
+    expect(computeFitFontScale(240, 300)).toBe(1);
+    expect(computeFitFontScale(300, 300)).toBe(1);
+
+    // Slightly overflows: scales down with 0.98 safety margin rounded down to 3 decimals
+    expect(computeFitFontScale(302, 300)).toBe(0.973);
+    expect(computeFitFontScale(600, 300)).toBe(0.49);
+    expect(computeFitFontScale(500, 290)).toBe(0.568);
+
+    // Clamps extreme widths to minScale (default 0.45 or caller override)
+    expect(computeFitFontScale(900, 300)).toBe(0.45);
+    expect(computeFitFontScale(900, 300, 0.5)).toBe(0.5);
+
+    // Invalid minScale falls back safely to 0.45
+    expect(computeFitFontScale(900, 300, Number.NaN)).toBe(0.45);
+    expect(computeFitFontScale(900, 300, 0)).toBe(0.45);
+    expect(computeFitFontScale(900, 300, -0.2)).toBe(0.45);
+    expect(computeFitFontScale(900, 300, 1.5)).toBe(0.45);
+
+    // Fail-closed to 1 on zero, negative, NaN, or infinite widths
+    expect(computeFitFontScale(0, 300)).toBe(1);
+    expect(computeFitFontScale(300, 0)).toBe(1);
+    expect(computeFitFontScale(-100, 300)).toBe(1);
+    expect(computeFitFontScale(300, -100)).toBe(1);
+    expect(computeFitFontScale(Number.NaN, 300)).toBe(1);
+    expect(computeFitFontScale(300, Number.NaN)).toBe(1);
+    expect(computeFitFontScale(Number.POSITIVE_INFINITY, 300)).toBe(1);
+    expect(computeFitFontScale(300, Number.POSITIVE_INFINITY)).toBe(1);
+    expect(computeFitFontScale(Number.NEGATIVE_INFINITY, 300)).toBe(1);
   });
 });

@@ -153,10 +153,67 @@ def wait_for_sw_activated(page, timeout_ms=20000):
     return result
 
 
+def assert_vertical_scroll_only(page, label):
+    metrics = page.evaluate(
+        """async () => {
+            if (document.fonts && document.fonts.ready) {
+                await document.fonts.ready;
+            }
+            await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+            const innerWidth = window.innerWidth;
+            const docScrollWidth = document.documentElement.scrollWidth;
+            const badOverflowX = [];
+            const badKatexDisplay = [];
+            const allEls = document.querySelectorAll('*');
+            for (const el of allEls) {
+                const style = window.getComputedStyle(el);
+                const rect = el.getBoundingClientRect();
+                const isVisible =
+                    style.display !== 'none' &&
+                    style.visibility !== 'hidden' &&
+                    rect.width > 0 &&
+                    rect.height > 0;
+                if (!isVisible) continue;
+                if (style.overflowX === 'auto' || style.overflowX === 'scroll') {
+                    badOverflowX.push({
+                        tag: el.tagName,
+                        cls: String(el.className || '').slice(0, 80),
+                        overflowX: style.overflowX,
+                    });
+                }
+                if (el.classList.contains('katex-display')) {
+                    if (el.scrollWidth > el.clientWidth + 1) {
+                        const inner = el.querySelector('.katex');
+                        badKatexDisplay.push({
+                            scrollWidth: el.scrollWidth,
+                            clientWidth: el.clientWidth,
+                            innerWidth: inner ? inner.scrollWidth : null,
+                            fitScale: inner ? inner.dataset.fitScale || null : null,
+                            snippet: (el.textContent || '').trim().slice(0, 60),
+                        });
+                    }
+                }
+            }
+            return { innerWidth, docScrollWidth, badOverflowX, badKatexDisplay };
+        }"""
+    )
+    assert metrics["docScrollWidth"] <= metrics["innerWidth"], (
+        f"[{label}] Horizontal page overflow detected: {metrics}"
+    )
+    assert not metrics["badOverflowX"], (
+        f"[{label}] Visible elements with overflow-x auto/scroll detected: {metrics['badOverflowX'][:10]}"
+    )
+    assert not metrics["badKatexDisplay"], (
+        f"[{label}] .katex-display overflows container (clipping/scroll): {metrics['badKatexDisplay'][:10]}"
+    )
+    return metrics
+
+
 def assert_katex_and_viewport(page, expected_theorem_label, label):
     page.locator("article").get_by_text(expected_theorem_label, exact=True).wait_for(
         state="visible", timeout=10000
     )
+    vmetrics = assert_vertical_scroll_only(page, label)
     metrics = page.evaluate(
         """() => {
             const katexCount = document.querySelectorAll('.katex').length;
@@ -168,7 +225,7 @@ def assert_katex_and_viewport(page, expected_theorem_label, label):
     )
     assert metrics["katexCount"] > 0, f"[{label}] Expected .katex nodes > 0, got {metrics}"
     assert metrics["katexErrorCount"] == 0, f"[{label}] Expected 0 .katex-error nodes, got {metrics}"
-    assert metrics["scrollWidth"] <= 390, f"[{label}] Horizontal overflow detected: {metrics}"
+    assert vmetrics["docScrollWidth"] <= vmetrics["innerWidth"], f"[{label}] Horizontal overflow detected: {metrics}"
     return metrics
 
 
@@ -932,12 +989,11 @@ def run_history_audit(browser, root_url):
         assert len(bedrocks_metrics["pillHeights"]) == 6 and all(h >= 44 for h in bedrocks_metrics["pillHeights"]), (
             f"Expected 6 filter pills >= 44px height: {bedrocks_metrics}"
         )
-        assert bedrocks_metrics["scrollWidth"] <= 390, f"BedrocksView overflow at 390px: {bedrocks_metrics}"
+        assert_vertical_scroll_only(page, "bedrocks-390")
 
         # Also verify zero horizontal overflow at 360px narrow Android width
         page.set_viewport_size({"width": 360, "height": 800})
-        narrow_scroll_width = page.evaluate("document.documentElement.scrollWidth")
-        assert narrow_scroll_width <= 360, f"BedrocksView overflow at 360px: scrollWidth={narrow_scroll_width}"
+        assert_vertical_scroll_only(page, "bedrocks-360")
         page.set_viewport_size({"width": 390, "height": 844})
 
         # Filter by Integers (8) (replaceState) -> open Even & Odd Integers (pushState)
@@ -1100,6 +1156,245 @@ def run_subpath_audit(browser, subpath_url):
         context.close()
 
 
+def run_vertical_scroll_audit(browser, root_url):
+    sample_theorems = [
+        ("Proof Foundations", r"THEOREM 1\.31\b", "THEOREM 1.31"),
+        ("Proof Foundations", r"THEOREM 1\.17\b", "THEOREM 1.17"),
+        ("Proof Foundations", r"THEOREM 1\.33\b", "THEOREM 1.33"),
+        ("Inequalities & Combinatorics", r"THEOREM 2\.6\b", "THEOREM 2.6"),
+        ("Inequalities & Combinatorics", r"THEOREM 2\.10\b", "THEOREM 2.10"),
+        ("Inequalities & Combinatorics", r"THEOREM 2\.14\b", "THEOREM 2.14"),
+        ("Inequalities & Combinatorics", r"THEOREM 2\.26\b", "THEOREM 2.26"),
+        ("Inequalities & Combinatorics", r"THEOREM 2\.29\b", "THEOREM 2.29"),
+    ]
+    baseline_226 = {}
+    baseline_26_proof = {}
+
+    for vp in ({"width": 360, "height": 740}, {"width": 390, "height": 844}):
+        vp_tag = f"{vp['width']}x{vp['height']}"
+        context = browser.new_context(
+            viewport=vp,
+            device_scale_factor=2,
+            is_mobile=True,
+            has_touch=True,
+        )
+        page = context.new_page()
+        errors = attach_strict_listeners(page, f"vscroll-{vp_tag}")
+        try:
+            page.goto(root_url, wait_until="load")
+            assert_katex_and_viewport(page, "THEOREM 1.1", f"vscroll-{vp_tag}-start")
+
+            # 1. Check widest Lv. 1-2 proofs & examProofs with both panels expanded
+            for section_name, btn_regex, expected_label in sample_theorems:
+                page.get_by_role("button", name="Open curriculum map and review queue").click()
+                dialog = page.get_by_role("dialog")
+                dialog.wait_for(state="visible")
+                section_btn = dialog.get_by_role("button", name=re.compile(re.escape(section_name), re.I))
+                if section_btn.get_attribute("aria-expanded") != "true":
+                    section_btn.click()
+                dialog.get_by_role("button", name=re.compile(btn_regex)).click()
+                dialog.wait_for(state="hidden")
+                assert_katex_and_viewport(page, expected_label, f"vscroll-{vp_tag}-{expected_label}-closed")
+
+                page.get_by_role("button", name="Reveal Full Proof & Takeaway", exact=True).click()
+                page.get_by_text("FULL PROOF", exact=True).wait_for(state="visible")
+                page.get_by_role("button", name="Reveal Exam Proof (Symbolic)", exact=True).click()
+                page.get_by_text("EXAM PROOF · SYMBOLIC", exact=True).wait_for(state="visible")
+
+                assert_vertical_scroll_only(page, f"vscroll-{vp_tag}-{expected_label}-expanded")
+
+                if expected_label == "THEOREM 2.26":
+                    scales = page.evaluate(
+                        """() => Array.from(document.querySelectorAll('#exam-proof-panel .katex-display > .katex'))
+                            .map((el) => Number(el.dataset.fitScale || '1'))"""
+                    )
+                    assert scales and all(s >= 0.85 for s in scales), (
+                        f"[vscroll-{vp_tag}-2.26] Expected tightened examProof scale >= 0.85, got {scales}"
+                    )
+                    baseline_226[vp["width"]] = scales
+
+                if expected_label == "THEOREM 2.6":
+                    proof_scales = page.evaluate(
+                        """() => Array.from(document.querySelectorAll('#full-proof-panel .katex-display > .katex'))
+                            .map((el) => Number(el.dataset.fitScale || '1'))"""
+                    )
+                    baseline_26_proof[vp["width"]] = proof_scales
+                    if vp["width"] == 360:
+                        assert proof_scales and min(proof_scales) < 1.0 and min(proof_scales) >= 0.45, (
+                            f"[vscroll-{vp_tag}-2.6] Expected auto-fit scaling in [0.45, 1), got {proof_scales}"
+                        )
+
+            # 2. Dynamic viewport resize test on open THEOREM 2.29 (360 <-> 390)
+            alt_vp = {"width": 390, "height": 844} if vp["width"] == 360 else {"width": 360, "height": 740}
+            page.set_viewport_size(alt_vp)
+            assert_vertical_scroll_only(page, f"vscroll-{vp_tag}-resized-to-{alt_vp['width']}")
+            page.set_viewport_size(vp)
+            assert_vertical_scroll_only(page, f"vscroll-{vp_tag}-resized-back")
+
+            # 3. Deep drill-down breadcrumbs (StudyScreen depth 2 + AxiomView depth 3)
+            page.get_by_role("button", name="Open curriculum map and review queue").click()
+            dialog = page.get_by_role("dialog")
+            proof_found = dialog.get_by_role("button", name=re.compile(r"Proof Foundations", re.I))
+            if proof_found.get_attribute("aria-expanded") != "true":
+                proof_found.click()
+            dialog.get_by_role("button", name=re.compile(r"THEOREM 1\.16\b")).click()
+            dialog.wait_for(state="hidden")
+            page.get_by_role("button", name=re.compile(r"Definitions & Allowed Tools", re.I)).click()
+            page.locator("#definitions-drawer-panel").get_by_role(
+                "button", name=re.compile(r"Practice underlying proof: THEOREM 1\.10\b")
+            ).click()
+            page.get_by_role("button", name=re.compile(r"Definitions & Allowed Tools", re.I)).click()
+            page.locator("#definitions-drawer-panel").get_by_role(
+                "button", name=re.compile(r"THEOREM 1\.1\b")
+            ).click()
+            assert_katex_and_viewport(page, "THEOREM 1.1", f"vscroll-{vp_tag}-study-breadcrumbs")
+
+            study_wrap = page.locator('nav[aria-label="Proof drill-down breadcrumb"] ol').evaluate(
+                "(el) => getComputedStyle(el).flexWrap"
+            )
+            assert study_wrap == "wrap", f"[{vp_tag}] Expected flex-wrap: wrap on StudyScreen breadcrumb, got {study_wrap}"
+
+            page.get_by_role("button", name=re.compile(r"Definitions & Allowed Tools", re.I)).click()
+            page.locator("#definitions-drawer-panel").get_by_role(
+                "button", name=re.compile(r"View bedrock definition: Even Integer", re.I)
+            ).click()
+            page.get_by_role("heading", level=1, name=re.compile(r"Even & Odd Integers", re.I)).wait_for(
+                state="visible"
+            )
+            assert_vertical_scroll_only(page, f"vscroll-{vp_tag}-axiom-breadcrumbs")
+
+            axiom_wrap = page.locator('nav[aria-label="Axiom drill-down breadcrumb"] ol').evaluate(
+                "(el) => getComputedStyle(el).flexWrap"
+            )
+            assert axiom_wrap == "wrap", f"[{vp_tag}] Expected flex-wrap: wrap on AxiomView breadcrumb, got {axiom_wrap}"
+
+            # 4. CurriculumDrawer tabs + BedrocksView (all 39 cards)
+            page.get_by_role("button", name="Open curriculum map and review queue").click()
+            dialog = page.get_by_role("dialog")
+            dialog.wait_for(state="visible")
+            assert_vertical_scroll_only(page, f"vscroll-{vp_tag}-drawer-map")
+            dialog.get_by_role("tab", name=re.compile(r"Axioms \(39\)")).click()
+            assert_vertical_scroll_only(page, f"vscroll-{vp_tag}-drawer-axioms")
+            dialog.get_by_role("tab", name=re.compile(r"Review")).click()
+            assert_vertical_scroll_only(page, f"vscroll-{vp_tag}-drawer-review")
+            dialog.get_by_role("tab", name=re.compile(r"Axioms \(39\)")).click()
+            dialog.get_by_role("button", name="Browse All Bedrocks & Axioms", exact=True).click()
+            dialog.wait_for(state="hidden")
+            page.get_by_role("heading", level=1, name="Bedrocks & Axioms").wait_for(state="visible")
+            assert_vertical_scroll_only(page, f"vscroll-{vp_tag}-bedrocks-all")
+
+            assert not errors, f"Runtime errors during vertical-scroll audit ({vp_tag}):\n" + "\n".join(errors)
+            print(f"[audit j] Vertical-scroll-only invariant ({vp_tag}, Lv. 1-2 proofs/examProofs, breadcrumbs, AxiomView, BedrocksView, Drawer, resize): PASS")
+        finally:
+            context.close()
+
+    # 5. Regression: prefers-reduced-motion: reduce must NOT lag font-size transitions or square fit scales
+    rm_context = browser.new_context(
+        viewport={"width": 390, "height": 844},
+        device_scale_factor=2,
+        is_mobile=True,
+        has_touch=True,
+        reduced_motion="reduce",
+    )
+    rm_page = rm_context.new_page()
+    rm_errors = attach_strict_listeners(rm_page, "vscroll-reduced-motion")
+    try:
+        rm_page.goto(root_url, wait_until="load")
+        assert_katex_and_viewport(rm_page, "THEOREM 1.1", "vscroll-rm-start")
+
+        # Verify THEOREM 2.26 under reduced motion matches no-preference baseline & survives 390->360->390
+        rm_page.get_by_role("button", name="Open curriculum map and review queue").click()
+        dialog = rm_page.get_by_role("dialog")
+        dialog.wait_for(state="visible")
+        sec_btn = dialog.get_by_role("button", name=re.compile(r"Inequalities & Combinatorics", re.I))
+        if sec_btn.get_attribute("aria-expanded") != "true":
+            sec_btn.click()
+        dialog.get_by_role("button", name=re.compile(r"THEOREM 2\.26\b")).click()
+        dialog.wait_for(state="hidden")
+        rm_page.get_by_role("button", name="Reveal Exam Proof (Symbolic)", exact=True).click()
+        rm_page.get_by_text("EXAM PROOF · SYMBOLIC", exact=True).wait_for(state="visible")
+        assert_vertical_scroll_only(rm_page, "vscroll-rm-2.26-390")
+
+        rm_226_390 = rm_page.evaluate(
+            """() => Array.from(document.querySelectorAll('#exam-proof-panel .katex-display > .katex'))
+                .map((el) => ({ scale: Number(el.dataset.fitScale || '1'), transition: getComputedStyle(el).transitionDuration }))"""
+        )
+        assert [x["scale"] for x in rm_226_390] == baseline_226[390], (
+            f"[vscroll-rm-2.26-390] Reduced-motion scale mismatch vs no-preference: {rm_226_390} != {baseline_226[390]}"
+        )
+        assert all(x["transition"] == "0s" for x in rm_226_390), (
+            f"[vscroll-rm-2.26-390] Expected 0s transition on .katex-display > .katex: {rm_226_390}"
+        )
+
+        rm_page.set_viewport_size({"width": 360, "height": 740})
+        assert_vertical_scroll_only(rm_page, "vscroll-rm-2.26-360")
+        rm_226_360 = rm_page.evaluate(
+            """() => Array.from(document.querySelectorAll('#exam-proof-panel .katex-display > .katex'))
+                .map((el) => Number(el.dataset.fitScale || '1'))"""
+        )
+        assert rm_226_360 == baseline_226[360] and all(s >= 0.85 for s in rm_226_360), (
+            f"[vscroll-rm-2.26-360] Reduced-motion resize scale mismatch: {rm_226_360} != {baseline_226[360]}"
+        )
+
+        rm_page.set_viewport_size({"width": 390, "height": 844})
+        assert_vertical_scroll_only(rm_page, "vscroll-rm-2.26-390-restored")
+        rm_226_restored = rm_page.evaluate(
+            """() => Array.from(document.querySelectorAll('#exam-proof-panel .katex-display > .katex'))
+                .map((el) => Number(el.dataset.fitScale || '1'))"""
+        )
+        assert rm_226_restored == baseline_226[390], (
+            f"[vscroll-rm-2.26-390-restored] Scale did not restore cleanly after 390->360->390: {rm_226_restored} != {baseline_226[390]}"
+        )
+
+        # Also verify THEOREM 2.6 Full Proof (which actively scales down on 390 & 360) is never squared on reveal or resize
+        rm_page.get_by_role("button", name="Open curriculum map and review queue").click()
+        dialog = rm_page.get_by_role("dialog")
+        dialog.wait_for(state="visible")
+        sec_btn = dialog.get_by_role("button", name=re.compile(r"Inequalities & Combinatorics", re.I))
+        if sec_btn.get_attribute("aria-expanded") != "true":
+            sec_btn.click()
+        dialog.get_by_role("button", name=re.compile(r"THEOREM 2\.6\b")).click()
+        dialog.wait_for(state="hidden")
+        rm_page.get_by_role("button", name="Reveal Full Proof & Takeaway", exact=True).click()
+        rm_page.get_by_text("FULL PROOF", exact=True).wait_for(state="visible")
+        assert_vertical_scroll_only(rm_page, "vscroll-rm-2.6-390")
+
+        rm_26_390 = rm_page.evaluate(
+            """() => Array.from(document.querySelectorAll('#full-proof-panel .katex-display > .katex'))
+                .map((el) => Number(el.dataset.fitScale || '1'))"""
+        )
+        assert rm_26_390 == baseline_26_proof[390], (
+            f"[vscroll-rm-2.6-390] Reduced-motion proof scale mismatch: {rm_26_390} != {baseline_26_proof[390]}"
+        )
+
+        rm_page.set_viewport_size({"width": 360, "height": 740})
+        assert_vertical_scroll_only(rm_page, "vscroll-rm-2.6-360")
+        rm_26_360 = rm_page.evaluate(
+            """() => Array.from(document.querySelectorAll('#full-proof-panel .katex-display > .katex'))
+                .map((el) => Number(el.dataset.fitScale || '1'))"""
+        )
+        assert rm_26_360 == baseline_26_proof[360], (
+            f"[vscroll-rm-2.6-360] Reduced-motion proof resize scale mismatch: {rm_26_360} != {baseline_26_proof[360]}"
+        )
+
+        rm_page.set_viewport_size({"width": 390, "height": 844})
+        assert_vertical_scroll_only(rm_page, "vscroll-rm-2.6-390-restored")
+        rm_26_restored = rm_page.evaluate(
+            """() => Array.from(document.querySelectorAll('#full-proof-panel .katex-display > .katex'))
+                .map((el) => Number(el.dataset.fitScale || '1'))"""
+        )
+        assert rm_26_restored == baseline_26_proof[390], (
+            f"[vscroll-rm-2.6-390-restored] Proof scale did not restore after 390->360->390: {rm_26_restored} != {baseline_26_proof[390]}"
+        )
+
+        assert not rm_errors, "Runtime errors during reduced-motion vertical-scroll audit:\n" + "\n".join(rm_errors)
+        print(
+            f"[audit j] Reduced-motion (prefers-reduced-motion: reduce) exact scale parity & 390->360->390 resize (2.26={rm_226_390}, 2.6={rm_26_390}): PASS"
+        )
+    finally:
+        rm_context.close()
+
+
 def main():
     parser = argparse.ArgumentParser(description="Real-browser Android PWA & Offline Audit")
     parser.add_argument("--root-url", required=True)
@@ -1122,6 +1417,7 @@ def main():
         try:
             run_root_audit(browser, args.root_url)
             run_history_audit(browser, args.root_url)
+            run_vertical_scroll_audit(browser, args.root_url)
             run_subpath_audit(browser, args.subpath_url)
         finally:
             browser.close()

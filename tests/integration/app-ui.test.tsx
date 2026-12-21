@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
 import '@testing-library/jest-dom/vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import fs from 'node:fs';
+import path from 'node:path';
 import { IDBFactory } from 'fake-indexeddb';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { HintLadder } from '../../src/components/HintLadder';
@@ -1540,5 +1542,236 @@ describe('Warm-Paper Textbook StudyScreen & CurriculumDrawer UI integration', ()
     expect(within(screen.getByRole('article')).getByText('THEOREM 1.1')).toBeInTheDocument();
     expect(screen.queryByRole('heading', { level: 1, name: 'Bedrocks & Axioms' })).not.toBeInTheDocument();
     expect(screen.queryByRole('heading', { level: 1, name: /Even & Odd Integers/i })).not.toBeInTheDocument();
+  });
+
+  it('enforces zero horizontal scroll rules/classes across src/ and wraps drill-down breadcrumbs cleanly', async () => {
+    const srcRoot = path.resolve(process.cwd(), 'src');
+    const files: string[] = [];
+    const walk = (dir: string) => {
+      for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+        const full = path.join(dir, entry.name);
+        if (entry.isDirectory()) walk(full);
+        else if (/\.(ts|tsx|css)$/.test(entry.name)) files.push(full);
+      }
+    };
+    walk(srcRoot);
+    expect(files.length).toBeGreaterThan(0);
+
+    const forbidden =
+      /overflow-x-auto|overflow-x-scroll|overflow-x\s*:\s*(auto|scroll)|\boverflow-(auto|scroll)\b|\boverflow\s*:\s*(auto|scroll)/i;
+    const violations: string[] = [];
+    for (const file of files) {
+      const text = fs.readFileSync(file, 'utf8');
+      if (forbidden.test(text)) {
+        violations.push(path.relative(process.cwd(), file));
+      }
+    }
+    expect(violations).toEqual([]);
+
+    const css = fs.readFileSync(path.join(srcRoot, 'index.css'), 'utf8');
+    expect(css).toMatch(/\.math-prose\s+\.katex-display\s*\{[^}]*overflow-x\s*:\s*(clip|hidden)/s);
+    expect(css).toMatch(
+      /\.math-prose\s+\.katex-display\s*>\s*\.katex\s*\{[^}]*display\s*:\s*inline-block[^}]*transition\s*:\s*none\s*!important/s,
+    );
+    expect(css).toMatch(
+      /@media\s*\(prefers-reduced-motion:\s*reduce\)[\s\S]*animation-duration\s*:\s*0s\s*!important[\s\S]*transition-duration\s*:\s*0s\s*!important/,
+    );
+
+    const drawerSrc = fs.readFileSync(path.join(srcRoot, 'components', 'CurriculumDrawer.tsx'), 'utf8');
+    expect(drawerSrc).toContain('overflow-x-hidden overflow-y-auto');
+
+    // Verify StudyScreen and AxiomView multi-level drill-down breadcrumbs use flex-wrap
+    const store = createTestStore();
+    storesToCleanup.push(store);
+    await store.hydrate();
+    render(<StudyScreen theorems={theorems} axioms={axioms} store={store} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Open curriculum map and review queue' }));
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: /THEOREM 1\.16\b/i }));
+    fireEvent.click(screen.getByRole('button', { name: /definitions & allowed tools/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Practice underlying proof: THEOREM 1\.10/i }));
+    fireEvent.click(screen.getByRole('button', { name: /definitions & allowed tools/i }));
+    fireEvent.click(screen.getByRole('button', { name: /THEOREM 1\.1\b/i }));
+
+    const studyCrumbList = within(
+      screen.getByRole('navigation', { name: 'Proof drill-down breadcrumb' }),
+    ).getByRole('list');
+    expect(studyCrumbList.className).toContain('flex-wrap');
+    expect(studyCrumbList.className).not.toContain('overflow-x-auto');
+
+    fireEvent.click(screen.getByRole('button', { name: /definitions & allowed tools/i }));
+    fireEvent.click(screen.getByRole('button', { name: /View bedrock definition: Even Integer/i }));
+    const axiomCrumbList = within(
+      screen.getByRole('navigation', { name: 'Axiom drill-down breadcrumb' }),
+    ).getByRole('list');
+    expect(axiomCrumbList.className).toContain('flex-wrap');
+    expect(axiomCrumbList.className).not.toContain('overflow-x-auto');
+  });
+
+  it('auto-fits overflowing .katex-display idempotently, responds to ResizeObserver, and guards stale fonts.ready', async () => {
+    let containerWidth = 300;
+    let naturalKatexWidth = 500;
+    let resizeCallback: ResizeObserverCallback | null = null;
+    const disconnectSpy = vi.fn();
+    const observeSpy = vi.fn();
+
+    class MockResizeObserver {
+      constructor(cb: ResizeObserverCallback) {
+        resizeCallback = cb;
+      }
+      observe = observeSpy;
+      unobserve = vi.fn();
+      disconnect = disconnectSpy;
+    }
+
+    const prevRO = globalThis.ResizeObserver;
+    const prevClientWidth = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'clientWidth');
+    const prevScrollWidth = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'scrollWidth');
+    const prevFonts = Object.getOwnPropertyDescriptor(document, 'fonts');
+
+    let resolveFonts!: () => void;
+    const fontsReadyPromise = new Promise<void>((resolve) => {
+      resolveFonts = resolve;
+    });
+
+    const fontSizeWrites: string[] = [];
+    const origFontSizeDesc = Object.getOwnPropertyDescriptor(CSSStyleDeclaration.prototype, 'fontSize');
+
+    Object.defineProperty(globalThis, 'ResizeObserver', {
+      configurable: true,
+      writable: true,
+      value: MockResizeObserver,
+    });
+    Object.defineProperty(HTMLElement.prototype, 'clientWidth', {
+      configurable: true,
+      get(this: HTMLElement) {
+        return this.classList?.contains('katex-display') ? containerWidth : 0;
+      },
+    });
+    Object.defineProperty(HTMLElement.prototype, 'scrollWidth', {
+      configurable: true,
+      get(this: HTMLElement) {
+        if (this.classList?.contains('katex')) {
+          const fsMatch = this.style.fontSize.match(/^([\d.]+)em$/);
+          const scale = fsMatch ? Number(fsMatch[1]) : 1;
+          return Math.round(naturalKatexWidth * scale);
+        }
+        if (this.classList?.contains('katex-display')) {
+          const inner = this.querySelector<HTMLElement>('.katex');
+          return Math.max(containerWidth, inner ? inner.scrollWidth : 0);
+        }
+        return 0;
+      },
+    });
+    Object.defineProperty(document, 'fonts', {
+      configurable: true,
+      value: { status: 'loading', ready: fontsReadyPromise },
+    });
+    if (origFontSizeDesc?.set && origFontSizeDesc?.get) {
+      Object.defineProperty(CSSStyleDeclaration.prototype, 'fontSize', {
+        configurable: true,
+        get: origFontSizeDesc.get,
+        set(this: CSSStyleDeclaration, val: string) {
+          fontSizeWrites.push(val);
+          origFontSizeDesc.set!.call(this, val);
+        },
+      });
+    }
+
+    try {
+      const { container, rerender, unmount } = render(<MathText text="$$a + b + c = d$$" as="div" />);
+      const displayEl = container.querySelector<HTMLElement>('.katex-display')!;
+      const katexEl = displayEl.querySelector<HTMLElement>('.katex')!;
+
+      // Initial fit: floor(300 * 0.98 / 500 * 1000) / 1000 = 0.588
+      expect(katexEl.style.fontSize).toBe('0.588em');
+      expect(katexEl.dataset.fitScale).toBe('0.588');
+      expect(observeSpy).toHaveBeenCalledWith(displayEl);
+      expect(displayEl.scrollWidth).toBeLessThanOrEqual(displayEl.clientWidth + 1);
+      const writesAfterMount = fontSizeWrites.length;
+
+      // Re-render with identical text -> idempotent, zero extra style writes
+      rerender(<MathText text="$$a + b + c = d$$" as="div" className="extra" />);
+      expect(fontSizeWrites.length).toBe(writesAfterMount);
+
+      // ResizeObserver event at identical width -> ignored (no observer loop)
+      act(() => {
+        resizeCallback?.(
+          [{ target: displayEl } as unknown as ResizeObserverEntry],
+          {} as ResizeObserver,
+        );
+      });
+      expect(fontSizeWrites.length).toBe(writesAfterMount);
+
+      // Resize wider so equation fits natively -> clears inline fontSize and sets fitScale='1'
+      containerWidth = 600;
+      act(() => {
+        resizeCallback?.(
+          [{ target: displayEl } as unknown as ResizeObserverEntry],
+          {} as ResizeObserver,
+        );
+      });
+      expect(katexEl.style.fontSize).toBe('');
+      expect(katexEl.dataset.fitScale).toBe('1');
+
+      // Fonts finish loading with wider glyphs -> re-measures & scales cleanly
+      containerWidth = 300;
+      naturalKatexWidth = 400;
+      await act(async () => {
+        resolveFonts();
+        await fontsReadyPromise;
+      });
+      expect(katexEl.style.fontSize).toBe('0.735em');
+      expect(katexEl.dataset.fitScale).toBe('0.735');
+
+      // Stale fonts.ready after unmount must not mutate DOM or throw
+      let resolveLate!: () => void;
+      Object.defineProperty(document, 'fonts', {
+        configurable: true,
+        value: {
+          status: 'loading',
+          ready: new Promise<void>((resolve) => {
+            resolveLate = resolve;
+          }),
+        },
+      });
+      naturalKatexWidth = 550;
+      const second = render(<MathText text="$$x^2 + y^2 = z^2$$" as="div" />);
+      const lateKatex = second.container.querySelector<HTMLElement>('.katex')!;
+      const scaleBeforeUnmount = lateKatex.dataset.fitScale;
+      const writesBeforeUnmount = fontSizeWrites.length;
+      second.unmount();
+      naturalKatexWidth = 800;
+      await act(async () => {
+        resolveLate();
+        await Promise.resolve();
+      });
+      expect(lateKatex.dataset.fitScale).toBe(scaleBeforeUnmount);
+      expect(fontSizeWrites.length).toBe(writesBeforeUnmount);
+
+      // Short equation that already fits stays unscaled (fontSize === '')
+      naturalKatexWidth = 120;
+      containerWidth = 300;
+      const short = render(<MathText text="$$x = 1$$" as="div" />);
+      const shortKatex = short.container.querySelector<HTMLElement>('.katex')!;
+      expect(shortKatex.style.fontSize).toBe('');
+      expect(shortKatex.dataset.fitScale).toBe('1');
+
+      unmount();
+      expect(disconnectSpy).toHaveBeenCalled();
+    } finally {
+      Object.defineProperty(globalThis, 'ResizeObserver', {
+        configurable: true,
+        writable: true,
+        value: prevRO,
+      });
+      if (prevClientWidth) Object.defineProperty(HTMLElement.prototype, 'clientWidth', prevClientWidth);
+      if (prevScrollWidth) Object.defineProperty(HTMLElement.prototype, 'scrollWidth', prevScrollWidth);
+      if (prevFonts) Object.defineProperty(document, 'fonts', prevFonts);
+      else delete (document as { fonts?: unknown }).fonts;
+      if (origFontSizeDesc) {
+        Object.defineProperty(CSSStyleDeclaration.prototype, 'fontSize', origFontSizeDesc);
+      }
+    }
   });
 });
