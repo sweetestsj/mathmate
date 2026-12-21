@@ -1167,6 +1167,8 @@ def run_vertical_scroll_audit(browser, root_url):
         ("Inequalities & Combinatorics", r"THEOREM 2\.26\b", "THEOREM 2.26"),
         ("Inequalities & Combinatorics", r"THEOREM 2\.29\b", "THEOREM 2.29"),
     ]
+    baseline_226 = {}
+    baseline_26_proof = {}
 
     for vp in ({"width": 360, "height": 740}, {"width": 390, "height": 844}):
         vp_tag = f"{vp['width']}x{vp['height']}"
@@ -1209,15 +1211,18 @@ def run_vertical_scroll_audit(browser, root_url):
                     assert scales and all(s >= 0.85 for s in scales), (
                         f"[vscroll-{vp_tag}-2.26] Expected tightened examProof scale >= 0.85, got {scales}"
                     )
+                    baseline_226[vp["width"]] = scales
 
-                if expected_label == "THEOREM 2.6" and vp["width"] == 360:
+                if expected_label == "THEOREM 2.6":
                     proof_scales = page.evaluate(
                         """() => Array.from(document.querySelectorAll('#full-proof-panel .katex-display > .katex'))
                             .map((el) => Number(el.dataset.fitScale || '1'))"""
                     )
-                    assert proof_scales and min(proof_scales) < 1.0 and min(proof_scales) >= 0.45, (
-                        f"[vscroll-{vp_tag}-2.6] Expected auto-fit scaling in [0.45, 1), got {proof_scales}"
-                    )
+                    baseline_26_proof[vp["width"]] = proof_scales
+                    if vp["width"] == 360:
+                        assert proof_scales and min(proof_scales) < 1.0 and min(proof_scales) >= 0.45, (
+                            f"[vscroll-{vp_tag}-2.6] Expected auto-fit scaling in [0.45, 1), got {proof_scales}"
+                        )
 
             # 2. Dynamic viewport resize test on open THEOREM 2.29 (360 <-> 390)
             alt_vp = {"width": 390, "height": 844} if vp["width"] == 360 else {"width": 360, "height": 740}
@@ -1282,6 +1287,112 @@ def run_vertical_scroll_audit(browser, root_url):
             print(f"[audit j] Vertical-scroll-only invariant ({vp_tag}, Lv. 1-2 proofs/examProofs, breadcrumbs, AxiomView, BedrocksView, Drawer, resize): PASS")
         finally:
             context.close()
+
+    # 5. Regression: prefers-reduced-motion: reduce must NOT lag font-size transitions or square fit scales
+    rm_context = browser.new_context(
+        viewport={"width": 390, "height": 844},
+        device_scale_factor=2,
+        is_mobile=True,
+        has_touch=True,
+        reduced_motion="reduce",
+    )
+    rm_page = rm_context.new_page()
+    rm_errors = attach_strict_listeners(rm_page, "vscroll-reduced-motion")
+    try:
+        rm_page.goto(root_url, wait_until="load")
+        assert_katex_and_viewport(rm_page, "THEOREM 1.1", "vscroll-rm-start")
+
+        # Verify THEOREM 2.26 under reduced motion matches no-preference baseline & survives 390->360->390
+        rm_page.get_by_role("button", name="Open curriculum map and review queue").click()
+        dialog = rm_page.get_by_role("dialog")
+        dialog.wait_for(state="visible")
+        sec_btn = dialog.get_by_role("button", name=re.compile(r"Inequalities & Combinatorics", re.I))
+        if sec_btn.get_attribute("aria-expanded") != "true":
+            sec_btn.click()
+        dialog.get_by_role("button", name=re.compile(r"THEOREM 2\.26\b")).click()
+        dialog.wait_for(state="hidden")
+        rm_page.get_by_role("button", name="Reveal Exam Proof (Symbolic)", exact=True).click()
+        rm_page.get_by_text("EXAM PROOF · SYMBOLIC", exact=True).wait_for(state="visible")
+        assert_vertical_scroll_only(rm_page, "vscroll-rm-2.26-390")
+
+        rm_226_390 = rm_page.evaluate(
+            """() => Array.from(document.querySelectorAll('#exam-proof-panel .katex-display > .katex'))
+                .map((el) => ({ scale: Number(el.dataset.fitScale || '1'), transition: getComputedStyle(el).transitionDuration }))"""
+        )
+        assert [x["scale"] for x in rm_226_390] == baseline_226[390], (
+            f"[vscroll-rm-2.26-390] Reduced-motion scale mismatch vs no-preference: {rm_226_390} != {baseline_226[390]}"
+        )
+        assert all(x["transition"] == "0s" for x in rm_226_390), (
+            f"[vscroll-rm-2.26-390] Expected 0s transition on .katex-display > .katex: {rm_226_390}"
+        )
+
+        rm_page.set_viewport_size({"width": 360, "height": 740})
+        assert_vertical_scroll_only(rm_page, "vscroll-rm-2.26-360")
+        rm_226_360 = rm_page.evaluate(
+            """() => Array.from(document.querySelectorAll('#exam-proof-panel .katex-display > .katex'))
+                .map((el) => Number(el.dataset.fitScale || '1'))"""
+        )
+        assert rm_226_360 == baseline_226[360] and all(s >= 0.85 for s in rm_226_360), (
+            f"[vscroll-rm-2.26-360] Reduced-motion resize scale mismatch: {rm_226_360} != {baseline_226[360]}"
+        )
+
+        rm_page.set_viewport_size({"width": 390, "height": 844})
+        assert_vertical_scroll_only(rm_page, "vscroll-rm-2.26-390-restored")
+        rm_226_restored = rm_page.evaluate(
+            """() => Array.from(document.querySelectorAll('#exam-proof-panel .katex-display > .katex'))
+                .map((el) => Number(el.dataset.fitScale || '1'))"""
+        )
+        assert rm_226_restored == baseline_226[390], (
+            f"[vscroll-rm-2.26-390-restored] Scale did not restore cleanly after 390->360->390: {rm_226_restored} != {baseline_226[390]}"
+        )
+
+        # Also verify THEOREM 2.6 Full Proof (which actively scales down on 390 & 360) is never squared on reveal or resize
+        rm_page.get_by_role("button", name="Open curriculum map and review queue").click()
+        dialog = rm_page.get_by_role("dialog")
+        dialog.wait_for(state="visible")
+        sec_btn = dialog.get_by_role("button", name=re.compile(r"Inequalities & Combinatorics", re.I))
+        if sec_btn.get_attribute("aria-expanded") != "true":
+            sec_btn.click()
+        dialog.get_by_role("button", name=re.compile(r"THEOREM 2\.6\b")).click()
+        dialog.wait_for(state="hidden")
+        rm_page.get_by_role("button", name="Reveal Full Proof & Takeaway", exact=True).click()
+        rm_page.get_by_text("FULL PROOF", exact=True).wait_for(state="visible")
+        assert_vertical_scroll_only(rm_page, "vscroll-rm-2.6-390")
+
+        rm_26_390 = rm_page.evaluate(
+            """() => Array.from(document.querySelectorAll('#full-proof-panel .katex-display > .katex'))
+                .map((el) => Number(el.dataset.fitScale || '1'))"""
+        )
+        assert rm_26_390 == baseline_26_proof[390], (
+            f"[vscroll-rm-2.6-390] Reduced-motion proof scale mismatch: {rm_26_390} != {baseline_26_proof[390]}"
+        )
+
+        rm_page.set_viewport_size({"width": 360, "height": 740})
+        assert_vertical_scroll_only(rm_page, "vscroll-rm-2.6-360")
+        rm_26_360 = rm_page.evaluate(
+            """() => Array.from(document.querySelectorAll('#full-proof-panel .katex-display > .katex'))
+                .map((el) => Number(el.dataset.fitScale || '1'))"""
+        )
+        assert rm_26_360 == baseline_26_proof[360], (
+            f"[vscroll-rm-2.6-360] Reduced-motion proof resize scale mismatch: {rm_26_360} != {baseline_26_proof[360]}"
+        )
+
+        rm_page.set_viewport_size({"width": 390, "height": 844})
+        assert_vertical_scroll_only(rm_page, "vscroll-rm-2.6-390-restored")
+        rm_26_restored = rm_page.evaluate(
+            """() => Array.from(document.querySelectorAll('#full-proof-panel .katex-display > .katex'))
+                .map((el) => Number(el.dataset.fitScale || '1'))"""
+        )
+        assert rm_26_restored == baseline_26_proof[390], (
+            f"[vscroll-rm-2.6-390-restored] Proof scale did not restore after 390->360->390: {rm_26_restored} != {baseline_26_proof[390]}"
+        )
+
+        assert not rm_errors, "Runtime errors during reduced-motion vertical-scroll audit:\n" + "\n".join(rm_errors)
+        print(
+            f"[audit j] Reduced-motion (prefers-reduced-motion: reduce) exact scale parity & 390->360->390 resize (2.26={rm_226_390}, 2.6={rm_26_390}): PASS"
+        )
+    finally:
+        rm_context.close()
 
 
 def main():

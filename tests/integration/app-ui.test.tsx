@@ -1557,7 +1557,8 @@ describe('Warm-Paper Textbook StudyScreen & CurriculumDrawer UI integration', ()
     walk(srcRoot);
     expect(files.length).toBeGreaterThan(0);
 
-    const forbidden = /overflow-x-auto|overflow-x-scroll|overflow-x\s*:\s*(auto|scroll)/i;
+    const forbidden =
+      /overflow-x-auto|overflow-x-scroll|overflow-x\s*:\s*(auto|scroll)|\boverflow-(auto|scroll)\b|\boverflow\s*:\s*(auto|scroll)/i;
     const violations: string[] = [];
     for (const file of files) {
       const text = fs.readFileSync(file, 'utf8');
@@ -1569,7 +1570,12 @@ describe('Warm-Paper Textbook StudyScreen & CurriculumDrawer UI integration', ()
 
     const css = fs.readFileSync(path.join(srcRoot, 'index.css'), 'utf8');
     expect(css).toMatch(/\.math-prose\s+\.katex-display\s*\{[^}]*overflow-x\s*:\s*(clip|hidden)/s);
-    expect(css).toMatch(/\.math-prose\s+\.katex-display\s*>\s*\.katex\s*\{[^}]*display\s*:\s*inline-block/s);
+    expect(css).toMatch(
+      /\.math-prose\s+\.katex-display\s*>\s*\.katex\s*\{[^}]*display\s*:\s*inline-block[^}]*transition\s*:\s*none\s*!important/s,
+    );
+    expect(css).toMatch(
+      /@media\s*\(prefers-reduced-motion:\s*reduce\)[\s\S]*animation-duration\s*:\s*0s\s*!important[\s\S]*transition-duration\s*:\s*0s\s*!important/,
+    );
 
     const drawerSrc = fs.readFileSync(path.join(srcRoot, 'components', 'CurriculumDrawer.tsx'), 'utf8');
     expect(drawerSrc).toContain('overflow-x-hidden overflow-y-auto');
