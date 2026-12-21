@@ -4,7 +4,7 @@ An offline-first, mobile-first Progressive Web App (PWA) designed as a calm **pa
 
 - **Paper-first philosophy:** Read one theorem at a time in warm book typography, work out the proof on physical paper, and only reveal progressive hints (Direction → Key Idea → Proof Outline → Full Proof & Takeaway) when genuinely stuck.
 - **100% offline & zero backend:** Bundled KaTeX math typesetting + fonts, local IndexedDB progress storage (`mathmate-db`), instant `0 ms` startup, Screen Wake Lock support, live cross-tab synchronization, and one-tap JSON backup export/import.
-- **Warm-paper light & dark modes:** Ivory paper (`#FBF8F1`) and low-glare warm charcoal (`#191714`) with a synchronous `<head>` pre-paint script to eliminate reload theme flashes.
+- **Warm-paper light & dark modes + Reading Size:** Ivory paper (`#FBF8F1`) and low-glare warm charcoal (`#191714`), plus a calm Reading Size control (`Compact A−` / `Standard A` / `Large A+` in the drawer and a quick-cycle `Aa` header button), with a synchronous `<head>` pre-paint script to eliminate reload flashes.
 - **Strict non-blocking progression:** 1-tap `Revisit`, `With Hints`, and `Solved` controls advance cleanly through the sequence while collecting review items in a separate Review Queue.
 
 See [AGENTS.md](./AGENTS.md), [docs/architecture.md](./docs/architecture.md), and [docs/TESTING.md](./docs/TESTING.md) for architecture and testing details.

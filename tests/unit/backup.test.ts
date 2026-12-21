@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { BACKUP_SCHEMA_VERSION, parseBackup, serializeBackup } from '../../src/core/backup';
+import {
+  BACKUP_SCHEMA_VERSION,
+  parseBackup,
+  sanitizeFontScale,
+  serializeBackup,
+} from '../../src/core/backup';
 import type { AppSettings, ProgressMap } from '../../src/core/types';
 
 describe('backup serializer and fail-closed parser', () => {
@@ -8,6 +13,7 @@ describe('backup serializer and fail-closed parser', () => {
       theme: 'dark',
       currentTheoremId: 'main-lv1-02',
       wakeLockPreferred: true,
+      fontScale: 'large',
     };
     const progress: ProgressMap = {
       'main-lv1-02': { status: 'revisit', maxHintTier: 2, updatedAt: 2000 },
@@ -55,7 +61,7 @@ describe('backup serializer and fail-closed parser', () => {
     const rawJson = JSON.stringify({
       version: 1,
       exportedAt: 5000,
-      settings: { theme: 'neon', currentTheoremId: 123, wakeLockPreferred: 'yes' },
+      settings: { theme: 'neon', currentTheoremId: 123, wakeLockPreferred: 'yes', fontScale: 'giant' },
       progress: {
         'main-lv1-01': { status: 'solved', maxHintTier: 3, updatedAt: 1234 },
         'main-lv1-02': { status: 'unknown-status', maxHintTier: 1, updatedAt: 1234 },
@@ -75,6 +81,7 @@ describe('backup serializer and fail-closed parser', () => {
       theme: 'light',
       currentTheoremId: null,
       wakeLockPreferred: false,
+      fontScale: 'standard',
     });
     expect(Object.keys(result.payload.progress)).toEqual(['main-lv1-01', 'main-lv1-05']);
     expect(result.payload.progress['main-lv1-05']).toEqual({
@@ -109,6 +116,7 @@ describe('backup serializer and fail-closed parser', () => {
       theme: 'dark',
       currentTheoremId: null,
       wakeLockPreferred: false,
+      fontScale: 'standard',
     });
     expect(result.payload.progress).toEqual({
       'main-lv1-01': { status: 'solved', maxHintTier: 0, updatedAt: 0 },
@@ -142,5 +150,40 @@ describe('backup serializer and fail-closed parser', () => {
     expect(Object.prototype.hasOwnProperty.call(result.payload.progress, 'toString')).toBe(false);
     expect(Object.prototype.hasOwnProperty.call(result.payload.progress, 'valueOf')).toBe(false);
     expect(result.warnings.some((w) => w.includes('colliding'))).toBe(true);
+  });
+
+  it('sanitizes fontScale fail-closed and preserves backwards compatibility when v1 omits fontScale', () => {
+    expect(sanitizeFontScale('compact')).toBe('compact');
+    expect(sanitizeFontScale('standard')).toBe('standard');
+    expect(sanitizeFontScale('large')).toBe('large');
+    expect(sanitizeFontScale('xl')).toBe('standard');
+    expect(sanitizeFontScale('LARGE')).toBe('standard');
+    expect(sanitizeFontScale(null)).toBe('standard');
+    expect(sanitizeFontScale(undefined)).toBe('standard');
+    expect(sanitizeFontScale(123)).toBe('standard');
+    expect(sanitizeFontScale({}, 'large')).toBe('large');
+    expect(sanitizeFontScale('invalid', 'compact')).toBe('compact');
+    expect(sanitizeFontScale('invalid', 'bogus' as never)).toBe('standard');
+
+    const legacyV1WithoutFontScale = {
+      version: 1,
+      exportedAt: 1234,
+      settings: {
+        theme: 'dark',
+        currentTheoremId: 'main-lv1-02',
+        wakeLockPreferred: true,
+      },
+      progress: {},
+    };
+    const parsed = parseBackup(legacyV1WithoutFontScale);
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+    expect(parsed.warnings).toEqual([]);
+    expect(parsed.payload.settings).toEqual({
+      theme: 'dark',
+      currentTheoremId: 'main-lv1-02',
+      wakeLockPreferred: true,
+      fontScale: 'standard',
+    });
   });
 });

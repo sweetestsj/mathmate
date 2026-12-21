@@ -121,6 +121,7 @@ describe('packs-loader integration', () => {
       theme: 'light',
       currentTheoremId: next?.id ?? null,
       wakeLockPreferred: false,
+      fontScale: 'standard',
     };
     const serialized = serializeBackup({ settings, progress, exportedAt: 12345 });
     const restored = parseBackup(serialized, {

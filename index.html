@@ -42,6 +42,18 @@
         if (meta) {
           meta.setAttribute('content', theme === 'dark' ? '#191714' : '#FBF8F1');
         }
+        var fontScale = 'standard';
+        try {
+          var storedScale = window.localStorage.getItem('mathmate:fontScale');
+          if (
+            storedScale === 'compact' ||
+            storedScale === 'standard' ||
+            storedScale === 'large'
+          ) {
+            fontScale = storedScale;
+          }
+        } catch (_err) {}
+        root.dataset.fontScale = fontScale;
       })();
     </script>
   </head>

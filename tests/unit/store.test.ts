@@ -99,6 +99,7 @@ describe('mathmateStore concurrency and state machine', () => {
     // User acts immediately before hydration finishes (0 ms optimistic updates)
     await store.setTheoremStatus('main-lv1-01', 'solved');
     await store.setTheme('dark');
+    await store.setFontScale('large');
     await store.setCurrentTheorem('main-lv1-03');
     await store.setWakeLockPreferred(true);
 
@@ -107,6 +108,7 @@ describe('mathmateStore concurrency and state machine', () => {
       theme: 'dark',
       currentTheoremId: 'main-lv1-03',
       wakeLockPreferred: true,
+      fontScale: 'large',
     });
 
     // Now stale hydration finally resolves with older DB values
@@ -116,6 +118,7 @@ describe('mathmateStore concurrency and state machine', () => {
         theme: 'light',
         currentTheoremId: 'main-lv1-01',
         wakeLockPreferred: false,
+        fontScale: 'compact',
       },
       progress: {
         'main-lv1-01': { status: 'revisit', maxHintTier: 1, updatedAt: 50 },
@@ -134,8 +137,10 @@ describe('mathmateStore concurrency and state machine', () => {
       theme: 'dark',
       currentTheoremId: 'main-lv1-03',
       wakeLockPreferred: true,
+      fontScale: 'large',
     });
     expect(storage.getItem('mathmate:theme')).toBe('dark');
+    expect(storage.getItem('mathmate:fontScale')).toBe('large');
   });
 
   it('prevents slow hydration from overwriting a newer importBackupJson', async () => {
@@ -470,6 +475,7 @@ describe('mathmateStore concurrency and state machine', () => {
         theme: 'dark',
         currentTheoremId: 'main-lv1-01',
         wakeLockPreferred: true,
+        fontScale: 'compact',
       },
       progress: {
         'main-lv1-01': { status: 'solved', maxHintTier: 1, updatedAt: 100 },
@@ -483,6 +489,7 @@ describe('mathmateStore concurrency and state machine', () => {
       theme: 'dark',
       currentTheoremId: 'main-lv1-01',
       wakeLockPreferred: true,
+      fontScale: 'compact',
     });
     expect(result.progress).toEqual({
       'main-lv1-01': { status: 'revisit', maxHintTier: 2, updatedAt: 500 },
@@ -607,5 +614,101 @@ describe('mathmateStore concurrency and state machine', () => {
     expect(res.ok).toBe(true);
     expect(store.getExternalNavGeneration?.()).toBe(4);
     store.destroy();
+  });
+
+  it('handles setFontScale optimistically with gen++ guards, no-op stability, invalid input rejection, and pre-paint preservation', async () => {
+    const putDeferred1 = createDeferred<boolean>();
+    const putDeferred2 = createDeferred<boolean>();
+    const db = createMockDb({
+      loadAll: vi.fn(async (): Promise<LoadedDatabaseState> => ({
+        available: true,
+        hasPersistedSettings: false,
+        settings: { ...DEFAULT_APP_SETTINGS, fontScale: 'standard' },
+        progress: {
+          'main-lv1-01': { status: 'solved', maxHintTier: 0, updatedAt: 100 },
+        },
+      })),
+      putSettings: vi
+        .fn()
+        .mockImplementationOnce(() => putDeferred1.promise)
+        .mockImplementationOnce(() => putDeferred2.promise),
+    });
+    const storage = createMemoryStorage();
+    storage.setItem('mathmate:fontScale', 'large');
+    const dom = new JSDOM('<!doctype html><html data-font-scale="large"><body></body></html>');
+    const { transport, published } = createMockSync('tab-a');
+
+    try {
+      const store = createMathmateStore({
+        db,
+        sync: transport,
+        storage,
+        document: dom.window.document,
+        now: () => 900,
+      });
+
+      // Pre-hydration snapshot mirrors localStorage/document hint
+      expect(store.getSnapshot().settings.fontScale).toBe('large');
+
+      // Hydrate without persisted DB settings preserves pre-paint 'large' fontScale
+      const hydrated = await store.hydrate();
+      expect(hydrated.settings.fontScale).toBe('large');
+      expect(storage.getItem('mathmate:fontScale')).toBe('large');
+      expect(dom.window.document.documentElement.dataset.fontScale).toBe('large');
+
+      const listener = vi.fn();
+      store.subscribe(listener);
+      const genAfterHydrate = store.getGeneration();
+
+      // True no-op and invalid inputs emit 0 notifications, 0 broadcasts, and keep gen stable
+      await store.setFontScale('large');
+      await store.setFontScale('enormous' as never);
+      expect(listener).not.toHaveBeenCalled();
+      expect(published).toHaveLength(0);
+      expect(store.getGeneration()).toBe(genAfterHydrate);
+      expect(db.putSettings).not.toHaveBeenCalled();
+
+      // Out-of-order writes: first ('compact') fails late after second ('standard') succeeds
+      const p1 = store.setFontScale('compact');
+      expect(store.getSnapshot().settings.fontScale).toBe('compact');
+      expect(dom.window.document.documentElement.dataset.fontScale).toBe('compact');
+      expect(storage.getItem('mathmate:fontScale')).toBe('compact');
+
+      const p2 = store.setFontScale('standard');
+      expect(store.getSnapshot().settings.fontScale).toBe('standard');
+      expect(dom.window.document.documentElement.dataset.fontScale).toBe('standard');
+      expect(storage.getItem('mathmate:fontScale')).toBe('standard');
+      expect(published).toHaveLength(2);
+      expect(store.getExternalNavGeneration?.()).toBe(0);
+
+      putDeferred2.resolve(true);
+      await p2;
+      putDeferred1.resolve(false); // stale failure must not clobber storageAvailable
+      await p1;
+
+      expect(store.getSnapshot().storageAvailable).toBe(true);
+      expect(store.getSnapshot().settings.fontScale).toBe('standard');
+
+      // Cross-tab settings-updated updates fontScale, DOM, and mirror without bumping externalNavGen
+      store.handleCrossTabMessage({
+        tabId: 'tab-b',
+        type: 'settings-updated',
+        timestamp: 901,
+        settings: {
+          theme: 'light',
+          currentTheoremId: null,
+          wakeLockPreferred: false,
+          fontScale: 'large',
+        },
+      });
+      expect(store.getSnapshot().settings.fontScale).toBe('large');
+      expect(dom.window.document.documentElement.dataset.fontScale).toBe('large');
+      expect(storage.getItem('mathmate:fontScale')).toBe('large');
+      expect(store.getExternalNavGeneration?.()).toBe(0);
+
+      store.destroy();
+    } finally {
+      dom.window.close();
+    }
   });
 });

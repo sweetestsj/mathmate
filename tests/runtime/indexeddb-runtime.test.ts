@@ -10,7 +10,7 @@ import {
   SETTINGS_APP_KEY,
   SETTINGS_STORE_NAME,
 } from '../../src/storage/db';
-import { THEME_STORAGE_KEY } from '../../src/storage/sync';
+import { FONT_SCALE_STORAGE_KEY, THEME_STORAGE_KEY } from '../../src/storage/sync';
 
 describe('real-runtime IndexedDB atomicity, migration, and index.html anti-flash startup', () => {
   it('rolls back replaceAllState atomically if a transaction write fails mid-flight', async () => {
@@ -19,7 +19,12 @@ describe('real-runtime IndexedDB atomicity, migration, and index.html anti-flash
 
     // Seed valid initial state
     const seeded = await db.replaceAllState({
-      settings: { theme: 'light', currentTheoremId: 'main-lv1-01', wakeLockPreferred: false },
+      settings: {
+        theme: 'light',
+        currentTheoremId: 'main-lv1-01',
+        wakeLockPreferred: false,
+        fontScale: 'standard',
+      },
       progress: {
         'main-lv1-01': { status: 'solved', maxHintTier: 1, updatedAt: 100 },
         'main-lv1-02': { status: 'revisit', maxHintTier: 2, updatedAt: 200 },
@@ -77,7 +82,12 @@ describe('real-runtime IndexedDB atomicity, migration, and index.html anti-flash
 
     const failingDb = createMathmateDb({ indexedDB: abortingFactory });
     const ok = await failingDb.replaceAllState({
-      settings: { theme: 'dark', currentTheoremId: 'main-lv1-03', wakeLockPreferred: true },
+      settings: {
+        theme: 'dark',
+        currentTheoremId: 'main-lv1-03',
+        wakeLockPreferred: true,
+        fontScale: 'large',
+      },
       progress: {
         'main-lv1-03': { status: 'with-hints', maxHintTier: 3, updatedAt: 999 },
       },
@@ -94,6 +104,7 @@ describe('real-runtime IndexedDB atomicity, migration, and index.html anti-flash
       theme: 'light',
       currentTheoremId: 'main-lv1-01',
       wakeLockPreferred: false,
+      fontScale: 'standard',
     });
     expect(afterRollback.progress).toEqual({
       'main-lv1-01': { status: 'solved', maxHintTier: 1, updatedAt: 100 },
@@ -153,6 +164,7 @@ describe('real-runtime IndexedDB atomicity, migration, and index.html anti-flash
       theme: 'dark',
       currentTheoremId: 'main-lv1-01',
       wakeLockPreferred: false,
+      fontScale: 'standard',
     });
     expect(loaded.progress).toEqual({
       'main-lv1-01': { status: 'revisit', maxHintTier: 2, updatedAt: 0 },
@@ -169,6 +181,7 @@ describe('real-runtime IndexedDB atomicity, migration, and index.html anti-flash
 
     const runHeadScript = (opts: {
       storedTheme?: string | null;
+      storedFontScale?: string | null;
       throwOnStorage?: boolean;
       prefersDark: boolean;
     }) => {
@@ -181,7 +194,9 @@ describe('real-runtime IndexedDB atomicity, migration, and index.html anti-flash
             value: {
               getItem: (key: string) => {
                 if (opts.throwOnStorage) throw new Error('SecurityError');
-                return key === THEME_STORAGE_KEY ? (opts.storedTheme ?? null) : null;
+                if (key === THEME_STORAGE_KEY) return opts.storedTheme ?? null;
+                if (key === FONT_SCALE_STORAGE_KEY) return opts.storedFontScale ?? null;
+                return null;
               },
               setItem: () => {},
             },
@@ -203,6 +218,7 @@ describe('real-runtime IndexedDB atomicity, migration, and index.html anti-flash
         ?.getAttribute('content');
       const result = {
         datasetTheme: root.dataset.theme,
+        datasetFontScale: root.dataset.fontScale,
         hasDarkClass: root.classList.contains('dark'),
         metaColor,
       };
@@ -210,30 +226,48 @@ describe('real-runtime IndexedDB atomicity, migration, and index.html anti-flash
       return result;
     };
 
-    // 1. Explicit stored 'dark' overrides light OS preference
-    expect(runHeadScript({ storedTheme: 'dark', prefersDark: false })).toEqual({
+    // 1. Explicit stored 'dark' overrides light OS preference; stored 'large' fontScale applied
+    expect(
+      runHeadScript({ storedTheme: 'dark', storedFontScale: 'large', prefersDark: false }),
+    ).toEqual({
       datasetTheme: 'dark',
+      datasetFontScale: 'large',
       hasDarkClass: true,
       metaColor: '#191714',
     });
 
-    // 2. Explicit stored 'light' overrides dark OS preference
-    expect(runHeadScript({ storedTheme: 'light', prefersDark: true })).toEqual({
+    // 2. Explicit stored 'light' overrides dark OS preference; stored 'compact' fontScale applied
+    expect(
+      runHeadScript({ storedTheme: 'light', storedFontScale: 'compact', prefersDark: true }),
+    ).toEqual({
       datasetTheme: 'light',
+      datasetFontScale: 'compact',
       hasDarkClass: false,
       metaColor: '#FBF8F1',
     });
 
-    // 3. Unset localStorage falls back to prefers-color-scheme: dark
+    // 3. Unset localStorage falls back to prefers-color-scheme: dark and 'standard' fontScale
     expect(runHeadScript({ storedTheme: null, prefersDark: true })).toEqual({
       datasetTheme: 'dark',
+      datasetFontScale: 'standard',
       hasDarkClass: true,
       metaColor: '#191714',
     });
 
-    // 4. Throwing localStorage fails closed without throwing and uses OS fallback
+    // 4. Invalid stored fontScale fails closed to 'standard'
+    expect(
+      runHeadScript({ storedTheme: 'light', storedFontScale: 'huge', prefersDark: false }),
+    ).toEqual({
+      datasetTheme: 'light',
+      datasetFontScale: 'standard',
+      hasDarkClass: false,
+      metaColor: '#FBF8F1',
+    });
+
+    // 5. Throwing localStorage fails closed without throwing and uses OS / 'standard' fallback
     expect(runHeadScript({ throwOnStorage: true, prefersDark: false })).toEqual({
       datasetTheme: 'light',
+      datasetFontScale: 'standard',
       hasDarkClass: false,
       metaColor: '#FBF8F1',
     });

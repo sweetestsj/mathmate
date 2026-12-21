@@ -4,6 +4,7 @@ import { createMathmateStore } from '../../src/state/store';
 import { createMathmateDb } from '../../src/storage/db';
 import {
   createSyncTransport,
+  FONT_SCALE_STORAGE_KEY,
   SYNC_STORAGE_KEY,
   THEME_STORAGE_KEY,
   type StorageLike,
@@ -94,6 +95,7 @@ describe('IndexedDB storage and cross-tab sync integration', () => {
     await store1.recordHintReveal('main-lv1-02', 3);
     await store1.setTheoremStatus('main-lv1-02', 'with-hints');
     await store1.setTheme('dark');
+    await store1.setFontScale('large');
     await store1.setCurrentTheorem('main-lv1-03');
     await store1.setWakeLockPreferred(true);
     store1.destroy();
@@ -119,6 +121,7 @@ describe('IndexedDB storage and cross-tab sync integration', () => {
       theme: 'dark',
       currentTheoremId: 'main-lv1-03',
       wakeLockPreferred: true,
+      fontScale: 'large',
     });
     expect(loaded.progress).toEqual({
       'main-lv1-01': { status: 'solved', maxHintTier: 0, updatedAt: 5000 },
@@ -152,7 +155,7 @@ describe('IndexedDB storage and cross-tab sync integration', () => {
     const backup = JSON.stringify({
       version: 1,
       exportedAt: 999,
-      settings: { theme: 'dark', currentTheoremId: 'main-lv1-03', wakeLockPreferred: true },
+      settings: { theme: 'dark', currentTheoremId: 'main-lv1-03', wakeLockPreferred: true, fontScale: 'compact' },
       progress: {
         'main-lv1-03': { status: 'with-hints', maxHintTier: 2, updatedAt: 999 },
       },
@@ -181,6 +184,7 @@ describe('IndexedDB storage and cross-tab sync integration', () => {
     expect(loaded.progress['main-lv1-01']).toBeUndefined();
     expect(loaded.progress['main-lv1-03']?.status).toBe('with-hints');
     expect(loaded.settings.theme).toBe('dark');
+    expect(loaded.settings.fontScale).toBe('compact');
     store2.destroy();
   });
 
@@ -223,14 +227,17 @@ describe('IndexedDB storage and cross-tab sync integration', () => {
     await tabA.hydrate();
     await tabB.hydrate();
 
-    // Update theme & progress in Tab A -> propagates to Tab B
+    // Update theme, fontScale & progress in Tab A -> propagates to Tab B
     await tabA.setTheme('dark');
+    await tabA.setFontScale('large');
     await tabA.setTheoremStatus('main-lv1-01', 'solved');
     await Promise.resolve();
     await Promise.resolve();
 
     expect(tabB.getSnapshot().settings.theme).toBe('dark');
     expect(storageB.getItem(THEME_STORAGE_KEY)).toBe('dark');
+    expect(tabB.getSnapshot().settings.fontScale).toBe('large');
+    expect(storageB.getItem(FONT_SCALE_STORAGE_KEY)).toBe('large');
     expect(tabB.getSnapshot().progress['main-lv1-01']?.status).toBe('solved');
 
     // Verify self-echo filter on transport directly
@@ -400,4 +407,5 @@ const DEFAULT_APP_SETTINGS = {
   theme: 'light' as const,
   currentTheoremId: null,
   wakeLockPreferred: false,
+  fontScale: 'standard' as const,
 };

@@ -6,6 +6,7 @@ import {
 } from '../core/backup';
 import type {
   AppSettings,
+  FontScale,
   ProgressMap,
   ProgressRecord,
   ThemeMode,
@@ -13,6 +14,7 @@ import type {
 
 export const SYNC_CHANNEL_NAME = 'mathmate-sync';
 export const THEME_STORAGE_KEY = 'mathmate:theme';
+export const FONT_SCALE_STORAGE_KEY = 'mathmate:fontScale';
 export const SYNC_STORAGE_KEY = 'mathmate:sync-event';
 
 export type SyncMessage =
@@ -245,6 +247,57 @@ export function applyThemeToDocument(theme: ThemeMode, docOverride?: Document | 
   const meta = doc.querySelector('meta[name="theme-color"]');
   if (meta && meta.getAttribute('content') !== expectedMetaColor) {
     meta.setAttribute('content', expectedMetaColor);
+  }
+}
+
+function isValidFontScale(value: unknown): value is FontScale {
+  return value === 'compact' || value === 'standard' || value === 'large';
+}
+
+export function readMirroredFontScale(storageOverride?: StorageLike | null): FontScale | null {
+  const storage = resolveStorage(storageOverride);
+  if (!storage) return null;
+  try {
+    const raw = storage.getItem(FONT_SCALE_STORAGE_KEY);
+    return isValidFontScale(raw) ? raw : null;
+  } catch {
+    return null;
+  }
+}
+
+export function writeMirroredFontScale(
+  scale: FontScale,
+  storageOverride?: StorageLike | null,
+): void {
+  if (!isValidFontScale(scale)) return;
+  const storage = resolveStorage(storageOverride);
+  if (!storage) return;
+  try {
+    if (storage.getItem(FONT_SCALE_STORAGE_KEY) !== scale) {
+      storage.setItem(FONT_SCALE_STORAGE_KEY, scale);
+    }
+  } catch {
+    // Ignore storage quota or private-mode restrictions
+  }
+}
+
+export function applyFontScaleToDocument(scale: FontScale, docOverride?: Document | null): void {
+  if (!isValidFontScale(scale)) return;
+  let doc: Document | null = null;
+  if (docOverride !== undefined) {
+    doc = docOverride;
+  } else {
+    try {
+      doc = typeof document !== 'undefined' ? document : null;
+    } catch {
+      doc = null;
+    }
+  }
+  if (!doc || !doc.documentElement) return;
+
+  const root = doc.documentElement;
+  if (root.dataset.fontScale !== scale) {
+    root.dataset.fontScale = scale;
   }
 }
 

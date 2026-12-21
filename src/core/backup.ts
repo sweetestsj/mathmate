@@ -1,8 +1,10 @@
 import {
   DEFAULT_APP_SETTINGS,
+  FONT_SCALES,
   THEOREM_STATUSES,
   type AppSettings,
   type BackupPayload,
+  type FontScale,
   type HintTier,
   type ProgressMap,
   type ProgressRecord,
@@ -13,6 +15,7 @@ import { normalizeHintTier } from './hints';
 export const BACKUP_SCHEMA_VERSION = 1 as const;
 
 const VALID_STATUS_SET: ReadonlySet<string> = new Set(THEOREM_STATUSES);
+const VALID_FONT_SCALE_SET: ReadonlySet<string> = new Set(FONT_SCALES);
 export const FORBIDDEN_KEYS: ReadonlySet<string> = new Set([
   '__proto__',
   'constructor',
@@ -63,6 +66,19 @@ export function sanitizeThemeMode(value: unknown, legacyDarkMode?: unknown): The
   return DEFAULT_APP_SETTINGS.theme;
 }
 
+export function sanitizeFontScale(
+  value: unknown,
+  fallback: FontScale = DEFAULT_APP_SETTINGS.fontScale,
+): FontScale {
+  if (typeof value === 'string' && VALID_FONT_SCALE_SET.has(value)) {
+    return value as FontScale;
+  }
+  if (typeof fallback === 'string' && VALID_FONT_SCALE_SET.has(fallback)) {
+    return fallback;
+  }
+  return DEFAULT_APP_SETTINGS.fontScale;
+}
+
 export function sanitizeAppSettings(
   rawSettings: unknown,
   options: {
@@ -96,10 +112,13 @@ export function sanitizeAppSettings(
       ? source.wakeLockPreferred
       : DEFAULT_APP_SETTINGS.wakeLockPreferred;
 
+  const fontScale = sanitizeFontScale(source.fontScale);
+
   return {
     theme,
     currentTheoremId,
     wakeLockPreferred,
+    fontScale,
   };
 }
 

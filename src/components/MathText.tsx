@@ -9,6 +9,28 @@ export interface MathTextProps {
 }
 
 const MIN_FIT_FONT_SCALE = 0.45;
+const ABSOLUTE_MIN_FIT_FONT_SCALE = 0.3;
+
+function getMinFitFontScale(): number {
+  if (
+    typeof document === 'undefined' ||
+    typeof window === 'undefined' ||
+    typeof window.getComputedStyle !== 'function'
+  ) {
+    return MIN_FIT_FONT_SCALE;
+  }
+  const raw = window
+    .getComputedStyle(document.documentElement)
+    .getPropertyValue('--reading-scale');
+  const readingScale = Number.parseFloat(raw);
+  if (!Number.isFinite(readingScale) || readingScale <= 1) {
+    return MIN_FIT_FONT_SCALE;
+  }
+  return Math.max(
+    ABSOLUTE_MIN_FIT_FONT_SCALE,
+    Math.floor((MIN_FIT_FONT_SCALE / readingScale) * 1000) / 1000,
+  );
+}
 
 function getAvailableWidth(displayEl: HTMLElement): number {
   const clientWidth = displayEl.clientWidth;
@@ -51,7 +73,8 @@ function fitDisplayElement(displayEl: HTMLElement, forceRemeasure: boolean): boo
   const rectWidth =
     typeof katexEl.getBoundingClientRect === 'function' ? katexEl.getBoundingClientRect().width : 0;
   const naturalWidth = Math.max(katexEl.scrollWidth, rectWidth);
-  let scale = computeFitFontScale(naturalWidth, availableWidth, MIN_FIT_FONT_SCALE);
+  const minFitScale = getMinFitFontScale();
+  let scale = computeFitFontScale(naturalWidth, availableWidth, minFitScale);
   let targetFontSize = scale < 1 ? `${scale}em` : '';
 
   if (targetFontSize !== katexEl.style.fontSize) {
@@ -64,9 +87,9 @@ function fitDisplayElement(displayEl: HTMLElement, forceRemeasure: boolean): boo
       displayEl.scrollWidth - Math.max(0, containerWidth - availableWidth),
       katexEl.scrollWidth,
     );
-    const actualRatio = computeFitFontScale(contentOverflow, availableWidth, MIN_FIT_FONT_SCALE);
+    const actualRatio = computeFitFontScale(contentOverflow, availableWidth, minFitScale);
     const tightened = Math.max(
-      MIN_FIT_FONT_SCALE,
+      minFitScale,
       Math.min(scale, Math.floor(scale * actualRatio * 1000) / 1000),
     );
     if (tightened < scale) {
@@ -113,15 +136,23 @@ const MathBlock = memo(function MathBlock({
     if (displayNodes.length === 0) return;
 
     const myGen = ++fitGenRef.current;
-    const lastWidths = new WeakMap<HTMLElement, number>();
+    const lastWidths = new Map<HTMLElement, number>();
 
-    for (const displayEl of displayNodes) {
-      const w = Math.round(displayEl.clientWidth);
-      if (w > 0) {
-        lastWidths.set(displayEl, w);
-        fitDisplayElement(displayEl, false);
+    const fitAll = (forceRemeasure: boolean): void => {
+      if (myGen !== fitGenRef.current) return;
+      if (forceRemeasure) {
+        lastWidths.clear();
       }
-    }
+      for (const displayEl of displayNodes) {
+        const w = Math.round(displayEl.clientWidth);
+        if (w > 0) {
+          lastWidths.set(displayEl, w);
+          fitDisplayElement(displayEl, forceRemeasure);
+        }
+      }
+    };
+
+    fitAll(false);
 
     let observer: ResizeObserver | null = null;
     if (typeof ResizeObserver !== 'undefined') {
@@ -140,17 +171,27 @@ const MathBlock = memo(function MathBlock({
       }
     }
 
+    let fontScaleObserver: MutationObserver | null = null;
+    const rootEl = typeof document !== 'undefined' ? document.documentElement : null;
+    if (rootEl && typeof MutationObserver !== 'undefined') {
+      let lastFontScale = rootEl.dataset.fontScale;
+      fontScaleObserver = new MutationObserver(() => {
+        if (myGen !== fitGenRef.current) return;
+        const nextFontScale = rootEl.dataset.fontScale;
+        if (nextFontScale === lastFontScale) return;
+        lastFontScale = nextFontScale;
+        fitAll(true);
+      });
+      fontScaleObserver.observe(rootEl, {
+        attributes: true,
+        attributeFilter: ['data-font-scale'],
+      });
+    }
+
     const fonts = typeof document !== 'undefined' ? document.fonts : undefined;
     if (fonts?.ready && fonts.status !== 'loaded') {
       void fonts.ready.then(() => {
-        if (myGen !== fitGenRef.current) return;
-        for (const displayEl of displayNodes) {
-          const w = Math.round(displayEl.clientWidth);
-          if (w > 0) {
-            lastWidths.set(displayEl, w);
-            fitDisplayElement(displayEl, true);
-          }
-        }
+        fitAll(true);
       });
     }
 
@@ -159,6 +200,8 @@ const MathBlock = memo(function MathBlock({
         fitGenRef.current += 1;
       }
       observer?.disconnect();
+      fontScaleObserver?.disconnect();
+      lastWidths.clear();
     };
   }, [markup]);
 

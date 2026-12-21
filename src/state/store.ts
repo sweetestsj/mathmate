@@ -11,6 +11,7 @@ import {
   DEFAULT_APP_SETTINGS,
   THEOREM_STATUSES,
   type AppSettings,
+  type FontScale,
   type HintTier,
   type ProgressMap,
   type ProgressRecord,
@@ -19,10 +20,13 @@ import {
 } from '../core/types';
 import { createMathmateDb, type MathmateDatabase } from '../storage/db';
 import {
+  applyFontScaleToDocument,
   applyThemeToDocument,
   createSyncTransport,
   parseSyncMessage,
+  readMirroredFontScale,
   readMirroredTheme,
+  writeMirroredFontScale,
   writeMirroredTheme,
   type StorageLike,
   type SyncMessage,
@@ -57,6 +61,7 @@ export interface MathmateStore {
   recordHintReveal(theoremId: string, revealedTier: HintTier): Promise<void>;
   setCurrentTheorem(theoremId: string | null): Promise<void>;
   setTheme(theme: ThemeMode): Promise<void>;
+  setFontScale(scale: FontScale): Promise<void>;
   setWakeLockPreferred(preferred: boolean): Promise<void>;
   exportBackupJson(): string;
   importBackupJson(raw: unknown): Promise<ImportBackupResult>;
@@ -86,7 +91,8 @@ function areSettingsEqual(a: AppSettings, b: AppSettings): boolean {
   return (
     a.theme === b.theme &&
     a.currentTheoremId === b.currentTheoremId &&
-    a.wakeLockPreferred === b.wakeLockPreferred
+    a.wakeLockPreferred === b.wakeLockPreferred &&
+    a.fontScale === b.fontScale
   );
 }
 
@@ -139,6 +145,21 @@ function resolveDocumentThemeHint(docOverride?: Document | null): ThemeMode | nu
   }
 }
 
+function resolveDocumentFontScaleHint(docOverride?: Document | null): FontScale | null {
+  try {
+    const doc =
+      docOverride !== undefined
+        ? docOverride
+        : typeof document !== 'undefined'
+          ? document
+          : null;
+    const attr = doc?.documentElement?.dataset?.fontScale;
+    return attr === 'compact' || attr === 'standard' || attr === 'large' ? attr : null;
+  } catch {
+    return null;
+  }
+}
+
 export function createMathmateStore(options: MathmateStoreOptions = {}): MathmateStore {
   const db = options.db ?? createMathmateDb();
   const knownTheoremIds = options.knownTheoremIds;
@@ -151,12 +172,18 @@ export function createMathmateStore(options: MathmateStoreOptions = {}): Mathmat
     resolveDocumentThemeHint(docOverride) ??
     DEFAULT_APP_SETTINGS.theme;
 
+  const initialFontScale =
+    readMirroredFontScale(storageOverride) ??
+    resolveDocumentFontScaleHint(docOverride) ??
+    DEFAULT_APP_SETTINGS.fontScale;
+
   let state: MathmateState = {
     hydrated: false,
     storageAvailable: true,
     settings: {
       ...DEFAULT_APP_SETTINGS,
       theme: initialTheme,
+      fontScale: initialFontScale,
     },
     progress: {},
   };
@@ -249,6 +276,10 @@ export function createMathmateStore(options: MathmateStoreOptions = {}): Mathmat
         writeMirroredTheme(nextSettings.theme, storageOverride);
         applyThemeToDocument(nextSettings.theme, docOverride);
       }
+      if (nextSettings.fontScale !== state.settings.fontScale) {
+        writeMirroredFontScale(nextSettings.fontScale, storageOverride);
+        applyFontScaleToDocument(nextSettings.fontScale, docOverride);
+      }
       commitState({
         ...state,
         settings: nextSettings,
@@ -270,6 +301,8 @@ export function createMathmateStore(options: MathmateStoreOptions = {}): Mathmat
       });
       writeMirroredTheme(nextSettings.theme, storageOverride);
       applyThemeToDocument(nextSettings.theme, docOverride);
+      writeMirroredFontScale(nextSettings.fontScale, storageOverride);
+      applyFontScaleToDocument(nextSettings.fontScale, docOverride);
       const changed = commitState({
         ...state,
         hydrated: true,
@@ -374,12 +407,19 @@ export function createMathmateStore(options: MathmateStoreOptions = {}): Mathmat
       return state;
     }
 
-    // Preserve pre-paint theme mirror/document hint whenever DB has no persisted settings yet
+    // Preserve pre-paint theme and reading-size mirrors/document hints whenever DB has no persisted settings yet
     if (!loadedHasPersistedSettings) {
-      const mirrored = readMirroredTheme(storageOverride);
-      const fallbackTheme = mirrored ?? resolveDocumentThemeHint(docOverride);
-      if (fallbackTheme) {
-        loadedSettings = { ...loadedSettings, theme: fallbackTheme };
+      const mirroredTheme = readMirroredTheme(storageOverride);
+      const fallbackTheme = mirroredTheme ?? resolveDocumentThemeHint(docOverride);
+      const mirroredFontScale = readMirroredFontScale(storageOverride);
+      const fallbackFontScale =
+        mirroredFontScale ?? resolveDocumentFontScaleHint(docOverride);
+      if (fallbackTheme || fallbackFontScale) {
+        loadedSettings = {
+          ...loadedSettings,
+          ...(fallbackTheme ? { theme: fallbackTheme } : {}),
+          ...(fallbackFontScale ? { fontScale: fallbackFontScale } : {}),
+        };
       }
     }
 
@@ -400,6 +440,8 @@ export function createMathmateStore(options: MathmateStoreOptions = {}): Mathmat
 
     writeMirroredTheme(loadedSettings.theme, storageOverride);
     applyThemeToDocument(loadedSettings.theme, docOverride);
+    writeMirroredFontScale(loadedSettings.fontScale, storageOverride);
+    applyFontScaleToDocument(loadedSettings.fontScale, docOverride);
 
     commitState({
       hydrated: true,
@@ -574,6 +616,39 @@ export function createMathmateStore(options: MathmateStoreOptions = {}): Mathmat
     await persistSettings(myGen, nextSettings);
   };
 
+  const setFontScale = async (scale: FontScale): Promise<void> => {
+    if (destroyed) return;
+    if (scale !== 'compact' && scale !== 'standard' && scale !== 'large') return;
+
+    writeMirroredFontScale(scale, storageOverride);
+    applyFontScaleToDocument(scale, docOverride);
+
+    if (state.settings.fontScale === scale) {
+      return;
+    }
+
+    const myGen = ++gen;
+    nonDeltaGen += 1;
+
+    const nextSettings: AppSettings = {
+      ...state.settings,
+      fontScale: scale,
+    };
+
+    commitState({
+      ...state,
+      settings: nextSettings,
+    });
+
+    sync.publish({
+      type: 'settings-updated',
+      settings: nextSettings,
+      timestamp: sanitizeNow(now()),
+    });
+
+    await persistSettings(myGen, nextSettings);
+  };
+
   const setWakeLockPreferred = async (preferred: boolean): Promise<void> => {
     if (destroyed) return;
     const normalized = Boolean(preferred);
@@ -643,6 +718,8 @@ export function createMathmateStore(options: MathmateStoreOptions = {}): Mathmat
 
     writeMirroredTheme(nextSettings.theme, storageOverride);
     applyThemeToDocument(nextSettings.theme, docOverride);
+    writeMirroredFontScale(nextSettings.fontScale, storageOverride);
+    applyFontScaleToDocument(nextSettings.fontScale, docOverride);
 
     const changed = commitState({
       ...state,
@@ -712,6 +789,7 @@ export function createMathmateStore(options: MathmateStoreOptions = {}): Mathmat
     recordHintReveal,
     setCurrentTheorem,
     setTheme,
+    setFontScale,
     setWakeLockPreferred,
     exportBackupJson,
     importBackupJson,
