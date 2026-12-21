@@ -416,6 +416,315 @@ describe('packs-loader integration', () => {
     expect(top34.examProof).toMatch(/Assuming\s*\}\s*T_1/);
   });
 
+  it('formats all 475 examProofs in final-exam style with every top-level arrow on a newline and clean \\[8pt] breaks (Issue #55)', () => {
+    const readBraceGroup = (str: string, start: number): number => {
+      if (str[start] !== '{') return -1;
+      let depth = 0;
+      for (let i = start; i < str.length; i++) {
+        if (str[i] === '\\') {
+          i++;
+          continue;
+        }
+        if (str[i] === '{') depth++;
+        else if (str[i] === '}') {
+          depth--;
+          if (depth === 0) return i + 1;
+        }
+      }
+      return -1;
+    };
+
+    const LOGICAL_ARROWS = new Set(['\\implies', '\\Rightarrow', '\\iff', '\\Leftrightarrow']);
+
+    const matchLogicalArrowAt = (str: string, i: number): { end: number; text: string } | null => {
+      if (str[i] !== '\\') return null;
+      const cmdMatch = str.slice(i).match(/^\\([a-zA-Z]+)/);
+      if (!cmdMatch) return null;
+      const cmd = `\\${cmdMatch[1]}`;
+      if (LOGICAL_ARROWS.has(cmd)) {
+        return { end: i + cmd.length, text: cmd };
+      }
+      if (cmd === '\\overset' || cmd === '\\stackrel') {
+        let pos = i + cmd.length;
+        while (pos < str.length && /\s/.test(str[pos]!)) pos++;
+        const end1 = readBraceGroup(str, pos);
+        if (end1 < 0) return null;
+        pos = end1;
+        while (pos < str.length && /\s/.test(str[pos]!)) pos++;
+        const end2 = readBraceGroup(str, pos);
+        if (end2 < 0) return null;
+        const target = str.slice(pos + 1, end2 - 1).trim();
+        if (LOGICAL_ARROWS.has(target)) {
+          return { end: end2, text: str.slice(i, end2) };
+        }
+      }
+      return null;
+    };
+
+    const theorems = loadAllTheorems();
+    expect(theorems).toHaveLength(475);
+
+    for (const theorem of theorems) {
+      const exam = theorem.examProof!.trim();
+      expect(
+        exam.startsWith('$$\\begin{aligned}\n') && exam.endsWith('\n\\end{aligned}$$'),
+        `${theorem.id} examProof must be wrapped in $$\\begin{aligned}...\\end{aligned}$$`,
+      ).toBe(true);
+
+      const inner = exam
+        .replace(/^\$\$\\begin\{aligned\}\n/, '')
+        .replace(/\n\\end\{aligned\}\$\$$/, '');
+
+      // No empty, duplicate, leading, trailing, or legacy tight \\[2pt]/\\[3pt]/\\[4pt] breaks
+      expect(inner, `${theorem.id} has legacy tight line spacing`).not.toMatch(
+        /\\\\\[(?:2|3|4)pt\]/,
+      );
+      expect(inner, `${theorem.id} has duplicate \\\\ breaks`).not.toMatch(
+        /\\\\(?:\[[^\]]*\])?\s*\\\\/,
+      );
+      expect(inner, `${theorem.id} starts with \\\\`).not.toMatch(/^\s*\\\\/);
+      expect(inner, `${theorem.id} ends with \\\\`).not.toMatch(/\\\\(?:\[[^\]]*\])?\s*$/);
+
+      // Multi-step proofs (>= 6 lines) include at least one \\[8pt] or \\[6pt] paragraph break
+      const lines = inner.split('\n');
+      if (lines.length >= 6) {
+        expect(
+          /\\\\\[(?:6|8)pt\]/.test(inner),
+          `${theorem.id} (${lines.length} lines) missing \\[8pt]/\\[6pt] paragraph break`,
+        ).toBe(true);
+      }
+
+      let envDepth = 0;
+      for (let lineIdx = 0; lineIdx < lines.length; lineIdx++) {
+        const rawLine = lines[lineIdx]!;
+        const body = rawLine.trim().replace(/\\\\(?:\[[^\]]*\])?\s*$/, '').trim();
+        expect(body, `${theorem.id} line ${lineIdx + 1} is empty`).not.toMatch(/^&?\s*$/);
+
+        // No broken direction headers split across \\ (Adversarial QA #1)
+        expect(
+          body,
+          `${theorem.id} line ${lineIdx + 1} has broken opening direction header "${body}"`,
+        ).not.toMatch(/\\text\{[^}]*\(\s*\}\s*$/);
+        expect(
+          body,
+          `${theorem.id} line ${lineIdx + 1} has broken closing direction header "${body}"`,
+        ).not.toMatch(/^&\s*(?:\\quad\s*|\\qquad\s*)?\\(?:Rightarrow|Leftarrow|implies|iff|Leftrightarrow)\s*\\text\{\s*\)/);
+
+        // No bare arrow-colon / arrow-punctuation lines (Adversarial QA #2)
+        expect(
+          body,
+          `${theorem.id} line ${lineIdx + 1} has bare arrow-punctuation line "${body}"`,
+        ).not.toMatch(
+          /^&\s*(?:\\quad\s*|\\qquad\s*)?(?:\\overset\{[^}]*\}\{[^}]*\}|\\(?:implies|Rightarrow|iff|Leftrightarrow))\s*[:;,.]?\s*$/,
+        );
+
+        // No arrow-only-with-citation lines (Adversarial QA #3)
+        expect(
+          body,
+          `${theorem.id} line ${lineIdx + 1} has arrow-only-with-citation line "${body}"`,
+        ).not.toMatch(
+          /^&\s*(?:\\quad\s*|\\qquad\s*)?(?:\\overset\{[^}]*\}\{[^}]*\}|\\(?:implies|Rightarrow|iff|Leftrightarrow))\s*\(\s*(?:\\text\{\s*(?:Thm\.|Theorem|MCT|DCT|B-W|Lemma|IH\b|by\b|def\.|LA|NT|AA|TOP)|(?:LA|NT|AA|TOP)\s*\\cdot)[^)]*\)\s*[.,;:]?\s*(?:(?:\\quad|\\;)\s*\\bot)?\s*$/i,
+        );
+
+        const begins = (rawLine.match(/\\begin\{cases\}/g) ?? []).length;
+        const ends = (rawLine.match(/\\end\{cases\}/g) ?? []).length;
+        if (envDepth > 0) {
+          envDepth = Math.max(0, envDepth + begins - ends);
+          continue;
+        }
+
+        // Strip leading alignment tab & horizontal spacing
+        const stripped = body.replace(/^&\s*(?:\\quad\s*|\\qquad\s*|\\;\s*|\\,\s*)*/, '');
+
+        // Disallow standalone arrow-only lines
+        const leadArrow = matchLogicalArrowAt(stripped, 0);
+        if (leadArrow) {
+          expect(
+            stripped.slice(leadArrow.end).trim().length,
+            `${theorem.id} line ${lineIdx + 1} has standalone dangling arrow "${body}"`,
+          ).toBeGreaterThan(0);
+        }
+
+        // Scan remainder after optional leading arrow for any top-level mid-line logical arrow
+        const scan = leadArrow ? stripped.slice(leadArrow.end) : stripped;
+        let braceDepth = 0;
+        let delimDepth = 0;
+        let textMode = false;
+        let textBraceDepth = 0;
+        let hasPrecedingContent = leadArrow !== null;
+
+        for (let i = 0; i < scan.length; ) {
+          if (scan.startsWith('\\begin{cases}', i)) {
+            envDepth++;
+            hasPrecedingContent = true;
+            i += '\\begin{cases}'.length;
+            continue;
+          }
+          if (scan.startsWith('\\end{cases}', i)) {
+            envDepth = Math.max(0, envDepth - 1);
+            hasPrecedingContent = true;
+            i += '\\end{cases}'.length;
+            continue;
+          }
+          if (envDepth === 0 && braceDepth === 0 && delimDepth === 0) {
+            const dir = scan
+              .slice(i)
+              .match(
+                /^(?:\\text\{\s*\(\s*\}\s*\\(?:Rightarrow|Leftarrow|implies|iff|Leftrightarrow)\s*\\text\{\s*\)|\((?:\\;|\\,|\s)*(?:\\(?:Rightarrow|Leftarrow|implies|iff|Leftrightarrow)|[0-9a-zA-Z]+\s*\\(?:Rightarrow|Leftarrow|implies|iff|Leftrightarrow)\s*[0-9a-zA-Z]+)(?:\\;|\\,|\s)*\))/,
+              );
+            if (dir) {
+              if (dir[0].startsWith('\\text{') && !dir[0].endsWith('}')) {
+                textMode = true;
+                textBraceDepth = 1;
+                braceDepth = 1;
+              }
+              hasPrecedingContent = true;
+              i += dir[0].length;
+              continue;
+            }
+          }
+
+          const ch = scan[i]!;
+          if (ch === '\\') {
+            if (envDepth === 0 && braceDepth === 0 && delimDepth === 0) {
+              const arr = matchLogicalArrowAt(scan, i);
+              if (arr && hasPrecedingContent) {
+                throw new Error(
+                  `${theorem.id} line ${lineIdx + 1} has top-level mid-line arrow "${arr.text}": ${body}`,
+                );
+              }
+            }
+
+            const sizedOpen = scan.slice(i).match(/^\\(?:left|bigl|Bigl|biggl|Biggl)\s*([([])/);
+            if (sizedOpen) {
+              if (!textMode) delimDepth++;
+              hasPrecedingContent = true;
+              i += sizedOpen[0].length;
+              continue;
+            }
+            const sizedClose = scan.slice(i).match(/^\\(?:right|bigr|Bigr|biggr|Biggr)\s*([)\]])/);
+            if (sizedClose) {
+              if (!textMode) delimDepth = Math.max(0, delimDepth - 1);
+              hasPrecedingContent = true;
+              i += sizedClose[0].length;
+              continue;
+            }
+
+            const textCmd = scan
+              .slice(i)
+              .match(
+                /^\\(?:text|textbf|textit|textrm|textsf|texttt|textnormal|operatorname|mathrm|mathbf|mathit|mathcal|mathbb|mathscr|mathsf)\s*\{/,
+              );
+            if (textCmd && !textMode) {
+              textMode = true;
+              textBraceDepth = braceDepth + 1;
+              braceDepth++;
+              hasPrecedingContent = true;
+              i += textCmd[0].length;
+              continue;
+            }
+
+            if (i + 1 < scan.length && !/[a-zA-Z]/.test(scan[i + 1]!)) {
+              const esc = scan.slice(i, i + 2);
+              if (esc !== '\\;' && esc !== '\\,' && esc !== '\\:' && esc !== '\\ ') {
+                hasPrecedingContent = true;
+              }
+              i += 2;
+              continue;
+            }
+            const word = scan.slice(i).match(/^\\[a-zA-Z]+/);
+            if (word) {
+              if (word[0] !== '\\quad' && word[0] !== '\\qquad') {
+                hasPrecedingContent = true;
+              }
+              i += word[0].length;
+              continue;
+            }
+          }
+
+          if (ch === '{') {
+            braceDepth++;
+          } else if (ch === '}') {
+            if (textMode && braceDepth === textBraceDepth) {
+              textMode = false;
+              textBraceDepth = 0;
+            }
+            braceDepth = Math.max(0, braceDepth - 1);
+          } else if ((ch === '(' || ch === '[') && !textMode) {
+            delimDepth++;
+            hasPrecedingContent = true;
+          } else if ((ch === ')' || ch === ']') && !textMode) {
+            delimDepth = Math.max(0, delimDepth - 1);
+            hasPrecedingContent = true;
+          } else if (!/\s/.test(ch)) {
+            hasPrecedingContent = true;
+          }
+          i++;
+        }
+      }
+    }
+
+    // Regression lock-in (Issue #55): THEOREM 1.3 has no standalone orphan (Thm. 1.2) line
+    const lv103 = theorems.find((t) => t.id === 'main-lv1-03')!;
+    expect(lv103.examProof).not.toMatch(/^\s*&\s*(?:\\quad\s*)?\(\\text\{Thm\.\s*\}\s*1\.2\)\s*(?:\\\\|$)/m);
+    expect(lv103.examProof).toContain('&\\implies p \\text{ even} \\quad (\\text{Thm. } 1.2)');
+    expect(lv103.examProof).toContain('\\\\[8pt]\n&\\therefore \\sqrt{2} \\notin \\mathbb{Q}.');
+
+    // Regression lock-in (Issue #55 Adversarial QA #4): zero standalone orphan citation lines
+    // on all 13 re-attached theorems + main-lv6-08 + main-lv1-03
+    const orphanFreeIds = [
+      'main-lv1-03',
+      'main-lv3-34',
+      'main-lv4-22',
+      'main-lv4-23',
+      'main-lv5-13',
+      'main-lv5-31',
+      'main-lv5-35',
+      'main-lv6-08',
+      'main-lv7-04',
+      'main-lv7-15',
+      'main-lv8-31',
+      'side-la-13',
+      'side-la-34',
+      'side-la-39',
+      'side-top-29',
+      'side-top-34',
+    ];
+    const orphanLinePattern =
+      /^&\s*(?:\\quad\s*|\\qquad\s*)?(?:\((?:\\text\{[^}]*\}|[^)])*(?:Thm\.|LA\s*\\cdot|NT\s*\\cdot|AA\s*\\cdot|TOP\s*\\cdot|Lemma|both monic|by\s+\(1\)|by\s+TOP)[^)]*\)|\\text\{\(both monic\)\})\s*[.,;:]?\s*(?:(?:\\quad|\\;)\s*(?:\\bot|\\blacksquare|\\checkmark))?\s*$/;
+    for (const id of orphanFreeIds) {
+      const thm = theorems.find((t) => t.id === id)!;
+      const lines = thm
+        .examProof!.replace(/^\$\$\\begin\{aligned\}\n/, '')
+        .replace(/\n\\end\{aligned\}\$\$$/, '')
+        .split('\n');
+      for (const [idx, raw] of lines.entries()) {
+        const body = raw.trim().replace(/\\\\(?:\[[^\]]*\])?\s*$/, '').trim();
+        expect(
+          body,
+          `${id} line ${idx + 1} still has standalone orphan citation "${body}"`,
+        ).not.toMatch(orphanLinePattern);
+      }
+    }
+
+    // Spot-check QA #1/#2/#3 exact fixes
+    expect(theorems.find((t) => t.id === 'main-lv6-06')!.examProof).toContain(
+      '&(2)\\;(\\Rightarrow)\\; F \\text{ closed}',
+    );
+    expect(theorems.find((t) => t.id === 'main-lv6-08')!.examProof).toContain(
+      '&(1)\\;(\\Rightarrow)\\; x \\in \\overline{A}',
+    );
+    expect(theorems.find((t) => t.id === 'main-lv6-27')!.examProof).toContain(
+      '&(1)\\;(\\Rightarrow)\\; f_n \\to f',
+    );
+    expect(theorems.find((t) => t.id === 'main-lv4-03')!.examProof).toContain(
+      '&\\implies g(a) = f(a) - a \\ge 0,',
+    );
+    expect(theorems.find((t) => t.id === 'main-lv5-13')!.examProof).toContain(
+      '&\\quad \\implies \\tfrac{1}{k+1} < \\int_k^{k+1} \\tfrac{dt}{t} < \\tfrac{1}{k} \\; (\\text{Thm. } 4.35, 4.36).',
+    );
+  });
+
   it('resolves definition drill-down links cleanly across all 475 theorems with zero self or forward links', () => {
     const theorems = loadAllTheorems();
     const theoremIndex = createTheoremIndex(theorems);
