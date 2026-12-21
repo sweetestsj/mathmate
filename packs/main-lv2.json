@@ -25,6 +25,7 @@
         "Use the fact that $(a - b)^2 \\ge 0$ with equality precisely when $a - b = 0$."
       ],
       "proof": "For any $a, b \\in \\mathbb{R}$, the difference satisfies\n$$a^2 + b^2 - 2ab = (a - b)^2 \\ge 0,$$\nbecause every real square is nonnegative. Adding $2ab$ to both sides yields $a^2 + b^2 \\ge 2ab$. Moreover, equality holds if and only if $(a - b)^2 = 0$, which occurs if and only if $a = b$.",
+      "examProof": "$$\\begin{aligned}\n\\forall a, b \\in \\mathbb{R}:\\; a^2 + b^2 - 2ab &= (a - b)^2 \\ge 0 && (x^2 \\ge 0) \\\\\n\\implies a^2 + b^2 &\\ge 2ab. \\\\\n\\text{Eq.: } (a - b)^2 = 0 &\\iff a - b = 0 \\iff a = b. \\quad \\blacksquare\n\\end{aligned}$$",
       "takeaway": "Almost every elementary inequality rests on rewriting $LHS - RHS$ as a sum of squares."
     },
     {
@@ -48,6 +49,7 @@
         "Equivalently, compare $(|x + y|)^2$ and $(|x| + |y|)^2$ using $xy \\le |x||y|$."
       ],
       "proof": "For any $x, y \\in \\mathbb{R}$, we have $-|x| \\le x \\le |x|$ and $-|y| \\le y \\le |y|$. Adding these inequalities gives\n$$-(|x| + |y|) \\le x + y \\le |x| + |y|.$$\nSince $x + y \\le |x| + |y|$ and $-(x + y) \\le |x| + |y|$, both possible values of $|x + y|$ (namely $x + y$ and $-(x + y)$) are at most $|x| + |y|$. Hence $|x + y| \\le |x| + |y|$.",
+      "examProof": "$$\\begin{aligned}\n\\forall x, y \\in \\mathbb{R}:\\; -|x| &\\le x \\le |x|,\\quad -|y| \\le y \\le |y| && (\\text{def. } |\\cdot|) \\\\\n\\implies -(|x| + |y|) &\\le x + y \\le |x| + |y| && (\\text{add}) \\\\\n\\implies x + y \\le |x| + |y| &\\;\\land\\; -(x + y) \\le |x| + |y| \\\\\n\\therefore |x + y| &\\le |x| + |y|. \\quad \\blacksquare\n\\end{aligned}$$",
       "takeaway": "To prove $|u| \\le M$ without case splits, verify $-M \\le u \\le M$ directly."
     },
     {
@@ -71,6 +73,7 @@
         "Swap $x$ and $y$ to get $|y| - |x| \\le |y - x| = |x - y|$ as well."
       ],
       "proof": "By the Triangle Inequality applied to $x = (x - y) + y$,\n$$|x| = |(x - y) + y| \\le |x - y| + |y| \\implies |x| - |y| \\le |x - y|.$$\nInterchanging the roles of $x$ and $y$ gives\n$$|y| - |x| \\le |y - x| = |x - y|.$$\nSince both $|x| - |y|$ and $-(|x| - |y|)$ are bounded above by $|x - y|$, we conclude that $\\bigl||x| - |y|\\bigr| \\le |x - y|$.",
+      "examProof": "$$\\begin{aligned}\n|x| &= |(x - y) + y| \\le |x - y| + |y| && (\\triangle\\text{ ineq.}) \\\\\n&\\implies |x| - |y| \\le |x - y|. \\\\\n\\text{Swap } x \\leftrightarrow y:\\; |y| - |x| &\\le |y - x| = |x - y|. \\\\\n\\therefore \\bigl||x| - |y|\\bigr| &\\le |x - y|. \\quad \\blacksquare\n\\end{aligned}$$",
       "takeaway": "Splitting $x = (x - y) + y$ converts the Triangle Inequality into Lipschitz continuity of $|\\cdot|$."
     },
     {
@@ -94,6 +97,7 @@
         "Apply part (1) with $t = \\frac{a}{b} > 0$."
       ],
       "proof": "1. For $t > 0$, notice that\n$$t + \\frac{1}{t} - 2 = \\frac{t^2 - 2t + 1}{t} = \\frac{(t - 1)^2}{t} \\ge 0,$$\nsince $(t - 1)^2 \\ge 0$ and $t > 0$. Equality holds iff $(t - 1)^2 = 0$, i.e., $t = 1$.\n\n2. Expanding the product for $a, b > 0$ gives\n$$(a + b)\\left(\\frac{1}{a} + \\frac{1}{b}\\right) = 1 + \\frac{a}{b} + \\frac{b}{a} + 1 = 2 + \\left(\\frac{a}{b} + \\frac{b}{a}\\right).$$\nApplying part (1) with $t = \\frac{a}{b} > 0$ yields $\\frac{a}{b} + \\frac{b}{a} \\ge 2$, so the product is at least $2 + 2 = 4$, with equality iff $\\frac{a}{b} = 1$, i.e., $a = b$.",
+      "examProof": "$$\\begin{aligned}\n\\text{(1) } t > 0:\\; t + \\tfrac{1}{t} - 2 &= \\tfrac{(t - 1)^2}{t} \\ge 0 \\implies t + \\tfrac{1}{t} \\ge 2. && (t > 0) \\\\\n\\text{Eq.: } (t-1)^2 = 0 &\\iff t = 1. \\\\[4pt]\n\\text{(2) } a, b > 0:\\; (a+b)\\bigl(\\tfrac{1}{a}+\\tfrac{1}{b}\\bigr) &= 2 + \\bigl(\\tfrac{a}{b} + \\tfrac{b}{a}\\bigr) \\ge 2 + 2 = 4. && (\\text{by (1)},\\; t=\\tfrac{a}{b}) \\\\\n\\text{Eq.: } \\tfrac{a}{b} = 1 &\\iff a = b. \\quad \\blacksquare\n\\end{aligned}$$",
       "takeaway": "Paired reciprocals $t + 1/t \\ge 2$ appear whenever products of sums and reciprocal sums are expanded."
     },
     {
@@ -117,6 +121,7 @@
         "Alternatively, sum $a^2 + b^2 \\ge 2ab$, $b^2 + c^2 \\ge 2bc$, and $c^2 + a^2 \\ge 2ca$ and divide by $2$."
       ],
       "proof": "Observe the identity\n$$2(a^2 + b^2 + c^2 - ab - bc - ca) = (a - b)^2 + (b - c)^2 + (c - a)^2.$$\nSince each square on the right is nonnegative, we have\n$$a^2 + b^2 + c^2 - (ab + bc + ca) = \\frac{1}{2}\\bigl((a - b)^2 + (b - c)^2 + (c - a)^2\\bigr) \\ge 0.$$\nHence $a^2 + b^2 + c^2 \\ge ab + bc + ca$. Equality holds iff $(a - b)^2 = (b - c)^2 = (c - a)^2 = 0$, which is equivalent to $a = b = c$.",
+      "examProof": "$$\\begin{aligned}\na^2 + b^2 + c^2 - (ab + bc + ca) &= \\tfrac{1}{2}\\bigl((a-b)^2 + (b-c)^2 + (c-a)^2\\bigr) \\\\\n&\\ge 0 && (x^2 \\ge 0) \\\\\n\\implies a^2 + b^2 + c^2 &\\ge ab + bc + ca. \\\\\n\\text{Eq.: } a-b = b-c = c-a = 0 &\\iff a = b = c. \\quad \\blacksquare\n\\end{aligned}$$",
       "takeaway": "Multiplying a cyclic quadratic by $2$ often reveals a clean sum of pairwise difference squares."
     },
     {
@@ -140,6 +145,7 @@
         "Expand $(x + y + z)\\left(\\frac{1}{x} + \\frac{1}{y} + \\frac{1}{z}\\right)$ and pair reciprocals using Theorem 2.4(1)."
       ],
       "proof": "Let $L = \\frac{a}{b+c} + \\frac{b}{c+a} + \\frac{c}{a+b}$. Adding $3 = 1 + 1 + 1$ to $L$ yields\n$$L + 3 = \\frac{a + b + c}{b + c} + \\frac{a + b + c}{c + a} + \\frac{a + b + c}{a + b} = (a + b + c)\\left(\\frac{1}{b+c} + \\frac{1}{c+a} + \\frac{1}{a+b}\\right).$$\nSet $x = b + c > 0$, $y = c + a > 0$, and $z = a + b > 0$. Then $x + y + z = 2(a + b + c)$, so multiplying by $2$ gives\n$$\\begin{aligned}\n2(L + 3) &= (x + y + z)\\left(\\frac{1}{x} + \\frac{1}{y} + \\frac{1}{z}\\right) \\\\\n&= 3 + \\left(\\frac{x}{y} + \\frac{y}{x}\\right) + \\left(\\frac{y}{z} + \\frac{z}{y}\\right) + \\left(\\frac{z}{x} + \\frac{x}{z}\\right).\n\\end{aligned}$$\nBy Theorem 2.4(1), each of the three parenthesized sums is at least $2$, so $2(L + 3) \\ge 3 + 2 + 2 + 2 = 9$. Hence $L + 3 \\ge \\frac{9}{2}$, or $L \\ge \\frac{3}{2}$. Equality holds iff $x = y = z$, which holds iff $a = b = c$.",
+      "examProof": "$$\\begin{aligned}\nL &:= \\tfrac{a}{b+c} + \\tfrac{b}{c+a} + \\tfrac{c}{a+b},\\quad x:=b+c,\\; y:=c+a,\\; z:=a+b > 0. \\\\\n2(L + 3) &= 2(a+b+c)\\bigl(\\tfrac{1}{x}+\\tfrac{1}{y}+\\tfrac{1}{z}\\bigr) = (x+y+z)\\bigl(\\tfrac{1}{x}+\\tfrac{1}{y}+\\tfrac{1}{z}\\bigr) \\\\\n&= 3 + \\bigl(\\tfrac{x}{y}+\\tfrac{y}{x}\\bigr) + \\bigl(\\tfrac{y}{z}+\\tfrac{z}{y}\\bigr) + \\bigl(\\tfrac{z}{x}+\\tfrac{x}{z}\\bigr) \\\\\n&\\ge 3 + 2 + 2 + 2 = 9 && (\\text{Thm. } 2.4(1)) \\\\\n\\implies L &\\ge \\tfrac{3}{2}.\\quad \\text{Eq.: } x=y=z \\iff a=b=c. \\quad \\blacksquare\n\\end{aligned}$$",
       "takeaway": "Adding $1$ to each term of a cyclic fraction sum $\\sum \\frac{a}{b+c}$ normalizes all numerators to $a + b + c$."
     },
     {
@@ -163,6 +169,7 @@
         "Divide by $2$ and check when $(\\sqrt{a} - \\sqrt{b})^2 = 0$."
       ],
       "proof": "Since $a, b \\ge 0$, let $u = \\sqrt{a} \\ge 0$ and $v = \\sqrt{b} \\ge 0$. Applying Theorem 2.1 to $u$ and $v$ gives\n$$(\\sqrt{a})^2 + (\\sqrt{b})^2 - 2\\sqrt{a}\\sqrt{b} = (\\sqrt{a} - \\sqrt{b})^2 \\ge 0,$$\nso $a + b \\ge 2\\sqrt{ab}$. Dividing by $2$ produces $\\frac{a + b}{2} \\ge \\sqrt{ab}$. Equality holds iff $\\sqrt{a} = \\sqrt{b}$, which (for $a, b \\ge 0$) is equivalent to $a = b$.",
+      "examProof": "$$\\begin{aligned}\na, b \\ge 0:\\; a + b - 2\\sqrt{ab} &= (\\sqrt{a} - \\sqrt{b})^2 \\ge 0 && (\\text{Thm. } 2.1) \\\\\n\\implies \\tfrac{a + b}{2} &\\ge \\sqrt{ab}. \\\\\n\\text{Eq.: } \\sqrt{a} = \\sqrt{b} &\\iff a = b. \\quad \\blacksquare\n\\end{aligned}$$",
       "takeaway": "Two-variable AM-GM is literally $( \\sqrt{a} - \\sqrt{b} )^2 \\ge 0$ in disguise."
     },
     {
@@ -186,6 +193,7 @@
         "For $\\mathrm{AM} \\le \\mathrm{QM}$, compare squares: $\\frac{a^2 + b^2}{2} - \\left(\\frac{a + b}{2}\\right)^2 = \\frac{(a - b)^2}{4} \\ge 0$."
       ],
       "proof": "First, $\\sqrt{ab} \\le \\frac{a + b}{2}$ with equality iff $a = b$ is Theorem 2.7.\n\nFor $\\mathrm{HM} \\le \\mathrm{GM}$, apply Theorem 2.7 to the positive numbers $\\frac{1}{a}$ and $\\frac{1}{b}$:\n$$\\frac{\\frac{1}{a} + \\frac{1}{b}}{2} \\ge \\sqrt{\\frac{1}{a} \\cdot \\frac{1}{b}} = \\frac{1}{\\sqrt{ab}}.$$\nTaking reciprocals of both positive sides reverses the inequality to give\n$$\\frac{2}{\\frac{1}{a} + \\frac{1}{b}} \\le \\sqrt{ab},$$\nwith equality iff $\\frac{1}{a} = \\frac{1}{b}$, i.e., $a = b$.\n\nFor $\\mathrm{AM} \\le \\mathrm{QM}$, observe that\n$$\\frac{a^2 + b^2}{2} - \\left(\\frac{a + b}{2}\\right)^2 = \\frac{2a^2 + 2b^2 - (a^2 + 2ab + b^2)}{4} = \\frac{(a - b)^2}{4} \\ge 0.$$\nTaking positive square roots yields $\\frac{a + b}{2} \\le \\sqrt{\\frac{a^2 + b^2}{2}}$, with equality iff $a = b$.",
+      "examProof": "$$\\begin{aligned}\na, b > 0:\\quad \\text{(1) } \\tfrac{1/a + 1/b}{2} &\\ge \\sqrt{\\tfrac{1}{ab}} \\implies \\tfrac{2}{1/a + 1/b} \\le \\sqrt{ab}. && (\\text{Thm. } 2.7) \\\\\n\\text{(2) } \\sqrt{ab} &\\le \\tfrac{a+b}{2}. && (\\text{Thm. } 2.7) \\\\\n\\text{(3) } \\tfrac{a^2+b^2}{2} - \\bigl(\\tfrac{a+b}{2}\\bigr)^2 &= \\tfrac{(a-b)^2}{4} \\ge 0 \\implies \\tfrac{a+b}{2} \\le \\sqrt{\\tfrac{a^2+b^2}{2}}. \\\\\n\\text{Eq. in each step} &\\iff a = b. \\quad \\blacksquare\n\\end{aligned}$$",
       "takeaway": "Applying AM-GM to reciprocals immediately yields HM $\\le$ GM, while squaring compares AM against QM."
     },
     {
@@ -209,6 +217,7 @@
         "Apply Theorem 2.5 to show $x^2 + y^2 + z^2 - xy - yz - zx \\ge 0$, and carefully handle $x + y + z = 0$ when checking equality."
       ],
       "proof": "Let $x = a^{1/3} \\ge 0$, $y = b^{1/3} \\ge 0$, and $z = c^{1/3} \\ge 0$. Recall the polynomial identity\n$$x^3 + y^3 + z^3 - 3xyz = (x + y + z)(x^2 + y^2 + z^2 - xy - yz - zx).$$\nBy Theorem 2.5,\n$$x^2 + y^2 + z^2 - xy - yz - zx = \\frac{1}{2}\\bigl((x - y)^2 + (y - z)^2 + (z - x)^2\\bigr) \\ge 0.$$\nSince $x, y, z \\ge 0$, we also have $x + y + z \\ge 0$, so $x^3 + y^3 + z^3 - 3xyz \\ge 0$, which becomes\n$$a + b + c \\ge 3(abc)^{1/3} \\implies \\frac{a + b + c}{3} \\ge (abc)^{1/3}.$$\nFor equality, either $x + y + z = 0$ (which with $x, y, z \\ge 0$ forces $x = y = z = 0$, so $a = b = c = 0$) or $(x - y)^2 + (y - z)^2 + (z - x)^2 = 0$ (which forces $x = y = z$, so $a = b = c$). Thus equality holds iff $a = b = c$.",
+      "examProof": "$$\\begin{aligned}\nx := a^{1/3},\\; y := b^{1/3},\\; z &:= c^{1/3} \\ge 0. \\\\\nx^3 + y^3 + z^3 - 3xyz &= \\tfrac{1}{2}(x+y+z)\\bigl((x-y)^2+(y-z)^2+(z-x)^2\\bigr) && (\\text{Thm. } 2.5) \\\\\n&\\ge 0 \\implies \\tfrac{a+b+c}{3} \\ge (abc)^{1/3}. && (x+y+z \\ge 0) \\\\\n\\text{Eq.: } (x+y+z=0) &\\lor (x=y=z) \\iff a=b=c. \\quad \\blacksquare\n\\end{aligned}$$",
       "takeaway": "The factorization $x^3 + y^3 + z^3 - 3xyz = \\frac{1}{2}(x+y+z)\\sum_{\\mathrm{cyc}} (x-y)^2$ proves 3-variable AM-GM directly."
     },
     {
@@ -232,6 +241,7 @@
         "In the backward step, define $A = \\frac{a_1 + \\cdots + a_{n-1}}{n - 1}$ and apply the $n$-variable case to $(a_1, \\dots, a_{n-1}, A)$."
       ],
       "proof": "Step 1 (Powers of $2$): We prove the claim for $n = 2^k$ by induction on $k \\ge 0$. For $k = 0$ ($n = 1$), $a_1 \\ge a_1$ trivially holds with equality. For $k = 1$ ($n = 2$), this is Theorem 2.7.\nAssume the inequality and equality condition hold for $n = 2^k$. Given $2^{k+1}$ nonnegative numbers $a_1, \\dots, a_{2^{k+1}}$, write $X = \\frac{a_1 + \\cdots + a_{2^k}}{2^k}$ and $Y = \\frac{a_{2^k + 1} + \\cdots + a_{2^{k+1}}}{2^k}$. Applying $n = 2$ and then the $n = 2^k$ inductive hypothesis gives\n$$\\frac{a_1 + \\cdots + a_{2^{k+1}}}{2^{k+1}} = \\frac{X + Y}{2} \\ge \\sqrt{XY} \\ge \\sqrt{(a_1 \\cdots a_{2^k})^{1/2^k} (a_{2^k + 1} \\cdots a_{2^{k+1}})^{1/2^k}} = (a_1 \\cdots a_{2^{k+1}})^{1/2^{k+1}}.$$\nEquality holds iff $a_1 = \\cdots = a_{2^k}$, $a_{2^k+1} = \\cdots = a_{2^{k+1}}$, and $X = Y$, i.e., all $2^{k+1}$ numbers are equal.\n\nStep 2 (Backward step from $n$ to $n - 1$): Assume the claim holds for some $n \\ge 2$, and let $a_1, \\dots, a_{n-1} \\ge 0$. Set $A = \\frac{a_1 + \\cdots + a_{n-1}}{n - 1}$. If $A = 0$, all $a_i = 0$ and both sides are $0$. Assume $A > 0$. Applying the $n$-variable AM-GM to $a_1, \\dots, a_{n-1}, A$ gives\n$$\\frac{(n - 1)A + A}{n} = A \\ge (a_1 \\cdots a_{n-1} A)^{1/n}.$$\nRaising to the $n$-th power gives $A^n \\ge a_1 \\cdots a_{n-1} A$. Dividing by $A > 0$ yields $A^{n-1} \\ge a_1 \\cdots a_{n-1}$, so $A \\ge (a_1 \\cdots a_{n-1})^{1/(n-1)}$. Equality holds iff $a_1 = \\cdots = a_{n-1} = A$, i.e., all $a_i$ are equal.\n\nSince every $n \\ge 1$ is bounded above by some $2^k$, downward steps from $2^k$ establish the theorem for every $n \\ge 1$.",
+      "examProof": "$$\\begin{aligned}\n\\text{(1) } n = 2^k:\\; &\\text{BC } k=0 \\text{ trivial},\\; k=1 \\text{ (Thm. } 2.7). \\\\\nX := \\tfrac{a_1+\\cdots+a_{2^k}}{2^k},\\; Y &:= \\tfrac{a_{2^k+1}+\\cdots+a_{2^{k+1}}}{2^k} \\\\\n\\tfrac{X+Y}{2} \\ge \\sqrt{XY} &\\ge (a_1\\cdots a_{2^{k+1}})^{1/2^{k+1}} \\quad (\\text{eq.} \\iff \\text{all } a_i \\text{ eq.}) && (\\text{Thm. } 2.7,\\;\\text{IH}) \\\\[4pt]\n\\text{(2) } n \\to n{-}1:\\; A &:= \\tfrac{a_1+\\cdots+a_{n-1}}{n-1}.\\; (A=0 \\implies \\text{all } a_i=0.) \\\\\nA > 0:\\; A = \\tfrac{(n-1)A+A}{n} &\\ge (a_1\\cdots a_{n-1} A)^{1/n} \\implies A^{n-1} \\ge a_1\\cdots a_{n-1} && (\\text{IH},\\; \\div A) \\\\\n\\implies A &\\ge (a_1\\cdots a_{n-1})^{1/(n-1)} \\quad (\\text{eq.} \\iff a_i = A). \\\\\n\\therefore \\forall n \\ge 1,\\; &\\text{choose } 2^k \\ge n \\implies \\text{AM} \\ge \\text{GM}. \\quad \\blacksquare\n\\end{aligned}$$",
       "takeaway": "Cauchy's forward-backward induction bridges $n = 2^k$ to all $n \\ge 1$ by padding the list with its own arithmetic mean."
     },
     {
@@ -255,6 +265,7 @@
         "Apply the unweighted $N$-variable AM-GM inequality (Theorem 2.10) to this list."
       ],
       "proof": "Since $w_1, \\dots, w_m \\in \\mathbb{Q}_{>0}$ sum to $1$, choose a common positive integer denominator $N$ so that $w_i = \\frac{p_i}{N}$ with $p_i \\in \\mathbb{Z}_{>0}$ for each $i$ and $\\sum_{i=1}^m p_i = N$.\n\nApply the $N$-variable unweighted AM-GM inequality (Theorem 2.10) to the multiset consisting of $p_1$ copies of $a_1$, $p_2$ copies of $a_2$, $\\dots$, and $p_m$ copies of $a_m$:\n$$\\frac{p_1 a_1 + p_2 a_2 + \\cdots + p_m a_m}{N} \\ge \\bigl(a_1^{p_1} a_2^{p_2} \\cdots a_m^{p_m}\\bigr)^{1/N}.$$\nSimplifying $\\frac{p_i}{N} = w_i$ yields\n$$w_1 a_1 + \\cdots + w_m a_m \\ge a_1^{w_1} a_2^{w_2} \\cdots a_m^{w_m}.$$\nSince each $p_i \\ge 1$, the equality condition of Theorem 2.10 holds iff $a_1 = a_2 = \\cdots = a_m$.",
+      "examProof": "$$\\begin{aligned}\nw_i \\in \\mathbb{Q}_{>0},\\; \\sum_{i=1}^{m} w_i = 1 &\\implies \\exists N, p_i \\in \\mathbb{Z}_{>0}:\\; w_i = \\tfrac{p_i}{N},\\; \\sum_{i=1}^{m} p_i = N. \\\\\n\\text{Apply } N\\text{-var AM-GM to } &(\\underbrace{a_1,\\dots,a_1}_{p_1},\\dots,\\underbrace{a_m,\\dots,a_m}_{p_m}): && (\\text{Thm. } 2.10) \\\\\n\\tfrac{p_1 a_1 + \\cdots + p_m a_m}{N} &\\ge (a_1^{p_1}\\cdots a_m^{p_m})^{1/N} \\\\\n\\implies \\sum_{i=1}^{m} w_i a_i &\\ge \\prod_{i=1}^{m} a_i^{w_i}. \\\\\n\\text{Eq.: } \\forall i, p_i \\ge 1 &\\implies a_1 = \\cdots = a_m. \\quad \\blacksquare\n\\end{aligned}$$",
       "takeaway": "Rational-weighted AM-GM is just unweighted AM-GM applied to repeated copies of the inputs."
     },
     {
@@ -278,6 +289,7 @@
         "Divide by $n$ to obtain $\\frac{1}{n}\\sum a_i^2 - A^2 \\ge 0$, then take square roots."
       ],
       "proof": "Let $A = \\frac{1}{n}\\sum_{i=1}^n a_i$, so $\\sum_{i=1}^n a_i = nA$. Expanding the sum of nonnegative squares gives\n$$\\begin{aligned}\n0 \\le \\sum_{i=1}^n (a_i - A)^2 &= \\sum_{i=1}^n a_i^2 - 2A \\sum_{i=1}^n a_i + \\sum_{i=1}^n A^2 \\\\\n&= \\sum_{i=1}^n a_i^2 - 2nA^2 + nA^2 \\\\\n&= \\sum_{i=1}^n a_i^2 - nA^2.\n\\end{aligned}$$\nDividing by $n$ yields\n$$\\frac{a_1^2 + \\cdots + a_n^2}{n} \\ge A^2 = \\left(\\frac{a_1 + \\cdots + a_n}{n}\\right)^2.$$\nTaking nonnegative square roots gives $\\sqrt{\\frac{1}{n}\\sum_{i=1}^n a_i^2} \\ge |A| = \\frac{|a_1 + \\cdots + a_n|}{n}$. Equality holds iff $(a_i - A)^2 = 0$ for all $i$, i.e., $a_1 = \\cdots = a_n$.",
+      "examProof": "$$\\begin{aligned}\nA := \\tfrac{1}{n}\\sum_{i=1}^{n} a_i &\\implies \\sum_{i=1}^{n} a_i = nA. \\\\\n0 \\le \\sum_{i=1}^{n} (a_i - A)^2 &= \\sum_{i=1}^{n} a_i^2 - 2A(nA) + nA^2 = \\sum_{i=1}^{n} a_i^2 - nA^2 \\\\\n\\implies \\tfrac{1}{n}\\sum_{i=1}^{n} a_i^2 &\\ge A^2 \\implies \\sqrt{\\tfrac{1}{n}\\sum_{i=1}^{n} a_i^2} \\ge |A|. \\\\\n\\text{Eq.: } \\forall i,\\; a_i = A &\\iff a_1 = \\cdots = a_n. \\quad \\blacksquare\n\\end{aligned}$$",
       "takeaway": "Nonnegativity of variance $\\frac{1}{n}\\sum (a_i - A)^2 = \\frac{1}{n}\\sum a_i^2 - A^2 \\ge 0$ gives $n$-variable QM $\\ge$ AM immediately."
     },
     {
@@ -301,6 +313,7 @@
         "For (3), note $a_n < b_n$ and compare $b_n$ (for $n \\ge 5$) with $b_5 = (6/5)^6 = \\frac{46656}{15625} < 3$."
       ],
       "proof": "1. Apply strict $(n + 1)$-variable AM-GM (Theorem 2.10) to $n$ copies of $1 + \\frac{1}{n}$ and one copy of $1$ (which are not all equal):\n$$\\left(1 + \\frac{1}{n}\\right)^n \\cdot 1 < \\left(\\frac{n\\left(1 + \\frac{1}{n}\\right) + 1}{n + 1}\\right)^{n+1} = \\left(\\frac{n + 2}{n + 1}\\right)^{n+1} = \\left(1 + \\frac{1}{n + 1}\\right)^{n+1} = a_{n+1}.$$\nThus $a_n < a_{n+1}$ for all $n \\ge 1$.\n\n2. Apply strict $(n + 2)$-variable AM-GM to $n + 1$ copies of $\\frac{n}{n+1}$ and one copy of $1$:\n$$\\left(\\frac{n}{n + 1}\\right)^{n+1} \\cdot 1 < \\left(\\frac{(n + 1)\\frac{n}{n+1} + 1}{n + 2}\\right)^{n+2} = \\left(\\frac{n + 1}{n + 2}\\right)^{n+2}.$$\nTaking reciprocals gives $b_n = \\left(\\frac{n+1}{n}\\right)^{n+1} > \\left(\\frac{n+2}{n+1}\\right)^{n+2} = b_{n+1}$.\n\n3. Since $a_n$ is strictly increasing and $a_1 = 2$, we have $a_n \\ge 2$ for all $n \\ge 1$. Next, for every $n \\ge 1$, $a_n < \\left(1 + \\frac{1}{n}\\right)a_n = b_n$. Because $(b_n)$ is strictly decreasing, if $n \\ge 5$ then $a_n < b_n \\le b_5$, while if $1 \\le n < 5$ then $a_n < a_5 < b_5$. Finally,\n$$b_5 = \\left(\\frac{6}{5}\\right)^6 = \\frac{46656}{15625} < \\frac{46875}{15625} = 3,$$\nso $2 \\le a_n < 3$ for every $n \\ge 1$.",
+      "examProof": "$$\\begin{aligned}\n\\text{(1) } &a_n \\cdot 1 = \\bigl(1+\\tfrac{1}{n}\\bigr)^n \\cdot 1 < \\bigl(\\tfrac{n(1+1/n)+1}{n+1}\\bigr)^{n+1} = a_{n+1}. && (\\text{strict AM-GM}) \\\\[4pt]\n\\text{(2) } &\\bigl(\\tfrac{n}{n+1}\\bigr)^{n+1} \\cdot 1 < \\bigl(\\tfrac{(n+1)\\frac{n}{n+1}+1}{n+2}\\bigr)^{n+2} = \\bigl(\\tfrac{n+1}{n+2}\\bigr)^{n+2} && (\\text{strict AM-GM}) \\\\\n&\\implies b_n > b_{n+1}. && (\\text{recip.}) \\\\[4pt]\n\\text{(3) } &2 = a_1 \\le a_n < b_n,\\; n \\ge 5 \\implies a_n < b_n \\le b_5, \\\\\n&n < 5 \\implies a_n < a_5 < b_5 = \\bigl(\\tfrac{6}{5}\\bigr)^6 = \\tfrac{46656}{15625} < 3. \\quad \\blacksquare\n\\end{aligned}$$",
       "takeaway": "Adding a well-chosen $1$ to $n$ equal factors turns AM-GM into a sharp monotonicity engine for $(1 + 1/n)^n$."
     },
     {
@@ -324,6 +337,7 @@
         "For (2), compute $(a_1^2 + a_2^2 + a_3^2)(b_1^2 + b_2^2 + b_3^2) - (a_1 b_1 + a_2 b_2 + a_3 b_3)^2$ as a sum of three pairwise squares $(a_i b_j - a_j b_i)^2$."
       ],
       "proof": "1. Expanding the difference directly yields\n$$\\begin{aligned}\n(a_1^2 + a_2^2)(b_1^2 + b_2^2) - (a_1 b_1 + a_2 b_2)^2 &= a_1^2 b_1^2 + a_1^2 b_2^2 + a_2^2 b_1^2 + a_2^2 b_2^2 \\\\\n&\\quad - (a_1^2 b_1^2 + 2a_1 b_1 a_2 b_2 + a_2^2 b_2^2) \\\\\n&= a_1^2 b_2^2 - 2a_1 b_2 a_2 b_1 + a_2^2 b_1^2 \\\\\n&= (a_1 b_2 - a_2 b_1)^2 \\ge 0.\n\\end{aligned}$$\n\n2. Similarly, grouping the three pairs of indices $\\{(1,2), (1,3), (2,3)\\}$ gives\n$$\\begin{aligned}\n(a_1^2 + a_2^2 + a_3^2)(b_1^2 + b_2^2 + b_3^2) - (a_1 b_1 + a_2 b_2 + a_3 b_3)^2 &= (a_1 b_2 - a_2 b_1)^2 + (a_1 b_3 - a_3 b_1)^2 + (a_2 b_3 - a_3 b_2)^2 \\\\\n&\\ge 0.\n\\end{aligned}$$\nThus $(a_1^2 + a_2^2 + a_3^2)(b_1^2 + b_2^2 + b_3^2) \\ge (a_1 b_1 + a_2 b_2 + a_3 b_3)^2$.",
+      "examProof": "$$\\begin{aligned}\n\\text{(1) } (a_1^2+a_2^2)(b_1^2+b_2^2) &- (a_1b_1+a_2b_2)^2 \\\\\n&= a_1^2 b_2^2 - 2a_1 b_2 a_2 b_1 + a_2^2 b_1^2 \\\\\n&= (a_1 b_2 - a_2 b_1)^2 \\ge 0. \\\\[4pt]\n\\text{(2) } \\Bigl(\\sum_{i=1}^{3} a_i^2\\Bigr)\\Bigl(\\sum_{i=1}^{3} b_i^2\\Bigr) &- \\Bigl(\\sum_{i=1}^{3} a_i b_i\\Bigr)^2 \\\\\n&= \\sum_{1 \\le i < j \\le 3} (a_i b_j - a_j b_i)^2 \\ge 0. \\quad \\blacksquare\n\\end{aligned}$$",
       "takeaway": "Lagrange's identity reveals the exact nonnegative deficit $\\sum_{i < j} (a_i b_j - a_j b_i)^2$ behind Cauchy-Schwarz."
     },
     {
@@ -347,6 +361,7 @@
         "Evaluate $P(t)$ at $t = B / A$ (or use its discriminant) and characterize when $P(t) = 0$."
       ],
       "proof": "Let $A = \\sum_{i=1}^n a_i^2$, $B = \\sum_{i=1}^n a_i b_i$, and $C = \\sum_{i=1}^n b_i^2$.\n\nIf $A = 0$, then $a_i = 0$ for all $i$, so $B = 0$ and equality $0 = 0$ holds (and the vectors are linearly dependent).\n\nNow assume $A > 0$. For every $t \\in \\mathbb{R}$,\n$$P(t) := \\sum_{i=1}^n (a_i t - b_i)^2 = A t^2 - 2B t + C \\ge 0.$$\nEvaluating at $t_0 = \\frac{B}{A}$ yields\n$$0 \\le P\\left(\\frac{B}{A}\\right) = A\\frac{B^2}{A^2} - 2B\\frac{B}{A} + C = C - \\frac{B^2}{A}.$$\nMultiplying by $A > 0$ gives $B^2 \\le AC$, i.e.,\n$$\\left(\\sum_{i=1}^n a_i b_i\\right)^2 \\le \\left(\\sum_{i=1}^n a_i^2\\right)\\left(\\sum_{i=1}^n b_i^2\\right).$$\nEquality holds iff $P(t_0) = 0$, which means $b_i = t_0 a_i$ for every $i$, i.e., $(a_1, \\dots, a_n)$ and $(b_1, \\dots, b_n)$ are linearly dependent.",
+      "examProof": "$$\\begin{aligned}\nA := \\sum a_i^2,\\quad B &:= \\sum a_i b_i,\\quad C := \\sum b_i^2. \\\\\n\\text{(1) } A = 0 &\\implies \\forall i,\\; a_i = 0 \\implies B^2 = 0 = AC\\; (\\text{lin. dep.}). \\\\\n\\text{(2) } A > 0:\\; \\forall t \\in \\mathbb{R},\\; P(t) &:= \\sum (a_i t - b_i)^2 = At^2 - 2Bt + C \\ge 0 \\\\\n\\implies 0 \\le P\\bigl(\\tfrac{B}{A}\\bigr) &= C - \\tfrac{B^2}{A} \\implies B^2 \\le AC. \\\\\n\\text{Eq.: } P\\bigl(\\tfrac{B}{A}\\bigr) = 0 &\\iff \\forall i,\\; b_i = \\tfrac{B}{A} a_i \\iff \\mathbf{a}, \\mathbf{b} \\text{ lin. dep.} \\quad \\blacksquare\n\\end{aligned}$$",
       "takeaway": "Evaluating the nonnegative quadratic $\\sum (a_i t - b_i)^2$ at its minimum $t = B/A$ proves Cauchy-Schwarz in any dimension."
     },
     {
@@ -370,6 +385,7 @@
         "Apply Cauchy-Schwarz (Theorem 2.15) to $u$ and $v$ and divide by $\\sum a_i > 0$."
       ],
       "proof": "Define $u_i = \\frac{x_i}{\\sqrt{a_i}}$ and $v_i = \\sqrt{a_i}$ for $i = 1, \\dots, n$. Notice that $u_i v_i = x_i$, $u_i^2 = \\frac{x_i^2}{a_i}$, and $v_i^2 = a_i$. Applying the Cauchy-Schwarz inequality (Theorem 2.15) to $(u_1, \\dots, u_n)$ and $(v_1, \\dots, v_n)$ gives\n$$\\left(\\sum_{i=1}^n \\frac{x_i^2}{a_i}\\right)\\left(\\sum_{i=1}^n a_i\\right) \\ge \\left(\\sum_{i=1}^n x_i\\right)^2.$$\nSince $a_1 + \\cdots + a_n > 0$, dividing through yields\n$$\\sum_{i=1}^n \\frac{x_i^2}{a_i} \\ge \\frac{\\left(\\sum_{i=1}^n x_i\\right)^2}{\\sum_{i=1}^n a_i}.$$\nEquality holds iff $(u_i)$ and $(v_i)$ are proportional (note $v_i > 0$), which means $\\frac{u_i}{v_i} = \\frac{x_i}{a_i}$ is constant across all $i$.",
+      "examProof": "$$\\begin{aligned}\nu_i := \\tfrac{x_i}{\\sqrt{a_i}},\\; v_i &:= \\sqrt{a_i} > 0 \\quad (i = 1,\\dots,n). \\\\\n\\Bigl(\\sum_{i=1}^{n} \\tfrac{x_i^2}{a_i}\\Bigr)\\Bigl(\\sum_{i=1}^{n} a_i\\Bigr) &\\ge \\Bigl(\\sum_{i=1}^{n} u_i v_i\\Bigr)^2 = \\Bigl(\\sum_{i=1}^{n} x_i\\Bigr)^2 && (\\text{CS, Thm. } 2.15) \\\\\n\\implies \\sum_{i=1}^{n} \\tfrac{x_i^2}{a_i} &\\ge \\tfrac{(\\sum x_i)^2}{\\sum a_i}. && (\\sum a_i > 0) \\\\\n\\text{Eq.: } \\tfrac{u_i}{v_i} = \\text{const.} &\\iff \\tfrac{x_1}{a_1} = \\cdots = \\tfrac{x_n}{a_n}. \\quad \\blacksquare\n\\end{aligned}$$",
       "takeaway": "Setting $u_i = x_i / \\sqrt{a_i}$ and $v_i = \\sqrt{a_i}$ turns Cauchy-Schwarz into a single-step bound for sums of fractions."
     },
     {
@@ -393,6 +409,7 @@
         "Use finitely many inversion-eliminating transpositions (or induction on the number of inversions) to reach the identity permutation for the upper bound, and reverse order for the lower bound."
       ],
       "proof": "First consider any two pairs with $a_r \\le a_s$ and $y \\le x$. Then\n$$(a_r y + a_s x) - (a_r x + a_s y) = (a_s - a_r)(x - y) \\ge 0,$$\nso pairing the larger $a$-value with the larger $b$-value never decreases the sum.\n\nNow take any permutation $\\sigma$ of $\\{1, \\dots, n\\}$ and let $S(\\sigma) = \\sum_{i=1}^n a_i b_{\\sigma(i)}$. If $\\sigma$ is not the identity permutation, there exists an adjacent or arbitrary inversion $r < s$ with $\\sigma(r) > \\sigma(s)$ (hence $a_r \\le a_s$ and $b_{\\sigma(s)} \\le b_{\\sigma(r)}$). Let $\\sigma'$ be the permutation obtained by swapping $\\sigma(r)$ and $\\sigma(s)$. By the two-term inequality above,\n$$S(\\sigma') - S(\\sigma) = (a_s - a_r)\\bigl(b_{\\sigma(r)} - b_{\\sigma(s)}\\bigr) \\ge 0,$$\nwhile $\\sigma'$ has strictly fewer inversions than $\\sigma$ (if we pick $r < s$ with $s = r + 1$ and $\\sigma(r) > \\sigma(r+1)$, swapping reduces the inversion count by exactly $1$). Repeating this finitely many times reaches the identity permutation, proving $S(\\sigma) \\le \\sum_{i=1}^n a_i b_i$.\n\nFor the lower bound, apply the upper bound to $-b_n \\le -b_{n-1} \\le \\cdots \\le -b_1$ (or negate the sum), obtaining $\\sum_{i=1}^n a_i b_{\\sigma(i)} \\ge \\sum_{i=1}^n a_i b_{n+1-i}$.",
+      "examProof": "$$\\begin{aligned}\na_r \\le a_s \\land y \\le x &\\implies (a_r y + a_s x) - (a_r x + a_s y) = (a_s - a_r)(x - y) \\ge 0. \\\\\nS(\\sigma) := \\sum a_i b_{\\sigma(i)}:\\; &\\sigma \\neq \\mathrm{id} \\implies \\exists r:\\; \\sigma(r) > \\sigma(r+1). \\\\\n\\sigma' := \\sigma \\circ (r,\\; r{+}1) &\\implies S(\\sigma') \\ge S(\\sigma),\\quad \\mathrm{inv}(\\sigma') = \\mathrm{inv}(\\sigma) - 1. \\\\\n\\text{Finite descent} &\\implies S(\\sigma) \\le S(\\mathrm{id}) = \\sum_{i=1}^{n} a_i b_i. \\\\\n\\text{Apply to } (-b_{n+1-i}) &\\implies \\sum_{i=1}^{n} a_i b_{n+1-i} \\le S(\\sigma). \\quad \\blacksquare\n\\end{aligned}$$",
       "takeaway": "Sorting two lists in the same order maximizes their dot product, while opposite order minimizes it."
     },
     {
@@ -416,6 +433,7 @@
         "Expand $\\sum_{i,j} (a_i - a_j)(b_i - b_j) = 2n\\sum a_i b_i - 2(\\sum a_i)(\\sum b_j)$."
       ],
       "proof": "Because both sequences are monotonically nondecreasing, $(a_i - a_j)(b_i - b_j) \\ge 0$ for all $1 \\le i, j \\le n$. (Equivalently, we may sum the Rearrangement Inequality over all $n$ cyclic shifts of $b$.) Summing over all $n^2$ pairs $(i, j)$ gives\n$$\\begin{aligned}\n0 \\le \\sum_{i=1}^n \\sum_{j=1}^n (a_i - a_j)(b_i - b_j) &= \\sum_{i=1}^n \\sum_{j=1}^n (a_i b_i - a_i b_j - a_j b_i + a_j b_j) \\\\\n&= n \\sum_{i=1}^n a_i b_i - 2\\left(\\sum_{i=1}^n a_i\\right)\\left(\\sum_{j=1}^n b_j\\right) + n\\sum_{j=1}^n a_j b_j \\\\\n&= 2n \\sum_{i=1}^n a_i b_i - 2\\left(\\sum_{i=1}^n a_i\\right)\\left(\\sum_{j=1}^n b_j\\right).\n\\end{aligned}$$\nDividing by $2n^2$ yields\n$$\\frac{1}{n}\\sum_{i=1}^n a_i b_i \\ge \\left(\\frac{1}{n}\\sum_{i=1}^n a_i\\right)\\left(\\frac{1}{n}\\sum_{j=1}^n b_j\\right).$$\nIf $b$ is nonincreasing, replacing $b_i$ by $-b_i$ reverses the inequality.",
+      "examProof": "$$\\begin{aligned}\n\\forall i, j:\\; (a_i - a_j)(b_i - b_j) &\\ge 0 && (a, b \\text{ nondec.}) \\\\\n\\implies 0 &\\le \\sum_{i=1}^{n}\\sum_{j=1}^{n} (a_i - a_j)(b_i - b_j) \\\\\n&= 2n\\sum_{i=1}^{n} a_i b_i - 2\\Bigl(\\sum_{i=1}^{n} a_i\\Bigr)\\Bigl(\\sum_{j=1}^{n} b_j\\Bigr) \\\\\n\\implies \\tfrac{1}{n}\\sum_{i=1}^{n} a_i b_i &\\ge \\Bigl(\\tfrac{1}{n}\\sum_{i=1}^{n} a_i\\Bigr)\\Bigl(\\tfrac{1}{n}\\sum_{j=1}^{n} b_j\\Bigr). && (\\div 2n^2) \\\\\nb \\text{ noninc.} &\\implies \\text{apply to } (-b_i) \\implies \\text{ineq. reverses.} \\quad \\blacksquare\n\\end{aligned}$$",
       "takeaway": "Chebyshev's inequality is the average of the Rearrangement Inequality over all cyclic shifts—or simply $\\sum_{i,j} (a_i - a_j)(b_i - b_j) \\ge 0$."
     },
     {
@@ -439,6 +457,7 @@
         "Bound $\\sum a_i b_i \\le \\sqrt{\\sum a_i^2}\\sqrt{\\sum b_i^2}$ by Cauchy-Schwarz (Theorem 2.15) and factor the resulting square."
       ],
       "proof": "Let $\\|\\mathbf{a}\\|_2 = \\sqrt{\\sum_{i=1}^n a_i^2}$ and $\\|\\mathbf{b}\\|_2 = \\sqrt{\\sum_{i=1}^n b_i^2}$. Expanding $\\|\\mathbf{a} + \\mathbf{b}\\|_2^2$ gives\n$$\\sum_{i=1}^n (a_i + b_i)^2 = \\sum_{i=1}^n a_i^2 + 2\\sum_{i=1}^n a_i b_i + \\sum_{i=1}^n b_i^2.$$\nBy Cauchy-Schwarz (Theorem 2.15), $\\sum_{i=1}^n a_i b_i \\le \\left|\\sum_{i=1}^n a_i b_i\\right| \\le \\|\\mathbf{a}\\|_2 \\|\\mathbf{b}\\|_2$. Substituting this upper bound yields\n$$\\sum_{i=1}^n (a_i + b_i)^2 \\le \\|\\mathbf{a}\\|_2^2 + 2\\|\\mathbf{a}\\|_2 \\|\\mathbf{b}\\|_2 + \\|\\mathbf{b}\\|_2^2 = \\bigl(\\|\\mathbf{a}\\|_2 + \\|\\mathbf{b}\\|_2\\bigr)^2.$$\nTaking nonnegative square roots on both sides gives $\\|\\mathbf{a} + \\mathbf{b}\\|_2 \\le \\|\\mathbf{a}\\|_2 + \\|\\mathbf{b}\\|_2$.",
+      "examProof": "$$\\begin{aligned}\n\\|\\mathbf{a}+\\mathbf{b}\\|_2^2 &= \\sum_{i=1}^{n} a_i^2 + 2\\sum_{i=1}^{n} a_i b_i + \\sum_{i=1}^{n} b_i^2 \\\\\n&\\le \\|\\mathbf{a}\\|_2^2 + 2\\|\\mathbf{a}\\|_2\\|\\mathbf{b}\\|_2 + \\|\\mathbf{b}\\|_2^2 && (\\text{CS, Thm. } 2.15) \\\\\n&= \\bigl(\\|\\mathbf{a}\\|_2 + \\|\\mathbf{b}\\|_2\\bigr)^2 \\\\\n\\implies \\|\\mathbf{a}+\\mathbf{b}\\|_2 &\\le \\|\\mathbf{a}\\|_2 + \\|\\mathbf{b}\\|_2. && (\\text{nonneg. } \\sqrt{\\cdot})\\; \\blacksquare\n\\end{aligned}$$",
       "takeaway": "Triangle inequality for Euclidean norms follows by squaring and applying Cauchy-Schwarz to the cross term."
     },
     {
@@ -462,6 +481,7 @@
         "Write out the first few terms and observe adjacent cancellation."
       ],
       "proof": "For every integer $k \\ge 1$,\n$$\\frac{1}{k(k + 1)} = \\frac{(k + 1) - k}{k(k + 1)} = \\frac{1}{k} - \\frac{1}{k + 1}.$$\nSumming from $k = 1$ to $n$ gives a telescoping sum:\n$$\\begin{aligned}\n\\sum_{k=1}^n \\frac{1}{k(k + 1)} &= \\sum_{k=1}^n \\left(\\frac{1}{k} - \\frac{1}{k + 1}\\right) \\\\\n&= \\left(1 - \\frac{1}{2}\\right) + \\left(\\frac{1}{2} - \\frac{1}{3}\\right) + \\cdots + \\left(\\frac{1}{n} - \\frac{1}{n + 1}\\right) \\\\\n&= 1 - \\frac{1}{n + 1} = \\frac{n}{n + 1}.\n\\end{aligned}$$\nEvery interior term cancels cleanly, leaving only the first and last terms.",
+      "examProof": "$$\\begin{aligned}\n\\forall k \\ge 1:\\; \\tfrac{1}{k(k+1)} &= \\tfrac{1}{k} - \\tfrac{1}{k+1} && (\\text{part. frac.}) \\\\\n\\implies \\sum_{k=1}^{n} \\tfrac{1}{k(k+1)} &= \\sum_{k=1}^{n} \\bigl(\\tfrac{1}{k} - \\tfrac{1}{k+1}\\bigr) \\\\\n&= 1 - \\tfrac{1}{n+1} = \\tfrac{n}{n+1}. && (\\text{telescope})\\; \\blacksquare\n\\end{aligned}$$",
       "takeaway": "Partial fractions turn rational products into consecutive differences $f(k) - f(k+1)$ that telescope in one step."
     },
     {
@@ -485,6 +505,7 @@
         "Divide by $2$ and telescope from $k = 1$ to $n$."
       ],
       "proof": "For every integer $k \\ge 1$,\n$$\\frac{1}{k(k + 1)} - \\frac{1}{(k + 1)(k + 2)} = \\frac{(k + 2) - k}{k(k + 1)(k + 2)} = \\frac{2}{k(k + 1)(k + 2)},$$\nso\n$$\\frac{1}{k(k + 1)(k + 2)} = \\frac{1}{2}\\left(\\frac{1}{k(k + 1)} - \\frac{1}{(k + 1)(k + 2)}\\right).$$\nSumming from $k = 1$ to $n$ telescopes immediately:\n$$\\begin{aligned}\n\\sum_{k=1}^n \\frac{1}{k(k + 1)(k + 2)} &= \\frac{1}{2}\\left(\\frac{1}{1 \\cdot 2} - \\frac{1}{(n + 1)(n + 2)}\\right) \\\\\n&= \\frac{1}{4} - \\frac{1}{2(n + 1)(n + 2)}.\n\\end{aligned}$$",
+      "examProof": "$$\\begin{aligned}\n\\tfrac{1}{k(k+1)} - \\tfrac{1}{(k+1)(k+2)} &= \\tfrac{2}{k(k+1)(k+2)} \\\\\n\\implies \\sum_{k=1}^{n} \\tfrac{1}{k(k+1)(k+2)} &= \\tfrac{1}{2}\\sum_{k=1}^{n}\\!\\left(\\tfrac{1}{k(k+1)} - \\tfrac{1}{(k+1)(k+2)}\\right) \\\\\n&= \\tfrac{1}{2}\\!\\left(\\tfrac{1}{2} - \\tfrac{1}{(n+1)(n+2)}\\right) && (\\text{telescope}) \\\\\n&= \\tfrac{1}{4} - \\tfrac{1}{2(n+1)(n+2)}. \\quad \\blacksquare\n\\end{aligned}$$",
       "takeaway": "To telescope $\\frac{1}{k(k+1)\\cdots(k+m)}$, subtract consecutive $(m)$-factor denominators instead of expanding all $m+1$ simple fractions."
     },
     {
@@ -508,6 +529,7 @@
         "Sum from $k = 1$ to $n$ as a telescoping difference."
       ],
       "proof": "For every integer $k \\ge 1$, writing $k = (k + 1) - 1$ gives\n$$k \\cdot k! = (k + 1)k! - k! = (k + 1)! - k!.$$\nSumming from $k = 1$ to $n$ yields the telescoping sum\n$$\\sum_{k=1}^n k \\cdot k! = \\sum_{k=1}^n \\bigl((k + 1)! - k!\\bigr) = (n + 1)! - 1! = (n + 1)! - 1.$$",
+      "examProof": "$$\\begin{aligned}\n\\forall k \\ge 1:\\; k \\cdot k! &= \\bigl((k+1) - 1\\bigr)k! = (k+1)! - k! \\\\\n\\implies \\sum_{k=1}^{n} k \\cdot k! &= \\sum_{k=1}^{n} \\bigl((k+1)! - k!\\bigr) \\\\\n&= (n+1)! - 1! = (n+1)! - 1. && (\\text{telescope})\\; \\blacksquare\n\\end{aligned}$$",
       "takeaway": "Rewriting a multiplier $k$ as $(k + 1) - 1$ reveals telescoping factorial structure immediately."
     },
     {
@@ -531,6 +553,7 @@
         "Reindex the second sum via $j = k - 1$ (noting $A_0 = 0$) and factor out $A_k$."
       ],
       "proof": "Using $a_k = A_k - A_{k-1}$ for $1 \\le k \\le n$ and $A_0 = 0$, we compute\n$$\\begin{aligned}\n\\sum_{k=1}^n a_k b_k &= \\sum_{k=1}^n (A_k - A_{k-1}) b_k \\\\\n&= \\sum_{k=1}^n A_k b_k - \\sum_{k=1}^n A_{k-1} b_k \\\\\n&= A_n b_n + \\sum_{k=1}^{n-1} A_k b_k - \\sum_{j=0}^{n-1} A_j b_{j+1} \\\\\n&= A_n b_n + \\sum_{k=1}^{n-1} A_k b_k - \\sum_{k=1}^{n-1} A_k b_{k+1} \\\\\n&= A_n b_n - \\sum_{k=1}^{n-1} A_k (b_{k+1} - b_k).\n\\end{aligned}$$\n(When $n = 1$, the empty sum is $0$ and $a_1 b_1 = A_1 b_1$.)",
+      "examProof": "$$\\begin{aligned}\n\\text{Sub } a_k &= A_k - A_{k-1},\\; A_0 = 0: \\\\\n\\sum_{k=1}^{n} a_k b_k &= \\sum_{k=1}^{n} A_k b_k - \\sum_{k=1}^{n} A_{k-1} b_k \\\\\n&= A_n b_n + \\sum_{k=1}^{n-1} A_k b_k - \\sum_{k=1}^{n-1} A_k b_{k+1} && (j=k{-}1,\\; A_0=0) \\\\\n&= A_n b_n - \\sum_{k=1}^{n-1} A_k(b_{k+1} - b_k). \\quad (n=1:\\; \\textstyle\\sum_{1}^{0}=0)\\; \\blacksquare\n\\end{aligned}$$",
       "takeaway": "Abel's summation by parts is the discrete analogue of integration by parts, trading $a_k$ for partial sums $A_k$ and $b_k$ for differences $\\Delta b_k$."
     },
     {
@@ -554,6 +577,7 @@
         "Conclude $\\Delta^{d+1} P = 0$ by induction on $d \\ge 0$."
       ],
       "proof": "First we show by induction on $k \\ge 1$ that $(x + 1)^k - x^k$ has degree at most $k - 1$. For $k = 1$, $(x + 1) - x = 1$ has degree $0$. Assume $(x + 1)^k = x^k + Q(x)$ with $\\deg Q \\le k - 1$. Then\n$$(x + 1)^{k+1} - x^{k+1} = (x + 1)\\bigl(x^k + Q(x)\\bigr) - x^{k+1} = x^k + (x + 1)Q(x),$$\nwhich is a polynomial of degree at most $\\max(k, 1 + (k - 1)) = k$.\n\nNow write $P(x) = \\sum_{k=0}^d c_k x^k$. Since $\\Delta(c_0) = c_0 - c_0 = 0$ and $\\Delta$ is linear,\n$$(\\Delta P)(x) = \\sum_{k=1}^d c_k \\bigl((x + 1)^k - x^k\\bigr).$$\nWe finish by induction on $d \\ge 0$. For $d = 0$, $P(x) = c_0$ is constant, so $\\Delta^1 P = 0$. For $d \\ge 1$, each term $(x + 1)^k - x^k$ for $1 \\le k \\le d$ has degree $\\le d - 1$, so $\\deg(\\Delta P) \\le d - 1$. By the inductive hypothesis applied to $\\Delta P$, $\\Delta^{d+1} P = \\Delta^d(\\Delta P) = 0$.",
+      "examProof": "$$\\begin{aligned}\n\\text{Claim: } \\forall k \\ge 1,\\; &\\deg\\bigl((x+1)^k - x^k\\bigr) \\le k - 1 \\quad (\\text{ind. on } k): \\\\\nk=1:\\; (x+1)-x &= 1\\; (\\deg 0);\\quad \\text{IS: } (x+1)(x^k+Q)-x^{k+1} = x^k+(x+1)Q. \\\\\n\\text{Ind. on } d \\ge 0:\\; &\\text{BC } d=0:\\; \\Delta(c_0) = 0. \\quad \\checkmark \\\\\n\\text{IS } (d \\ge 1):\\; \\Delta P &= \\sum_{k=1}^{d} c_k\\bigl((x+1)^k - x^k\\bigr) \\implies \\deg(\\Delta P) \\le d - 1 \\\\\n\\implies \\Delta^{d+1} P &= \\Delta^d(\\Delta P) = 0. && (\\text{IH})\\; \\blacksquare\n\\end{aligned}$$",
       "takeaway": "Each application of $\\Delta$ drops polynomial degree by at least $1$, mirroring differentiation."
     },
     {
@@ -577,6 +601,7 @@
         "Combinatorially: split the $k$-element subsets of $\\{1, \\dots, n+1\\}$ according to whether they contain $n + 1$."
       ],
       "proof": "Using the factorial formula for $1 \\le k \\le n$, put both fractions over the common denominator $k!(n - k + 1)!$:\n$$\\begin{aligned}\n\\binom{n}{k} + \\binom{n}{k - 1} &= \\frac{n!}{k!(n - k)!} + \\frac{n!}{(k - 1)!(n - k + 1)!} \\\\\n&= \\frac{n!(n - k + 1)}{k!(n - k + 1)!} + \\frac{n! \\cdot k}{k!(n - k + 1)!} \\\\\n&= \\frac{n!\\bigl((n - k + 1) + k\\bigr)}{k!(n - k + 1)!} \\\\\n&= \\frac{(n + 1)!}{k!\\bigl((n + 1) - k\\bigr)!} = \\binom{n + 1}{k}.\n\\end{aligned}$$\n(Combinatorially, a $k$-element subset of $\\{1, \\dots, n + 1\\}$ either omits $n + 1$—counted by $\\binom{n}{k}$—or includes $n + 1$ along with $k - 1$ elements from $\\{1, \\dots, n\\}$—counted by $\\binom{n}{k-1}$.)",
+      "examProof": "$$\\begin{aligned}\n1 \\le k \\le n:\\; \\binom{n}{k} + \\binom{n}{k-1} &= \\tfrac{n!}{k!(n-k)!} + \\tfrac{n!}{(k-1)!(n-k+1)!} \\\\\n&= \\tfrac{n!(n-k+1) + n!k}{k!(n-k+1)!} \\\\\n&= \\tfrac{n!(n+1)}{k!(n+1-k)!} = \\binom{n+1}{k}. \\quad \\blacksquare\n\\end{aligned}$$",
       "takeaway": "Both factorial common-denominator algebra and distinguished-element subset splitting prove Pascal's identity cleanly."
     },
     {
@@ -600,6 +625,7 @@
         "Reindex the $y$-sum by $j = k + 1$, isolate the $x^{m+1}$ and $y^{m+1}$ terms, and apply Pascal's identity (Theorem 2.25) to the middle coefficients."
       ],
       "proof": "We proceed by induction on $n \\ge 0$.\n\nBase case ($n = 0$): $(x + y)^0 = 1 = \\binom{0}{0} x^0 y^0$.\n\nInductive step: Assume the formula holds for some $m \\ge 0$. Multiplying by $(x + y)$ gives\n$$\\begin{aligned}\n(x + y)^{m+1} &= (x + y)\\sum_{k=0}^m \\binom{m}{k} x^{m-k} y^k \\\\\n&= \\sum_{k=0}^m \\binom{m}{k} x^{m+1-k} y^k + \\sum_{k=0}^m \\binom{m}{k} x^{m-k} y^{k+1}.\n\\end{aligned}$$\nReindex the second sum with $j = k + 1$ (so $k = j - 1$ runs from $1$ to $m + 1$), and separate the $k = 0$ term of the first sum and the $j = m + 1$ term of the second:\n$$\\begin{aligned}\n(x + y)^{m+1} &= \\binom{m}{0} x^{m+1} + \\sum_{k=1}^m \\left(\\binom{m}{k} + \\binom{m}{k - 1}\\right) x^{m+1-k} y^k + \\binom{m}{m} y^{m+1} \\\\\n&= \\binom{m + 1}{0} x^{m+1} + \\sum_{k=1}^m \\binom{m + 1}{k} x^{m+1-k} y^k + \\binom{m + 1}{m + 1} y^{m+1} \\\\\n&= \\sum_{k=0}^{m+1} \\binom{m + 1}{k} x^{m+1-k} y^k,\n\\end{aligned}$$\nwhere the middle coefficients combine via Pascal's identity (Theorem 2.25). By induction, the Binomial Theorem holds for all $n \\ge 0$.",
+      "examProof": "$$\\begin{aligned}\n\\text{BC } (n=0):\\; (x+y)^0 &= 1 = \\tbinom{0}{0}x^0 y^0. \\quad \\checkmark \\\\\n\\text{IS: } (x+y)^{m+1} &= (x+y)\\sum_{k=0}^{m} \\binom{m}{k} x^{m-k} y^k && (\\text{IH}) \\\\\n&= x^{m+1} + \\sum_{k=1}^{m}\\!\\left(\\binom{m}{k}+\\binom{m}{k-1}\\right)\\!x^{m+1-k}y^k + y^{m+1} && (\\text{reindex}) \\\\\n&= \\sum_{k=0}^{m+1} \\binom{m+1}{k} x^{m+1-k} y^k. && (\\text{Thm. } 2.25)\\; \\blacksquare\n\\end{aligned}$$",
       "takeaway": "Shifting one index by $1$ aligns like powers of $x$ and $y$ so Pascal's identity collapses the coefficients."
     },
     {
@@ -623,6 +649,7 @@
         "Set $x = 1, y = -1$ for the alternating sum (and explain why $n \\ge 1$ is needed)."
       ],
       "proof": "Substitute $x = 1$ and $y = 1$ into the Binomial Theorem (Theorem 2.26) for any $n \\ge 0$:\n$$2^n = (1 + 1)^n = \\sum_{k=0}^n \\binom{n}{k} 1^{n-k} 1^k = \\sum_{k=0}^n \\binom{n}{k}.$$\n\nNext, for $n \\ge 1$, substitute $x = 1$ and $y = -1$ into Theorem 2.26:\n$$0 = 0^n = (1 - 1)^n = \\sum_{k=0}^n \\binom{n}{k} 1^{n-k} (-1)^k = \\sum_{k=0}^n (-1)^k \\binom{n}{k}.$$\n(Note $n \\ge 1$ ensures $0^n = 0$, whereas for $n = 0$ the alternating sum equals $1$.) This also proves that every nonempty finite set has equally many even-sized and odd-sized subsets (each $2^{n-1}$).",
+      "examProof": "$$\\begin{aligned}\n\\text{(1) } x=1,\\; y=1:\\; \\sum_{k=0}^{n} \\binom{n}{k} &= (1 + 1)^n = 2^n \\quad (n \\ge 0). && (\\text{Thm. } 2.26) \\\\[4pt]\n\\text{(2) } x=1,\\; y=-1:\\; \\sum_{k=0}^{n} (-1)^k \\binom{n}{k} &= (1 - 1)^n = 0^n = 0 \\quad (n \\ge 1). && (\\text{Thm. } 2.26)\\; \\blacksquare\n\\end{aligned}$$",
       "takeaway": "Evaluating $(x + y)^n$ at $(1, 1)$ and $(1, -1)$ turns algebraic expansion into instant combinatorial counting identities."
     },
     {
@@ -646,6 +673,7 @@
         "Reindex $j = k - 1$ from $0$ to $n - 1$ and apply Theorem 2.27."
       ],
       "proof": "First, for $1 \\le k \\le n$,\n$$k \\binom{n}{k} = k \\cdot \\frac{n!}{k!(n - k)!} = n \\cdot \\frac{(n - 1)!}{(k - 1)!\\bigl((n - 1) - (k - 1)\\bigr)!} = n \\binom{n - 1}{k - 1}.$$\n(Combinatorially, choosing a $k$-person committee with a designated chair from $n$ people equals choosing the chair in $n$ ways and the remaining $k - 1$ members in $\\binom{n-1}{k-1}$ ways.)\n\nSince the $k = 0$ term vanishes, substituting the absorption identity and setting $j = k - 1$ yields\n$$\\sum_{k=0}^n k \\binom{n}{k} = \\sum_{k=1}^n n \\binom{n - 1}{k - 1} = n \\sum_{j=0}^{n-1} \\binom{n - 1}{j} = n 2^{n-1},$$\nby Theorem 2.27.",
+      "examProof": "$$\\begin{aligned}\n1 \\le k \\le n:\\; k\\binom{n}{k} &= k\\tfrac{n!}{k!(n-k)!} = n\\tfrac{(n-1)!}{(k-1)!(n-k)!} = n\\binom{n-1}{k-1}. \\\\\n\\implies \\sum_{k=0}^{n} k\\binom{n}{k} &= \\sum_{k=1}^{n} n\\binom{n-1}{k-1} && (k=0\\text{ vanishes}) \\\\\n&= n\\sum_{j=0}^{n-1} \\binom{n-1}{j} = n 2^{n-1}. && (\\text{Thm. } 2.27)\\; \\blacksquare\n\\end{aligned}$$",
       "takeaway": "The absorption identity $k\\binom{n}{k} = n\\binom{n-1}{k-1}$ removes the polynomial factor $k$ inside a binomial sum without calculus."
     },
     {
@@ -669,6 +697,7 @@
         "Alternatively, prove by double counting $(r + 1)$-element subsets of $\\{1, \\dots, n + 1\\}$ grouped by their largest element $k + 1$."
       ],
       "proof": "Let us give a telescoping proof (and note the direct double-counting proof). For each $k \\ge r + 1$, Pascal's identity (Theorem 2.25) gives\n$$\\binom{k}{r} = \\binom{k + 1}{r + 1} - \\binom{k}{r + 1}.$$\nSplitting off $k = r$ (where $\\binom{r}{r} = 1 = \\binom{r + 1}{r + 1}$), the remaining sum telescopes:\n$$\\begin{aligned}\n\\sum_{k=r}^{n} \\binom{k}{r} &= \\binom{r + 1}{r + 1} + \\sum_{k=r+1}^{n} \\left(\\binom{k + 1}{r + 1} - \\binom{k}{r + 1}\\right) \\\\\n&= \\binom{r + 1}{r + 1} + \\left(\\binom{n + 1}{r + 1} - \\binom{r + 1}{r + 1}\\right) \\\\\n&= \\binom{n + 1}{r + 1}.\n\\end{aligned}$$\n(Equivalently, every $(r + 1)$-element subset of $\\{1, \\dots, n + 1\\}$ has a unique maximum element $k + 1 \\in \\{r + 1, \\dots, n + 1\\}$ and $\\binom{k}{r}$ choices for the remaining $r$ elements below it.)",
+      "examProof": "$$\\begin{aligned}\nk \\ge r+1:\\; \\binom{k}{r} &= \\binom{k+1}{r+1} - \\binom{k}{r+1}. && (\\text{Thm. } 2.25) \\\\\n\\sum_{k=r}^{n} \\binom{k}{r} &= \\binom{r+1}{r+1} + \\sum_{k=r+1}^{n}\\!\\left(\\binom{k+1}{r+1} - \\binom{k}{r+1}\\right) && \\bigl(\\tbinom{r}{r}=\\tbinom{r+1}{r+1}\\bigr) \\\\\n&= \\binom{r+1}{r+1} + \\binom{n+1}{r+1} - \\binom{r+1}{r+1} && (\\text{telescope}) \\\\\n&= \\binom{n+1}{r+1}. \\quad \\blacksquare\n\\end{aligned}$$",
       "takeaway": "Pascal's identity turns column sums into telescoping differences—and double counting by maximum element explains why geometrically."
     },
     {
@@ -692,6 +721,7 @@
         "For (2), set $m = n$ and $r = n$ in (1), and use symmetry $\\binom{n}{n - k} = \\binom{n}{k}$."
       ],
       "proof": "1. Consider two disjoint sets $A$ and $B$ with $|A| = m$ and $|B| = n$, so $|A \\cup B| = m + n$. On one hand, the number of $r$-element subsets of $A \\cup B$ is $\\binom{m + n}{r}$. On the other hand, every $r$-element subset $S \\subseteq A \\cup B$ intersects $A$ in some size $k \\in \\{0, 1, \\dots, r\\}$ and intersects $B$ in size $r - k$. There are $\\binom{m}{k}$ choices for $S \\cap A$ and $\\binom{n}{r - k}$ independent choices for $S \\cap B$ (with $0$ when $k > m$ or $r - k > n$). Summing over $k$ gives\n$$\\sum_{k=0}^{r} \\binom{m}{k} \\binom{n}{r - k} = \\binom{m + n}{r}.$$\n(Algebraically, this equates the coefficient of $x^r$ on both sides of $(1 + x)^m(1 + x)^n = (1 + x)^{m+n}$ via Theorem 2.26.)\n\n2. Setting $m = n$ and $r = n$ in Vandermonde's identity and using the symmetry $\\binom{n}{n - k} = \\binom{n}{k}$ yields\n$$\\sum_{k=0}^{n} \\binom{n}{k}^2 = \\sum_{k=0}^{n} \\binom{n}{k} \\binom{n}{n - k} = \\binom{2n}{n}.$$",
+      "examProof": "$$\\begin{aligned}\n\\text{(1) } (1+x)^{m+n} &= (1+x)^m (1+x)^n && (\\text{Thm. } 2.26) \\\\\n\\implies [x^r]\\,(1+x)^{m+n} &= \\sum_{k=0}^{r} \\bigl([x^k](1+x)^m\\bigr)\\bigl([x^{r-k}](1+x)^n\\bigr) \\\\\n\\implies \\binom{m+n}{r} &= \\sum_{k=0}^{r} \\binom{m}{k}\\binom{n}{r-k}. \\\\[4pt]\n\\text{(2) Set } m=n,\\; r=n:\\; \\sum_{k=0}^{n} \\binom{n}{k}^2 &= \\sum_{k=0}^{n} \\binom{n}{k}\\binom{n}{n-k} = \\binom{2n}{n}. \\quad \\blacksquare\n\\end{aligned}$$",
       "takeaway": "Double counting a split pool $A \\sqcup B$ (or matching coefficients in $(1+x)^m(1+x)^n$) proves Vandermonde's identity effortlessly."
     },
     {
@@ -715,6 +745,7 @@
         "Conclude $N = \\sum_{i=1}^n c_i \\le kn$, contradicting $N \\ge kn + 1$."
       ],
       "proof": "Let $c_1, \\dots, c_n \\in \\mathbb{Z}_{\\ge 0}$ be the numbers of objects in the $n$ boxes, so $c_1 + \\cdots + c_n = N \\ge kn + 1$. Suppose for contradiction that every box contains at most $k$ objects, meaning $c_i \\le k$ for every $i = 1, \\dots, n$. Summing these inequalities gives\n$$N = \\sum_{i=1}^{n} c_i \\le \\sum_{i=1}^{n} k = kn,$$\nwhich contradicts $N \\ge kn + 1$. Therefore at least one box contains at least $k + 1$ objects.",
+      "examProof": "$$\\begin{aligned}\nc_1,\\dots,c_n \\in \\mathbb{Z}_{\\ge 0},\\; &\\sum_{i=1}^{n} c_i = N \\ge kn + 1. \\\\\n\\text{Assume } \\forall i \\in \\{1,\\dots,n\\}:\\; c_i \\le k &\\implies N = \\sum_{i=1}^{n} c_i \\le \\sum_{i=1}^{n} k = kn \\\\\n&\\implies kn + 1 \\le N \\le kn \\quad \\bot \\\\\n\\therefore \\exists i:\\; c_i &\\ge k + 1. \\quad \\blacksquare\n\\end{aligned}$$",
       "takeaway": "Pigeonhole is an averaging contradiction: if every part stays at most $k$, their total cannot exceed $kn$."
     },
     {
@@ -738,6 +769,7 @@
         "Apply the Pigeonhole Principle (Theorem 2.31) to find two with the same remainder $r$, and subtract them."
       ],
       "proof": "For each $i \\in \\{1, \\dots, n + 1\\}$, apply the Division Algorithm to write $a_i = n q_i + r_i$ with $q_i \\in \\mathbb{Z}$ and $r_i \\in \\{0, 1, \\dots, n - 1\\}$. There are only $n$ possible remainders in $\\{0, 1, \\dots, n - 1\\}$ and $n + 1$ integers $a_1, \\dots, a_{n+1}$. By the Basic Pigeonhole Principle (Theorem 2.31 with $k = 1$), there exist distinct indices $i \\neq j$ with $r_i = r_j$. Subtracting yields\n$$a_i - a_j = (n q_i + r_i) - (n q_j + r_j) = n(q_i - q_j).$$\nSince $q_i - q_j \\in \\mathbb{Z}$, we conclude $n \\mid (a_i - a_j)$.",
+      "examProof": "$$\\begin{aligned}\n\\forall i \\in \\{1,\\dots,n+1\\}:\\; a_i &= nq_i + r_i,\\; r_i \\in \\{0,1,\\dots,n-1\\} && (\\text{Div. Alg.}) \\\\\nn+1 > n \\text{ boxes} &\\implies \\exists i \\neq j:\\; r_i = r_j && (\\text{Thm. } 2.31) \\\\\n\\implies a_i - a_j &= n(q_i - q_j),\\; q_i - q_j \\in \\mathbb{Z} \\\\\n\\therefore n &\\mid (a_i - a_j). \\quad \\blacksquare\n\\end{aligned}$$",
       "takeaway": "Use remainders modulo $n$ as your $n$ pigeonholes whenever you need two integers whose difference is divisible by $n$."
     },
     {
@@ -761,6 +793,7 @@
         "For (2), split $\\sum_{v \\in V} \\deg(v) = \\sum_{\\deg(v) \\text{ even}} \\deg(v) + \\sum_{\\deg(v) \\text{ odd}} \\deg(v)$ and compare parity."
       ],
       "proof": "1. Let $I = \\{(v, e) \\in V \\times E : v \\in e\\}$ be the set of vertex-edge incidences. Grouping by vertex $v \\in V$, each vertex appears in $\\deg(v)$ pairs, so $|I| = \\sum_{v \\in V} \\deg(v)$. Grouping by edge $e = \\{u, w\\} \\in E$, each edge has two distinct endpoints $u \\neq w$, so $|I| = 2|E|$. Hence\n$$\\sum_{v \\in V} \\deg(v) = 2|E|.$$\n\n2. Partition $V = V_{\\mathrm{even}} \\sqcup V_{\\mathrm{odd}}$ according to whether $\\deg(v)$ is even or odd. From part (1),\n$$\\sum_{v \\in V_{\\mathrm{odd}}} \\deg(v) = 2|E| - \\sum_{v \\in V_{\\mathrm{even}}} \\deg(v).$$\nThe right-hand side is even (as an integer combination of even numbers). Each term $\\deg(v)$ for $v \\in V_{\\mathrm{odd}}$ is odd. If $|V_{\\mathrm{odd}}|$ were odd, a sum of an odd number of odd integers would be odd, a contradiction. Therefore $|V_{\\mathrm{odd}}|$ is even.",
+      "examProof": "$$\\begin{aligned}\n\\text{(1) } I &:= \\{(v, e) \\in V \\times E : v \\in e\\}. \\\\\n\\sum_{v \\in V} \\deg(v) &= |I| = \\sum_{e \\in E} 2 = 2|E|. && (\\text{double count}) \\\\[4pt]\n\\text{(2) } \\sum_{v \\in V_{\\mathrm{odd}}} \\deg(v) &= 2|E| - \\sum_{v \\in V_{\\mathrm{even}}} \\deg(v) \\equiv 0 \\pmod{2}. \\\\\n\\text{Assume } |V_{\\mathrm{odd}}| \\text{ odd} &\\implies \\sum_{v \\in V_{\\mathrm{odd}}} \\deg(v) \\equiv |V_{\\mathrm{odd}}| \\equiv 1 \\pmod{2} \\quad \\bot \\\\\n\\therefore |V_{\\mathrm{odd}}| &\\text{ is even.} \\quad \\blacksquare\n\\end{aligned}$$",
       "takeaway": "Double counting incidences $(v, e)$ gives $\\sum \\deg(v) = 2|E|$, immediately enforcing global parity constraints on graphs."
     },
     {
@@ -784,6 +817,7 @@
         "Inspect the three edges among $\\{u_1, u_2, u_3\\}$: if any is red, it forms a red triangle with $v$; otherwise all three are blue!"
       ],
       "proof": "Pick any vertex $v$ of $K_6$. There are $5$ edges incident to $v$, each colored red or blue. By the Generalized Pigeonhole Principle (Theorem 2.31 with $N = 5$, $n = 2$, $k = 2$), at least $3$ of these edges have the same color. Without loss of generality, suppose $v$ has red edges to three distinct vertices $u_1, u_2, u_3$.\n\nNow consider the three edges among $u_1, u_2, u_3$:\n- If any edge $\\{u_i, u_j\\}$ is colored red, then $\\{v, u_i, u_j\\}$ forms a red triangle.\n- Otherwise, none of $\\{u_1, u_2\\}, \\{u_2, u_3\\}, \\{u_1, u_3\\}$ is red, so all three are blue and $\\{u_1, u_2, u_3\\}$ forms a blue triangle.\nIn either case, a monochromatic triangle exists.\n\nTo see $5$ vertices do not suffice, label the vertices of $K_5$ cyclically as $0, 1, 2, 3, 4$, color the $5$-cycle edges $\\{i, i+1 \\pmod 5\\}$ red, and color the inner $5$-cycle diagonals $\\{i, i+2 \\pmod 5\\}$ blue. Neither color contains a triangle, so $R(3, 3) = 6$.",
+      "examProof": "$$\\begin{aligned}\n\\text{Pick } v \\in V(K_6):\\; &\\deg(v) = 5 = 2 \\cdot 2 + 1 \\text{ (red/blue)}. \\\\\n\\text{WLOG } v\\text{-}u_1, v\\text{-}u_2, v\\text{-}u_3 &\\text{ red.} && (\\text{Thm. } 2.31) \\\\\n\\text{(1) } \\exists \\{u_i,u_j\\} \\text{ red} &\\implies \\{v,u_i,u_j\\} \\text{ red } \\triangle. \\\\\n\\text{(2) none red} &\\implies \\{u_1,u_2,u_3\\} \\text{ blue } \\triangle. \\\\[4pt]\nK_5:\\; \\text{red } \\{i,i{+}1\\},\\; &\\text{blue } \\{i,i{+}2\\} \\pmod{5} \\implies \\text{no mono. } \\triangle. \\\\\n\\therefore R(3,3) &= 6. \\quad \\blacksquare\n\\end{aligned}$$",
       "takeaway": "Use Pigeonhole at a single hub vertex $v$ to force $3$ like-colored neighbors, then force a triangle inside the neighborhood."
     },
     {
@@ -807,6 +841,7 @@
         "Show there are at most $rs$ possible pairs $(a_k, b_k)$, use Pigeonhole to get $i < j$ with $(a_i, b_i) = (a_j, b_j)$, and compare $x_i$ with $x_j$."
       ],
       "proof": "Suppose for contradiction that $(x_1, \\dots, x_{rs+1})$ has no strictly increasing subsequence of length $r + 1$ and no strictly decreasing subsequence of length $s + 1$.\n\nFor each index $k \\in \\{1, \\dots, rs + 1\\}$, let:\n- $a_k$ be the length of the longest strictly increasing subsequence ending at $x_k$, and\n- $b_k$ be the length of the longest strictly decreasing subsequence ending at $x_k$.\nSince the singleton $(x_k)$ is both increasing and decreasing, $1 \\le a_k \\le r$ and $1 \\le b_k \\le s$ for every $k$. Thus there are at most $rs$ possible pairs $(a_k, b_k) \\in \\{1, \\dots, r\\} \\times \\{1, \\dots, s\\}$.\n\nSince there are $rs + 1$ indices, the Pigeonhole Principle (Theorem 2.31) yields two indices $1 \\le i < j \\le rs + 1$ such that $(a_i, b_i) = (a_j, b_j)$. Because all sequence terms are distinct, either $x_i < x_j$ or $x_i > x_j$:\n- If $x_i < x_j$, appending $x_j$ to a longest strictly increasing subsequence ending at $x_i$ creates a strictly increasing subsequence ending at $x_j$ of length $a_i + 1$, so $a_j \\ge a_i + 1$, contradicting $a_i = a_j$.\n- If $x_i > x_j$, appending $x_j$ to a longest strictly decreasing subsequence ending at $x_i$ creates a strictly decreasing subsequence ending at $x_j$ of length $b_i + 1$, so $b_j \\ge b_i + 1$, contradicting $b_i = b_j$.\n\nThis contradiction completes the proof.",
+      "examProof": "$$\\begin{aligned}\n\\text{Assume no inc. len } r{+}1 &\\land \\text{ no dec. len } s{+}1. \\\\\n(a_k, b_k) &:= (\\text{max inc. len at } x_k,\\; \\text{max dec. len at } x_k). \\\\\n\\forall k \\in \\{1,\\dots,rs+1\\}:\\; &(a_k, b_k) \\in \\{1,\\dots,r\\} \\times \\{1,\\dots,s\\} \\quad (rs\\text{ pairs}). \\\\\nrs+1 > rs &\\implies \\exists i < j:\\; (a_i, b_i) = (a_j, b_j). && (\\text{Thm. } 2.31) \\\\\nx_i \\neq x_j:\\; x_i < x_j &\\implies a_j \\ge a_i + 1 > a_i \\quad \\bot \\\\\nx_i > x_j &\\implies b_j \\ge b_i + 1 > b_i \\quad \\bot \\\\\n\\therefore \\text{mono. subseq. exists.} &\\quad \\blacksquare\n\\end{aligned}$$",
       "takeaway": "Labeling each element by its local extremal lengths $(a_k, b_k)$ turns global sequence structure into a pigeonhole collision."
     }
   ]

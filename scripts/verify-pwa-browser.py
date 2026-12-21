@@ -316,8 +316,25 @@ def run_root_audit(browser, root_url):
         page.get_by_role("button", name="Reveal Full Proof & Takeaway", exact=True).click()
         page.get_by_text("FULL PROOF", exact=True).wait_for(state="visible")
         page.get_by_text("TAKEAWAY", exact=True).wait_for(state="visible")
-        assert page.get_by_role("button", name=re.compile(r"Reveal ", re.I)).count() == 0
+        assert page.get_by_role("button", name=re.compile(r"Reveal ", re.I)).count() == 1
+        assert page.get_by_role("button", name="Reveal Exam Proof (Symbolic)", exact=True).is_visible()
         assert page.get_by_role("button", name="Hide Full Proof & Takeaway", exact=True).is_visible()
+
+        # Verify Exam Proof (Symbolic) unfolds/folds independently at 390px with zero horizontal page overflow
+        exam_reveal_btn = page.get_by_role("button", name="Reveal Exam Proof (Symbolic)", exact=True)
+        assert exam_reveal_btn.get_attribute("aria-expanded") == "false"
+        exam_reveal_btn.click()
+        page.get_by_text("EXAM PROOF · SYMBOLIC", exact=True).wait_for(state="visible")
+        assert_katex_and_viewport(page, "THEOREM 1.1", "exam-proof-open")
+        page.get_by_role("button", name="Hide Exam Proof", exact=True).click()
+        page.get_by_text("EXAM PROOF · SYMBOLIC", exact=True).wait_for(state="hidden")
+        exam_reveal_btn.click()
+        page.get_by_text("EXAM PROOF · SYMBOLIC", exact=True).wait_for(state="visible")
+        exam_hide_btn = page.get_by_role("button", name="Hide Exam Proof (Symbolic)", exact=True)
+        assert exam_hide_btn.get_attribute("aria-expanded") == "true"
+        assert page.get_by_text("FULL PROOF", exact=True).is_visible()
+        exam_hide_btn.click()
+        page.get_by_text("EXAM PROOF · SYMBOLIC", exact=True).wait_for(state="hidden")
 
         assert_katex_and_viewport(page, "THEOREM 1.1", "hint-tier-4")
         clearance = page.evaluate(
@@ -340,7 +357,7 @@ def run_root_audit(browser, root_url):
         assert clearance and clearance["takeawayBottom"] <= clearance["navTop"], (
             f"Takeaway card overlapped by fixed bottom bar: {clearance}"
         )
-        print(f"[audit c] Definitions, Foldable Proof & Hints 1->4, Takeaway clearance (gap={clearance['gap']:.1f}px): PASS")
+        print(f"[audit c] Definitions, Foldable Proof, Exam Proof (Symbolic) & Hints 1->4, Takeaway clearance (gap={clearance['gap']:.1f}px): PASS")
 
         # (d) 1-tap Bottom Bar (With Hints, Revisit, Solved) persists to real IndexedDB & advances
         page.get_by_role("button", name="With Hints", exact=True).click()
@@ -517,6 +534,7 @@ def run_root_audit(browser, root_url):
         dialog.wait_for(state="hidden")
         assert_katex_and_viewport(page, "THEOREM 8.35", "offline-main-lv8")
         page.get_by_text("Main · Lv. 8 · 35/35", exact=True).wait_for(state="visible")
+        assert page.get_by_role("button", name=re.compile(r"Exam Proof", re.I)).count() == 0
 
         # Jump offline to General Topology (TOP · 40)
         page.get_by_role("button", name="Open curriculum map and review queue").click()

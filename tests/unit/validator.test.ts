@@ -211,4 +211,48 @@ describe('curriculum pack validator', () => {
     expect(badPackId.ok).toBe(false);
     expect(badPackId.errors.some((e) => e.field === 'packId')).toBe(true);
   });
+
+  it('validates optional examProof strictly when present and ignores when omitted', () => {
+    const validWithExam = makeValidPack({
+      theorems: [
+        makeValidTheorem('t1', 1, {
+          examProof: '$$n + 0 = n. \\quad \\blacksquare$$',
+        }),
+        makeValidTheorem('t2', 2, { prerequisites: ['t1'] }),
+      ],
+    });
+    const okRes = validateCurriculum([validWithExam]);
+    expect(okRes.ok).toBe(true);
+    expect(okRes.errors).toEqual([]);
+
+    const invalidCases: Array<{ label: string; value: unknown; expectedMsg: string }> = [
+      { label: 'empty string', value: '', expectedMsg: 'non-empty string' },
+      { label: 'whitespace only', value: '   \n\t ', expectedMsg: 'non-empty string' },
+      { label: 'null', value: null, expectedMsg: 'non-empty string' },
+      { label: 'number', value: 123, expectedMsg: 'non-empty string' },
+      { label: 'unknown macro', value: '$$\\noSuchMacro$$', expectedMsg: 'Undefined control sequence' },
+      { label: 'unclosed delimiter', value: 'Let $x > 0', expectedMsg: 'Unclosed math delimiter' },
+      { label: 'empty math', value: '$$   $$', expectedMsg: 'Empty math expression' },
+      { label: 'raw markdown bold', value: '**Step 1:** $x = 1$.', expectedMsg: 'raw Markdown "**"' },
+      { label: 'escaped literal dollar outside math', value: 'Cost \\$5 and $x = 1$.', expectedMsg: 'unrendered "$"' },
+    ];
+
+    for (const testCase of invalidCases) {
+      const pack = makeValidPack({
+        theorems: [
+          makeValidTheorem('t1', 1, {
+            examProof: testCase.value as string,
+          }),
+        ],
+      });
+      const res = validateCurriculum([pack]);
+      expect(res.ok, `Expected examProof (${testCase.label}) to fail`).toBe(false);
+      expect(
+        res.errors.some(
+          (e) => e.field === 'examProof' && e.message.includes(testCase.expectedMsg),
+        ),
+        `Expected examProof error containing "${testCase.expectedMsg}" for ${testCase.label}, got ${JSON.stringify(res.errors)}`,
+      ).toBe(true);
+    }
+  });
 });

@@ -48,6 +48,7 @@ describe('real-runtime KaTeX and pack validator CLI', () => {
           ...theorem.definitions.flatMap((def) => [def.term, def.body]),
           ...theorem.hints,
           theorem.proof,
+          ...(theorem.examProof !== undefined ? [theorem.examProof] : []),
           theorem.takeaway,
         ];
 
@@ -93,6 +94,7 @@ describe('real-runtime KaTeX and pack validator CLI', () => {
             definitions: [],
             hints: ['h1', 'h2', 'h3'],
             proof: 'Proof.',
+            examProof: 'Has **bold** and \\$5 and $\\badExam$.',
             takeaway: 'Takeaway.',
           },
           {
@@ -126,6 +128,8 @@ describe('real-runtime KaTeX and pack validator CLI', () => {
       expect(failRun.stderr).toContain('Validation failed');
       expect(failRun.stderr).toContain('must precede');
       expect(failRun.stderr).toContain('Unclosed math delimiter');
+      expect(failRun.stderr).toContain('examProof');
+      expect(failRun.stderr).toContain('raw Markdown "**"');
     } finally {
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }

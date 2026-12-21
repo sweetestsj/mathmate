@@ -1,4 +1,4 @@
-import type { HintTier } from './types';
+import type { HintTier, Theorem } from './types';
 
 export const HINT_TIERS: readonly HintTier[] = [0, 1, 2, 3, 4] as const;
 export const MAX_HINT_TIER: HintTier = 4;
@@ -85,6 +85,19 @@ export function getFullProofActionLabel(fullProofVisible: boolean): string {
   return fullProofVisible === true
     ? 'Hide Full Proof & Takeaway'
     : 'Reveal Full Proof & Takeaway';
+}
+
+export function hasExamProof(
+  theorem: Pick<Theorem, 'examProof'> | null | undefined,
+): boolean {
+  if (!theorem || typeof theorem !== 'object') return false;
+  return typeof theorem.examProof === 'string' && theorem.examProof.trim().length > 0;
+}
+
+export function getExamProofActionLabel(examProofVisible: boolean): string {
+  return examProofVisible === true
+    ? 'Hide Exam Proof (Symbolic)'
+    : 'Reveal Exam Proof (Symbolic)';
 }
 
 export function toggleHintCollapsed(

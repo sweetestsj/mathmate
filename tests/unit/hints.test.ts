@@ -4,9 +4,11 @@ import {
   canRevealMoreHints,
   canRevealNextIncrementalHint,
   computeMaxHintTier,
+  getExamProofActionLabel,
   getFullProofActionLabel,
   getHintLabel,
   getRevealHintActionLabel,
+  hasExamProof,
   HINT_TIERS,
   INITIAL_COLLAPSED_HINTS,
   isFullProofVisible,
@@ -76,6 +78,26 @@ describe('hints state machine', () => {
     expect(getFullProofActionLabel(null as unknown as boolean)).toBe(
       'Reveal Full Proof & Takeaway',
     );
+
+    expect(getExamProofActionLabel(false)).toBe('Reveal Exam Proof (Symbolic)');
+    expect(getExamProofActionLabel(true)).toBe('Hide Exam Proof (Symbolic)');
+    expect(getExamProofActionLabel('true' as unknown as boolean)).toBe(
+      'Reveal Exam Proof (Symbolic)',
+    );
+    expect(getExamProofActionLabel(null as unknown as boolean)).toBe(
+      'Reveal Exam Proof (Symbolic)',
+    );
+
+    expect(hasExamProof({ examProof: '$$a = b.\\quad\\blacksquare$$' })).toBe(true);
+    expect(hasExamProof({ examProof: '  $x$  ' })).toBe(true);
+    expect(hasExamProof({})).toBe(false);
+    expect(hasExamProof({ examProof: undefined })).toBe(false);
+    expect(hasExamProof({ examProof: '' })).toBe(false);
+    expect(hasExamProof({ examProof: '   \n\t  ' })).toBe(false);
+    expect(hasExamProof({ examProof: 42 as unknown as string })).toBe(false);
+    expect(hasExamProof(null)).toBe(false);
+    expect(hasExamProof(undefined)).toBe(false);
+    expect(hasExamProof('$$x$$' as unknown as { examProof?: string })).toBe(false);
 
     expect(canRevealMoreHints(0)).toBe(true);
     expect(canRevealMoreHints(3)).toBe(true);

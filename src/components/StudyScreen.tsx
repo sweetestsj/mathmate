@@ -30,6 +30,7 @@ import {
   type MathmateHistoryState,
 } from '../core/history';
 import {
+  hasExamProof,
   INITIAL_COLLAPSED_HINTS,
   MAX_HINT_TIER,
   normalizeHintTier,
@@ -164,6 +165,7 @@ function TheoremWorkspace({
     ...INITIAL_COLLAPSED_HINTS,
   }));
   const [fullProofVisible, setFullProofVisible] = useState(false);
+  const [examProofVisible, setExamProofVisible] = useState(false);
 
   const record = progress[theorem.id];
   const currentStatus = record?.status ?? 'unseen';
@@ -216,6 +218,15 @@ function TheoremWorkspace({
   const handleToggleFullProof = (): void => {
     const next = !fullProofVisible;
     setFullProofVisible(next);
+    if (next) {
+      onRevealHint(theorem.id, MAX_HINT_TIER);
+    }
+  };
+
+  const handleToggleExamProof = (): void => {
+    if (!hasExamProof(theorem)) return;
+    const next = !examProofVisible;
+    setExamProofVisible(next);
     if (next) {
       onRevealHint(theorem.id, MAX_HINT_TIER);
     }
@@ -500,9 +511,11 @@ function TheoremWorkspace({
         tier={hintTier}
         maxReachedTier={maxReachedTier}
         fullProofVisible={fullProofVisible}
+        examProofVisible={examProofVisible}
         collapsedHints={collapsedHints}
         onRevealNext={handleRevealNext}
         onToggleFullProof={handleToggleFullProof}
+        onToggleExamProof={handleToggleExamProof}
         onToggleHint={handleToggleHint}
         onHideAllHints={handleHideAllHints}
       />

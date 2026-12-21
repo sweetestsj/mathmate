@@ -31,6 +31,7 @@ export interface Theorem {
   definitions: TheoremDefinition[];
   hints: [string, string, string];
   proof: string;
+  examProof?: string;
   takeaway: string;
 }
 
