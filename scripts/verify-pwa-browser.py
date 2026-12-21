@@ -644,6 +644,179 @@ def run_root_audit(browser, root_url):
         context.close()
 
 
+def run_history_audit(browser, root_url):
+    context = browser.new_context(
+        viewport={"width": 390, "height": 844},
+        device_scale_factor=2,
+        is_mobile=True,
+        has_touch=True,
+    )
+    page = context.new_page()
+    errors = attach_strict_listeners(page, "history-back")
+
+    try:
+        # 1. Start on THEOREM 1.1 and record URL
+        page.goto(root_url, wait_until="load")
+        assert_katex_and_viewport(page, "THEOREM 1.1", "history-start")
+        start_url = page.url
+
+        # 2. Open Definitions -> Even Integer (AxiomView) -> page.go_back() stays on site & restores THEOREM 1.1
+        page.get_by_role("button", name=re.compile(r"Definitions & Allowed Tools", re.I)).click()
+        page.locator("#definitions-drawer-panel").get_by_role(
+            "button", name=re.compile(r"View bedrock definition: Even Integer", re.I)
+        ).click()
+        page.get_by_role("heading", name=re.compile(r"Even & Odd Integers", re.I)).wait_for(
+            state="visible"
+        )
+        assert page.url == start_url, f"AxiomView altered URL: {page.url} != {start_url}"
+
+        page.go_back()
+        assert page.url == start_url, f"Back from AxiomView exited site: {page.url} != {start_url}"
+        assert_katex_and_viewport(page, "THEOREM 1.1", "history-back-from-axiom")
+        assert page.get_by_text(re.compile(r"WHY IT'S BEDROCK", re.I)).count() == 0
+
+        # Browser Forward restores AxiomView, Back returns again cleanly
+        page.go_forward()
+        assert page.url == start_url
+        page.get_by_role("heading", name=re.compile(r"Even & Odd Integers", re.I)).wait_for(
+            state="visible"
+        )
+        page.go_back()
+        assert page.url == start_url
+        assert_katex_and_viewport(page, "THEOREM 1.1", "history-back-after-forward")
+
+        # 3. Open Curriculum Drawer -> page.go_back() closes drawer & stays on THEOREM 1.1
+        page.get_by_role("button", name="Open curriculum map and review queue").click()
+        dialog = page.get_by_role("dialog")
+        dialog.wait_for(state="visible")
+        page.go_back()
+        dialog.wait_for(state="hidden")
+        assert page.url == start_url, f"Back from Drawer exited site: {page.url} != {start_url}"
+        assert_katex_and_viewport(page, "THEOREM 1.1", "history-back-from-drawer")
+
+        # 4. Jump to 1.16 -> drill to 1.10 -> drill to 1.1 -> go_back() x3 -> 1.10 -> 1.16 -> 1.1
+        page.get_by_role("button", name="Open curriculum map and review queue").click()
+        dialog = page.get_by_role("dialog")
+        dialog.get_by_role("button", name=re.compile(r"THEOREM 1\.16\b")).click()
+        dialog.wait_for(state="hidden")
+        assert_katex_and_viewport(page, "THEOREM 1.16", "history-jump-1-16")
+
+        page.get_by_role("button", name=re.compile(r"Definitions & Allowed Tools", re.I)).click()
+        page.locator("#definitions-drawer-panel").get_by_role(
+            "button", name=re.compile(r"Practice underlying proof: THEOREM 1\.10\b")
+        ).click()
+        assert_katex_and_viewport(page, "THEOREM 1.10", "history-drill-1-10")
+
+        page.get_by_role("button", name=re.compile(r"Definitions & Allowed Tools", re.I)).click()
+        page.locator("#definitions-drawer-panel").get_by_role(
+            "button", name=re.compile(r"THEOREM 1\.1\b")
+        ).click()
+        assert_katex_and_viewport(page, "THEOREM 1.1", "history-drill-1-1")
+
+        page.go_back()
+        assert page.url == start_url
+        assert_katex_and_viewport(page, "THEOREM 1.10", "history-back-to-1-10")
+        page.get_by_role("navigation", name="Proof drill-down breadcrumb").get_by_role(
+            "button", name=re.compile(r"Return to THEOREM 1\.16\b")
+        ).wait_for(state="visible")
+
+        page.go_back()
+        assert page.url == start_url
+        assert_katex_and_viewport(page, "THEOREM 1.16", "history-back-to-1-16")
+        assert page.get_by_role("navigation", name="Proof drill-down breadcrumb").count() == 0
+
+        page.go_back()
+        assert page.url == start_url
+        assert_katex_and_viewport(page, "THEOREM 1.1", "history-back-skips-drawer")
+        assert page.get_by_role("dialog").count() == 0
+
+        # 5. In-app Back/Return & multi-level breadcrumb jump leave zero phantom history entries
+        page.get_by_role("button", name="Open curriculum map and review queue").click()
+        dialog = page.get_by_role("dialog")
+        dialog.get_by_role("button", name=re.compile(r"THEOREM 1\.16\b")).click()
+        dialog.wait_for(state="hidden")
+        assert_katex_and_viewport(page, "THEOREM 1.16", "history-phantom-1-16")
+
+        page.get_by_role("button", name=re.compile(r"Definitions & Allowed Tools", re.I)).click()
+        page.locator("#definitions-drawer-panel").get_by_role(
+            "button", name=re.compile(r"Practice underlying proof: THEOREM 1\.10\b")
+        ).click()
+        assert_katex_and_viewport(page, "THEOREM 1.10", "history-phantom-1-10")
+
+        page.get_by_role("button", name=re.compile(r"Definitions & Allowed Tools", re.I)).click()
+        page.locator("#definitions-drawer-panel").get_by_role(
+            "button", name=re.compile(r"THEOREM 1\.1\b")
+        ).click()
+        assert_katex_and_viewport(page, "THEOREM 1.1", "history-phantom-1-1")
+
+        page.get_by_role("button", name=re.compile(r"Definitions & Allowed Tools", re.I)).click()
+        page.locator("#definitions-drawer-panel").get_by_role(
+            "button", name=re.compile(r"View bedrock definition: Even Integer", re.I)
+        ).click()
+        page.get_by_role("heading", name=re.compile(r"Even & Odd Integers", re.I)).wait_for(
+            state="visible"
+        )
+
+        # Tap in-app Back to THEOREM 1.1 -> next browser Back must go to 1.10 (NOT Even Integer)
+        page.get_by_role("button", name=re.compile(r"Back to THEOREM 1\.1\b")).click()
+        assert_katex_and_viewport(page, "THEOREM 1.1", "history-inapp-axiom-return")
+        page.wait_for_function("window.history.state && window.history.state.theoremId === 'main-lv1-01' && window.history.state.axiom === null")
+        page.go_back()
+        assert page.url == start_url
+        assert_katex_and_viewport(page, "THEOREM 1.10", "history-after-inapp-back-1-10")
+
+        # Tap in-app Return to THEOREM 1.16 -> next browser Back must go directly to 1.1 (no phantom 1.10 or drawer)
+        page.get_by_role("navigation", name="Proof drill-down breadcrumb").get_by_role(
+            "button", name=re.compile(r"Return to THEOREM 1\.16\b")
+        ).click()
+        assert_katex_and_viewport(page, "THEOREM 1.16", "history-inapp-return-1-16")
+        page.wait_for_function("window.history.state && window.history.state.theoremId === 'main-lv1-16' && window.history.state.drillStack.length === 0")
+        page.go_back()
+        assert page.url == start_url
+        assert_katex_and_viewport(page, "THEOREM 1.1", "history-after-inapp-back-1-1")
+
+        # Multi-level breadcrumb jump via history.go(-2) leaves zero phantom entries
+        page.get_by_role("button", name="Open curriculum map and review queue").click()
+        dialog = page.get_by_role("dialog")
+        dialog.get_by_role("button", name=re.compile(r"THEOREM 1\.16\b")).click()
+        dialog.wait_for(state="hidden")
+        page.get_by_role("button", name=re.compile(r"Definitions & Allowed Tools", re.I)).click()
+        page.locator("#definitions-drawer-panel").get_by_role(
+            "button", name=re.compile(r"Practice underlying proof: THEOREM 1\.10\b")
+        ).click()
+        page.get_by_role("button", name=re.compile(r"Definitions & Allowed Tools", re.I)).click()
+        page.locator("#definitions-drawer-panel").get_by_role(
+            "button", name=re.compile(r"View bedrock definition: Congruence Modulo", re.I)
+        ).click()
+        page.get_by_role("navigation", name="Axiom drill-down breadcrumb").get_by_role(
+            "button", name=re.compile(r"Jump back to THEOREM 1\.16\b")
+        ).click()
+        assert_katex_and_viewport(page, "THEOREM 1.16", "history-crumb-jump-1-16")
+        page.wait_for_function("window.history.state && window.history.state.theoremId === 'main-lv1-16' && window.history.state.drillStack.length === 0 && window.history.state.axiom === null")
+        page.go_back()
+        assert page.url == start_url
+        assert_katex_and_viewport(page, "THEOREM 1.1", "history-after-crumb-jump-back-1-1")
+
+        # Browse axiom from Drawer -> page.go_back() skips closed drawer and returns to THEOREM 1.1
+        page.get_by_role("button", name="Open curriculum map and review queue").click()
+        dialog = page.get_by_role("dialog")
+        dialog.get_by_role("tab", name=re.compile(r"Axioms \(39\)")).click()
+        dialog.get_by_role("button", name=re.compile(r"Least Upper Bound Axiom \(Completeness\)", re.I)).click()
+        dialog.wait_for(state="hidden")
+        page.get_by_role("heading", name=re.compile(r"Least Upper Bound Axiom \(Completeness\)", re.I)).wait_for(
+            state="visible"
+        )
+        page.go_back()
+        assert page.url == start_url
+        assert_katex_and_viewport(page, "THEOREM 1.1", "history-back-from-browsed-axiom")
+        assert page.get_by_role("dialog").count() == 0
+
+        assert not errors, f"Runtime errors detected during history back-button audit:\n" + "\n".join(errors)
+        print("[audit i] Real-Chrome Android Back/Forward navigation & zero phantom history entries: PASS")
+    finally:
+        context.close()
+
+
 def run_subpath_audit(browser, subpath_url):
     context = browser.new_context(
         viewport={"width": 390, "height": 844},
@@ -657,6 +830,15 @@ def run_subpath_audit(browser, subpath_url):
     try:
         page.goto(subpath_url, wait_until="load")
         assert_katex_and_viewport(page, "THEOREM 1.1", "subpath-initial")
+        initial_url = page.url
+
+        # Verify Drawer + Back preserves /mathmate/ URL and does not break SW scope
+        page.get_by_role("button", name="Open curriculum map and review queue").click()
+        dialog = page.get_by_role("dialog")
+        dialog.wait_for(state="visible")
+        page.go_back()
+        dialog.wait_for(state="hidden")
+        assert page.url == initial_url, f"Subpath URL changed on history back: {page.url} != {initial_url}"
 
         sw_scope = wait_for_sw_activated(page, timeout_ms=20000)
         assert sw_scope["scope"].endswith("/mathmate/"), f"Unexpected subpath SW scope: {sw_scope}"
@@ -695,6 +877,7 @@ def main():
         browser = p.chromium.launch(**launch_kwargs)
         try:
             run_root_audit(browser, args.root_url)
+            run_history_audit(browser, args.root_url)
             run_subpath_audit(browser, args.subpath_url)
         finally:
             browser.close()

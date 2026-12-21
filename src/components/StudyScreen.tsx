@@ -1,4 +1,4 @@
-import { useMemo, useState, useSyncExternalStore } from 'react';
+import { useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import {
   getAxiomById,
   getAxiomCategoryMeta,
@@ -24,6 +24,12 @@ import {
   pushDrillDown,
 } from '../core/drilldown';
 import {
+  areHistoryStatesEquivalent,
+  createHistoryState,
+  type MathmateHistoryAxiomState,
+  type MathmateHistoryState,
+} from '../core/history';
+import {
   INITIAL_COLLAPSED_HINTS,
   MAX_HINT_TIER,
   normalizeHintTier,
@@ -36,6 +42,7 @@ import type {
   Theorem,
   TheoremStatus,
 } from '../core/types';
+import { useAppHistory } from '../hooks/useAppHistory';
 import { useWakeLock } from '../hooks/useWakeLock';
 import { mathmateStore, useMathmateStore, type MathmateStore } from '../state/store';
 import { AxiomView, type AxiomViewTarget } from './AxiomView';
@@ -44,6 +51,33 @@ import { HintLadder } from './HintLadder';
 import { MathText } from './MathText';
 
 const EMPTY_AXIOMS: readonly AxiomEntry[] = [];
+const EMPTY_DRILL_STACK: readonly string[] = [];
+
+type AxiomViewState = {
+  mode: 'drilldown' | 'browse';
+  externalNavGen: number;
+  originTheoremId: string | null;
+  target: AxiomViewTarget;
+};
+
+function toHistoryAxiomState(
+  target: AxiomViewTarget,
+  mode: 'drilldown' | 'browse',
+): MathmateHistoryAxiomState {
+  if (target.kind === 'axiom') {
+    return {
+      kind: 'axiom',
+      axiomId: target.axiom.id,
+      mode,
+    };
+  }
+  return {
+    kind: 'local-definition',
+    sourceTheoremId: target.sourceTheoremId,
+    term: target.definition.term,
+    body: target.definition.body,
+  };
+}
 
 export interface StudyScreenProps {
   theorems: readonly Theorem[];
@@ -484,17 +518,13 @@ export function StudyScreen({
   const state = useMathmateStore(undefined, store);
   const wakeLock = useWakeLock(state.settings.wakeLockPreferred);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const drawerOpenRef = useRef(false);
   const [drillState, setDrillState] = useState<{
     theoremId: string | null;
     externalNavGen: number;
     stack: string[];
   }>({ theoremId: null, externalNavGen: 0, stack: [] });
-  const [axiomViewState, setAxiomViewState] = useState<{
-    mode: 'drilldown' | 'browse';
-    externalNavGen: number;
-    originTheoremId: string | null;
-    target: AxiomViewTarget;
-  } | null>(null);
+  const [axiomViewState, setAxiomViewState] = useState<AxiomViewState | null>(null);
   const [endReachedForId, setEndReachedForId] = useState<string | null>(null);
 
   const theoremIndex = useMemo(() => createTheoremIndex(theorems), [theorems]);
@@ -523,7 +553,7 @@ export function StudyScreen({
     drillState.theoremId === activeTheorem.id &&
     drillState.externalNavGen === externalNavGen
       ? drillState.stack
-      : [];
+      : EMPTY_DRILL_STACK;
 
   const activeAxiomView =
     axiomViewState &&
@@ -599,11 +629,183 @@ export function StudyScreen({
     return cursor;
   };
 
+  const currentHistoryState = useMemo<MathmateHistoryState | null>(() => {
+    if (!activeTheorem) return null;
+    return createHistoryState({
+      theoremId: activeTheorem.id,
+      drillStack,
+      axiom: activeAxiomView
+        ? toHistoryAxiomState(activeAxiomView.target, activeAxiomView.mode)
+        : null,
+      drawerOpen,
+    });
+  }, [activeTheorem, drillStack, activeAxiomView, drawerOpen]);
+
+  const restoreContextRef = useRef({
+    activeTheorem,
+    drillStack,
+    activeAxiomView,
+    theoremIndex,
+    axioms,
+    externalNavGen,
+    store,
+  });
+  restoreContextRef.current = {
+    activeTheorem,
+    drillStack,
+    activeAxiomView,
+    theoremIndex,
+    axioms,
+    externalNavGen,
+    store,
+  };
+
+  const handleRestoreHistory = (parsed: MathmateHistoryState): void => {
+    const ctx = restoreContextRef.current;
+    const prevTheoremId = ctx.activeTheorem?.id ?? null;
+    const resolvedTheoremId =
+      parsed.theoremId !== null && ctx.theoremIndex.has(parsed.theoremId)
+        ? parsed.theoremId
+        : prevTheoremId;
+
+    const sanitizedStack: string[] = [];
+    if (resolvedTheoremId !== null) {
+      const seen = new Set<string>([resolvedTheoremId]);
+      for (const id of parsed.drillStack) {
+        if (!ctx.theoremIndex.has(id) || seen.has(id)) continue;
+        seen.add(id);
+        sanitizedStack.push(id);
+      }
+    }
+
+    let restoredAxiomView: AxiomViewState | null = null;
+    if (parsed.axiom && resolvedTheoremId !== null) {
+      if (parsed.axiom.kind === 'axiom') {
+        const axiom = getAxiomById(ctx.axioms, parsed.axiom.axiomId);
+        if (axiom) {
+          restoredAxiomView = {
+            mode: parsed.axiom.mode,
+            externalNavGen: ctx.externalNavGen,
+            originTheoremId: resolvedTheoremId,
+            target: { kind: 'axiom', axiom },
+          };
+        }
+      } else if (
+        ctx.theoremIndex.has(parsed.axiom.sourceTheoremId) &&
+        parsed.axiom.sourceTheoremId === resolvedTheoremId
+      ) {
+        restoredAxiomView = {
+          mode: 'drilldown',
+          externalNavGen: ctx.externalNavGen,
+          originTheoremId: parsed.axiom.sourceTheoremId,
+          target: {
+            kind: 'local-definition',
+            sourceTheoremId: parsed.axiom.sourceTheoremId,
+            definition: {
+              term: parsed.axiom.term,
+              body: parsed.axiom.body,
+            },
+          },
+        };
+      }
+    }
+
+    const prevComparable = createHistoryState({
+      theoremId: prevTheoremId,
+      drillStack: ctx.drillStack,
+      axiom: ctx.activeAxiomView
+        ? toHistoryAxiomState(ctx.activeAxiomView.target, ctx.activeAxiomView.mode)
+        : null,
+      drawerOpen: false,
+    });
+    const nextComparable = createHistoryState({
+      theoremId: resolvedTheoremId,
+      drillStack: sanitizedStack,
+      axiom: restoredAxiomView
+        ? toHistoryAxiomState(restoredAxiomView.target, restoredAxiomView.mode)
+        : null,
+      drawerOpen: false,
+    });
+    const viewChanged = !areHistoryStatesEquivalent(prevComparable, nextComparable);
+
+    drawerOpenRef.current = parsed.drawerOpen;
+    setDrawerOpen(parsed.drawerOpen);
+    setAxiomViewState(restoredAxiomView);
+    setDrillState({
+      theoremId: resolvedTheoremId,
+      externalNavGen: ctx.externalNavGen,
+      stack: sanitizedStack,
+    });
+    setEndReachedForId(null);
+
+    if (resolvedTheoremId && resolvedTheoremId !== prevTheoremId) {
+      void ctx.store.setCurrentTheorem(resolvedTheoremId);
+    }
+    if (viewChanged) {
+      scrollToTopCleanly();
+    }
+  };
+
+  const appHistory = useAppHistory({
+    currentState: currentHistoryState,
+    externalNavGen,
+    onRestore: handleRestoreHistory,
+  });
+
+  const handleOpenDrawer = (): void => {
+    if (drawerOpenRef.current) return;
+    drawerOpenRef.current = true;
+    setDrawerOpen(true);
+    if (activeTheorem) {
+      appHistory.pushState(
+        createHistoryState({
+          theoremId: activeTheorem.id,
+          drillStack,
+          axiom: activeAxiomView
+            ? toHistoryAxiomState(activeAxiomView.target, activeAxiomView.mode)
+            : null,
+          drawerOpen: true,
+        }),
+      );
+    }
+  };
+
+  const handleCloseDrawer = (): void => {
+    if (!drawerOpenRef.current) return;
+    drawerOpenRef.current = false;
+    setDrawerOpen(false);
+    if (activeTheorem) {
+      appHistory.popToState(
+        createHistoryState({
+          theoremId: activeTheorem.id,
+          drillStack,
+          axiom: activeAxiomView
+            ? toHistoryAxiomState(activeAxiomView.target, activeAxiomView.mode)
+            : null,
+          drawerOpen: false,
+        }),
+        1,
+      );
+    }
+  };
+
   const handleJumpToTheorem = (theoremId: string): void => {
+    drawerOpenRef.current = false;
+    setDrawerOpen(false);
     setAxiomViewState(null);
     setDrillState({ theoremId: null, externalNavGen, stack: clearDrillDown() });
     setEndReachedForId(null);
     void store.setCurrentTheorem(theoremId);
+    if (theoremIndex.has(theoremId)) {
+      appHistory.replaceFromDrawer(
+        createHistoryState({
+          theoremId,
+          drillStack: [],
+          axiom: null,
+          drawerOpen: false,
+        }),
+      );
+    }
     scrollToTopCleanly();
   };
 
@@ -615,42 +817,77 @@ export function StudyScreen({
       originTheoremId: activeTheorem.id,
       target,
     });
+    appHistory.pushState(
+      createHistoryState({
+        theoremId: activeTheorem.id,
+        drillStack,
+        axiom: toHistoryAxiomState(target, 'drilldown'),
+        drawerOpen: false,
+      }),
+    );
     scrollToTopCleanly();
   };
 
   const handleSelectAxiomFromDrawer = (axiomId: string): void => {
     const axiom = getAxiomById(axioms, axiomId);
     if (!axiom) return;
+    const target: AxiomViewTarget = { kind: 'axiom', axiom };
+    drawerOpenRef.current = false;
+    setDrawerOpen(false);
     setAxiomViewState({
       mode: 'browse',
       externalNavGen,
       originTheoremId: activeTheorem?.id ?? null,
-      target: { kind: 'axiom', axiom },
+      target,
     });
+    if (activeTheorem) {
+      appHistory.replaceFromDrawer(
+        createHistoryState({
+          theoremId: activeTheorem.id,
+          drillStack,
+          axiom: toHistoryAxiomState(target, 'browse'),
+          drawerOpen: false,
+        }),
+      );
+    }
     scrollToTopCleanly();
   };
 
   const handleCloseAxiomView = (): void => {
     setAxiomViewState(null);
+    if (activeTheorem) {
+      appHistory.popToState(
+        createHistoryState({
+          theoremId: activeTheorem.id,
+          drillStack,
+          axiom: null,
+          drawerOpen: false,
+        }),
+        1,
+      );
+    }
     scrollToTopCleanly();
   };
 
   const handleDrillDown = (targetTheoremId: string): void => {
     if (!activeTheorem || !theoremIndex.has(targetTheoremId)) return;
+    const nextStack = pushDrillDown(drillStack, activeTheorem.id, targetTheoremId);
     setAxiomViewState(null);
-    setDrillState((prev) => {
-      const currentStack =
-        prev.theoremId === activeTheorem.id && prev.externalNavGen === externalNavGen
-          ? prev.stack
-          : [];
-      return {
-        theoremId: targetTheoremId,
-        externalNavGen,
-        stack: pushDrillDown(currentStack, activeTheorem.id, targetTheoremId),
-      };
+    setDrillState({
+      theoremId: targetTheoremId,
+      externalNavGen,
+      stack: nextStack,
     });
     setEndReachedForId(null);
     void store.setCurrentTheorem(targetTheoremId);
+    appHistory.pushState(
+      createHistoryState({
+        theoremId: targetTheoremId,
+        drillStack: nextStack,
+        axiom: null,
+        drawerOpen: false,
+      }),
+    );
     scrollToTopCleanly();
   };
 
@@ -661,11 +898,21 @@ export function StudyScreen({
     setEndReachedForId(null);
     if (targetId) {
       void store.setCurrentTheorem(targetId);
+      appHistory.popToState(
+        createHistoryState({
+          theoremId: targetId,
+          drillStack: nextStack,
+          axiom: null,
+          drawerOpen: false,
+        }),
+        Math.max(1, drillStack.length - nextStack.length),
+      );
       scrollToTopCleanly();
     }
   };
 
   const handleJumpDrillDown = (index: number): void => {
+    const hadAxiom = activeAxiomView !== null;
     setAxiomViewState(null);
     const { targetId, nextStack } = jumpToDrillDownIndex(drillStack, index);
     if (!targetId || !theoremIndex.has(targetId)) {
@@ -675,6 +922,15 @@ export function StudyScreen({
     setDrillState({ theoremId: targetId, externalNavGen, stack: nextStack });
     setEndReachedForId(null);
     void store.setCurrentTheorem(targetId);
+    appHistory.popToState(
+      createHistoryState({
+        theoremId: targetId,
+        drillStack: nextStack,
+        axiom: null,
+        drawerOpen: false,
+      }),
+      Math.max(1, (hadAxiom ? 1 : 0) + (drillStack.length - index)),
+    );
     scrollToTopCleanly();
   };
 
@@ -700,6 +956,15 @@ export function StudyScreen({
       if (targetId) {
         setEndReachedForId(null);
         void store.setCurrentTheorem(targetId);
+        appHistory.popToState(
+          createHistoryState({
+            theoremId: targetId,
+            drillStack: nextStack,
+            axiom: null,
+            drawerOpen: false,
+          }),
+          Math.max(1, drillStack.length - nextStack.length),
+        );
         scrollToTopCleanly();
         return;
       }
@@ -711,6 +976,14 @@ export function StudyScreen({
     if (next && next.id !== activeTheorem.id) {
       setEndReachedForId(null);
       void store.setCurrentTheorem(next.id);
+      appHistory.pushState(
+        createHistoryState({
+          theoremId: next.id,
+          drillStack: [],
+          axiom: null,
+          drawerOpen: false,
+        }),
+      );
       scrollToTopCleanly();
     } else {
       setEndReachedForId(activeTheorem.id);
@@ -732,7 +1005,7 @@ export function StudyScreen({
         <div className="mx-auto flex max-w-2xl items-center justify-between gap-2 px-3 sm:px-4 py-2">
           <button
             type="button"
-            onClick={() => setDrawerOpen(true)}
+            onClick={handleOpenDrawer}
             aria-label="Current section, open curriculum map"
             className="font-ui flex min-h-[44px] min-w-0 items-center gap-1.5 rounded-lg px-2 py-1.5 text-left text-xs font-medium tracking-wide text-[var(--paper-muted)] transition-colors hover:bg-[var(--paper-card)] hover:text-[var(--paper-ink)]"
           >
@@ -812,7 +1085,7 @@ export function StudyScreen({
               type="button"
               aria-label="Open curriculum map and review queue"
               aria-expanded={drawerOpen}
-              onClick={() => setDrawerOpen(true)}
+              onClick={handleOpenDrawer}
               className="relative flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-[var(--paper-muted)] transition-colors hover:bg-[var(--paper-card)] hover:text-[var(--paper-ink)]"
             >
               <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -1040,7 +1313,7 @@ export function StudyScreen({
         activeAxiomId={
           activeAxiomView?.target.kind === 'axiom' ? activeAxiomView.target.axiom.id : null
         }
-        onClose={() => setDrawerOpen(false)}
+        onClose={handleCloseDrawer}
         onSelectTheorem={handleJumpToTheorem}
         onSelectAxiom={handleSelectAxiomFromDrawer}
         onExportBackup={() => store.exportBackupJson()}

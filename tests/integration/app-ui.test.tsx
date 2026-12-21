@@ -7,6 +7,7 @@ import { HintLadder } from '../../src/components/HintLadder';
 import { MathText } from '../../src/components/MathText';
 import { StudyScreen } from '../../src/components/StudyScreen';
 import { getSectionsSummary, getSectionTheorems, getTheoremNumberLabel } from '../../src/core/curriculum';
+import { createHistoryState, parseHistoryState } from '../../src/core/history';
 import { loadAllAxioms } from '../../src/data/axioms';
 import { loadAllTheorems } from '../../src/data/packs';
 import { createMathmateStore, type MathmateStore } from '../../src/state/store';
@@ -856,5 +857,257 @@ describe('Warm-Paper Textbook StudyScreen & CurriculumDrawer UI integration', ()
     expect(within(screen.getByRole('article')).getByText('THEOREM 1.5')).toBeInTheDocument();
     expect(screen.queryByRole('navigation', { name: 'Axiom drill-down breadcrumb' })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Solved' })).toBeInTheDocument();
+  });
+
+  it('pushes history entries on navigation, skips closed drawer on Back, and restores views on popstate', async () => {
+    const startPathname = window.location.pathname;
+    window.history.replaceState(null, '');
+    const pushSpy = vi.spyOn(window.history, 'pushState');
+    const replaceSpy = vi.spyOn(window.history, 'replaceState');
+
+    const store = createTestStore();
+    storesToCleanup.push(store);
+    await store.hydrate();
+
+    render(<StudyScreen theorems={theorems} axioms={axioms} store={store} />);
+
+    // Initial hydrated load records base entry via replaceState without pushing or changing pathname
+    expect(replaceSpy).toHaveBeenCalledTimes(1);
+    expect(pushSpy).toHaveBeenCalledTimes(0);
+    expect(window.location.pathname).toBe(startPathname);
+    const s101 = parseHistoryState(window.history.state);
+    expect(s101).toEqual(createHistoryState({ theoremId: 'main-lv1-01' }));
+
+    // 1. Open Curriculum Drawer -> pushState; popstate back closes drawer
+    fireEvent.click(screen.getByRole('button', { name: 'Open curriculum map and review queue' }));
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(pushSpy).toHaveBeenCalledTimes(1);
+    const sDrawer = parseHistoryState(window.history.state);
+    expect(sDrawer).toEqual(createHistoryState({ theoremId: 'main-lv1-01', drawerOpen: true }));
+
+    act(() => {
+      window.dispatchEvent(new PopStateEvent('popstate', { state: s101 }));
+    });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(within(screen.getByRole('article')).getByText('THEOREM 1.1')).toBeInTheDocument();
+
+    // 2. Drill into Even Integer (AxiomView) -> pushState; popstate back restores THEOREM 1.1
+    fireEvent.click(screen.getByRole('button', { name: /definitions & allowed tools/i }));
+    fireEvent.click(screen.getByRole('button', { name: /View bedrock definition: Even Integer/i }));
+    expect(screen.getByRole('heading', { name: /Even & Odd Integers/i })).toBeInTheDocument();
+    const sEven = parseHistoryState(window.history.state);
+    expect(sEven).toEqual(
+      createHistoryState({
+        theoremId: 'main-lv1-01',
+        axiom: { kind: 'axiom', axiomId: 'axiom-even-odd', mode: 'drilldown' },
+      }),
+    );
+
+    act(() => {
+      window.dispatchEvent(new PopStateEvent('popstate', { state: s101 }));
+    });
+    expect(within(screen.getByRole('article')).getByText('THEOREM 1.1')).toBeInTheDocument();
+    expect(screen.queryByText(/WHY IT'S BEDROCK/i)).not.toBeInTheDocument();
+
+    // 3. Open Drawer -> jump to THEOREM 4.10 replaces drawer entry so Back returns directly to 1.1
+    const pushCountBeforeJump = pushSpy.mock.calls.length;
+    const replaceCountBeforeJump = replaceSpy.mock.calls.length;
+    fireEvent.click(screen.getByRole('button', { name: 'Open curriculum map and review queue' }));
+    expect(pushSpy.mock.calls.length).toBe(pushCountBeforeJump + 1);
+    const drawerDialog = screen.getByRole('dialog');
+    fireEvent.click(within(drawerDialog).getByRole('button', { name: /Calculus II/i }));
+    fireEvent.click(within(drawerDialog).getByRole('button', { name: /THEOREM 4\.10\b/i }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(within(screen.getByRole('article')).getByText('THEOREM 4.10')).toBeInTheDocument();
+    expect(replaceSpy.mock.calls.length).toBe(replaceCountBeforeJump + 1);
+    expect(pushSpy.mock.calls.length).toBe(pushCountBeforeJump + 1);
+    expect(parseHistoryState(window.history.state)).toEqual(
+      createHistoryState({ theoremId: 'main-lv4-10' }),
+    );
+
+    act(() => {
+      window.dispatchEvent(new PopStateEvent('popstate', { state: s101 }));
+    });
+    expect(within(screen.getByRole('article')).getByText('THEOREM 1.1')).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+    // 4. Multi-level drill-down (1.16 -> 1.10 -> 1.1) -> popstate back twice restores 1.10 then 1.16
+    fireEvent.click(screen.getByRole('button', { name: 'Open curriculum map and review queue' }));
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: /THEOREM 1\.16\b/i }));
+    const s116 = parseHistoryState(window.history.state);
+    expect(s116).toEqual(createHistoryState({ theoremId: 'main-lv1-16' }));
+
+    fireEvent.click(screen.getByRole('button', { name: /definitions & allowed tools/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Practice underlying proof: THEOREM 1\.10/i }));
+    const s110 = parseHistoryState(window.history.state);
+    expect(s110).toEqual(
+      createHistoryState({ theoremId: 'main-lv1-10', drillStack: ['main-lv1-16'] }),
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /definitions & allowed tools/i }));
+    fireEvent.click(
+      within(document.getElementById('definitions-drawer-panel')!).getByRole('button', {
+        name: /THEOREM 1\.1\b/i,
+      }),
+    );
+    expect(within(screen.getByRole('article')).getByText('THEOREM 1.1')).toBeInTheDocument();
+    expect(parseHistoryState(window.history.state)).toEqual(
+      createHistoryState({ theoremId: 'main-lv1-01', drillStack: ['main-lv1-16', 'main-lv1-10'] }),
+    );
+
+    act(() => {
+      window.dispatchEvent(new PopStateEvent('popstate', { state: s110 }));
+    });
+    expect(within(screen.getByRole('article')).getByText('THEOREM 1.10')).toBeInTheDocument();
+    expect(
+      within(screen.getByRole('navigation', { name: 'Proof drill-down breadcrumb' })).getByRole(
+        'button',
+        { name: /Return to THEOREM 1\.16/i },
+      ),
+    ).toBeInTheDocument();
+
+    act(() => {
+      window.dispatchEvent(new PopStateEvent('popstate', { state: s116 }));
+    });
+    expect(within(screen.getByRole('article')).getByText('THEOREM 1.16')).toBeInTheDocument();
+    expect(screen.queryByRole('navigation', { name: 'Proof drill-down breadcrumb' })).not.toBeInTheDocument();
+
+    // 5. Bottom-bar outcome advance pushes next theorem; Back returns while keeping Solved status
+    fireEvent.click(screen.getByRole('button', { name: 'Solved' }));
+    expect(within(screen.getByRole('article')).getByText('THEOREM 1.17')).toBeInTheDocument();
+    act(() => {
+      window.dispatchEvent(new PopStateEvent('popstate', { state: s116 }));
+    });
+    expect(within(screen.getByRole('article')).getByText('THEOREM 1.16')).toBeInTheDocument();
+    expect(within(screen.getByRole('article')).getByText('Solved')).toBeInTheDocument();
+
+    // 6. Drawer browse axiom -> dependent theorem jump pushes state so Back returns to Axiom
+    fireEvent.click(screen.getByRole('button', { name: 'Open curriculum map and review queue' }));
+    const axiomDialog = screen.getByRole('dialog');
+    fireEvent.click(within(axiomDialog).getByRole('tab', { name: /Axioms \(39\)/i }));
+    fireEvent.click(within(axiomDialog).getByRole('button', { name: /Least Upper Bound Axiom \(Completeness\)/i }));
+    const sCompleteness = parseHistoryState(window.history.state);
+    expect(sCompleteness).toEqual(
+      createHistoryState({
+        theoremId: 'main-lv1-16',
+        axiom: { kind: 'axiom', axiomId: 'axiom-completeness-lub', mode: 'browse' },
+      }),
+    );
+
+    const usedRegion = screen.getByRole('region', { name: 'Theorems built on this axiom' });
+    fireEvent.click(within(usedRegion).getByRole('button', { name: /THEOREM 3\.17\b/i }));
+    expect(within(screen.getByRole('article')).getByText('THEOREM 3.17')).toBeInTheDocument();
+
+    act(() => {
+      window.dispatchEvent(new PopStateEvent('popstate', { state: sCompleteness }));
+    });
+    expect(screen.getByRole('heading', { name: /Least Upper Bound Axiom \(Completeness\)/i })).toBeInTheDocument();
+
+    // 7. Corrupt / null / missing-ID popstate events fail closed without throwing
+    expect(() => {
+      act(() => {
+        window.dispatchEvent(new PopStateEvent('popstate', { state: null }));
+        window.dispatchEvent(new PopStateEvent('popstate', { state: { bogus: 'data' } }));
+        window.dispatchEvent(
+          new PopStateEvent('popstate', {
+            state: createHistoryState({
+              theoremId: 'nonexistent-theorem',
+              axiom: { kind: 'axiom', axiomId: 'nonexistent-axiom', mode: 'browse' },
+            }),
+          }),
+        );
+      });
+    }).not.toThrow();
+    expect(within(screen.getByRole('article')).getByText('THEOREM 1.16')).toBeInTheDocument();
+
+    // 8. Cross-tab navigation uses replaceState (never pushState)
+    const pushesBeforeSync = pushSpy.mock.calls.length;
+    const replacesBeforeSync = replaceSpy.mock.calls.length;
+    act(() => {
+      store.handleCrossTabMessage({
+        tabId: 'other-tab',
+        type: 'settings-updated',
+        settings: { theme: 'light', currentTheoremId: 'main-lv1-05', wakeLockPreferred: false },
+        timestamp: 1700000000200,
+      });
+    });
+    expect(within(screen.getByRole('article')).getByText('THEOREM 1.5')).toBeInTheDocument();
+    expect(pushSpy.mock.calls.length).toBe(pushesBeforeSync);
+    expect(replaceSpy.mock.calls.length).toBe(replacesBeforeSync + 1);
+    expect(window.location.pathname).toBe(startPathname);
+  });
+
+  it('keeps in-app Close, Escape, Back, and multi-level breadcrumb jumps synchronous and synced with history.back / history.go', async () => {
+    window.history.replaceState(null, '');
+    const backSpy = vi.spyOn(window.history, 'back');
+    const goSpy = vi.spyOn(window.history, 'go');
+
+    const waitForNextPopState = () =>
+      new Promise<void>((resolve) => {
+        window.addEventListener('popstate', () => resolve(), { once: true });
+      });
+
+    const store = createTestStore();
+    storesToCleanup.push(store);
+    await store.hydrate();
+
+    render(<StudyScreen theorems={theorems} axioms={axioms} store={store} />);
+
+    // Open and close drawer via Close button -> synchronous UI close + history.back()
+    fireEvent.click(screen.getByRole('button', { name: 'Open curriculum map and review queue' }));
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    const closePop = waitForNextPopState();
+    fireEvent.click(screen.getByRole('button', { name: 'Close curriculum drawer' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(backSpy).toHaveBeenCalledTimes(1);
+    await act(async () => {
+      await closePop;
+    });
+    expect(within(screen.getByRole('article')).getByText('THEOREM 1.1')).toBeInTheDocument();
+
+    // Open and close drawer via Escape -> synchronous close + history.back()
+    fireEvent.click(screen.getByRole('button', { name: 'Open curriculum map and review queue' }));
+    const escapePop = waitForNextPopState();
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(backSpy).toHaveBeenCalledTimes(2);
+    await act(async () => {
+      await escapePop;
+    });
+
+    // Local definition drill-down -> in-app Back calls history.back() and restores UI synchronously
+    fireEvent.click(screen.getByRole('button', { name: 'Open curriculum map and review queue' }));
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: /THEOREM 1\.8\b/i }));
+    fireEvent.click(screen.getByRole('button', { name: /definitions & allowed tools/i }));
+    fireEvent.click(screen.getByRole('button', { name: /View bedrock definition: Zero-Product Property/i }));
+    expect(screen.getByText(/BEDROCK DEFINITION · THEOREM 1\.8/i)).toBeInTheDocument();
+
+    const localPop = waitForNextPopState();
+    fireEvent.click(screen.getByRole('button', { name: /Back to THEOREM 1\.8/i }));
+    expect(within(screen.getByRole('article')).getByText('THEOREM 1.8')).toBeInTheDocument();
+    expect(backSpy).toHaveBeenCalledTimes(3);
+    await act(async () => {
+      await localPop;
+    });
+    expect(within(screen.getByRole('article')).getByText('THEOREM 1.8')).toBeInTheDocument();
+
+    // Multi-level breadcrumb jump from AxiomView (1.16 -> 1.10 -> Congruence -> jump to 1.16) uses history.go(-2)
+    fireEvent.click(screen.getByRole('button', { name: 'Open curriculum map and review queue' }));
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: /THEOREM 1\.16\b/i }));
+    fireEvent.click(screen.getByRole('button', { name: /definitions & allowed tools/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Practice underlying proof: THEOREM 1\.10/i }));
+    fireEvent.click(screen.getByRole('button', { name: /definitions & allowed tools/i }));
+    fireEvent.click(screen.getByRole('button', { name: /View bedrock definition: Congruence Modulo/i }));
+
+    const axiomCrumb = screen.getByRole('navigation', { name: 'Axiom drill-down breadcrumb' });
+    const multiPop = waitForNextPopState();
+    fireEvent.click(within(axiomCrumb).getByRole('button', { name: /Jump back to THEOREM 1\.16/i }));
+    expect(within(screen.getByRole('article')).getByText('THEOREM 1.16')).toBeInTheDocument();
+    expect(goSpy).toHaveBeenCalledWith(-2);
+    await act(async () => {
+      await multiPop;
+    });
+    expect(within(screen.getByRole('article')).getByText('THEOREM 1.16')).toBeInTheDocument();
+    expect(screen.queryByRole('navigation', { name: 'Proof drill-down breadcrumb' })).not.toBeInTheDocument();
   });
 });
