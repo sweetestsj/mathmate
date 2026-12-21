@@ -811,8 +811,77 @@ def run_history_audit(browser, root_url):
         assert_katex_and_viewport(page, "THEOREM 1.1", "history-back-from-browsed-axiom")
         assert page.get_by_role("dialog").count() == 0
 
+        # 6. Real-Chrome Blink async popstate race regressions
+        # 6a. Close Drawer -> immediate Open Drawer in same JS turn must NOT revert to closed
+        page.get_by_role("button", name="Open curriculum map and review queue").click()
+        page.get_by_role("dialog").wait_for(state="visible")
+        page.evaluate(
+            """() => {
+                const closeBtn = document.querySelector('button[aria-label="Close curriculum drawer"]');
+                const openBtn = document.querySelector('button[aria-label="Open curriculum map and review queue"]');
+                if (!closeBtn || !openBtn) throw new Error('Missing drawer buttons');
+                closeBtn.click();
+                openBtn.click();
+            }"""
+        )
+        page.wait_for_function(
+            "window.history.state && window.history.state.drawerOpen === true"
+        )
+        page.wait_for_timeout(120)
+        assert page.get_by_role("dialog").is_visible(), "Drawer reverted to closed after Blink async popstate!"
+        page.go_back()
+        page.get_by_role("dialog").wait_for(state="hidden")
+        assert_katex_and_viewport(page, "THEOREM 1.1", "history-race-after-drawer-back")
+
+        # 6b. Drill 1.16 -> 1.10, then Return to 1.16 -> immediate Solved in same JS turn must stay on 1.17
+        page.get_by_role("button", name="Open curriculum map and review queue").click()
+        dialog = page.get_by_role("dialog")
+        dialog.get_by_role("tab", name="Curriculum").click()
+        dialog.get_by_role("button", name=re.compile(r"THEOREM 1\.16\b")).click()
+        dialog.wait_for(state="hidden")
+        assert_katex_and_viewport(page, "THEOREM 1.16", "history-race-1-16")
+        page.get_by_role("button", name=re.compile(r"Definitions & Allowed Tools", re.I)).click()
+        page.locator("#definitions-drawer-panel").get_by_role(
+            "button", name=re.compile(r"Practice underlying proof: THEOREM 1\.10\b")
+        ).click()
+        assert_katex_and_viewport(page, "THEOREM 1.10", "history-race-1-10")
+        page.wait_for_function(
+            "window.history.state && window.history.state.theoremId === 'main-lv1-10'"
+        )
+        race_6b = page.evaluate(
+            """async () => {
+                const returnBtn = document.querySelector('nav[aria-label="Proof drill-down breadcrumb"] button');
+                if (!returnBtn) throw new Error('Missing return button');
+                returnBtn.click();
+                for (let i = 0; i < 20 && !document.querySelector('article')?.textContent?.includes('THEOREM 1.16'); i += 1) {
+                    await Promise.resolve();
+                }
+                if (!document.querySelector('article')?.textContent?.includes('THEOREM 1.16')) {
+                    await new Promise((r) => setTimeout(r, 0));
+                }
+                const saw116Ui = Boolean(document.querySelector('article')?.textContent?.includes('THEOREM 1.16'));
+                const navButtons = Array.from(document.querySelectorAll('nav[aria-label="Theorem completion controls"] button'));
+                const solvedBtn = navButtons.find((b) => b.textContent && b.textContent.trim() === 'Solved');
+                if (!solvedBtn) throw new Error('Missing solved button');
+                solvedBtn.click();
+                return { saw116Ui, stateDuringClick: window.history.state?.theoremId ?? null };
+            }"""
+        )
+        assert race_6b["saw116Ui"], f"Expected React to render THEOREM 1.16 before Solved click: {race_6b}"
+        page.wait_for_function(
+            "window.history.state && window.history.state.theoremId === 'main-lv1-17' && window.history.state.drillStack.length === 0"
+        )
+        page.wait_for_timeout(120)
+        assert_katex_and_viewport(page, "THEOREM 1.17", "history-race-stayed-on-1-17")
+        page.go_back()
+        assert page.url == start_url
+        assert_katex_and_viewport(page, "THEOREM 1.16", "history-race-back-to-1-16")
+        page.go_back()
+        assert page.url == start_url
+        assert_katex_and_viewport(page, "THEOREM 1.1", "history-race-back-to-1-1")
+
         assert not errors, f"Runtime errors detected during history back-button audit:\n" + "\n".join(errors)
-        print("[audit i] Real-Chrome Android Back/Forward navigation & zero phantom history entries: PASS")
+        print("[audit i] Real-Chrome Android Back/Forward navigation, async popstate race & zero phantom history entries: PASS")
     finally:
         context.close()
 

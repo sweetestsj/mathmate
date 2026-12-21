@@ -167,6 +167,20 @@ describe('src/core/history', () => {
         },
       }).axiom,
     ).toBeNull();
+
+    // Non-object, null, array, and throwing Proxy inputs fail closed without throwing
+    const throwingInput = new Proxy(
+      {},
+      {
+        get() {
+          throw new Error('input getter boom');
+        },
+      },
+    );
+    for (const badInput of [null, 'bad', 42, [], throwingInput]) {
+      expect(() => createHistoryState(badInput as never)).not.toThrow();
+      expect(createHistoryState(badInput as never)).toEqual(empty);
+    }
   });
 
   it('parses valid MathmateHistoryState payloads strictly and returns frozen copies', () => {
@@ -231,6 +245,16 @@ describe('src/core/history', () => {
       axiom: null,
       drawerOpen: false,
     });
+
+    // Duplicate drillStack entries and self-references are deduplicated preserving first-seen order
+    const dupStack = parseHistoryState({
+      __mathmateHistory: 1,
+      theoremId: 'main-lv1-01',
+      drillStack: ['main-lv1-16', 'main-lv1-10', 'main-lv1-16', 'main-lv1-01', 'main-lv1-07', 'main-lv1-10'],
+      axiom: null,
+      drawerOpen: false,
+    });
+    expect(dupStack?.drillStack).toEqual(['main-lv1-16', 'main-lv1-10', 'main-lv1-07']);
   });
 
   it('fails closed on corrupt, untrusted, prototype-polluting, or throwing inputs without throwing', () => {
@@ -475,7 +499,7 @@ describe('createAppHistoryController', () => {
     expect(env.listenerCount()).toBe(0);
   });
 
-  it('queues consecutive in-app backs and clears pending queue when a new push supersedes them', () => {
+  it('defers pushState/replaceState/pop while a programmatic traversal is in flight to defeat the Blink async popstate race', () => {
     const env = createFakeHistoryEnvironment();
     const restored: MathmateHistoryState[] = [];
     const controller = createAppHistoryController({
@@ -489,29 +513,104 @@ describe('createAppHistoryController', () => {
       theoremId: 'main-lv1-01',
       drillStack: ['main-lv1-16', 'main-lv1-10'],
     });
-    const s102 = createHistoryState({ theoremId: 'main-lv1-02' });
+    const s117 = createHistoryState({ theoremId: 'main-lv1-17' });
+    const sDrawer = createHistoryState({ theoremId: 'main-lv1-16', drawerOpen: true });
 
     controller.syncInitial(s116);
     controller.pushState(s110);
     controller.pushState(s101);
 
-    // Rapid double in-app back before popstate flushes
+    // 1. Rapid double in-app back before popstate flushes runs strictly one traversal at a time
     controller.popToState(s110, 1);
     controller.popToState(s116, 1);
+    expect(env.back).toHaveBeenCalledTimes(1);
     env.flushTraversals();
+    expect(env.back).toHaveBeenCalledTimes(2);
     expect(restored).toHaveLength(0);
     expect(env.getIndex()).toBe(0);
 
-    // Push cancels pending traversal tracking cleanly so next real Back works
+    // 2. Blink async race: Return to 1.16 -> immediate Solved (pushState 1.17) before delayed popstate(1.16)
     controller.pushState(s110);
+    const pushesBeforeReturn = env.pushState.mock.calls.length;
     controller.popToState(s116, 1);
-    controller.pushState(s102);
-    // Simulate cancelled old back by firing real Back to s116
-    env.firePopState(s116);
+    controller.pushState(s117);
+    // Must NOT push prematurely while history.back() is in flight
+    expect(env.pushState.mock.calls.length).toBe(pushesBeforeReturn);
+    // Delayed popstate(1.16) arrives, is swallowed (no revert), and deferred pushState(1.17) flushes cleanly
+    env.flushTraversals();
+    expect(restored).toHaveLength(0);
+    expect(env.pushState.mock.calls.length).toBe(pushesBeforeReturn + 1);
+    expect(env.history.state).toEqual(s117);
+    expect(env.getIndex()).toBe(1);
+    expect(env.entries).toEqual([s116, s117]);
+
+    // Real Back afterward goes cleanly to s116
+    env.back();
+    env.flushTraversals();
+    expect(restored).toEqual([s116]);
+
+    // 3. Close Drawer -> immediate Open Drawer before delayed popstate(s116)
+    controller.pushState(sDrawer);
+    const pushesBeforeClose = env.pushState.mock.calls.length;
+    controller.popToState(s116, 1);
+    controller.pushState(sDrawer);
+    expect(env.pushState.mock.calls.length).toBe(pushesBeforeClose);
+    env.flushTraversals();
     expect(restored).toHaveLength(1);
-    expect(restored[0]).toEqual(s116);
+    expect(env.history.state).toEqual(sDrawer);
+    expect(env.getIndex()).toBe(1);
+    expect(env.entries).toEqual([s116, sDrawer]);
+
+    // Real Back closes drawer to s116
+    env.back();
+    env.flushTraversals();
+    expect(restored).toEqual([s116, s116]);
 
     controller.destroy();
+  });
+
+  it('flushes deferred operations after 150ms fallback timeout if a mock never fires popstate, and clears timer on destroy', () => {
+    vi.useFakeTimers();
+    try {
+      const env = createFakeHistoryEnvironment();
+      const nonFiringBack = vi.fn(() => {});
+      const nonFiringHistory: HistoryApiLike = {
+        ...env.history,
+        back: nonFiringBack,
+      };
+      const controller = createAppHistoryController({
+        window: { ...env.win, history: nonFiringHistory },
+        history: nonFiringHistory,
+      });
+
+      const s116 = createHistoryState({ theoremId: 'main-lv1-16' });
+      const s110 = createHistoryState({ theoremId: 'main-lv1-10', drillStack: ['main-lv1-16'] });
+      const s117 = createHistoryState({ theoremId: 'main-lv1-17' });
+
+      controller.syncInitial(s116);
+      controller.pushState(s110);
+      controller.popToState(s116, 1);
+      controller.pushState(s117);
+      expect(env.pushState).toHaveBeenCalledTimes(1);
+
+      vi.advanceTimersByTime(149);
+      expect(env.pushState).toHaveBeenCalledTimes(1);
+
+      vi.advanceTimersByTime(1);
+      expect(env.pushState).toHaveBeenCalledTimes(2);
+      expect(env.history.state).toEqual(s117);
+
+      // destroy() cancels pending fallback timer cleanly so nothing fires afterward
+      const pushesBeforeDestroy = env.pushState.mock.calls.length;
+      controller.pushState(s110);
+      controller.popToState(s117, 1);
+      controller.pushState(s116);
+      controller.destroy();
+      vi.advanceTimersByTime(300);
+      expect(env.pushState.mock.calls.length).toBe(pushesBeforeDestroy + 1);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('degrades gracefully without throwing when History API throws or is unavailable', () => {

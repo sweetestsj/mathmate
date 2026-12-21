@@ -7,6 +7,7 @@ import {
 } from '../core/history';
 
 const MAX_SHADOW_STACK = 200;
+const TRAVERSAL_FALLBACK_TIMEOUT_MS = 150;
 
 export interface HistoryApiLike {
   readonly state: unknown;
@@ -41,10 +42,17 @@ export interface AppHistoryController {
 }
 
 interface PendingTraversal {
-  readonly gen: number;
   readonly expectedState: MathmateHistoryState;
-  readonly targetCursor: number;
 }
+
+type DeferredHistoryOp =
+  | { readonly kind: 'push'; readonly state: MathmateHistoryState }
+  | { readonly kind: 'replace'; readonly state: MathmateHistoryState }
+  | {
+      readonly kind: 'pop';
+      readonly delta: number;
+      readonly expectedState: MathmateHistoryState;
+    };
 
 function resolveWindowApi(override?: HistoryWindowLike | null): HistoryWindowLike | null {
   if (override !== undefined) return override;
@@ -125,6 +133,11 @@ function findMatchingStackIndex(
 /**
  * Race-safe browser History controller keeping React navigation state synchronized
  * with session history without ever mutating the URL pathname (preserving SW scope).
+ *
+ * Maintains at most one in-flight programmatic backward traversal at a time:
+ * subsequent push/replace/pop operations update the logical shadow stack synchronously
+ * and queue until the expected popstate arrives (or a 150 ms fallback timer fires),
+ * preventing Blink from moving the history pointer backward after a premature pushState.
  */
 export function createAppHistoryController(
   options: AppHistoryControllerOptions = {},
@@ -137,18 +150,80 @@ export function createAppHistoryController(
   let navGen = 0;
   let shadowStack: MathmateHistoryState[] = [];
   let cursor = -1;
-  let pendingTraversals: PendingTraversal[] = [];
+  let pendingTraversal: PendingTraversal | null = null;
+  let deferredOps: DeferredHistoryOp[] = [];
+  let fallbackTimer: ReturnType<typeof setTimeout> | null = null;
+  let fallbackTimerGen = 0;
 
   const getCurrentState = (): MathmateHistoryState | null => {
     if (cursor < 0 || cursor >= shadowStack.length) return null;
     return shadowStack[cursor] ?? null;
   };
 
+  const clearFallbackTimer = (): void => {
+    fallbackTimerGen += 1;
+    if (fallbackTimer !== null) {
+      clearTimeout(fallbackTimer);
+      fallbackTimer = null;
+    }
+  };
+
+  const scheduleFallbackTimer = (): void => {
+    clearFallbackTimer();
+    const myTimerGen = fallbackTimerGen;
+    fallbackTimer = setTimeout(() => {
+      if (destroyed || myTimerGen !== fallbackTimerGen) return;
+      fallbackTimer = null;
+      pendingTraversal = null;
+      flushDeferredOps();
+    }, TRAVERSAL_FALLBACK_TIMEOUT_MS);
+  };
+
+  const executeProgrammaticPop = (
+    delta: number,
+    expectedState: MathmateHistoryState,
+  ): boolean => {
+    if (!historyApi) return false;
+    try {
+      if (delta === 1) {
+        if (typeof historyApi.back !== 'function') return false;
+        historyApi.back();
+      } else {
+        if (typeof historyApi.go !== 'function') return false;
+        historyApi.go(-delta);
+      }
+      pendingTraversal = { expectedState };
+      scheduleFallbackTimer();
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
+  const flushDeferredOps = (): void => {
+    while (!destroyed && !pendingTraversal && deferredOps.length > 0) {
+      const op = deferredOps.shift()!;
+      if (op.kind === 'push') {
+        safePushState(historyApi, op.state);
+        continue;
+      }
+      if (op.kind === 'replace') {
+        safeReplaceState(historyApi, op.state);
+        continue;
+      }
+      if (!executeProgrammaticPop(op.delta, op.expectedState)) {
+        safeReplaceState(historyApi, op.expectedState);
+      }
+    }
+  };
+
   const syncInitial = (state: MathmateHistoryState): void => {
     if (destroyed || initialized) return;
     initialized = true;
     navGen += 1;
-    pendingTraversals = [];
+    pendingTraversal = null;
+    deferredOps = [];
+    clearFallbackTimer();
 
     const normalized = createHistoryState(state);
     const existing = readCurrentHistoryState(historyApi);
@@ -171,18 +246,16 @@ export function createAppHistoryController(
     if (destroyed) return;
     const normalized = createHistoryState(state);
     const current = getCurrentState();
-    const existing = readCurrentHistoryState(historyApi);
 
-    if (
-      initialized &&
-      areHistoryStatesEquivalent(current, normalized) &&
-      (!historyApi || areHistoryStatesEquivalent(existing, normalized))
-    ) {
-      return;
+    if (initialized && areHistoryStatesEquivalent(current, normalized)) {
+      if (pendingTraversal) return;
+      const existing = readCurrentHistoryState(historyApi);
+      if (!historyApi || areHistoryStatesEquivalent(existing, normalized)) {
+        return;
+      }
     }
 
     navGen += 1;
-    pendingTraversals = [];
     initialized = true;
 
     if (shadowStack.length === 0 || cursor < 0) {
@@ -190,6 +263,11 @@ export function createAppHistoryController(
       cursor = 0;
     } else {
       shadowStack[cursor] = normalized;
+    }
+
+    if (pendingTraversal) {
+      deferredOps.push({ kind: 'replace', state: normalized });
+      return;
     }
 
     safeReplaceState(historyApi, normalized);
@@ -206,7 +284,6 @@ export function createAppHistoryController(
     }
 
     navGen += 1;
-    pendingTraversals = [];
 
     shadowStack = shadowStack.slice(0, cursor + 1);
     shadowStack.push(normalized);
@@ -214,6 +291,11 @@ export function createAppHistoryController(
       shadowStack.shift();
     }
     cursor = shadowStack.length - 1;
+
+    if (pendingTraversal) {
+      deferredOps.push({ kind: 'push', state: normalized });
+      return;
+    }
 
     safePushState(historyApi, normalized);
   };
@@ -234,25 +316,18 @@ export function createAppHistoryController(
           continue;
         }
         const delta = cursor - idx;
-        try {
-          if (delta === 1) {
-            if (typeof historyApi.back !== 'function') break;
-            historyApi.back();
-          } else {
-            if (typeof historyApi.go !== 'function') break;
-            historyApi.go(-delta);
-          }
-          const myGen = ++navGen;
+        if (pendingTraversal) {
+          navGen += 1;
           cursor = idx;
-          pendingTraversals.push({
-            gen: myGen,
-            expectedState: normalized,
-            targetCursor: idx,
-          });
+          deferredOps.push({ kind: 'pop', delta, expectedState: normalized });
           return;
-        } catch {
-          break;
         }
+        if (executeProgrammaticPop(delta, normalized)) {
+          navGen += 1;
+          cursor = idx;
+          return;
+        }
+        break;
       }
     }
 
@@ -263,7 +338,7 @@ export function createAppHistoryController(
     if (destroyed) return;
     const normalized = createHistoryState(state);
     const current = getCurrentState();
-    const browserTop = readCurrentHistoryState(historyApi);
+    const browserTop = pendingTraversal ? null : readCurrentHistoryState(historyApi);
     const drawerIsTop = Boolean(current?.drawerOpen || browserTop?.drawerOpen);
 
     if (drawerIsTop) {
@@ -289,15 +364,16 @@ export function createAppHistoryController(
       return;
     }
 
-    if (pendingTraversals.length > 0) {
-      const matchIdx = pendingTraversals.findIndex((entry) =>
-        areHistoryStatesEquivalent(parsed, entry.expectedState),
-      );
-      if (matchIdx >= 0) {
-        pendingTraversals.splice(0, matchIdx + 1);
+    if (pendingTraversal) {
+      if (areHistoryStatesEquivalent(parsed, pendingTraversal.expectedState)) {
+        pendingTraversal = null;
+        clearFallbackTimer();
+        flushDeferredOps();
         return;
       }
-      pendingTraversals = [];
+      pendingTraversal = null;
+      deferredOps = [];
+      clearFallbackTimer();
     }
 
     navGen += 1;
@@ -330,7 +406,9 @@ export function createAppHistoryController(
     if (destroyed) return;
     destroyed = true;
     navGen += 1;
-    pendingTraversals = [];
+    pendingTraversal = null;
+    deferredOps = [];
+    clearFallbackTimer();
     if (win && typeof win.removeEventListener === 'function') {
       try {
         win.removeEventListener('popstate', onPopStateEvent);

@@ -184,41 +184,57 @@ function parseAxiomStateStrict(
   return { ok: false };
 }
 
+const EMPTY_HISTORY_STATE: MathmateHistoryState = Object.freeze({
+  __mathmateHistory: MATHMATE_HISTORY_VERSION,
+  theoremId: null,
+  drillStack: Object.freeze([] as string[]),
+  axiom: null,
+  drawerOpen: false,
+});
+
 /**
  * Normalizes and freezes a serializable Mathmate session-history snapshot.
- * Fails closed on invalid fields without throwing.
+ * Fails closed on invalid, null, non-object, or throwing inputs without throwing.
  */
 export function createHistoryState(
   input: MathmateHistoryStateInput = {},
 ): MathmateHistoryState {
-  const theoremId = normalizeId(input.theoremId);
-  const cleanStack: string[] = [];
-
-  if (theoremId !== null && Array.isArray(input.drillStack)) {
-    const seen = new Set<string>([theoremId]);
-    for (let i = 0; i < input.drillStack.length; i += 1) {
-      if (!HAS_OWN.call(input.drillStack, i)) continue;
-      const normalized = normalizeId(input.drillStack[i]);
-      if (!normalized || seen.has(normalized)) continue;
-      seen.add(normalized);
-      cleanStack.push(normalized);
+  try {
+    if (!input || typeof input !== 'object' || Array.isArray(input)) {
+      return EMPTY_HISTORY_STATE;
     }
-  }
 
-  return Object.freeze({
-    __mathmateHistory: MATHMATE_HISTORY_VERSION,
-    theoremId,
-    drillStack: Object.freeze(cleanStack),
-    axiom: normalizeAxiomState(input.axiom),
-    drawerOpen: Boolean(input.drawerOpen),
-  });
+    const theoremId = normalizeId(input.theoremId);
+    const cleanStack: string[] = [];
+
+    if (theoremId !== null && Array.isArray(input.drillStack)) {
+      const seen = new Set<string>([theoremId]);
+      for (let i = 0; i < input.drillStack.length; i += 1) {
+        if (!HAS_OWN.call(input.drillStack, i)) continue;
+        const normalized = normalizeId(input.drillStack[i]);
+        if (!normalized || seen.has(normalized)) continue;
+        seen.add(normalized);
+        cleanStack.push(normalized);
+      }
+    }
+
+    return Object.freeze({
+      __mathmateHistory: MATHMATE_HISTORY_VERSION,
+      theoremId,
+      drillStack: Object.freeze(cleanStack),
+      axiom: normalizeAxiomState(input.axiom),
+      drawerOpen: Boolean(input.drawerOpen),
+    });
+  } catch {
+    return EMPTY_HISTORY_STATE;
+  }
 }
 
 /**
  * Fail-closed parser validating an untrusted history entry payload.
  * Rejects non-plain objects, missing/invalid schema markers, prototype-polluting
  * keys, invalid axiom kinds/modes, sparse arrays, and non-string/invalid IDs.
- * Never throws.
+ * Deduplicates drillStack entries preserving first-seen order. Never throws.
  */
 export function parseHistoryState(value: unknown): MathmateHistoryState | null {
   try {
@@ -249,6 +265,7 @@ export function parseHistoryState(value: unknown): MathmateHistoryState | null {
     }
     const rawStack = stackProp.value;
     const drillStack: string[] = [];
+    const seen = new Set<string>(theoremId !== null ? [theoremId] : []);
     for (let i = 0; i < rawStack.length; i += 1) {
       if (!HAS_OWN.call(rawStack, i)) {
         return null;
@@ -257,6 +274,10 @@ export function parseHistoryState(value: unknown): MathmateHistoryState | null {
       if (!descriptor || !('value' in descriptor) || !isStrictValidId(descriptor.value)) {
         return null;
       }
+      if (seen.has(descriptor.value)) {
+        continue;
+      }
+      seen.add(descriptor.value);
       drillStack.push(descriptor.value);
     }
 
