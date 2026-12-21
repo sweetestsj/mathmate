@@ -941,15 +941,33 @@ export function StudyScreen({
     setAxiomViewState(null);
     setBedrocksViewState({ category: 'all', externalNavGen });
     if (activeTheorem) {
-      appHistory.replaceFromDrawer(
-        createHistoryState({
+      const bedrocksAllState = createHistoryState({
+        theoremId: activeTheorem.id,
+        drillStack,
+        axiom: null,
+        bedrocksCategory: 'all',
+        drawerOpen: false,
+      });
+      const existingBedrocksCategory =
+        activeAxiomView?.returnToBedrocksCategory ??
+        (activeAxiomView === null ? activeBedrocksView?.category ?? null : null);
+
+      if (existingBedrocksCategory !== null) {
+        const backSteps = activeAxiomView !== null ? 2 : 1;
+        const priorBedrocksState = createHistoryState({
           theoremId: activeTheorem.id,
           drillStack,
           axiom: null,
-          bedrocksCategory: 'all',
+          bedrocksCategory: existingBedrocksCategory,
           drawerOpen: false,
-        }),
-      );
+        });
+        appHistory.popToState(priorBedrocksState, backSteps);
+        if (existingBedrocksCategory !== 'all') {
+          appHistory.replaceState(bedrocksAllState);
+        }
+      } else {
+        appHistory.replaceFromDrawer(bedrocksAllState);
+      }
     }
     scrollToTopCleanly();
   };

@@ -994,6 +994,67 @@ def run_history_audit(browser, root_url):
         assert page.url == start_url
         assert_katex_and_viewport(page, "THEOREM 1.1", "bedrocks-inapp-no-phantom")
 
+        # 7b. Regression: Re-opening Browse All Bedrocks & Axioms from filtered BedrocksView or nested AxiomView leaves zero phantom entries
+        page.get_by_role("button", name="Solved", exact=True).click()
+        assert_katex_and_viewport(page, "THEOREM 1.2", "bedrocks-repro-base-1-2")
+
+        # Repro 1: Study 1.2 -> Drawer -> Browse All -> Integers (8) -> Drawer -> Browse All -> Return to 1.2 -> Back must land on 1.1
+        page.get_by_role("button", name="Open curriculum map and review queue").click()
+        dialog = page.get_by_role("dialog")
+        dialog.get_by_role("button", name="Browse All Bedrocks & Axioms", exact=True).click()
+        dialog.wait_for(state="hidden")
+        page.get_by_role("button", name="Integers (8)", exact=True).click()
+        page.get_by_role("button", name="Open curriculum map and review queue").click()
+        dialog = page.get_by_role("dialog")
+        dialog.get_by_role("button", name="Browse All Bedrocks & Axioms", exact=True).click()
+        dialog.wait_for(state="hidden")
+        assert page.get_by_role("button", name="All (39)", exact=True).get_attribute("aria-pressed") == "true"
+        page.wait_for_function(
+            "window.history.state && window.history.state.bedrocksCategory === 'all' && window.history.state.axiom === null"
+        )
+        page.get_by_role("navigation", name="Bedrocks reference navigation controls").get_by_role(
+            "button", name="Return to THEOREM 1.2", exact=True
+        ).click()
+        assert_katex_and_viewport(page, "THEOREM 1.2", "bedrocks-repro1-returned-1-2")
+        page.wait_for_function(
+            "window.history.state && window.history.state.theoremId === 'main-lv1-02' && window.history.state.bedrocksCategory === null"
+        )
+        page.go_back()
+        assert page.url == start_url
+        assert_katex_and_viewport(page, "THEOREM 1.1", "bedrocks-repro1-back-to-1-1")
+
+        # Repro 2: Study 1.2 -> Drawer -> Browse All -> Integers (8) -> Even & Odd Integers -> Drawer -> Browse All -> Return to 1.2 -> Back must land on 1.1
+        page.get_by_role("button", name="Solved", exact=True).click()
+        assert_katex_and_viewport(page, "THEOREM 1.2", "bedrocks-repro2-base-1-2")
+        page.get_by_role("button", name="Open curriculum map and review queue").click()
+        dialog = page.get_by_role("dialog")
+        dialog.get_by_role("button", name="Browse All Bedrocks & Axioms", exact=True).click()
+        dialog.wait_for(state="hidden")
+        page.get_by_role("button", name="Integers (8)", exact=True).click()
+        page.get_by_role("button", name=re.compile(r"Even & Odd Integers", re.I)).click()
+        page.get_by_role("heading", level=1, name=re.compile(r"Even & Odd Integers", re.I)).wait_for(
+            state="visible"
+        )
+        page.get_by_role("button", name="Open curriculum map and review queue").click()
+        dialog = page.get_by_role("dialog")
+        dialog.get_by_role("button", name="Browse All Bedrocks & Axioms", exact=True).click()
+        dialog.wait_for(state="hidden")
+        page.get_by_role("heading", level=1, name="Bedrocks & Axioms").wait_for(state="visible")
+        assert page.get_by_role("button", name="All (39)", exact=True).get_attribute("aria-pressed") == "true"
+        page.wait_for_function(
+            "window.history.state && window.history.state.bedrocksCategory === 'all' && window.history.state.axiom === null"
+        )
+        page.get_by_role("navigation", name="Bedrocks reference navigation controls").get_by_role(
+            "button", name="Return to THEOREM 1.2", exact=True
+        ).click()
+        assert_katex_and_viewport(page, "THEOREM 1.2", "bedrocks-repro2-returned-1-2")
+        page.wait_for_function(
+            "window.history.state && window.history.state.theoremId === 'main-lv1-02' && window.history.state.bedrocksCategory === null"
+        )
+        page.go_back()
+        assert page.url == start_url
+        assert_katex_and_viewport(page, "THEOREM 1.1", "bedrocks-repro2-back-to-1-1")
+
         assert not errors, f"Runtime errors detected during history back-button audit:\n" + "\n".join(errors)
         print("[audit i] Real-Chrome Android Back/Forward navigation, BedrocksView (390px/360px), async popstate race & zero phantom history entries: PASS")
     finally:

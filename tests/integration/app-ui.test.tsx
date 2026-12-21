@@ -1426,4 +1426,119 @@ describe('Warm-Paper Textbook StudyScreen & CurriculumDrawer UI integration', ()
     expect(within(screen.getByRole('article')).getByText('THEOREM 1.5')).toBeInTheDocument();
     expect(screen.queryByRole('heading', { level: 1, name: 'Bedrocks & Axioms' })).not.toBeInTheDocument();
   });
+
+  it('re-opening Browse All Bedrocks & Axioms from filtered BedrocksView or nested AxiomView leaves zero phantom history entries', async () => {
+    window.history.replaceState(null, '');
+    const backSpy = vi.spyOn(window.history, 'back');
+    const goSpy = vi.spyOn(window.history, 'go');
+
+    const waitForNextPopState = () =>
+      new Promise<void>((resolve) => {
+        window.addEventListener('popstate', () => resolve(), { once: true });
+      });
+
+    const store = createTestStore();
+    storesToCleanup.push(store);
+    await store.hydrate();
+
+    render(<StudyScreen theorems={theorems} axioms={axioms} store={store} />);
+
+    // Establish base entry (1.1) -> advance to 1.2 so Back from 1.2 unambiguously proves zero phantom entries
+    fireEvent.click(screen.getByRole('button', { name: 'Solved' }));
+    expect(within(screen.getByRole('article')).getByText('THEOREM 1.2')).toBeInTheDocument();
+    const s102 = createHistoryState({ theoremId: 'main-lv1-02' });
+
+    // Repro 1: Study 1.2 -> Drawer -> Axioms (39) -> Browse All -> Integers (8) -> Drawer -> Browse All -> Return to 1.2 -> Back must land on 1.1
+    fireEvent.click(screen.getByRole('button', { name: 'Open curriculum map and review queue' }));
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('tab', { name: /Axioms \(39\)/i }));
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Browse All Bedrocks & Axioms' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Integers (8)' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Open curriculum map and review queue' }));
+
+    const backsBeforeRepro1 = backSpy.mock.calls.length;
+    const repro1Pop = waitForNextPopState();
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Browse All Bedrocks & Axioms' }));
+    expect(screen.getByRole('button', { name: 'All (39)' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getAllByRole('article')).toHaveLength(39);
+    expect(backSpy.mock.calls.length).toBe(backsBeforeRepro1 + 1);
+    await act(async () => {
+      await repro1Pop;
+    });
+    expect(parseHistoryState(window.history.state)).toEqual(
+      createHistoryState({ theoremId: 'main-lv1-02', bedrocksCategory: 'all' }),
+    );
+
+    const returnPop1 = waitForNextPopState();
+    fireEvent.click(
+      within(screen.getByRole('navigation', { name: 'Bedrocks reference navigation controls' })).getByRole(
+        'button',
+        { name: 'Return to THEOREM 1.2' },
+      ),
+    );
+    await act(async () => {
+      await returnPop1;
+    });
+    expect(within(screen.getByRole('article')).getByText('THEOREM 1.2')).toBeInTheDocument();
+    expect(parseHistoryState(window.history.state)).toEqual(s102);
+
+    const backAfterRepro1 = waitForNextPopState();
+    act(() => {
+      window.history.back();
+    });
+    await act(async () => {
+      await backAfterRepro1;
+    });
+    expect(within(screen.getByRole('article')).getByText('THEOREM 1.1')).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { level: 1, name: 'Bedrocks & Axioms' })).not.toBeInTheDocument();
+
+    // Advance back to 1.2 for Repro 2
+    fireEvent.click(screen.getByRole('button', { name: 'Solved' }));
+    expect(within(screen.getByRole('article')).getByText('THEOREM 1.2')).toBeInTheDocument();
+
+    // Repro 2: Study 1.2 -> Drawer -> Browse All -> Integers (8) -> Even & Odd Integers -> Drawer -> Browse All -> Return to 1.2 -> Back must land on 1.1
+    fireEvent.click(screen.getByRole('button', { name: 'Open curriculum map and review queue' }));
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Browse All Bedrocks & Axioms' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Integers (8)' }));
+    fireEvent.click(screen.getByRole('button', { name: /Used in \d+ theorems?: Even & Odd Integers/i }));
+    fireEvent.click(screen.getByRole('button', { name: 'Open curriculum map and review queue' }));
+
+    const gosBeforeRepro2 = goSpy.mock.calls.length;
+    const repro2Pop = waitForNextPopState();
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Browse All Bedrocks & Axioms' }));
+    expect(screen.getByRole('heading', { level: 1, name: 'Bedrocks & Axioms' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'All (39)' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getAllByRole('article')).toHaveLength(39);
+    expect(goSpy.mock.calls.length).toBe(gosBeforeRepro2 + 1);
+    expect(goSpy).toHaveBeenLastCalledWith(-2);
+    await act(async () => {
+      await repro2Pop;
+    });
+    expect(parseHistoryState(window.history.state)).toEqual(
+      createHistoryState({ theoremId: 'main-lv1-02', bedrocksCategory: 'all' }),
+    );
+
+    const returnPop2 = waitForNextPopState();
+    fireEvent.click(
+      within(screen.getByRole('navigation', { name: 'Bedrocks reference navigation controls' })).getByRole(
+        'button',
+        { name: 'Return to THEOREM 1.2' },
+      ),
+    );
+    await act(async () => {
+      await returnPop2;
+    });
+    expect(within(screen.getByRole('article')).getByText('THEOREM 1.2')).toBeInTheDocument();
+    expect(parseHistoryState(window.history.state)).toEqual(s102);
+
+    const backAfterRepro2 = waitForNextPopState();
+    act(() => {
+      window.history.back();
+    });
+    await act(async () => {
+      await backAfterRepro2;
+    });
+    expect(within(screen.getByRole('article')).getByText('THEOREM 1.1')).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { level: 1, name: 'Bedrocks & Axioms' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { level: 1, name: /Even & Odd Integers/i })).not.toBeInTheDocument();
+  });
 });
