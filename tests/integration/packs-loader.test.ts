@@ -280,14 +280,22 @@ describe('packs-loader integration', () => {
     }
   });
 
-  it('provides rigorous symbolic examProof ending in \\blacksquare for all 70 Main Lv. 1 and Lv. 2 theorems', () => {
+  it('provides rigorous symbolic examProof ending in \\blacksquare for all 155 Main Lv. 1-4 theorems', () => {
     const theorems = loadAllTheorems();
-    const lv1AndLv2 = theorems.filter(
-      (t) => t.track === 'main' && (t.level === 1 || t.level === 2),
+    const lv1ToLv4 = theorems.filter(
+      (t) => t.track === 'main' && t.level >= 1 && t.level <= 4,
     );
-    expect(lv1AndLv2).toHaveLength(70);
+    expect(lv1ToLv4).toHaveLength(155);
+    expect(lv1ToLv4.filter((t) => t.level === 1)).toHaveLength(35);
+    expect(lv1ToLv4.filter((t) => t.level === 2)).toHaveLength(35);
+    expect(lv1ToLv4.filter((t) => t.level === 3)).toHaveLength(40);
+    expect(lv1ToLv4.filter((t) => t.level === 4)).toHaveLength(45);
 
-    for (const theorem of lv1AndLv2) {
+    const mainKeys = new Set(
+      theorems.filter((t) => t.track === 'main').map((t) => `${t.level}.${t.order}`),
+    );
+
+    for (const theorem of lv1ToLv4) {
       expect(typeof theorem.examProof, `${theorem.id} missing examProof`).toBe('string');
       const exam = theorem.examProof!.trim();
       expect(exam.length, `${theorem.id} has empty examProof`).toBeGreaterThan(0);
@@ -295,6 +303,33 @@ describe('packs-loader integration', () => {
         /\\blacksquare(?:\s*\\end\{aligned\})?\s*\$\$?$/,
       );
       expect(exam, `${theorem.id} examProof must not contain raw **`).not.toContain('**');
+
+      const displayBlocks = exam.matchAll(/\$\$([\s\S]*?)\$\$/g);
+      for (const block of displayBlocks) {
+        expect(
+          block[1],
+          `${theorem.id} examProof must not contain blank line inside $$...$$`,
+        ).not.toContain('\n\n');
+      }
+
+      const citationGroups = exam.matchAll(
+        /(?:Theorems?|Thm\.\s*\}?)\s*([0-9]+\.[0-9]+(?:\s*(?:,|and)\s*[0-9]+\.[0-9]+)*)/g,
+      );
+      for (const group of citationGroups) {
+        for (const ref of group[1]!.matchAll(/([0-9]+)\.([0-9]+)/g)) {
+          const refLevel = Number(ref[1]);
+          const refOrder = Number(ref[2]);
+          expect(
+            mainKeys.has(`${refLevel}.${refOrder}`),
+            `${theorem.id} examProof references nonexistent Theorem ${refLevel}.${refOrder}`,
+          ).toBe(true);
+          expect(
+            refLevel < theorem.level ||
+              (refLevel === theorem.level && refOrder < theorem.order),
+            `${theorem.id} examProof contains forward or self citation Theorem ${refLevel}.${refOrder}`,
+          ).toBe(true);
+        }
+      }
     }
   });
 

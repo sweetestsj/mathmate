@@ -476,12 +476,12 @@ describe('Warm-Paper Textbook StudyScreen & CurriculumDrawer UI integration', ()
       'false',
     );
 
-    // Jump to THEOREM 3.1 (no examProof yet) -> gracefully omitted
+    // Jump to THEOREM 8.35 (no examProof yet) -> gracefully omitted
     fireEvent.click(screen.getByRole('button', { name: 'Open curriculum map and review queue' }));
     const dialog = screen.getByRole('dialog');
-    fireEvent.click(within(dialog).getByRole('button', { name: /Calculus I\b/i }));
-    fireEvent.click(within(dialog).getByRole('button', { name: /THEOREM 3\.1\b/i }));
-    expect(screen.getByText('THEOREM 3.1')).toBeInTheDocument();
+    fireEvent.click(within(dialog).getByRole('button', { name: /Entry-Level Grad Analysis\b/i }));
+    fireEvent.click(within(dialog).getByRole('button', { name: /THEOREM 8\.35\b/i }));
+    expect(screen.getByText('THEOREM 8.35')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Exam Proof/i })).not.toBeInTheDocument();
     expect(screen.queryByText('EXAM PROOF · SYMBOLIC')).not.toBeInTheDocument();
   });
