@@ -376,3 +376,39 @@ export function validateMathTextStrict(input: unknown, contextLabel = 'math text
     throw new MathValidationError(`Invalid LaTeX in ${contextLabel}: ${summary}`, issues);
   }
 }
+
+/**
+ * Computes a proportional font-size scale factor in [minScale, 1] so wide
+ * display math fits inside its container width without horizontal scrolling
+ * or clipping. Applies a slight 0.98 margin to prevent subpixel rounding overflow.
+ * Fails closed to 1 on invalid, non-positive, or non-finite inputs.
+ */
+export function computeFitFontScale(
+  contentWidth: number,
+  containerWidth: number,
+  minScale = 0.45,
+): number {
+  if (
+    typeof contentWidth !== 'number' ||
+    typeof containerWidth !== 'number' ||
+    !Number.isFinite(contentWidth) ||
+    !Number.isFinite(containerWidth) ||
+    contentWidth <= 0 ||
+    containerWidth <= 0
+  ) {
+    return 1;
+  }
+
+  const safeMin =
+    typeof minScale === 'number' && Number.isFinite(minScale) && minScale > 0 && minScale <= 1
+      ? minScale
+      : 0.45;
+
+  if (contentWidth <= containerWidth) {
+    return 1;
+  }
+
+  const raw = (containerWidth * 0.98) / contentWidth;
+  const floored = Math.floor(raw * 1000) / 1000;
+  return Math.max(safeMin, Math.min(1, floored));
+}

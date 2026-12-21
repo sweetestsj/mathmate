@@ -141,7 +141,7 @@ export function AxiomView({
         </div>
 
         {showTrail ? (
-          <ol className="font-ui mt-1 flex max-w-full items-center gap-1 overflow-x-auto border-t border-[var(--paper-border)] pt-1.5 text-xs text-[var(--paper-muted)]">
+          <ol className="font-ui mt-1 flex max-w-full flex-wrap items-center gap-1 border-t border-[var(--paper-border)] pt-1.5 text-xs text-[var(--paper-muted)]">
             {drillAncestors.map((entry) => {
               const label = getTheoremNumberLabel(entry.theorem);
               return (
@@ -178,7 +178,7 @@ export function AxiomView({
             </li>
             <li
               aria-current="page"
-              className="shrink-0 whitespace-nowrap px-1.5 font-semibold text-[var(--paper-ink)]"
+              className="min-w-0 max-w-full break-words px-1.5 font-semibold text-[var(--paper-ink)]"
             >
               <MathText text={title} />
             </li>

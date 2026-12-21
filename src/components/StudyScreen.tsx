@@ -1377,7 +1377,7 @@ export function StudyScreen({
                   </div>
 
                   {drillAncestors.length >= 2 ? (
-                    <ol className="font-ui mt-1 flex max-w-full items-center gap-1 overflow-x-auto border-t border-[var(--paper-border)] pt-1.5 text-xs text-[var(--paper-muted)]">
+                    <ol className="font-ui mt-1 flex max-w-full flex-wrap items-center gap-1 border-t border-[var(--paper-border)] pt-1.5 text-xs text-[var(--paper-muted)]">
                       {drillAncestors.map((entry) => {
                         const label = getTheoremNumberLabel(entry.theorem);
                         return (
