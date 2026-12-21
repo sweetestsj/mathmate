@@ -280,24 +280,26 @@ describe('packs-loader integration', () => {
     }
   });
 
-  it('provides rigorous symbolic examProof ending in \\blacksquare for all 235 Main Lv. 1-6 theorems', () => {
+  it('provides rigorous symbolic examProof ending in \\blacksquare for all 305 Main Lv. 1-8 theorems', () => {
     const theorems = loadAllTheorems();
-    const lv1ToLv6 = theorems.filter(
-      (t) => t.track === 'main' && t.level >= 1 && t.level <= 6,
+    const mainSpine = theorems.filter(
+      (t) => t.track === 'main' && t.level >= 1 && t.level <= 8,
     );
-    expect(lv1ToLv6).toHaveLength(235);
-    expect(lv1ToLv6.filter((t) => t.level === 1)).toHaveLength(35);
-    expect(lv1ToLv6.filter((t) => t.level === 2)).toHaveLength(35);
-    expect(lv1ToLv6.filter((t) => t.level === 3)).toHaveLength(40);
-    expect(lv1ToLv6.filter((t) => t.level === 4)).toHaveLength(45);
-    expect(lv1ToLv6.filter((t) => t.level === 5)).toHaveLength(35);
-    expect(lv1ToLv6.filter((t) => t.level === 6)).toHaveLength(45);
+    expect(mainSpine).toHaveLength(305);
+    expect(mainSpine.filter((t) => t.level === 1)).toHaveLength(35);
+    expect(mainSpine.filter((t) => t.level === 2)).toHaveLength(35);
+    expect(mainSpine.filter((t) => t.level === 3)).toHaveLength(40);
+    expect(mainSpine.filter((t) => t.level === 4)).toHaveLength(45);
+    expect(mainSpine.filter((t) => t.level === 5)).toHaveLength(35);
+    expect(mainSpine.filter((t) => t.level === 6)).toHaveLength(45);
+    expect(mainSpine.filter((t) => t.level === 7)).toHaveLength(35);
+    expect(mainSpine.filter((t) => t.level === 8)).toHaveLength(35);
 
     const mainKeys = new Set(
       theorems.filter((t) => t.track === 'main').map((t) => `${t.level}.${t.order}`),
     );
 
-    for (const theorem of lv1ToLv6) {
+    for (const theorem of mainSpine) {
       expect(typeof theorem.examProof, `${theorem.id} missing examProof`).toBe('string');
       const exam = theorem.examProof!.trim();
       expect(exam.length, `${theorem.id} has empty examProof`).toBeGreaterThan(0);
