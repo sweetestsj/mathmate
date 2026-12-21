@@ -596,7 +596,7 @@ def run_root_audit(browser, root_url):
         assert_katex_and_viewport(page, "THEOREM 8.35", "offline-main-lv8-exam-proof")
         page.get_by_role("button", name="Hide Exam Proof (Symbolic)", exact=True).click()
 
-        # Jump offline to General Topology (TOP · 40 — no examProof yet -> gracefully omitted)
+        # Jump offline to General Topology (TOP · 40 — now includes Exam Proof)
         page.get_by_role("button", name="Open curriculum map and review queue").click()
         dialog = page.get_by_role("dialog")
         dialog.get_by_role("button", name=re.compile(r"General Topology", re.I)).click()
@@ -604,11 +604,14 @@ def run_root_audit(browser, root_url):
         dialog.wait_for(state="hidden")
         assert_katex_and_viewport(page, "TOP · 40", "offline-topology")
         page.get_by_text("General Topology · 40/40", exact=True).wait_for(state="visible")
-        assert page.get_by_role("button", name=re.compile(r"Exam Proof", re.I)).count() == 0
+        page.get_by_role("button", name="Reveal Exam Proof (Symbolic)", exact=True).click()
+        page.get_by_text("EXAM PROOF · SYMBOLIC", exact=True).wait_for(state="visible")
+        assert_katex_and_viewport(page, "TOP · 40", "offline-topology-exam-proof")
+        page.get_by_role("button", name="Hide Exam Proof (Symbolic)", exact=True).click()
 
         print(
             f"[audit g] True Offline Mode (cached={cache_summary['totalCached']}, woff2={cache_summary['woff2Count']}, "
-            f"loadedFonts={len(set(loaded_katex_fonts))}, offline Lv.8 + Topology jumps, 0 errors): PASS"
+            f"loadedFonts={len(set(loaded_katex_fonts))}, offline Lv.8 + Topology Exam Proofs, 0 errors): PASS"
         )
 
         # (h) Proof drill-down flow offline at 390x844 mobile viewport
@@ -1169,6 +1172,8 @@ def run_vertical_scroll_audit(browser, root_url):
         ("Inequalities & Combinatorics", r"THEOREM 2\.10\b", "THEOREM 2.10"),
         ("Inequalities & Combinatorics", r"THEOREM 2\.14\b", "THEOREM 2.14"),
         ("Inequalities & Combinatorics", r"THEOREM 2\.26\b", "THEOREM 2.26"),
+        ("Abstract Algebra", r"AA · 44\b", "AA · 44"),
+        ("General Topology", r"TOP · 17\b", "TOP · 17"),
         ("Inequalities & Combinatorics", r"THEOREM 2\.29\b", "THEOREM 2.29"),
     ]
     baseline_226 = {}
@@ -1216,6 +1221,15 @@ def run_vertical_scroll_audit(browser, root_url):
                         f"[vscroll-{vp_tag}-2.26] Expected tightened examProof scale >= 0.85, got {scales}"
                     )
                     baseline_226[vp["width"]] = scales
+
+                if expected_label in ("AA · 44", "TOP · 17"):
+                    scales = page.evaluate(
+                        """() => Array.from(document.querySelectorAll('#exam-proof-panel .katex-display > .katex'))
+                            .map((el) => Number(el.dataset.fitScale || '1'))"""
+                    )
+                    assert scales and all(s >= 0.75 for s in scales), (
+                        f"[vscroll-{vp_tag}-{expected_label}] Expected tightened examProof scale >= 0.75, got {scales}"
+                    )
 
                 if expected_label == "THEOREM 2.6":
                     proof_scales = page.evaluate(
