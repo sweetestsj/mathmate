@@ -7,7 +7,7 @@ import {
   type TrackId,
 } from './types';
 import { normalizeConceptTitle } from './drilldown';
-import { getMathValidationIssues, parseMathSegments } from './math';
+import { getMathValidationIssues, parseMathSegments, parseMathSegmentsWithDiagnostics } from './math';
 
 export interface PackInput {
   source: string;
@@ -437,6 +437,25 @@ export function validateCurriculumPacks(
       }
 
       validateMathField(rawTheorem.proof, source, packId, theoremId, 'proof', errors);
+      if (rawTheorem.examProof !== undefined) {
+        validateMathField(rawTheorem.examProof, source, packId, theoremId, 'examProof', errors);
+        validateNoRawMarkdownBold(
+          rawTheorem.examProof,
+          source,
+          packId,
+          theoremId,
+          'examProof',
+          errors,
+        );
+        validateNoUnrenderedDollar(
+          rawTheorem.examProof,
+          source,
+          packId,
+          theoremId,
+          'examProof',
+          errors,
+        );
+      }
       validateMathField(rawTheorem.takeaway, source, packId, theoremId, 'takeaway', errors);
 
       if (idUnique && theoremId && validTrack && validLevel && typeof order === 'number' && Number.isInteger(order)) {
@@ -592,6 +611,31 @@ function validateNoRawMarkdownBold(
         theoremId: entryId,
         field,
         message: `${field} contains raw Markdown "**" token in non-math prose`,
+      });
+      return;
+    }
+  }
+}
+
+function validateNoUnrenderedDollar(
+  value: unknown,
+  source: string,
+  packId: string | null,
+  entryId: string | null,
+  field: string,
+  errors: ValidationError[],
+): void {
+  if (typeof value !== 'string' || !value.includes('$')) return;
+  const { segments, unclosed } = parseMathSegmentsWithDiagnostics(value);
+  if (unclosed.length > 0) return;
+  for (const seg of segments) {
+    if (seg.type === 'text' && seg.value.includes('$')) {
+      errors.push({
+        source,
+        packId,
+        theoremId: entryId,
+        field,
+        message: `${field} contains unrendered "$" token outside math mode`,
       });
       return;
     }

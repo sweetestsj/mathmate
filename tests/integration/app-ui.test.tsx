@@ -146,18 +146,20 @@ describe('Warm-Paper Textbook StudyScreen & CurriculumDrawer UI integration', ()
     fireEvent.click(hint3Btn);
     expect(screen.getByText('HINT III — PROOF OUTLINE')).toBeInTheDocument();
 
-    // Tier 3: Reveal Full Proof is the sole reveal button alongside Hide all hints
+    // Tier 3: Reveal Full Proof appears right above Reveal Exam Proof (Symbolic), alongside Hide all hints
     const hintsRegion = screen.getByRole('region', { name: 'Progressive hints' });
     const tier3RevealButtons = within(hintsRegion).getAllByRole('button', { name: /Reveal/i });
-    expect(tier3RevealButtons).toHaveLength(1);
+    expect(tier3RevealButtons).toHaveLength(2);
     expect(tier3RevealButtons[0]).toHaveAccessibleName('Reveal Full Proof & Takeaway');
+    expect(tier3RevealButtons[1]).toHaveAccessibleName('Reveal Exam Proof (Symbolic)');
     expect(within(hintsRegion).getByRole('button', { name: 'Hide all hints' })).toBeInTheDocument();
 
     fireEvent.click(tier3RevealButtons[0]!);
     expect(screen.getByText('FULL PROOF')).toBeInTheDocument();
     expect(screen.getByText('TAKEAWAY')).toBeInTheDocument();
     expect(store.getSnapshot().progress['main-lv1-01']?.maxHintTier).toBe(4);
-    expect(screen.queryByRole('button', { name: /Reveal/i })).not.toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: /Reveal/i })).toHaveLength(1);
+    expect(screen.getByRole('button', { name: 'Reveal Exam Proof (Symbolic)' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Hide Full Proof' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Hide Full Proof & Takeaway' })).toHaveAttribute(
       'aria-expanded',
@@ -370,6 +372,116 @@ describe('Warm-Paper Textbook StudyScreen & CurriculumDrawer UI integration', ()
     expect(bottomHide).toBeDisabled();
     fireEvent.click(bottomHide);
     expect(onRevealNext).toHaveBeenCalledTimes(1);
+
+    // Standalone HintLadder disables Exam Proof toggle when onToggleExamProof is omitted and hides header Hide button
+    const examBtn = screen.getByRole('button', { name: 'Reveal Exam Proof (Symbolic)' });
+    expect(examBtn).toBeDisabled();
+    rerender(
+      <HintLadder
+        theorem={theorems[0]!}
+        tier={0}
+        maxReachedTier={4}
+        examProofVisible
+        onRevealNext={onRevealNext}
+      />,
+    );
+    expect(screen.getByText('EXAM PROOF · SYMBOLIC')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Hide Exam Proof' })).not.toBeInTheDocument();
+    expect(screen.queryByText(/previously reached tier 4\/4/i)).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Hide Exam Proof (Symbolic)' })).toBeDisabled();
+
+    // Omitting examProof removes the section and toggle cleanly
+    const withoutExam = { ...theorems[0]!, examProof: undefined };
+    rerender(
+      <HintLadder
+        theorem={withoutExam}
+        tier={0}
+        maxReachedTier={0}
+        examProofVisible
+        onRevealNext={onRevealNext}
+      />,
+    );
+    expect(screen.queryByText('EXAM PROOF · SYMBOLIC')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Exam Proof/i })).not.toBeInTheDocument();
+  });
+
+  it('toggles Exam Proof (Symbolic) independently of Full Proof & hints, persists maxHintTier=4 monotonically, resets on switch, and omits when absent', async () => {
+    const store = createTestStore();
+    storesToCleanup.push(store);
+    await store.hydrate();
+
+    const { container } = render(<StudyScreen theorems={theorems} store={store} />);
+
+    // Positioned directly below the Full Proof button
+    const fullBtn = screen.getByRole('button', { name: 'Reveal Full Proof & Takeaway' });
+    const examBtn = screen.getByRole('button', { name: 'Reveal Exam Proof (Symbolic)' });
+    expect(examBtn).toHaveAttribute('aria-expanded', 'false');
+    expect(fullBtn.compareDocumentPosition(examBtn) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+
+    // Unfold Exam Proof straight from tier 0 -> KaTeX renders cleanly, maxHintTier becomes 4, Full Proof & hints stay hidden
+    fireEvent.click(examBtn);
+    expect(screen.getByText('EXAM PROOF · SYMBOLIC')).toBeInTheDocument();
+    expect(screen.queryByText('FULL PROOF')).not.toBeInTheDocument();
+    expect(screen.queryByText('HINT I — DIRECTION')).not.toBeInTheDocument();
+    expect(screen.queryByText(/previously reached tier 4\/4/i)).not.toBeInTheDocument();
+    expect(document.getElementById('exam-proof-panel')?.querySelectorAll('.katex').length).toBeGreaterThan(0);
+    expect(container.querySelectorAll('.katex-error')).toHaveLength(0);
+    expect(store.getSnapshot().progress['main-lv1-01']?.maxHintTier).toBe(4);
+    expect(screen.getByRole('button', { name: 'Hide Exam Proof (Symbolic)' })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    );
+
+    // Reveal Hint I and Full Proof independently while Exam Proof stays unfolded
+    fireEvent.click(screen.getByRole('button', { name: /Reveal Hint I · Direction/i }));
+    fireEvent.click(screen.getByRole('button', { name: 'Reveal Full Proof & Takeaway' }));
+    expect(screen.getByText('HINT I — DIRECTION')).toBeInTheDocument();
+    expect(screen.getByText('FULL PROOF')).toBeInTheDocument();
+    expect(screen.getByText('EXAM PROOF · SYMBOLIC')).toBeInTheDocument();
+
+    // Fold Full Proof & Hide all hints -> Exam Proof remains open and maxHintTier stays 4
+    fireEvent.click(screen.getByRole('button', { name: 'Hide Full Proof & Takeaway' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Hide all hints' }));
+    expect(screen.queryByText('FULL PROOF')).not.toBeInTheDocument();
+    expect(screen.queryByText('HINT I — DIRECTION')).not.toBeInTheDocument();
+    expect(screen.getByText('EXAM PROOF · SYMBOLIC')).toBeInTheDocument();
+    expect(screen.queryByText(/previously reached tier 4\/4/i)).not.toBeInTheDocument();
+    expect(store.getSnapshot().progress['main-lv1-01']?.maxHintTier).toBe(4);
+
+    // Fold via header Hide button -> paper-practice caption returns, maxHintTier stays 4
+    fireEvent.click(screen.getByRole('button', { name: 'Hide Exam Proof' }));
+    expect(screen.queryByText('EXAM PROOF · SYMBOLIC')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Reveal Exam Proof (Symbolic)' })).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    );
+    expect(screen.getByText(/previously reached tier 4\/4/i)).toBeInTheDocument();
+    expect(store.getSnapshot().progress['main-lv1-01']?.maxHintTier).toBe(4);
+
+    // Re-open and fold via bottom toggle
+    fireEvent.click(screen.getByRole('button', { name: 'Reveal Exam Proof (Symbolic)' }));
+    expect(screen.getByText('EXAM PROOF · SYMBOLIC')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Hide Exam Proof (Symbolic)' }));
+    expect(screen.queryByText('EXAM PROOF · SYMBOLIC')).not.toBeInTheDocument();
+
+    // Re-open and advance theorem -> resets cleanly to collapsed
+    fireEvent.click(screen.getByRole('button', { name: 'Reveal Exam Proof (Symbolic)' }));
+    fireEvent.click(screen.getByRole('button', { name: 'With Hints' }));
+    expect(screen.getByText('THEOREM 1.2')).toBeInTheDocument();
+    expect(screen.queryByText('EXAM PROOF · SYMBOLIC')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Reveal Exam Proof (Symbolic)' })).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    );
+
+    // Jump to THEOREM 3.1 (no examProof yet) -> gracefully omitted
+    fireEvent.click(screen.getByRole('button', { name: 'Open curriculum map and review queue' }));
+    const dialog = screen.getByRole('dialog');
+    fireEvent.click(within(dialog).getByRole('button', { name: /Calculus I\b/i }));
+    fireEvent.click(within(dialog).getByRole('button', { name: /THEOREM 3\.1\b/i }));
+    expect(screen.getByText('THEOREM 3.1')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Exam Proof/i })).not.toBeInTheDocument();
+    expect(screen.queryByText('EXAM PROOF · SYMBOLIC')).not.toBeInTheDocument();
   });
 
   it('persists Revisit / With Hints / Solved via bottom bar and shows Curriculum Map & Review Queue', async () => {

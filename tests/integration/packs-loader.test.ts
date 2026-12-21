@@ -170,12 +170,13 @@ describe('packs-loader integration', () => {
         ...theorem.definitions.flatMap((d) => [d.term, d.body]),
         ...theorem.hints,
         theorem.proof,
+        ...(theorem.examProof !== undefined ? [theorem.examProof] : []),
         theorem.takeaway,
       ];
 
       for (const text of fields) {
         const citationGroups = text.matchAll(
-          /Theorems?\s+([0-9]+\.[0-9]+(?:\s*(?:,|and)\s*[0-9]+\.[0-9]+)*)/g,
+          /(?:Theorems?|Thm\.\s*\}?)\s*([0-9]+\.[0-9]+(?:\s*(?:,|and)\s*[0-9]+\.[0-9]+)*)/g,
         );
         for (const group of citationGroups) {
           const refs = group[1]!.matchAll(/([0-9]+)\.([0-9]+)/g);
@@ -223,6 +224,7 @@ describe('packs-loader integration', () => {
           ...theorem.definitions.flatMap((d) => [d.term, d.body]),
           ...theorem.hints,
           theorem.proof,
+          ...(theorem.examProof !== undefined ? [theorem.examProof] : []),
           theorem.takeaway,
         ];
 
@@ -231,7 +233,7 @@ describe('packs-loader integration', () => {
           expect(
             text,
             `${theorem.id} cites Main-track Theorem L.O instead of remaining self-contained`,
-          ).not.toMatch(/Theorems?\s+[0-9]+\.[0-9]+/);
+          ).not.toMatch(/(?:Theorems?|Thm\.\s*\}?)\s*[0-9]+\.[0-9]+/);
 
           for (const match of text.matchAll(codePattern)) {
             const refOrder = Number(match[1]);
@@ -260,6 +262,7 @@ describe('packs-loader integration', () => {
         ...theorem.definitions.flatMap((d) => [d.term, d.body]),
         ...theorem.hints,
         theorem.proof,
+        ...(theorem.examProof !== undefined ? [theorem.examProof] : []),
         theorem.takeaway,
       ];
 
@@ -274,6 +277,24 @@ describe('packs-loader integration', () => {
           }
         }
       }
+    }
+  });
+
+  it('provides rigorous symbolic examProof ending in \\blacksquare for all 70 Main Lv. 1 and Lv. 2 theorems', () => {
+    const theorems = loadAllTheorems();
+    const lv1AndLv2 = theorems.filter(
+      (t) => t.track === 'main' && (t.level === 1 || t.level === 2),
+    );
+    expect(lv1AndLv2).toHaveLength(70);
+
+    for (const theorem of lv1AndLv2) {
+      expect(typeof theorem.examProof, `${theorem.id} missing examProof`).toBe('string');
+      const exam = theorem.examProof!.trim();
+      expect(exam.length, `${theorem.id} has empty examProof`).toBeGreaterThan(0);
+      expect(exam, `${theorem.id} examProof must end with \\blacksquare`).toMatch(
+        /\\blacksquare(?:\s*\\end\{aligned\})?\s*\$\$?$/,
+      );
+      expect(exam, `${theorem.id} examProof must not contain raw **`).not.toContain('**');
     }
   });
 

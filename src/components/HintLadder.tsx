@@ -1,8 +1,10 @@
 import {
   canRevealFullProof,
   canRevealNextIncrementalHint,
+  getExamProofActionLabel,
   getFullProofActionLabel,
   getRevealHintActionLabel,
+  hasExamProof,
   INITIAL_COLLAPSED_HINTS,
   isFullProofVisible,
   isHintTierVisible,
@@ -19,10 +21,12 @@ export interface HintLadderProps {
   tier: HintTier;
   maxReachedTier: HintTier;
   fullProofVisible?: boolean;
+  examProofVisible?: boolean;
   collapsedHints?: Readonly<Record<1 | 2 | 3, boolean>>;
   onRevealNext: (nextTier: HintTier) => void;
   onRevealFullProof?: () => void;
   onToggleFullProof?: () => void;
+  onToggleExamProof?: () => void;
   onToggleHint?: (tier: 1 | 2 | 3) => void;
   onHideAllHints?: () => void;
 }
@@ -57,15 +61,20 @@ export function HintLadder({
   tier,
   maxReachedTier,
   fullProofVisible,
+  examProofVisible,
   collapsedHints = INITIAL_COLLAPSED_HINTS,
   onRevealNext,
   onRevealFullProof,
   onToggleFullProof,
+  onToggleExamProof,
   onToggleHint,
   onHideAllHints,
 }: HintLadderProps) {
   const normalizedTier = normalizeHintTier(tier);
   const proofVisible = isFullProofVisible(normalizedTier, fullProofVisible);
+  const examAvailable = hasExamProof(theorem);
+  const examVisible = examAvailable && examProofVisible === true;
+  const canToggleExamProof = Boolean(onToggleExamProof);
   const showIncrementalButton = canRevealNextIncrementalHint(normalizedTier);
   const canRevealProof = canRevealFullProof(normalizedTier, fullProofVisible);
   const canHideProof = Boolean(onToggleFullProof);
@@ -92,7 +101,7 @@ export function HintLadder({
 
   return (
     <section aria-label="Progressive hints" className="mt-5 space-y-3">
-      {normalizedTier === 0 && !proofVisible && maxReachedTier > 0 ? (
+      {normalizedTier === 0 && !proofVisible && !examVisible && maxReachedTier > 0 ? (
         <p className="font-ui text-xs text-[var(--paper-muted)] px-1">
           Hints start hidden for paper practice (previously reached tier {maxReachedTier}/4).
         </p>
@@ -224,6 +233,51 @@ export function HintLadder({
         <span>{getFullProofActionLabel(proofVisible)}</span>
         <ChevronIcon expanded={proofVisible} />
       </button>
+
+      {examVisible ? (
+        <div
+          id="exam-proof-panel"
+          className="min-w-0 rounded-xl border border-[var(--paper-border)] bg-[var(--paper-card)] px-4 py-4 sm:px-5 space-y-3"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <div className="textbook-label text-[var(--paper-accent)]">
+              EXAM PROOF · SYMBOLIC
+            </div>
+            {canToggleExamProof ? (
+              <button
+                type="button"
+                aria-label="Hide Exam Proof"
+                onClick={onToggleExamProof}
+                className="font-ui -my-2 -mr-1.5 inline-flex min-h-[44px] shrink-0 items-center gap-1 rounded-lg px-2.5 text-xs font-medium text-[var(--paper-muted)] transition-colors hover:bg-[var(--paper-elevated)] hover:text-[var(--paper-accent)]"
+              >
+                <span>Hide</span>
+                <ChevronIcon expanded />
+              </button>
+            ) : null}
+          </div>
+          <div className="min-w-0 text-[1.02rem] leading-[1.75] text-[var(--paper-ink)]">
+            <MathText text={theorem.examProof!} paragraphs />
+          </div>
+        </div>
+      ) : null}
+
+      {examAvailable ? (
+        <button
+          type="button"
+          aria-expanded={examVisible}
+          aria-controls={examVisible ? 'exam-proof-panel' : undefined}
+          disabled={!canToggleExamProof}
+          onClick={onToggleExamProof}
+          className={`font-ui flex w-full min-h-[44px] items-center justify-between gap-2 rounded-xl border px-4 py-3 text-left text-sm font-medium transition-colors active:scale-[0.995] disabled:opacity-60 disabled:pointer-events-none ${
+            examVisible
+              ? 'border-[var(--paper-border)] bg-[var(--paper-elevated)] text-[var(--paper-muted)] hover:border-[var(--paper-accent)] hover:text-[var(--paper-accent)]'
+              : 'border-[var(--paper-accent)]/35 bg-[var(--paper-card)] text-[var(--paper-accent)] hover:border-[var(--paper-accent)] hover:bg-[var(--paper-accent-soft)]'
+          }`}
+        >
+          <span>{getExamProofActionLabel(examVisible)}</span>
+          <ChevronIcon expanded={examVisible} />
+        </button>
+      ) : null}
     </section>
   );
 }
