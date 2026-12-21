@@ -583,7 +583,7 @@ def run_root_audit(browser, root_url):
         )
         assert len(loaded_katex_fonts) > 0, "Expected KaTeX fonts loaded from offline SW cache"
 
-        # Jump offline to Main Lv. 8 (THEOREM 8.35)
+        # Jump offline to Main Lv. 8 (THEOREM 8.35 — now includes Exam Proof)
         page.get_by_role("button", name="Open curriculum map and review queue").click()
         dialog = page.get_by_role("dialog")
         dialog.get_by_role("button", name=re.compile(r"Entry-Level Grad Analysis", re.I)).click()
@@ -591,9 +591,12 @@ def run_root_audit(browser, root_url):
         dialog.wait_for(state="hidden")
         assert_katex_and_viewport(page, "THEOREM 8.35", "offline-main-lv8")
         page.get_by_text("Main · Lv. 8 · 35/35", exact=True).wait_for(state="visible")
-        assert page.get_by_role("button", name=re.compile(r"Exam Proof", re.I)).count() == 0
+        page.get_by_role("button", name="Reveal Exam Proof (Symbolic)", exact=True).click()
+        page.get_by_text("EXAM PROOF · SYMBOLIC", exact=True).wait_for(state="visible")
+        assert_katex_and_viewport(page, "THEOREM 8.35", "offline-main-lv8-exam-proof")
+        page.get_by_role("button", name="Hide Exam Proof (Symbolic)", exact=True).click()
 
-        # Jump offline to General Topology (TOP · 40)
+        # Jump offline to General Topology (TOP · 40 — no examProof yet -> gracefully omitted)
         page.get_by_role("button", name="Open curriculum map and review queue").click()
         dialog = page.get_by_role("dialog")
         dialog.get_by_role("button", name=re.compile(r"General Topology", re.I)).click()
@@ -601,6 +604,7 @@ def run_root_audit(browser, root_url):
         dialog.wait_for(state="hidden")
         assert_katex_and_viewport(page, "TOP · 40", "offline-topology")
         page.get_by_text("General Topology · 40/40", exact=True).wait_for(state="visible")
+        assert page.get_by_role("button", name=re.compile(r"Exam Proof", re.I)).count() == 0
 
         print(
             f"[audit g] True Offline Mode (cached={cache_summary['totalCached']}, woff2={cache_summary['woff2Count']}, "
