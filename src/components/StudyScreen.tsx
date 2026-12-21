@@ -3,7 +3,9 @@ import {
   getAxiomById,
   getAxiomCategoryMeta,
   getTheoremsUsingAxiom,
+  isValidAxiomCategory,
   resolveDefinitionTarget,
+  type AxiomCategoryFilter,
 } from '../core/axioms';
 import {
   createTheoremIndex,
@@ -47,6 +49,7 @@ import { useAppHistory } from '../hooks/useAppHistory';
 import { useWakeLock } from '../hooks/useWakeLock';
 import { mathmateStore, useMathmateStore, type MathmateStore } from '../state/store';
 import { AxiomView, type AxiomViewTarget } from './AxiomView';
+import { BedrocksView } from './BedrocksView';
 import { CurriculumDrawer } from './CurriculumDrawer';
 import { HintLadder } from './HintLadder';
 import { MathText } from './MathText';
@@ -58,8 +61,24 @@ type AxiomViewState = {
   mode: 'drilldown' | 'browse';
   externalNavGen: number;
   originTheoremId: string | null;
+  returnToBedrocksCategory: AxiomCategoryFilter | null;
   target: AxiomViewTarget;
 };
+
+type BedrocksViewState = {
+  category: AxiomCategoryFilter;
+  externalNavGen: number;
+};
+
+function getHistoryBedrocksCategory(
+  axiomView: AxiomViewState | null,
+  bedrocksView: BedrocksViewState | null,
+): AxiomCategoryFilter | null {
+  if (axiomView) {
+    return axiomView.mode === 'browse' ? axiomView.returnToBedrocksCategory : null;
+  }
+  return bedrocksView?.category ?? null;
+}
 
 function toHistoryAxiomState(
   target: AxiomViewTarget,
@@ -538,6 +557,7 @@ export function StudyScreen({
     stack: string[];
   }>({ theoremId: null, externalNavGen: 0, stack: [] });
   const [axiomViewState, setAxiomViewState] = useState<AxiomViewState | null>(null);
+  const [bedrocksViewState, setBedrocksViewState] = useState<BedrocksViewState | null>(null);
   const [endReachedForId, setEndReachedForId] = useState<string | null>(null);
 
   const theoremIndex = useMemo(() => createTheoremIndex(theorems), [theorems]);
@@ -575,6 +595,22 @@ export function StudyScreen({
       (activeTheorem && axiomViewState.originTheoremId === activeTheorem.id))
       ? axiomViewState
       : null;
+
+  const activeBedrocksView =
+    bedrocksViewState && bedrocksViewState.externalNavGen === externalNavGen
+      ? bedrocksViewState
+      : null;
+
+  const axiomUsageCounts = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const axiom of axioms) {
+      counts.set(
+        axiom.id,
+        getTheoremsUsingAxiom(axiom, theorems, theoremIndex, axioms).length,
+      );
+    }
+    return counts;
+  }, [axioms, theorems, theoremIndex]);
 
   const axiomOriginTheorem = useMemo(() => {
     if (!activeAxiomView) return null;
@@ -650,14 +686,16 @@ export function StudyScreen({
       axiom: activeAxiomView
         ? toHistoryAxiomState(activeAxiomView.target, activeAxiomView.mode)
         : null,
+      bedrocksCategory: getHistoryBedrocksCategory(activeAxiomView, activeBedrocksView),
       drawerOpen,
     });
-  }, [activeTheorem, drillStack, activeAxiomView, drawerOpen]);
+  }, [activeTheorem, drillStack, activeAxiomView, activeBedrocksView, drawerOpen]);
 
   const restoreContextRef = useRef({
     activeTheorem,
     drillStack,
     activeAxiomView,
+    activeBedrocksView,
     theoremIndex,
     axioms,
     externalNavGen,
@@ -667,6 +705,7 @@ export function StudyScreen({
     activeTheorem,
     drillStack,
     activeAxiomView,
+    activeBedrocksView,
     theoremIndex,
     axioms,
     externalNavGen,
@@ -700,6 +739,8 @@ export function StudyScreen({
             mode: parsed.axiom.mode,
             externalNavGen: ctx.externalNavGen,
             originTheoremId: resolvedTheoremId,
+            returnToBedrocksCategory:
+              parsed.axiom.mode === 'browse' ? parsed.bedrocksCategory : null,
             target: { kind: 'axiom', axiom },
           };
         }
@@ -711,6 +752,7 @@ export function StudyScreen({
           mode: 'drilldown',
           externalNavGen: ctx.externalNavGen,
           originTheoremId: parsed.axiom.sourceTheoremId,
+          returnToBedrocksCategory: null,
           target: {
             kind: 'local-definition',
             sourceTheoremId: parsed.axiom.sourceTheoremId,
@@ -723,12 +765,24 @@ export function StudyScreen({
       }
     }
 
+    const restoredBedrocksView: BedrocksViewState | null =
+      parsed.bedrocksCategory !== null
+        ? {
+            category: parsed.bedrocksCategory,
+            externalNavGen: ctx.externalNavGen,
+          }
+        : null;
+
     const prevComparable = createHistoryState({
       theoremId: prevTheoremId,
       drillStack: ctx.drillStack,
       axiom: ctx.activeAxiomView
         ? toHistoryAxiomState(ctx.activeAxiomView.target, ctx.activeAxiomView.mode)
         : null,
+      bedrocksCategory: getHistoryBedrocksCategory(
+        ctx.activeAxiomView,
+        ctx.activeBedrocksView,
+      ),
       drawerOpen: false,
     });
     const nextComparable = createHistoryState({
@@ -737,6 +791,10 @@ export function StudyScreen({
       axiom: restoredAxiomView
         ? toHistoryAxiomState(restoredAxiomView.target, restoredAxiomView.mode)
         : null,
+      bedrocksCategory: getHistoryBedrocksCategory(
+        restoredAxiomView,
+        restoredBedrocksView,
+      ),
       drawerOpen: false,
     });
     const viewChanged = !areHistoryStatesEquivalent(prevComparable, nextComparable);
@@ -744,6 +802,7 @@ export function StudyScreen({
     drawerOpenRef.current = parsed.drawerOpen;
     setDrawerOpen(parsed.drawerOpen);
     setAxiomViewState(restoredAxiomView);
+    setBedrocksViewState(restoredBedrocksView);
     setDrillState({
       theoremId: resolvedTheoremId,
       externalNavGen: ctx.externalNavGen,
@@ -777,6 +836,7 @@ export function StudyScreen({
           axiom: activeAxiomView
             ? toHistoryAxiomState(activeAxiomView.target, activeAxiomView.mode)
             : null,
+          bedrocksCategory: getHistoryBedrocksCategory(activeAxiomView, activeBedrocksView),
           drawerOpen: true,
         }),
       );
@@ -795,6 +855,7 @@ export function StudyScreen({
           axiom: activeAxiomView
             ? toHistoryAxiomState(activeAxiomView.target, activeAxiomView.mode)
             : null,
+          bedrocksCategory: getHistoryBedrocksCategory(activeAxiomView, activeBedrocksView),
           drawerOpen: false,
         }),
         1,
@@ -806,6 +867,7 @@ export function StudyScreen({
     drawerOpenRef.current = false;
     setDrawerOpen(false);
     setAxiomViewState(null);
+    setBedrocksViewState(null);
     setDrillState({ theoremId: null, externalNavGen, stack: clearDrillDown() });
     setEndReachedForId(null);
     void store.setCurrentTheorem(theoremId);
@@ -815,6 +877,7 @@ export function StudyScreen({
           theoremId,
           drillStack: [],
           axiom: null,
+          bedrocksCategory: null,
           drawerOpen: false,
         }),
       );
@@ -824,10 +887,12 @@ export function StudyScreen({
 
   const handleOpenAxiomDrillDown = (target: AxiomViewTarget): void => {
     if (!activeTheorem) return;
+    setBedrocksViewState(null);
     setAxiomViewState({
       mode: 'drilldown',
       externalNavGen,
       originTheoremId: activeTheorem.id,
+      returnToBedrocksCategory: null,
       target,
     });
     appHistory.pushState(
@@ -835,6 +900,7 @@ export function StudyScreen({
         theoremId: activeTheorem.id,
         drillStack,
         axiom: toHistoryAxiomState(target, 'drilldown'),
+        bedrocksCategory: null,
         drawerOpen: false,
       }),
     );
@@ -847,10 +913,12 @@ export function StudyScreen({
     const target: AxiomViewTarget = { kind: 'axiom', axiom };
     drawerOpenRef.current = false;
     setDrawerOpen(false);
+    setBedrocksViewState(null);
     setAxiomViewState({
       mode: 'browse',
       externalNavGen,
       originTheoremId: activeTheorem?.id ?? null,
+      returnToBedrocksCategory: null,
       target,
     });
     if (activeTheorem) {
@@ -859,6 +927,7 @@ export function StudyScreen({
           theoremId: activeTheorem.id,
           drillStack,
           axiom: toHistoryAxiomState(target, 'browse'),
+          bedrocksCategory: null,
           drawerOpen: false,
         }),
       );
@@ -866,14 +935,98 @@ export function StudyScreen({
     scrollToTopCleanly();
   };
 
-  const handleCloseAxiomView = (): void => {
+  const handleOpenBedrocksView = (): void => {
+    drawerOpenRef.current = false;
+    setDrawerOpen(false);
     setAxiomViewState(null);
+    setBedrocksViewState({ category: 'all', externalNavGen });
+    if (activeTheorem) {
+      appHistory.replaceFromDrawer(
+        createHistoryState({
+          theoremId: activeTheorem.id,
+          drillStack,
+          axiom: null,
+          bedrocksCategory: 'all',
+          drawerOpen: false,
+        }),
+      );
+    }
+    scrollToTopCleanly();
+  };
+
+  const handleSelectBedrocksCategory = (category: AxiomCategoryFilter): void => {
+    const normalizedCategory: AxiomCategoryFilter =
+      category === 'all' || isValidAxiomCategory(category) ? category : 'all';
+    setBedrocksViewState({ category: normalizedCategory, externalNavGen });
+    if (activeTheorem) {
+      appHistory.replaceState(
+        createHistoryState({
+          theoremId: activeTheorem.id,
+          drillStack,
+          axiom: null,
+          bedrocksCategory: normalizedCategory,
+          drawerOpen: false,
+        }),
+      );
+    }
+  };
+
+  const handleSelectAxiomFromBedrocks = (axiomId: string): void => {
+    const axiom = getAxiomById(axioms, axiomId);
+    if (!axiom) return;
+    const returnCategory = activeBedrocksView?.category ?? 'all';
+    const target: AxiomViewTarget = { kind: 'axiom', axiom };
+    setAxiomViewState({
+      mode: 'browse',
+      externalNavGen,
+      originTheoremId: activeTheorem?.id ?? null,
+      returnToBedrocksCategory: returnCategory,
+      target,
+    });
+    if (activeTheorem) {
+      appHistory.pushState(
+        createHistoryState({
+          theoremId: activeTheorem.id,
+          drillStack,
+          axiom: toHistoryAxiomState(target, 'browse'),
+          bedrocksCategory: returnCategory,
+          drawerOpen: false,
+        }),
+      );
+    }
+    scrollToTopCleanly();
+  };
+
+  const handleCloseBedrocksView = (): void => {
+    setBedrocksViewState(null);
     if (activeTheorem) {
       appHistory.popToState(
         createHistoryState({
           theoremId: activeTheorem.id,
           drillStack,
           axiom: null,
+          bedrocksCategory: null,
+          drawerOpen: false,
+        }),
+        1,
+      );
+    }
+    scrollToTopCleanly();
+  };
+
+  const handleCloseAxiomView = (): void => {
+    const returnCategory = activeAxiomView?.returnToBedrocksCategory ?? null;
+    setAxiomViewState(null);
+    if (returnCategory !== null) {
+      setBedrocksViewState({ category: returnCategory, externalNavGen });
+    }
+    if (activeTheorem) {
+      appHistory.popToState(
+        createHistoryState({
+          theoremId: activeTheorem.id,
+          drillStack,
+          axiom: null,
+          bedrocksCategory: returnCategory,
           drawerOpen: false,
         }),
         1,
@@ -886,6 +1039,7 @@ export function StudyScreen({
     if (!activeTheorem || !theoremIndex.has(targetTheoremId)) return;
     const nextStack = pushDrillDown(drillStack, activeTheorem.id, targetTheoremId);
     setAxiomViewState(null);
+    setBedrocksViewState(null);
     setDrillState({
       theoremId: targetTheoremId,
       externalNavGen,
@@ -898,6 +1052,7 @@ export function StudyScreen({
         theoremId: targetTheoremId,
         drillStack: nextStack,
         axiom: null,
+        bedrocksCategory: null,
         drawerOpen: false,
       }),
     );
@@ -906,6 +1061,7 @@ export function StudyScreen({
 
   const handleReturnDrillDown = (): void => {
     setAxiomViewState(null);
+    setBedrocksViewState(null);
     const { targetId, nextStack } = resolveValidPop(drillStack);
     setDrillState({ theoremId: targetId, externalNavGen, stack: nextStack });
     setEndReachedForId(null);
@@ -916,6 +1072,7 @@ export function StudyScreen({
           theoremId: targetId,
           drillStack: nextStack,
           axiom: null,
+          bedrocksCategory: null,
           drawerOpen: false,
         }),
         Math.max(1, drillStack.length - nextStack.length),
@@ -927,6 +1084,7 @@ export function StudyScreen({
   const handleJumpDrillDown = (index: number): void => {
     const hadAxiom = activeAxiomView !== null;
     setAxiomViewState(null);
+    setBedrocksViewState(null);
     const { targetId, nextStack } = jumpToDrillDownIndex(drillStack, index);
     if (!targetId || !theoremIndex.has(targetId)) {
       setDrillState({ theoremId: null, externalNavGen, stack: clearDrillDown() });
@@ -940,6 +1098,7 @@ export function StudyScreen({
         theoremId: targetId,
         drillStack: nextStack,
         axiom: null,
+        bedrocksCategory: null,
         drawerOpen: false,
       }),
       Math.max(1, (hadAxiom ? 1 : 0) + (drillStack.length - index)),
@@ -952,6 +1111,7 @@ export function StudyScreen({
     if (result.ok) {
       const nextNavGen = store.getExternalNavGeneration?.() ?? externalNavGen;
       setAxiomViewState(null);
+      setBedrocksViewState(null);
       setDrillState({ theoremId: null, externalNavGen: nextNavGen, stack: clearDrillDown() });
       setEndReachedForId(null);
     }
@@ -1027,9 +1187,13 @@ export function StudyScreen({
                 ? activeAxiomView.target.kind === 'axiom'
                   ? `Axioms · ${getAxiomCategoryMeta(activeAxiomView.target.axiom.category)?.shortLabel ?? 'Foundations'}`
                   : 'Bedrock Definition'
-                : activeTheorem
-                  ? getHeaderLabel(activeTheorem, sectionTotal)
-                  : 'Mathmate'}
+                : activeBedrocksView
+                  ? activeBedrocksView.category === 'all'
+                    ? 'Bedrocks & Axioms'
+                    : `Bedrocks · ${getAxiomCategoryMeta(activeBedrocksView.category)?.shortLabel ?? 'All'}`
+                  : activeTheorem
+                    ? getHeaderLabel(activeTheorem, sectionTotal)
+                    : 'Mathmate'}
             </span>
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0 opacity-70">
               <path d="m6 9 6 6 6-6" />
@@ -1137,9 +1301,24 @@ export function StudyScreen({
             drillAncestors={activeAxiomView.mode === 'drilldown' ? drillAncestors : []}
             usedInTheorems={activeAxiomUsedInTheorems}
             progress={state.progress}
+            returnLabel={
+              activeAxiomView.returnToBedrocksCategory !== null
+                ? 'Back to Bedrocks & Axioms'
+                : undefined
+            }
             onBack={handleCloseAxiomView}
             onJumpToAncestor={handleJumpDrillDown}
             onSelectTheorem={handleJumpToTheorem}
+          />
+        ) : activeBedrocksView ? (
+          <BedrocksView
+            axioms={axioms}
+            selectedCategory={activeBedrocksView.category}
+            axiomUsageCounts={axiomUsageCounts}
+            originTheorem={activeTheorem}
+            onSelectCategory={handleSelectBedrocksCategory}
+            onSelectAxiom={handleSelectAxiomFromBedrocks}
+            onBack={handleCloseBedrocksView}
           />
         ) : activeTheorem ? (
           <>
@@ -1246,11 +1425,13 @@ export function StudyScreen({
 
       {/* Fixed 1-Tap Bottom Bar */}
       {state.hydrated && activeAxiomView ? (() => {
+        const fromBedrocks = activeAxiomView.returnToBedrocksCategory !== null;
         const targetLabel = axiomOriginTheorem
           ? getTheoremNumberLabel(axiomOriginTheorem)
           : null;
-        const footerLabel =
-          activeAxiomView.mode === 'drilldown' && targetLabel
+        const footerLabel = fromBedrocks
+          ? 'Back to Bedrocks & Axioms'
+          : activeAxiomView.mode === 'drilldown' && targetLabel
             ? `Back to ${targetLabel}`
             : targetLabel
               ? `Return to ${targetLabel}`
@@ -1265,6 +1446,42 @@ export function StudyScreen({
               <button
                 type="button"
                 onClick={handleCloseAxiomView}
+                className="flex w-full min-h-[48px] items-center justify-center gap-2 rounded-xl border border-[var(--paper-border)] bg-[var(--paper-card)] px-4 py-2.5 text-sm font-medium text-[var(--paper-ink)] transition-colors hover:border-[var(--paper-accent)] hover:text-[var(--paper-accent)] active:scale-[0.99]"
+              >
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                  className="shrink-0"
+                >
+                  <path d="m15 18-6-6 6-6" />
+                </svg>
+                <span>{footerLabel}</span>
+              </button>
+            </div>
+          </nav>
+        );
+      })() : state.hydrated && activeBedrocksView ? (() => {
+        const targetLabel = activeTheorem
+          ? getTheoremNumberLabel(activeTheorem)
+          : null;
+        const footerLabel = targetLabel ? `Return to ${targetLabel}` : 'Return to Study';
+
+        return (
+          <nav
+            aria-label="Bedrocks reference navigation controls"
+            className="fixed inset-x-0 bottom-0 z-20 border-t border-[var(--paper-border)] bg-[var(--paper-bg)]/95 backdrop-blur-sm"
+          >
+            <div className="font-ui mx-auto flex max-w-2xl items-center px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+              <button
+                type="button"
+                onClick={handleCloseBedrocksView}
                 className="flex w-full min-h-[48px] items-center justify-center gap-2 rounded-xl border border-[var(--paper-border)] bg-[var(--paper-card)] px-4 py-2.5 text-sm font-medium text-[var(--paper-ink)] transition-colors hover:border-[var(--paper-accent)] hover:text-[var(--paper-accent)] active:scale-[0.99]"
               >
                 <svg
@@ -1329,6 +1546,7 @@ export function StudyScreen({
         onClose={handleCloseDrawer}
         onSelectTheorem={handleJumpToTheorem}
         onSelectAxiom={handleSelectAxiomFromDrawer}
+        onOpenAllBedrocks={handleOpenBedrocksView}
         onExportBackup={() => store.exportBackupJson()}
         onImportBackup={handleImportBackup}
       />

@@ -31,6 +31,7 @@ export interface CurriculumDrawerProps {
   onClose: () => void;
   onSelectTheorem: (theoremId: string) => void;
   onSelectAxiom?: (axiomId: string) => void;
+  onOpenAllBedrocks?: () => void;
   onExportBackup: () => string;
   onImportBackup: (raw: unknown) => Promise<ImportBackupResult>;
 }
@@ -61,6 +62,7 @@ export function CurriculumDrawer({
   onClose,
   onSelectTheorem,
   onSelectAxiom,
+  onOpenAllBedrocks,
   onExportBackup,
   onImportBackup,
 }: CurriculumDrawerProps) {
@@ -138,6 +140,11 @@ export function CurriculumDrawer({
 
   const handleJumpAxiom = (axiomId: string): void => {
     onSelectAxiom?.(axiomId);
+    onClose();
+  };
+
+  const handleOpenAllBedrocks = (): void => {
+    onOpenAllBedrocks?.();
     onClose();
   };
 
@@ -422,6 +429,32 @@ export function CurriculumDrawer({
               <p className="font-ui text-xs leading-relaxed text-[var(--paper-muted)] px-0.5">
                 Bedrock axioms and foundational definitions taken without further proof.
               </p>
+
+              {axioms.length > 0 && onOpenAllBedrocks ? (
+                <button
+                  type="button"
+                  onClick={handleOpenAllBedrocks}
+                  aria-label="Browse All Bedrocks & Axioms"
+                  className="font-ui flex w-full min-h-[44px] items-center justify-between gap-2 rounded-xl border border-[var(--paper-accent)]/35 bg-[var(--paper-accent-soft)] px-3.5 py-2.5 text-left text-sm font-medium text-[var(--paper-accent)] transition-colors hover:border-[var(--paper-accent)] hover:bg-[var(--paper-card)]"
+                >
+                  <span>Browse All Bedrocks &amp; Axioms</span>
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                    className="shrink-0"
+                  >
+                    <path d="M5 12h14" />
+                    <path d="m12 5 7 7-7 7" />
+                  </svg>
+                </button>
+              ) : null}
 
               {axiomGroups.length === 0 || axioms.length === 0 ? (
                 <div className="rounded-xl border border-[var(--paper-border)] bg-[var(--paper-card)] p-5 text-center">

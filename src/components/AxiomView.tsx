@@ -25,6 +25,7 @@ export interface AxiomViewProps {
   drillAncestors: readonly AxiomBreadcrumbAncestor[];
   usedInTheorems: readonly Theorem[];
   progress: Readonly<ProgressMap>;
+  returnLabel?: string;
   onBack: () => void;
   onJumpToAncestor: (stackIndex: number) => void;
   onSelectTheorem: (theoremId: string) => void;
@@ -64,6 +65,7 @@ export function AxiomView({
   drillAncestors,
   usedInTheorems,
   progress,
+  returnLabel,
   onBack,
   onJumpToAncestor,
   onSelectTheorem,
@@ -94,11 +96,13 @@ export function AxiomView({
       ? `This foundational definition or notation is introduced locally for ${originLabel} rather than proved as a separate theorem in Mathmate. Unpack it directly when constructing your proof.`
       : 'This foundational definition or notation is treated as bedrock for the current theorem rather than proved further in Mathmate.';
 
-  const backButtonLabel = originLabel ? `Return to ${originLabel}` : 'Return to Study';
+  const backButtonLabel =
+    returnLabel ?? (originLabel ? `Return to ${originLabel}` : 'Return to Study');
   const backAriaLabel =
-    originTheorem && originLabel
+    returnLabel ??
+    (originTheorem && originLabel
       ? `Return to ${originLabel} · ${originTheorem.title}`
-      : 'Return to Study';
+      : 'Return to Study');
 
   const showTrail = mode === 'drilldown' && originTheorem && drillAncestors.length > 0;
 

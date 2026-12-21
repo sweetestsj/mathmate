@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
   createAxiomIndex,
+  filterAxiomGroupsByCategory,
   getAxiomById,
   getAxiomCategoryMeta,
   getTheoremsUsingAxiom,
   groupAxiomsByCategory,
+  isValidAxiomCategory,
   matchAxiomByTerm,
   resolveDefinitionTarget,
 } from '../../src/core/axioms';
@@ -259,6 +261,38 @@ describe('axioms pure core and validator', () => {
       expect(groups[1]!.axioms.map((a) => a.id)).toEqual(['ax-even', 'ax-div']);
       expect(groups[2]!.axioms).toEqual([]);
       expect(groupAxiomsByCategory(null as unknown as AxiomEntry[])).toEqual([]);
+    });
+
+    it('filters axiom groups by category and fails closed on invalid categories', () => {
+      expect(isValidAxiomCategory('logic')).toBe(true);
+      expect(isValidAxiomCategory('integers')).toBe(true);
+      expect(isValidAxiomCategory('all')).toBe(false);
+      expect(isValidAxiomCategory('invalid')).toBe(false);
+      expect(isValidAxiomCategory(null)).toBe(false);
+
+      const allGroups = filterAxiomGroupsByCategory(axioms, 'all');
+      expect(allGroups.map((g) => g.meta.key)).toEqual([
+        'logic',
+        'integers',
+        'sets',
+        'analysis',
+        'structures',
+      ]);
+
+      const intGroups = filterAxiomGroupsByCategory(axioms, 'integers');
+      expect(intGroups).toHaveLength(1);
+      expect(intGroups[0]!.meta.key).toBe('integers');
+      expect(intGroups[0]!.axioms.map((a) => a.id)).toEqual(['ax-even', 'ax-div']);
+
+      const emptyGroups = filterAxiomGroupsByCategory(axioms, 'topology' as AxiomEntry['category']);
+      expect(emptyGroups).toHaveLength(5);
+
+      const setsGroups = filterAxiomGroupsByCategory(axioms, 'sets');
+      expect(setsGroups).toHaveLength(1);
+      expect(setsGroups[0]!.axioms).toEqual([]);
+
+      expect(filterAxiomGroupsByCategory(axioms, '__proto__' as AxiomEntry['category'])).toHaveLength(5);
+      expect(filterAxiomGroupsByCategory(null as unknown as AxiomEntry[], 'integers')).toEqual([]);
     });
 
     it('invalidates WeakMap cache if array identity changes', () => {

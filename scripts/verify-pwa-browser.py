@@ -898,8 +898,104 @@ def run_history_audit(browser, root_url):
         assert page.url == start_url
         assert_katex_and_viewport(page, "THEOREM 1.1", "history-race-back-to-1-1")
 
+        # 7. Bedrocks & Axioms full-page reference view: drawer entry, 390px/360px overflow, filter pill, AxiomView, double go_back()
+        page.get_by_role("button", name="Open curriculum map and review queue").click()
+        dialog = page.get_by_role("dialog")
+        dialog.get_by_role("tab", name=re.compile(r"Axioms \(39\)")).click()
+        dialog.get_by_role("button", name="Browse All Bedrocks & Axioms", exact=True).click()
+        dialog.wait_for(state="hidden")
+        page.get_by_role("heading", level=1, name="Bedrocks & Axioms").wait_for(state="visible")
+        assert page.get_by_role("button", name="Solved", exact=True).count() == 0
+        assert page.url == start_url
+
+        bedrocks_metrics = page.evaluate(
+            """() => {
+                const articles = document.querySelectorAll('article').length;
+                const katexCount = document.querySelectorAll('.katex').length;
+                const katexErrorCount = document.querySelectorAll('.katex-error').length;
+                const pillGroup = document.querySelector('[aria-label="Filter bedrocks by category"]');
+                const pillHeights = pillGroup
+                    ? Array.from(pillGroup.querySelectorAll('button')).map((b) => b.getBoundingClientRect().height)
+                    : [];
+                return {
+                    articles,
+                    katexCount,
+                    katexErrorCount,
+                    pillHeights,
+                    scrollWidth: document.documentElement.scrollWidth,
+                };
+            }"""
+        )
+        assert bedrocks_metrics["articles"] == 39, f"Expected 39 bedrock cards, got {bedrocks_metrics}"
+        assert bedrocks_metrics["katexCount"] > 39, f"Expected inline KaTeX across bedrock cards: {bedrocks_metrics}"
+        assert bedrocks_metrics["katexErrorCount"] == 0, f"KaTeX errors in BedrocksView: {bedrocks_metrics}"
+        assert len(bedrocks_metrics["pillHeights"]) == 6 and all(h >= 44 for h in bedrocks_metrics["pillHeights"]), (
+            f"Expected 6 filter pills >= 44px height: {bedrocks_metrics}"
+        )
+        assert bedrocks_metrics["scrollWidth"] <= 390, f"BedrocksView overflow at 390px: {bedrocks_metrics}"
+
+        # Also verify zero horizontal overflow at 360px narrow Android width
+        page.set_viewport_size({"width": 360, "height": 800})
+        narrow_scroll_width = page.evaluate("document.documentElement.scrollWidth")
+        assert narrow_scroll_width <= 360, f"BedrocksView overflow at 360px: scrollWidth={narrow_scroll_width}"
+        page.set_viewport_size({"width": 390, "height": 844})
+
+        # Filter by Integers (8) (replaceState) -> open Even & Odd Integers (pushState)
+        integers_pill = page.get_by_role("button", name="Integers (8)", exact=True)
+        integers_pill.click()
+        assert integers_pill.get_attribute("aria-pressed") == "true"
+        assert page.locator("article").count() == 8
+        page.wait_for_function(
+            "window.history.state && window.history.state.bedrocksCategory === 'integers' && window.history.state.axiom === null"
+        )
+
+        page.get_by_role("button", name=re.compile(r"Even & Odd Integers", re.I)).click()
+        page.get_by_role("heading", level=1, name=re.compile(r"Even & Odd Integers", re.I)).wait_for(
+            state="visible"
+        )
+        page.get_by_role("navigation", name="Axiom navigation controls").get_by_role(
+            "button", name="Back to Bedrocks & Axioms", exact=True
+        ).wait_for(state="visible")
+        assert page.get_by_role("button", name="Solved", exact=True).count() == 0
+        assert_katex_and_viewport(page, "Even & Odd Integers", "bedrocks-axiom-detail")
+
+        # Double Back: AxiomView -> BedrocksView (Integers still active) -> StudyScreen (skipping drawer)
+        page.go_back()
+        assert page.url == start_url
+        page.get_by_role("heading", level=1, name="Bedrocks & Axioms").wait_for(state="visible")
+        assert page.get_by_role("button", name="Integers (8)", exact=True).get_attribute("aria-pressed") == "true"
+        assert page.locator("article").count() == 8
+        assert page.evaluate("document.documentElement.scrollWidth") <= 390
+
+        page.go_back()
+        assert page.url == start_url
+        assert_katex_and_viewport(page, "THEOREM 1.1", "bedrocks-back-to-study")
+        assert page.get_by_role("dialog").count() == 0
+
+        # In-app Back to Bedrocks & Axioms leaves zero phantom history entries
+        page.get_by_role("button", name="Open curriculum map and review queue").click()
+        dialog = page.get_by_role("dialog")
+        dialog.get_by_role("button", name="Browse All Bedrocks & Axioms", exact=True).click()
+        dialog.wait_for(state="hidden")
+        page.get_by_role("button", name="Integers (8)", exact=True).click()
+        page.get_by_role("button", name=re.compile(r"Even & Odd Integers", re.I)).click()
+        page.get_by_role("heading", level=1, name=re.compile(r"Even & Odd Integers", re.I)).wait_for(
+            state="visible"
+        )
+        page.get_by_role("navigation", name="Axiom drill-down breadcrumb").get_by_role(
+            "button", name="Back to Bedrocks & Axioms", exact=True
+        ).click()
+        page.get_by_role("heading", level=1, name="Bedrocks & Axioms").wait_for(state="visible")
+        assert page.get_by_role("button", name="Integers (8)", exact=True).get_attribute("aria-pressed") == "true"
+        page.wait_for_function(
+            "window.history.state && window.history.state.bedrocksCategory === 'integers' && window.history.state.axiom === null"
+        )
+        page.go_back()
+        assert page.url == start_url
+        assert_katex_and_viewport(page, "THEOREM 1.1", "bedrocks-inapp-no-phantom")
+
         assert not errors, f"Runtime errors detected during history back-button audit:\n" + "\n".join(errors)
-        print("[audit i] Real-Chrome Android Back/Forward navigation, async popstate race & zero phantom history entries: PASS")
+        print("[audit i] Real-Chrome Android Back/Forward navigation, BedrocksView (390px/360px), async popstate race & zero phantom history entries: PASS")
     finally:
         context.close()
 
