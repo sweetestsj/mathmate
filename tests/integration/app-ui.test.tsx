@@ -476,14 +476,27 @@ describe('Warm-Paper Textbook StudyScreen & CurriculumDrawer UI integration', ()
       'false',
     );
 
-    // Jump to TOP · 40 (no examProof yet) -> gracefully omitted
+    // Jump to TOP · 40 (now includes Exam Proof) and verify it renders cleanly
     fireEvent.click(screen.getByRole('button', { name: 'Open curriculum map and review queue' }));
     const dialog = screen.getByRole('dialog');
     fireEvent.click(within(dialog).getByRole('button', { name: /General Topology\b/i }));
     fireEvent.click(within(dialog).getByRole('button', { name: /TOP · 40\b/i }));
     expect(screen.getByText('TOP · 40')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /Exam Proof/i })).not.toBeInTheDocument();
-    expect(screen.queryByText('EXAM PROOF · SYMBOLIC')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Reveal Exam Proof (Symbolic)' }));
+    expect(screen.getByText('EXAM PROOF · SYMBOLIC')).toBeInTheDocument();
+    expect(document.getElementById('exam-proof-panel')?.querySelectorAll('.katex').length).toBeGreaterThan(0);
+
+    // Graceful omission when a theorem has no examProof (verified via synthetic fixture)
+    const syntheticStore = createTestStore();
+    storesToCleanup.push(syntheticStore);
+    await syntheticStore.hydrate();
+    const fixtureWithoutExam = { ...theorems[0]!, id: 'synthetic-no-exam', examProof: undefined };
+    const { container: syntheticContainer, unmount } = render(
+      <StudyScreen theorems={[fixtureWithoutExam]} store={syntheticStore} />,
+    );
+    expect(within(syntheticContainer).queryByRole('button', { name: /Exam Proof/i })).not.toBeInTheDocument();
+    expect(within(syntheticContainer).queryByText('EXAM PROOF · SYMBOLIC')).not.toBeInTheDocument();
+    unmount();
   });
 
   it('persists Revisit / With Hints / Solved via bottom bar and shows Curriculum Map & Review Queue', async () => {

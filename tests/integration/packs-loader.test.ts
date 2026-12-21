@@ -280,13 +280,15 @@ describe('packs-loader integration', () => {
     }
   });
 
-  it('provides rigorous symbolic examProof ending in \\blacksquare for all 390 theorems across Main Lv. 1-8, LA, and NT', () => {
+  it('provides rigorous symbolic examProof ending in \\blacksquare for all 475 theorems across all 12 packs', () => {
     const theorems = loadAllTheorems();
     const mainSpine = theorems.filter(
       (t) => t.track === 'main' && t.level >= 1 && t.level <= 8,
     );
     const laTrack = theorems.filter((t) => t.track === 'linear-algebra');
     const ntTrack = theorems.filter((t) => t.track === 'number-theory');
+    const aaTrack = theorems.filter((t) => t.track === 'abstract-algebra');
+    const topTrack = theorems.filter((t) => t.track === 'topology');
     expect(mainSpine).toHaveLength(305);
     expect(mainSpine.filter((t) => t.level === 1)).toHaveLength(35);
     expect(mainSpine.filter((t) => t.level === 2)).toHaveLength(35);
@@ -298,9 +300,12 @@ describe('packs-loader integration', () => {
     expect(mainSpine.filter((t) => t.level === 8)).toHaveLength(35);
     expect(laTrack).toHaveLength(45);
     expect(ntTrack).toHaveLength(40);
+    expect(aaTrack).toHaveLength(45);
+    expect(topTrack).toHaveLength(40);
 
-    const covered = [...mainSpine, ...laTrack, ...ntTrack];
-    expect(covered).toHaveLength(390);
+    const covered = [...mainSpine, ...laTrack, ...ntTrack, ...aaTrack, ...topTrack];
+    expect(covered).toHaveLength(475);
+    expect(covered).toHaveLength(theorems.length);
 
     const mainKeys = new Set(
       theorems.filter((t) => t.track === 'main').map((t) => `${t.level}.${t.order}`),
@@ -320,6 +325,16 @@ describe('packs-loader integration', () => {
         code: 'NT',
         orders: new Set(ntTrack.map((t) => t.order)),
         forbiddenCodes: ['LA', 'AA', 'TOP'],
+      },
+      'abstract-algebra': {
+        code: 'AA',
+        orders: new Set(aaTrack.map((t) => t.order)),
+        forbiddenCodes: ['LA', 'NT', 'TOP'],
+      },
+      topology: {
+        code: 'TOP',
+        orders: new Set(topTrack.map((t) => t.order)),
+        forbiddenCodes: ['LA', 'NT', 'AA'],
       },
     };
 
@@ -374,17 +389,23 @@ describe('packs-loader integration', () => {
           ).not.toMatch(crossPattern);
         }
 
-        const sameTrackPattern = new RegExp(`\\b${meta.code}\\}?\\s*(?:\\\\cdot|·)\\s*([0-9]+)`, 'g');
-        for (const match of exam.matchAll(sameTrackPattern)) {
-          const refOrder = Number(match[1]);
-          expect(
-            meta.orders.has(refOrder),
-            `${theorem.id} examProof references nonexistent ${meta.code} · ${refOrder}`,
-          ).toBe(true);
-          expect(
-            refOrder < theorem.order,
-            `${theorem.id} examProof contains forward or self citation ${meta.code} · ${refOrder}`,
-          ).toBe(true);
+        const sameTrackGroupPattern = new RegExp(
+          `\\b${meta.code}\\}?\\s*(?:\\\\cdot|·)\\s*([0-9]+(?:\\s*(?:\\([0-9]+\\))?\\s*,\\s*[0-9]+)*)`,
+          'g',
+        );
+        for (const match of exam.matchAll(sameTrackGroupPattern)) {
+          const cleaned = match[1]!.replace(/\([0-9]+\)/g, '');
+          for (const refMatch of cleaned.matchAll(/\b([0-9]+)\b/g)) {
+            const refOrder = Number(refMatch[1]);
+            expect(
+              meta.orders.has(refOrder),
+              `${theorem.id} examProof references nonexistent ${meta.code} · ${refOrder}`,
+            ).toBe(true);
+            expect(
+              refOrder < theorem.order,
+              `${theorem.id} examProof contains forward or self citation ${meta.code} · ${refOrder}`,
+            ).toBe(true);
+          }
         }
       }
     }
