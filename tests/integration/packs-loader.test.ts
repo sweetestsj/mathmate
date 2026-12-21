@@ -500,6 +500,32 @@ describe('packs-loader integration', () => {
         const body = rawLine.trim().replace(/\\\\(?:\[[^\]]*\])?\s*$/, '').trim();
         expect(body, `${theorem.id} line ${lineIdx + 1} is empty`).not.toMatch(/^&?\s*$/);
 
+        // No broken direction headers split across \\ (Adversarial QA #1)
+        expect(
+          body,
+          `${theorem.id} line ${lineIdx + 1} has broken opening direction header "${body}"`,
+        ).not.toMatch(/\\text\{[^}]*\(\s*\}\s*$/);
+        expect(
+          body,
+          `${theorem.id} line ${lineIdx + 1} has broken closing direction header "${body}"`,
+        ).not.toMatch(/^&\s*(?:\\quad\s*|\\qquad\s*)?\\(?:Rightarrow|Leftarrow|implies|iff|Leftrightarrow)\s*\\text\{\s*\)/);
+
+        // No bare arrow-colon / arrow-punctuation lines (Adversarial QA #2)
+        expect(
+          body,
+          `${theorem.id} line ${lineIdx + 1} has bare arrow-punctuation line "${body}"`,
+        ).not.toMatch(
+          /^&\s*(?:\\quad\s*|\\qquad\s*)?(?:\\overset\{[^}]*\}\{[^}]*\}|\\(?:implies|Rightarrow|iff|Leftrightarrow))\s*[:;,.]?\s*$/,
+        );
+
+        // No arrow-only-with-citation lines (Adversarial QA #3)
+        expect(
+          body,
+          `${theorem.id} line ${lineIdx + 1} has arrow-only-with-citation line "${body}"`,
+        ).not.toMatch(
+          /^&\s*(?:\\quad\s*|\\qquad\s*)?(?:\\overset\{[^}]*\}\{[^}]*\}|\\(?:implies|Rightarrow|iff|Leftrightarrow))\s*\(\s*(?:\\text\{\s*(?:Thm\.|Theorem|MCT|DCT|B-W|Lemma|IH\b|by\b|def\.|LA|NT|AA|TOP)|(?:LA|NT|AA|TOP)\s*\\cdot)[^)]*\)\s*[.,;:]?\s*(?:(?:\\quad|\\;)\s*\\bot)?\s*$/i,
+        );
+
         const begins = (rawLine.match(/\\begin\{cases\}/g) ?? []).length;
         const ends = (rawLine.match(/\\end\{cases\}/g) ?? []).length;
         if (envDepth > 0) {
@@ -643,6 +669,60 @@ describe('packs-loader integration', () => {
     expect(lv103.examProof).not.toMatch(/^\s*&\s*(?:\\quad\s*)?\(\\text\{Thm\.\s*\}\s*1\.2\)\s*(?:\\\\|$)/m);
     expect(lv103.examProof).toContain('&\\implies p \\text{ even} \\quad (\\text{Thm. } 1.2)');
     expect(lv103.examProof).toContain('\\\\[8pt]\n&\\therefore \\sqrt{2} \\notin \\mathbb{Q}.');
+
+    // Regression lock-in (Issue #55 Adversarial QA #4): zero standalone orphan citation lines
+    // on all 13 re-attached theorems + main-lv6-08 + main-lv1-03
+    const orphanFreeIds = [
+      'main-lv1-03',
+      'main-lv3-34',
+      'main-lv4-22',
+      'main-lv4-23',
+      'main-lv5-13',
+      'main-lv5-31',
+      'main-lv5-35',
+      'main-lv6-08',
+      'main-lv7-04',
+      'main-lv7-15',
+      'main-lv8-31',
+      'side-la-13',
+      'side-la-34',
+      'side-la-39',
+      'side-top-29',
+      'side-top-34',
+    ];
+    const orphanLinePattern =
+      /^&\s*(?:\\quad\s*|\\qquad\s*)?(?:\((?:\\text\{[^}]*\}|[^)])*(?:Thm\.|LA\s*\\cdot|NT\s*\\cdot|AA\s*\\cdot|TOP\s*\\cdot|Lemma|both monic|by\s+\(1\)|by\s+TOP)[^)]*\)|\\text\{\(both monic\)\})\s*[.,;:]?\s*(?:(?:\\quad|\\;)\s*(?:\\bot|\\blacksquare|\\checkmark))?\s*$/;
+    for (const id of orphanFreeIds) {
+      const thm = theorems.find((t) => t.id === id)!;
+      const lines = thm
+        .examProof!.replace(/^\$\$\\begin\{aligned\}\n/, '')
+        .replace(/\n\\end\{aligned\}\$\$$/, '')
+        .split('\n');
+      for (const [idx, raw] of lines.entries()) {
+        const body = raw.trim().replace(/\\\\(?:\[[^\]]*\])?\s*$/, '').trim();
+        expect(
+          body,
+          `${id} line ${idx + 1} still has standalone orphan citation "${body}"`,
+        ).not.toMatch(orphanLinePattern);
+      }
+    }
+
+    // Spot-check QA #1/#2/#3 exact fixes
+    expect(theorems.find((t) => t.id === 'main-lv6-06')!.examProof).toContain(
+      '&(2)\\;(\\Rightarrow)\\; F \\text{ closed}',
+    );
+    expect(theorems.find((t) => t.id === 'main-lv6-08')!.examProof).toContain(
+      '&(1)\\;(\\Rightarrow)\\; x \\in \\overline{A}',
+    );
+    expect(theorems.find((t) => t.id === 'main-lv6-27')!.examProof).toContain(
+      '&(1)\\;(\\Rightarrow)\\; f_n \\to f',
+    );
+    expect(theorems.find((t) => t.id === 'main-lv4-03')!.examProof).toContain(
+      '&\\implies g(a) = f(a) - a \\ge 0,',
+    );
+    expect(theorems.find((t) => t.id === 'main-lv5-13')!.examProof).toContain(
+      '&\\quad \\implies \\tfrac{1}{k+1} < \\int_k^{k+1} \\tfrac{dt}{t} < \\tfrac{1}{k} \\; (\\text{Thm. } 4.35, 4.36).',
+    );
   });
 
   it('resolves definition drill-down links cleanly across all 475 theorems with zero self or forward links', () => {
