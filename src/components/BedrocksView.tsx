@@ -198,11 +198,11 @@ export function BedrocksView({
                         </span>
                       </div>
 
-                      <h3 className="mb-2.5 text-[1.2rem] sm:text-[1.32rem] leading-[1.32] font-normal text-[var(--paper-ink)]">
+                      <h3 className="reading-heading mb-2.5 leading-[1.32] font-normal text-[var(--paper-ink)]">
                         <MathText text={axiom.title} />
                       </h3>
 
-                      <div className="min-w-0 text-[1.02rem] leading-[1.72] text-[var(--paper-ink)]">
+                      <div className="reading-prose min-w-0 leading-[1.72] text-[var(--paper-ink)]">
                         <MathText text={axiom.statement} paragraphs />
                       </div>
 
@@ -210,7 +210,7 @@ export function BedrocksView({
                         <div className="textbook-label mb-1 text-[0.66rem] text-[var(--paper-accent)]">
                           WHY IT&apos;S BEDROCK
                         </div>
-                        <div className="text-[0.94rem] leading-[1.6] text-[var(--paper-ink)]">
+                        <div className="reading-def-body leading-[1.6] text-[var(--paper-ink)]">
                           <MathText text={axiom.intuition} />
                         </div>
                       </div>

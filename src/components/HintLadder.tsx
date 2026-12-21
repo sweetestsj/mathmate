@@ -135,7 +135,7 @@ export function HintLadder({
             {!isCollapsed ? (
               <div
                 id={panelId}
-                className="border-t border-[var(--paper-border)] px-4 py-3.5 sm:px-5 text-[1rem] leading-[1.7] text-[var(--paper-ink)]"
+                className="reading-hint border-t border-[var(--paper-border)] px-4 py-3.5 sm:px-5 leading-[1.7] text-[var(--paper-ink)]"
               >
                 <MathText text={hintBody} paragraphs />
               </div>
@@ -200,7 +200,7 @@ export function HintLadder({
                 </button>
               ) : null}
             </div>
-            <div className="text-[1.02rem] leading-[1.75] text-[var(--paper-ink)]">
+            <div className="reading-prose leading-[1.75] text-[var(--paper-ink)]">
               <MathText text={theorem.proof} paragraphs />
             </div>
           </div>
@@ -209,7 +209,7 @@ export function HintLadder({
             <div className="textbook-label mb-1 text-[var(--paper-accent)]">
               TAKEAWAY
             </div>
-            <div className="text-[0.98rem] leading-[1.65] text-[var(--paper-ink)]">
+            <div className="reading-note leading-[1.65] text-[var(--paper-ink)]">
               <MathText text={theorem.takeaway} />
             </div>
           </div>
@@ -255,7 +255,7 @@ export function HintLadder({
               </button>
             ) : null}
           </div>
-          <div className="min-w-0 text-[1.02rem] leading-[1.75] text-[var(--paper-ink)]">
+          <div className="reading-prose min-w-0 leading-[1.75] text-[var(--paper-ink)]">
             <MathText text={theorem.examProof!} paragraphs />
           </div>
         </div>

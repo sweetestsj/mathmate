@@ -40,6 +40,7 @@ import {
 } from '../core/hints';
 import type {
   AxiomEntry,
+  FontScale,
   HintTier,
   ProgressMap,
   Theorem,
@@ -56,6 +57,18 @@ import { MathText } from './MathText';
 
 const EMPTY_AXIOMS: readonly AxiomEntry[] = [];
 const EMPTY_DRILL_STACK: readonly string[] = [];
+
+const FONT_SCALE_CYCLE: Record<FontScale, FontScale> = {
+  standard: 'large',
+  large: 'compact',
+  compact: 'standard',
+};
+
+const FONT_SCALE_LABELS: Record<FontScale, string> = {
+  compact: 'Compact',
+  standard: 'Standard',
+  large: 'Large',
+};
 
 type AxiomViewState = {
   mode: 'drilldown' | 'browse';
@@ -261,11 +274,11 @@ function TheoremWorkspace({
           <StatusBadge status={currentStatus} />
         </div>
 
-        <h1 className="mb-4 text-[1.4rem] sm:text-[1.65rem] leading-[1.3] font-normal text-[var(--paper-ink)]">
+        <h1 className="reading-title mb-4 leading-[1.3] font-normal text-[var(--paper-ink)]">
           <MathText text={theorem.title} />
         </h1>
 
-        <div className="text-[1.06rem] sm:text-[1.125rem] leading-[1.75] text-[var(--paper-ink)]">
+        <div className="reading-body leading-[1.75] text-[var(--paper-ink)]">
           <MathText text={theorem.statement} paragraphs />
         </div>
       </article>
@@ -320,7 +333,7 @@ function TheoremWorkspace({
                           className="group block w-full min-h-[44px] rounded-xl border border-[var(--paper-border)] bg-[var(--paper-card)] px-3.5 py-3 text-left transition-colors hover:border-[var(--paper-accent)] active:bg-[var(--paper-elevated)]"
                         >
                           <span className="flex flex-wrap items-start justify-between gap-x-2.5 gap-y-1">
-                            <span className="min-w-0 text-[0.95rem] font-semibold text-[var(--paper-ink)] transition-colors group-hover:text-[var(--paper-accent)]">
+                            <span className="reading-def-term min-w-0 font-semibold text-[var(--paper-ink)] transition-colors group-hover:text-[var(--paper-accent)]">
                               <MathText text={def.term} />
                             </span>
                             <span className="font-ui mt-0.5 flex shrink-0 items-center gap-1.5 text-[0.7rem]">
@@ -354,7 +367,7 @@ function TheoremWorkspace({
                               </svg>
                             </span>
                           </span>
-                          <span className="mt-1 block text-[0.94rem] leading-[1.6] text-[var(--paper-muted)]">
+                          <span className="reading-def-body mt-1 block leading-[1.6] text-[var(--paper-muted)]">
                             <MathText text={def.body} />
                           </span>
                         </button>
@@ -373,7 +386,7 @@ function TheoremWorkspace({
                           className="group block w-full min-h-[44px] rounded-xl border border-[var(--paper-border)] bg-[var(--paper-card)] px-3.5 py-3 text-left transition-colors hover:border-[var(--paper-accent)] active:bg-[var(--paper-elevated)]"
                         >
                           <span className="flex flex-wrap items-start justify-between gap-x-2.5 gap-y-1">
-                            <span className="min-w-0 text-[0.95rem] font-semibold text-[var(--paper-ink)] transition-colors group-hover:text-[var(--paper-accent)]">
+                            <span className="reading-def-term min-w-0 font-semibold text-[var(--paper-ink)] transition-colors group-hover:text-[var(--paper-accent)]">
                               <MathText text={def.term} />
                             </span>
                             <span className="font-ui mt-0.5 flex shrink-0 items-center gap-1.5 text-[0.68rem]">
@@ -402,7 +415,7 @@ function TheoremWorkspace({
                               </svg>
                             </span>
                           </span>
-                          <span className="mt-1 block text-[0.94rem] leading-[1.6] text-[var(--paper-muted)]">
+                          <span className="reading-def-body mt-1 block leading-[1.6] text-[var(--paper-muted)]">
                             <MathText text={def.body} />
                           </span>
                         </button>
@@ -426,7 +439,7 @@ function TheoremWorkspace({
                           className="group block w-full min-h-[44px] rounded-xl border border-[var(--paper-border)] bg-[var(--paper-card)] px-3.5 py-3 text-left transition-colors hover:border-[var(--paper-accent)] active:bg-[var(--paper-elevated)]"
                         >
                           <span className="flex flex-wrap items-start justify-between gap-x-2.5 gap-y-1">
-                            <span className="min-w-0 text-[0.95rem] font-semibold text-[var(--paper-ink)] transition-colors group-hover:text-[var(--paper-accent)]">
+                            <span className="reading-def-term min-w-0 font-semibold text-[var(--paper-ink)] transition-colors group-hover:text-[var(--paper-accent)]">
                               <MathText text={def.term} />
                             </span>
                             <span className="font-ui mt-0.5 flex shrink-0 items-center gap-1.5 text-[0.68rem]">
@@ -449,7 +462,7 @@ function TheoremWorkspace({
                               </svg>
                             </span>
                           </span>
-                          <span className="mt-1 block text-[0.94rem] leading-[1.6] text-[var(--paper-muted)]">
+                          <span className="reading-def-body mt-1 block leading-[1.6] text-[var(--paper-muted)]">
                             <MathText text={def.body} />
                           </span>
                         </button>
@@ -459,10 +472,10 @@ function TheoremWorkspace({
 
                   return (
                     <li key={`${idx}:${def.term}`} className="px-0.5 py-1">
-                      <div className="text-[0.95rem] font-semibold text-[var(--paper-ink)]">
+                      <div className="reading-def-term font-semibold text-[var(--paper-ink)]">
                         <MathText text={def.term} />
                       </div>
-                      <div className="mt-0.5 text-[0.95rem] leading-[1.65] text-[var(--paper-muted)]">
+                      <div className="reading-def-body mt-0.5 leading-[1.65] text-[var(--paper-muted)]">
                         <MathText text={def.body} />
                       </div>
                     </li>
@@ -1193,12 +1206,12 @@ export function StudyScreen({
     <div className="min-h-screen bg-[var(--paper-bg)] text-[var(--paper-ink)]">
       {/* Sticky Calm Header */}
       <header className="sticky top-0 z-20 border-b border-[var(--paper-border)] bg-[var(--paper-bg)]/95 backdrop-blur-sm">
-        <div className="mx-auto flex max-w-2xl items-center justify-between gap-2 px-3 sm:px-4 py-2">
+        <div className="mx-auto flex max-w-2xl items-center justify-between gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-2">
           <button
             type="button"
             onClick={handleOpenDrawer}
             aria-label="Current section, open curriculum map"
-            className="font-ui flex min-h-[44px] min-w-0 items-center gap-1.5 rounded-lg px-2 py-1.5 text-left text-xs font-medium tracking-wide text-[var(--paper-muted)] transition-colors hover:bg-[var(--paper-card)] hover:text-[var(--paper-ink)]"
+            className="font-ui flex min-h-[44px] min-w-0 items-center gap-1 sm:gap-1.5 rounded-lg px-2 py-1.5 text-left text-xs font-medium tracking-wide text-[var(--paper-muted)] transition-colors hover:bg-[var(--paper-card)] hover:text-[var(--paper-ink)]"
           >
             <span className="truncate">
               {activeAxiomView
@@ -1218,7 +1231,37 @@ export function StudyScreen({
             </svg>
           </button>
 
-          <div className="flex shrink-0 items-center gap-1">
+          <div className="flex shrink-0 items-center gap-0.5 sm:gap-1">
+            {/* Reading Size Quick Cycle */}
+            <button
+              type="button"
+              aria-label={`Reading size: ${FONT_SCALE_LABELS[state.settings.fontScale]}. Tap to switch size.`}
+              title={`Reading size: ${FONT_SCALE_LABELS[state.settings.fontScale]}`}
+              onClick={() =>
+                void store.setFontScale(FONT_SCALE_CYCLE[state.settings.fontScale])
+              }
+              className={`relative flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg transition-colors hover:bg-[var(--paper-card)] ${
+                state.settings.fontScale !== 'standard'
+                  ? 'text-[var(--paper-accent)]'
+                  : 'text-[var(--paper-muted)] hover:text-[var(--paper-ink)]'
+              }`}
+            >
+              <span
+                aria-hidden="true"
+                className="font-book text-[15px] font-medium leading-none tracking-tight"
+              >
+                Aa
+              </span>
+              {state.settings.fontScale !== 'standard' ? (
+                <span
+                  aria-hidden="true"
+                  className="font-ui absolute right-1.5 top-2 text-[9px] font-bold leading-none"
+                >
+                  {state.settings.fontScale === 'large' ? '+' : '−'}
+                </span>
+              ) : null}
+            </button>
+
             {/* Screen Wake Lock Toggle */}
             <button
               type="button"
@@ -1561,6 +1604,8 @@ export function StudyScreen({
         activeAxiomId={
           activeAxiomView?.target.kind === 'axiom' ? activeAxiomView.target.axiom.id : null
         }
+        fontScale={state.settings.fontScale}
+        onSelectFontScale={(scale) => void store.setFontScale(scale)}
         onClose={handleCloseDrawer}
         onSelectTheorem={handleJumpToTheorem}
         onSelectAxiom={handleSelectAxiomFromDrawer}

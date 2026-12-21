@@ -311,16 +311,26 @@ export interface SectionSummary {
 
 export type ThemeMode = 'light' | 'dark';
 
+export type FontScale = 'compact' | 'standard' | 'large';
+
+export const FONT_SCALES: readonly FontScale[] = [
+  'compact',
+  'standard',
+  'large',
+] as const;
+
 export interface AppSettings {
   theme: ThemeMode;
   currentTheoremId: string | null;
   wakeLockPreferred: boolean;
+  fontScale: FontScale;
 }
 
 export const DEFAULT_APP_SETTINGS: Readonly<AppSettings> = {
   theme: 'light',
   currentTheoremId: null,
   wakeLockPreferred: false,
+  fontScale: 'standard',
 };
 
 export interface BackupPayload {

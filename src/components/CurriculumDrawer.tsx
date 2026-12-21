@@ -12,8 +12,10 @@ import {
 } from '../core/curriculum';
 import {
   ALL_AXIOM_CATEGORIES,
+  FONT_SCALES,
   type AxiomCategory,
   type AxiomEntry,
+  type FontScale,
   type ProgressMap,
   type SectionKey,
   type Theorem,
@@ -28,6 +30,8 @@ export interface CurriculumDrawerProps {
   progress: Readonly<ProgressMap>;
   activeTheoremId: string | null;
   activeAxiomId?: string | null;
+  fontScale?: FontScale;
+  onSelectFontScale?: (scale: FontScale) => void;
   onClose: () => void;
   onSelectTheorem: (theoremId: string) => void;
   onSelectAxiom?: (axiomId: string) => void;
@@ -35,6 +39,12 @@ export interface CurriculumDrawerProps {
   onExportBackup: () => string;
   onImportBackup: (raw: unknown) => Promise<ImportBackupResult>;
 }
+
+const FONT_SCALE_META: Record<FontScale, { label: string; glyph: string; shortCode: string }> = {
+  compact: { label: 'Compact', glyph: 'A−', shortCode: 'A-' },
+  standard: { label: 'Standard', glyph: 'A', shortCode: 'A' },
+  large: { label: 'Large', glyph: 'A+', shortCode: 'A+' },
+};
 
 type DrawerTab = 'map' | 'axioms' | 'review';
 
@@ -59,6 +69,8 @@ export function CurriculumDrawer({
   progress,
   activeTheoremId,
   activeAxiomId = null,
+  fontScale = 'standard',
+  onSelectFontScale,
   onClose,
   onSelectTheorem,
   onSelectAxiom,
@@ -596,8 +608,47 @@ export function CurriculumDrawer({
           )}
         </div>
 
-        {/* Backup Footer */}
+        {/* Reading Size & Backup Footer */}
         <div className="border-t border-[var(--paper-border)] bg-[var(--paper-card)] px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+          {onSelectFontScale ? (
+            <div className="mb-3 border-b border-[var(--paper-border)] pb-3">
+              <div className="mb-2 flex items-center justify-between gap-2">
+                <span className="textbook-label text-[var(--paper-muted)]">
+                  Reading Size
+                </span>
+                <span className="font-ui text-xs text-[var(--paper-muted)]">
+                  {FONT_SCALE_META[fontScale].label}
+                </span>
+              </div>
+              <div
+                role="group"
+                aria-label="Reading size"
+                className="font-ui grid grid-cols-3 gap-1.5"
+              >
+                {FONT_SCALES.map((scale) => {
+                  const active = fontScale === scale;
+                  const meta = FONT_SCALE_META[scale];
+                  return (
+                    <button
+                      key={scale}
+                      type="button"
+                      aria-label={`${meta.label} reading size (${meta.shortCode})`}
+                      aria-pressed={active}
+                      onClick={() => onSelectFontScale(scale)}
+                      className={`min-h-[44px] rounded-lg border px-2 py-2 text-sm font-medium transition-colors ${
+                        active
+                          ? 'border-[var(--paper-accent)] bg-[var(--paper-accent-soft)] text-[var(--paper-accent)]'
+                          : 'border-[var(--paper-border)] bg-[var(--paper-bg)] text-[var(--paper-ink)] hover:border-[var(--paper-accent)] hover:text-[var(--paper-accent)]'
+                      }`}
+                    >
+                      <span aria-hidden="true">{meta.glyph}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ) : null}
+
           <div className="textbook-label mb-2 text-[var(--paper-muted)]">
             Local Backup
           </div>

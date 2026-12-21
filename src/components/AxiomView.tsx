@@ -202,11 +202,11 @@ export function AxiomView({
           </span>
         </div>
 
-        <h1 className="mb-4 text-[1.4rem] sm:text-[1.65rem] leading-[1.3] font-normal text-[var(--paper-ink)]">
+        <h1 className="reading-title mb-4 leading-[1.3] font-normal text-[var(--paper-ink)]">
           <MathText text={title} />
         </h1>
 
-        <div className="text-[1.06rem] sm:text-[1.125rem] leading-[1.75] text-[var(--paper-ink)]">
+        <div className="reading-body leading-[1.75] text-[var(--paper-ink)]">
           <MathText text={statement} paragraphs />
         </div>
 
@@ -214,7 +214,7 @@ export function AxiomView({
           <div className="textbook-label mb-1.5 text-[var(--paper-accent)]">
             WHY IT&apos;S BEDROCK
           </div>
-          <div className="text-[0.98rem] leading-[1.68] text-[var(--paper-ink)]">
+          <div className="reading-note leading-[1.68] text-[var(--paper-ink)]">
             <MathText text={intuition} />
           </div>
         </div>

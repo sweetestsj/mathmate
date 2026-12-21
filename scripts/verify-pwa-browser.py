@@ -1413,6 +1413,207 @@ def run_vertical_scroll_audit(browser, root_url):
         rm_context.close()
 
 
+def run_reading_size_audit(browser, root_url):
+    context = browser.new_context(
+        viewport={"width": 360, "height": 740},
+        device_scale_factor=2,
+        is_mobile=True,
+        has_touch=True,
+    )
+    context.add_init_script(
+        """(() => {
+            window.__fontScaleHistory = [];
+            const record = (phase) => {
+                const root = document.documentElement;
+                if (!root) return;
+                window.__fontScaleHistory.push({
+                    phase,
+                    fontScale: root.dataset.fontScale || null,
+                });
+            };
+            document.addEventListener('DOMContentLoaded', () => record('dom-content-loaded'));
+            if (document.documentElement) {
+                record('init-script');
+                const obs = new MutationObserver(() => record('mutation'));
+                obs.observe(document.documentElement, {
+                    attributes: true,
+                    attributeFilter: ['data-font-scale'],
+                });
+            }
+        })();"""
+    )
+
+    page = context.new_page()
+    errors = attach_strict_listeners(page, "reading-size-360")
+
+    try:
+        page.goto(root_url, wait_until="load")
+        assert_katex_and_viewport(page, "THEOREM 1.1", "fontscale-360-initial")
+
+        # Verify header fits cleanly at 360px with zero overflow and >= 44px touch targets
+        header_metrics = page.evaluate(
+            """() => {
+                const header = document.querySelector('header');
+                const buttons = header ? Array.from(header.querySelectorAll('button')) : [];
+                return {
+                    headerScrollWidth: header ? header.scrollWidth : 0,
+                    headerClientWidth: header ? header.clientWidth : 0,
+                    buttonSizes: buttons.map((b) => {
+                        const r = b.getBoundingClientRect();
+                        return { w: r.width, h: r.height, label: b.getAttribute('aria-label') || '' };
+                    }),
+                };
+            }"""
+        )
+        assert header_metrics["headerScrollWidth"] <= header_metrics["headerClientWidth"] + 1, (
+            f"Header overflowed at 360px: {header_metrics}"
+        )
+        assert len(header_metrics["buttonSizes"]) == 5, (
+            f"Expected 5 header buttons (section + Aa + wake + theme + drawer), got {header_metrics}"
+        )
+        for btn in header_metrics["buttonSizes"]:
+            assert btn["h"] >= 44, f"Header button height < 44px at 360px: {btn}"
+            if "Reading size" in btn["label"] or "Keep screen awake" in btn["label"] or "theme" in btn["label"] or "Open curriculum map" in btn["label"]:
+                assert btn["w"] >= 44, f"Icon button width < 44px at 360px: {btn}"
+
+        # Jump to THEOREM 2.6 and expand Full Proof so wide .katex-display exercises live re-fit
+        page.get_by_role("button", name="Open curriculum map and review queue").click()
+        dialog = page.get_by_role("dialog")
+        dialog.wait_for(state="visible")
+        sec_btn = dialog.get_by_role("button", name=re.compile(r"Inequalities & Combinatorics", re.I))
+        if sec_btn.get_attribute("aria-expanded") != "true":
+            sec_btn.click()
+        dialog.get_by_role("button", name=re.compile(r"THEOREM 2\.6\b")).click()
+        dialog.wait_for(state="hidden")
+        assert_katex_and_viewport(page, "THEOREM 2.6", "fontscale-360-2.6-std")
+        page.get_by_role("button", name="Reveal Full Proof & Takeaway", exact=True).click()
+        page.get_by_text("FULL PROOF", exact=True).wait_for(state="visible")
+        assert_vertical_scroll_only(page, "fontscale-360-2.6-std-proof")
+
+        def measure_prose_and_katex():
+            return page.evaluate(
+                """async () => {
+                    await document.fonts.ready;
+                    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+                    const bodyEl = document.querySelector('article .reading-body');
+                    const bodyFontSize = bodyEl ? parseFloat(getComputedStyle(bodyEl).fontSize) : 0;
+                    const scales = Array.from(document.querySelectorAll('#full-proof-panel .katex-display > .katex'))
+                        .map((el) => Number(el.dataset.fitScale || '1'));
+                    return {
+                        attr: document.documentElement.dataset.fontScale || null,
+                        bodyFontSize,
+                        scales,
+                        scrollWidth: document.documentElement.scrollWidth,
+                    };
+                }"""
+            )
+
+        std_m = measure_prose_and_katex()
+        assert std_m["attr"] == "standard"
+
+        # Cycle Standard -> Large via header Aa button
+        page.get_by_role("button", name="Reading size: Standard. Tap to switch size.", exact=True).click()
+        page.wait_for_function("document.documentElement.dataset.fontScale === 'large'")
+        assert_vertical_scroll_only(page, "fontscale-360-2.6-large")
+        large_m = measure_prose_and_katex()
+        assert large_m["bodyFontSize"] > std_m["bodyFontSize"], (
+            f"Expected large bodyFontSize > standard: {large_m} vs {std_m}"
+        )
+        assert large_m["scrollWidth"] <= 360, f"Horizontal overflow at large 360px: {large_m}"
+        assert min(large_m["scales"]) <= min(std_m["scales"]), (
+            f"Expected KaTeX fitScale to tighten or hold at large: {large_m['scales']} vs {std_m['scales']}"
+        )
+
+        # Wait for IndexedDB persistence of 'large', reload, and prove zero flash
+        wait_for_indexeddb(
+            page,
+            lambda s: bool(s.get("settings") and s["settings"].get("fontScale") == "large"),
+            "fontScale='large'",
+        )
+        page.reload(wait_until="load")
+        assert_katex_and_viewport(page, "THEOREM 2.6", "fontscale-360-large-reload")
+        fs_history = page.evaluate("window.__fontScaleHistory")
+        post_head_scales = [
+            entry["fontScale"]
+            for entry in fs_history
+            if entry["phase"] in ("mutation", "dom-content-loaded")
+        ]
+        assert post_head_scales and all(s == "large" for s in post_head_scales), (
+            f"Reading size flash detected during reload: {fs_history}"
+        )
+        assert page.evaluate("window.localStorage.getItem('mathmate:fontScale')") == "large"
+
+        # Re-open Full Proof and cycle Large -> Compact via header Aa button
+        page.get_by_role("button", name="Reveal Full Proof & Takeaway", exact=True).click()
+        page.get_by_text("FULL PROOF", exact=True).wait_for(state="visible")
+        page.get_by_role("button", name="Reading size: Large. Tap to switch size.", exact=True).click()
+        page.wait_for_function("document.documentElement.dataset.fontScale === 'compact'")
+        assert_vertical_scroll_only(page, "fontscale-360-2.6-compact")
+        compact_m = measure_prose_and_katex()
+        assert compact_m["bodyFontSize"] < std_m["bodyFontSize"], (
+            f"Expected compact bodyFontSize < standard: {compact_m} vs {std_m}"
+        )
+        assert compact_m["scrollWidth"] <= 360
+
+        # Open Curriculum Drawer -> verify Reading Size A- / A / A+ segmented bar (>= 44px) and switch back to Standard
+        page.get_by_role("button", name="Open curriculum map and review queue").click()
+        dialog = page.get_by_role("dialog")
+        dialog.wait_for(state="visible")
+        fs_group = dialog.get_by_role("group", name="Reading size")
+        btn_compact = fs_group.get_by_role("button", name="Compact reading size (A-)", exact=True)
+        btn_standard = fs_group.get_by_role("button", name="Standard reading size (A)", exact=True)
+        btn_large = fs_group.get_by_role("button", name="Large reading size (A+)", exact=True)
+        assert btn_compact.get_attribute("aria-pressed") == "true"
+        assert btn_standard.get_attribute("aria-pressed") == "false"
+        assert btn_large.get_attribute("aria-pressed") == "false"
+        heights = fs_group.evaluate(
+            "(el) => Array.from(el.querySelectorAll('button')).map((b) => b.getBoundingClientRect().height)"
+        )
+        assert len(heights) == 3 and all(h >= 44 for h in heights), (
+            f"Reading size drawer buttons < 44px: {heights}"
+        )
+        btn_standard.click()
+        page.wait_for_function("document.documentElement.dataset.fontScale === 'standard'")
+        assert btn_standard.get_attribute("aria-pressed") == "true"
+        wait_for_indexeddb(
+            page,
+            lambda s: bool(s.get("settings") and s["settings"].get("fontScale") == "standard"),
+            "fontScale='standard'",
+        )
+        assert_vertical_scroll_only(page, "fontscale-360-drawer")
+        page.keyboard.press("Escape")
+        dialog.wait_for(state="hidden")
+
+        # Also verify compact reload persists zero-flash
+        page.get_by_role("button", name="Reading size: Standard. Tap to switch size.", exact=True).click()
+        page.get_by_role("button", name="Reading size: Large. Tap to switch size.", exact=True).click()
+        wait_for_indexeddb(
+            page,
+            lambda s: bool(s.get("settings") and s["settings"].get("fontScale") == "compact"),
+            "fontScale='compact'",
+        )
+        page.reload(wait_until="load")
+        assert_katex_and_viewport(page, "THEOREM 2.6", "fontscale-360-compact-reload")
+        compact_history = page.evaluate("window.__fontScaleHistory")
+        post_head_compact = [
+            entry["fontScale"]
+            for entry in compact_history
+            if entry["phase"] in ("mutation", "dom-content-loaded")
+        ]
+        assert post_head_compact and all(s == "compact" for s in post_head_compact), (
+            f"Compact reading size flash detected during reload: {compact_history}"
+        )
+
+        assert not errors, "Runtime errors during reading-size audit:\n" + "\n".join(errors)
+        print(
+            f"[audit k] Reading Size (360x740: compact={compact_m['bodyFontSize']:.2f}px < "
+            f"standard={std_m['bodyFontSize']:.2f}px < large={large_m['bodyFontSize']:.2f}px, "
+            f"KaTeX re-fit, zero-flash reload, drawer A-/A/A+ >=44px): PASS"
+        )
+    finally:
+        context.close()
+
+
 def main():
     parser = argparse.ArgumentParser(description="Real-browser Android PWA & Offline Audit")
     parser.add_argument("--root-url", required=True)
@@ -1436,6 +1637,7 @@ def main():
             run_root_audit(browser, args.root_url)
             run_history_audit(browser, args.root_url)
             run_vertical_scroll_audit(browser, args.root_url)
+            run_reading_size_audit(browser, args.root_url)
             run_subpath_audit(browser, args.subpath_url)
         finally:
             browser.close()

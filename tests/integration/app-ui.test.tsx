@@ -56,6 +56,7 @@ describe('Warm-Paper Textbook StudyScreen & CurriculumDrawer UI integration', ()
     vi.restoreAllMocks();
     document.body.style.overflow = '';
     document.documentElement.dataset.theme = 'light';
+    document.documentElement.dataset.fontScale = 'standard';
     document.documentElement.classList.remove('dark');
     while (storesToCleanup.length > 0) {
       storesToCleanup.pop()?.destroy();
@@ -624,7 +625,12 @@ describe('Warm-Paper Textbook StudyScreen & CurriculumDrawer UI integration', ()
     const validBackupPayload = JSON.stringify({
       version: 1,
       exportedAt: 5000,
-      settings: { theme: 'light', currentTheoremId: 'main-lv1-03', wakeLockPreferred: false },
+      settings: {
+        theme: 'light',
+        currentTheoremId: 'main-lv1-03',
+        wakeLockPreferred: false,
+        fontScale: 'large',
+      },
       progress: {
         'main-lv1-01': { status: 'solved', maxHintTier: 0, updatedAt: 5000 },
         'main-lv1-02': { status: 'revisit', maxHintTier: 2, updatedAt: 5000 },
@@ -640,6 +646,7 @@ describe('Warm-Paper Textbook StudyScreen & CurriculumDrawer UI integration', ()
       expect(within(dialog).getByRole('status')).toHaveTextContent(/Imported 2 theorem record/i);
     });
     expect(document.documentElement.dataset.theme).toBe('light');
+    expect(document.documentElement.dataset.fontScale).toBe('large');
     expect(store.getSnapshot().settings.currentTheoremId).toBe('main-lv1-03');
 
     // Invalid JSON backup shows clean error status without overwriting state
@@ -1782,6 +1789,178 @@ describe('Warm-Paper Textbook StudyScreen & CurriculumDrawer UI integration', ()
       if (prevScrollWidth) Object.defineProperty(HTMLElement.prototype, 'scrollWidth', prevScrollWidth);
       if (prevFonts) Object.defineProperty(document, 'fonts', prevFonts);
       else delete (document as { fonts?: unknown }).fonts;
+      if (origFontSizeDesc) {
+        Object.defineProperty(CSSStyleDeclaration.prototype, 'fontSize', origFontSizeDesc);
+      }
+    }
+  });
+
+  it('cycles reading size from header Aa button, sets directly from drawer A-/A/A+, and re-fits MathText on data-font-scale changes', async () => {
+    const store = createTestStore();
+    storesToCleanup.push(store);
+    await store.hydrate();
+
+    const { unmount: unmountScreen } = render(
+      <StudyScreen theorems={theorems} axioms={axioms} store={store} />,
+    );
+
+    // Header Aa quick-cycle: Standard -> Large -> Compact -> Standard
+    expect(document.documentElement.dataset.fontScale).toBe('standard');
+    const cycleBtn = screen.getByRole('button', {
+      name: 'Reading size: Standard. Tap to switch size.',
+    });
+    expect(cycleBtn).toBeInTheDocument();
+
+    fireEvent.click(cycleBtn);
+    expect(store.getSnapshot().settings.fontScale).toBe('large');
+    expect(document.documentElement.dataset.fontScale).toBe('large');
+    expect(
+      screen.getByRole('button', { name: 'Reading size: Large. Tap to switch size.' }),
+    ).toBeInTheDocument();
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Reading size: Large. Tap to switch size.' }),
+    );
+    expect(store.getSnapshot().settings.fontScale).toBe('compact');
+    expect(document.documentElement.dataset.fontScale).toBe('compact');
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Reading size: Compact. Tap to switch size.' }),
+    );
+    expect(store.getSnapshot().settings.fontScale).toBe('standard');
+    expect(document.documentElement.dataset.fontScale).toBe('standard');
+
+    // Curriculum Drawer segmented control: A- | A | A+
+    fireEvent.click(screen.getByRole('button', { name: 'Open curriculum map and review queue' }));
+    const dialog = screen.getByRole('dialog');
+    const group = within(dialog).getByRole('group', { name: 'Reading size' });
+    const compactBtn = within(group).getByRole('button', { name: 'Compact reading size (A-)' });
+    const standardBtn = within(group).getByRole('button', { name: 'Standard reading size (A)' });
+    const largeBtn = within(group).getByRole('button', { name: 'Large reading size (A+)' });
+
+    expect(compactBtn).toHaveAttribute('aria-pressed', 'false');
+    expect(standardBtn).toHaveAttribute('aria-pressed', 'true');
+    expect(largeBtn).toHaveAttribute('aria-pressed', 'false');
+
+    fireEvent.click(largeBtn);
+    expect(largeBtn).toHaveAttribute('aria-pressed', 'true');
+    expect(standardBtn).toHaveAttribute('aria-pressed', 'false');
+    expect(store.getSnapshot().settings.fontScale).toBe('large');
+    expect(document.documentElement.dataset.fontScale).toBe('large');
+
+    fireEvent.click(compactBtn);
+    expect(compactBtn).toHaveAttribute('aria-pressed', 'true');
+    expect(largeBtn).toHaveAttribute('aria-pressed', 'false');
+    expect(store.getSnapshot().settings.fontScale).toBe('compact');
+    expect(document.documentElement.dataset.fontScale).toBe('compact');
+
+    unmountScreen();
+
+    // Verify MathText MutationObserver re-measures .katex-display on data-font-scale change
+    const containerWidth = 300;
+    let naturalKatexWidth = 280;
+    const prevClientWidth = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'clientWidth');
+    const prevScrollWidth = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'scrollWidth');
+    const origFontSizeDesc = Object.getOwnPropertyDescriptor(CSSStyleDeclaration.prototype, 'fontSize');
+    const fontSizeWrites: string[] = [];
+
+    Object.defineProperty(HTMLElement.prototype, 'clientWidth', {
+      configurable: true,
+      get(this: HTMLElement) {
+        return this.classList?.contains('katex-display') ? containerWidth : 0;
+      },
+    });
+    Object.defineProperty(HTMLElement.prototype, 'scrollWidth', {
+      configurable: true,
+      get(this: HTMLElement) {
+        if (this.classList?.contains('katex')) {
+          const fsMatch = this.style.fontSize.match(/^([\d.]+)em$/);
+          const scale = fsMatch ? Number(fsMatch[1]) : 1;
+          return Math.round(naturalKatexWidth * scale);
+        }
+        if (this.classList?.contains('katex-display')) {
+          const inner = this.querySelector<HTMLElement>('.katex');
+          return Math.max(containerWidth, inner ? inner.scrollWidth : 0);
+        }
+        return 0;
+      },
+    });
+    if (origFontSizeDesc?.set && origFontSizeDesc?.get) {
+      Object.defineProperty(CSSStyleDeclaration.prototype, 'fontSize', {
+        configurable: true,
+        get: origFontSizeDesc.get,
+        set(this: CSSStyleDeclaration, val: string) {
+          fontSizeWrites.push(val);
+          origFontSizeDesc.set!.call(this, val);
+        },
+      });
+    }
+
+    try {
+      document.documentElement.dataset.fontScale = 'standard';
+      const { container, unmount } = render(<MathText text="$$a + b + c = d$$" as="div" />);
+      const katexEl = container.querySelector<HTMLElement>('.katex-display > .katex')!;
+      expect(katexEl.dataset.fitScale).toBe('1');
+      expect(katexEl.style.fontSize).toBe('');
+
+      // Switching to 'large' increases natural width -> MathText re-fits automatically
+      naturalKatexWidth = 400;
+      await act(async () => {
+        document.documentElement.dataset.fontScale = 'large';
+        await Promise.resolve();
+      });
+      await waitFor(() => {
+        expect(katexEl.dataset.fitScale).toBe('0.735');
+      });
+      expect(katexEl.style.fontSize).toBe('0.735em');
+
+      // Re-writing the identical data-font-scale value is a no-op (zero extra style writes)
+      const writesAtLarge = fontSizeWrites.length;
+      await act(async () => {
+        document.documentElement.setAttribute('data-font-scale', 'large');
+        await Promise.resolve();
+      });
+      expect(fontSizeWrites.length).toBe(writesAtLarge);
+
+      // Switching back to 'compact' shrinks natural width -> restores full scale cleanly
+      naturalKatexWidth = 250;
+      await act(async () => {
+        document.documentElement.dataset.fontScale = 'compact';
+        await Promise.resolve();
+      });
+      await waitFor(() => {
+        expect(katexEl.dataset.fitScale).toBe('1');
+      });
+      expect(katexEl.style.fontSize).toBe('');
+
+      // Regression: at Large (--reading-scale: 1.125), physical min glyph floor stays 0.45x standard
+      // (0.40em relative to 1.125) so wide equations like THEOREM 2.6 (660px in 294px) never clip
+      naturalKatexWidth = 660;
+      document.documentElement.style.setProperty('--reading-scale', '1.125');
+      await act(async () => {
+        document.documentElement.dataset.fontScale = 'large';
+        await Promise.resolve();
+      });
+      await waitFor(() => {
+        // floor(300 * 0.98 / 660 * 1000) / 1000 = 0.445 < 0.45
+        expect(katexEl.dataset.fitScale).toBe('0.445');
+      });
+      expect(katexEl.style.fontSize).toBe('0.445em');
+
+      // After unmount, attribute mutations must not touch detached node
+      const writesBeforeUnmount = fontSizeWrites.length;
+      unmount();
+      naturalKatexWidth = 800;
+      await act(async () => {
+        document.documentElement.dataset.fontScale = 'compact';
+        await Promise.resolve();
+      });
+      expect(katexEl.dataset.fitScale).toBe('0.445');
+      expect(fontSizeWrites.length).toBe(writesBeforeUnmount);
+    } finally {
+      document.documentElement.style.removeProperty('--reading-scale');
+      if (prevClientWidth) Object.defineProperty(HTMLElement.prototype, 'clientWidth', prevClientWidth);
+      if (prevScrollWidth) Object.defineProperty(HTMLElement.prototype, 'scrollWidth', prevScrollWidth);
       if (origFontSizeDesc) {
         Object.defineProperty(CSSStyleDeclaration.prototype, 'fontSize', origFontSizeDesc);
       }
