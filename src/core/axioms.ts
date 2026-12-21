@@ -15,6 +15,8 @@ export type DefinitionTarget =
   | { kind: 'axiom'; axiom: AxiomEntry }
   | { kind: 'local-definition'; definition: TheoremDefinition; sourceTheoremId: string };
 
+export type AxiomCategoryFilter = AxiomCategory | 'all';
+
 export interface AxiomCategoryGroup {
   meta: AxiomCategoryMeta;
   axioms: AxiomEntry[];
@@ -24,6 +26,13 @@ const VALID_CATEGORY_SET: ReadonlySet<string> = new Set(AXIOM_CATEGORIES);
 const CATEGORY_META_MAP: ReadonlyMap<AxiomCategory, AxiomCategoryMeta> = new Map(
   ALL_AXIOM_CATEGORIES.map((meta) => [meta.key, meta]),
 );
+
+/**
+ * Type guard verifying whether an unknown value is a canonical AxiomCategory.
+ */
+export function isValidAxiomCategory(value: unknown): value is AxiomCategory {
+  return typeof value === 'string' && VALID_CATEGORY_SET.has(value);
+}
 
 function isValidAxiomEntry(value: unknown): value is AxiomEntry {
   if (!value || typeof value !== 'object') return false;
@@ -339,4 +348,19 @@ export function groupAxiomsByCategory(
     list.sort((a, b) => a.order - b.order);
     return { meta, axioms: list };
   });
+}
+
+/**
+ * Filters grouped axioms to a single category, or returns all groups for `'all'`.
+ * Fails closed on invalid/untrusted category inputs by returning all groups.
+ */
+export function filterAxiomGroupsByCategory(
+  axioms: readonly AxiomEntry[],
+  category: AxiomCategoryFilter,
+): AxiomCategoryGroup[] {
+  const groups = groupAxiomsByCategory(axioms);
+  if (category === 'all' || !isValidAxiomCategory(category)) {
+    return groups;
+  }
+  return groups.filter((group) => group.meta.key === category);
 }

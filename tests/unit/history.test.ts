@@ -107,6 +107,7 @@ describe('src/core/history', () => {
       theoremId: null,
       drillStack: [],
       axiom: null,
+      bedrocksCategory: null,
       drawerOpen: false,
     });
     expect(Object.isFrozen(empty)).toBe(true);
@@ -120,6 +121,7 @@ describe('src/core/history', () => {
         axiomId: '  axiom-even-odd  ',
         mode: 'drilldown',
       },
+      bedrocksCategory: 'integers',
       drawerOpen: true,
     });
     expect(state).toEqual({
@@ -127,9 +129,43 @@ describe('src/core/history', () => {
       theoremId: 'main-lv1-01',
       drillStack: ['main-lv1-16', 'main-lv1-10', 'main-lv1-07'],
       axiom: { kind: 'axiom', axiomId: 'axiom-even-odd', mode: 'drilldown' },
+      bedrocksCategory: null,
       drawerOpen: true,
     });
     expect(Object.isFrozen(state.axiom)).toBe(true);
+
+    // Valid bedrocks catalog state and browse-from-catalog state preserve bedrocksCategory
+    const catalogState = createHistoryState({
+      theoremId: 'main-lv1-01',
+      bedrocksCategory: 'integers',
+    });
+    expect(catalogState.bedrocksCategory).toBe('integers');
+    const browseFromCatalog = createHistoryState({
+      theoremId: 'main-lv1-01',
+      axiom: { kind: 'axiom', axiomId: 'axiom-even-odd', mode: 'browse' },
+      bedrocksCategory: 'analysis',
+    });
+    expect(browseFromCatalog.bedrocksCategory).toBe('analysis');
+
+    // Invalid bedrocksCategory or local-definition combination normalizes fail-closed to null
+    expect(
+      createHistoryState({
+        theoremId: 'main-lv1-01',
+        bedrocksCategory: 'bogus' as never,
+      }).bedrocksCategory,
+    ).toBeNull();
+    expect(
+      createHistoryState({
+        theoremId: 'main-lv1-01',
+        axiom: {
+          kind: 'local-definition',
+          sourceTheoremId: 'main-lv1-01',
+          term: 'Term',
+          body: 'Body',
+        },
+        bedrocksCategory: 'sets',
+      }).bedrocksCategory,
+    ).toBeNull();
 
     const withoutTheorem = createHistoryState({
       theoremId: null,
@@ -192,11 +228,37 @@ describe('src/core/history', () => {
       drawerOpen: false,
     };
     const parsedTheorem = parseHistoryState(rawTheorem);
-    expect(parsedTheorem).toEqual(rawTheorem);
+    // Omitted bedrocksCategory defaults to null for backwards compatibility
+    expect(parsedTheorem).toEqual({ ...rawTheorem, bedrocksCategory: null });
     expect(parsedTheorem).not.toBe(rawTheorem);
     expect(parsedTheorem?.drillStack).not.toBe(rawTheorem.drillStack);
     expect(Object.isFrozen(parsedTheorem)).toBe(true);
     expect(isMathmateHistoryState(rawTheorem)).toBe(true);
+
+    const parsedCatalog = parseHistoryState({
+      __mathmateHistory: 1,
+      theoremId: 'main-lv1-01',
+      drillStack: [],
+      axiom: null,
+      bedrocksCategory: 'all',
+      drawerOpen: false,
+    });
+    expect(parsedCatalog?.bedrocksCategory).toBe('all');
+
+    const parsedBrowseFromCatalog = parseHistoryState({
+      __mathmateHistory: 1,
+      theoremId: 'main-lv1-01',
+      drillStack: [],
+      axiom: { kind: 'axiom', axiomId: 'axiom-even-odd', mode: 'browse' },
+      bedrocksCategory: 'integers',
+      drawerOpen: false,
+    });
+    expect(parsedBrowseFromCatalog?.bedrocksCategory).toBe('integers');
+    expect(parsedBrowseFromCatalog?.axiom).toEqual({
+      kind: 'axiom',
+      axiomId: 'axiom-even-odd',
+      mode: 'browse',
+    });
 
     const parsedAxiom = parseHistoryState({
       __mathmateHistory: 1,
@@ -205,6 +267,7 @@ describe('src/core/history', () => {
       axiom: { kind: 'axiom', axiomId: 'axiom-even-odd', mode: 'browse' },
       drawerOpen: false,
     });
+    expect(parsedAxiom?.bedrocksCategory).toBeNull();
     expect(parsedAxiom?.axiom).toEqual({
       kind: 'axiom',
       axiomId: 'axiom-even-odd',
@@ -224,6 +287,7 @@ describe('src/core/history', () => {
       drawerOpen: true,
     });
     expect(parsedLocal?.drawerOpen).toBe(true);
+    expect(parsedLocal?.bedrocksCategory).toBeNull();
     expect(parsedLocal?.axiom).toEqual({
       kind: 'local-definition',
       sourceTheoremId: 'main-lv1-08',
@@ -243,6 +307,7 @@ describe('src/core/history', () => {
       theoremId: null,
       drillStack: [],
       axiom: null,
+      bedrocksCategory: null,
       drawerOpen: false,
     });
 
@@ -341,6 +406,26 @@ describe('src/core/history', () => {
         ...validBase,
         axiom: { kind: 'local-definition', sourceTheoremId: 'main-lv1-08', term: 't', body: 42 },
       },
+      { ...validBase, bedrocksCategory: 'invalid' },
+      { ...validBase, bedrocksCategory: 123 },
+      { ...validBase, bedrocksCategory: undefined },
+      { ...validBase, bedrocksCategory: '__proto__' },
+      {
+        ...validBase,
+        axiom: { kind: 'axiom', axiomId: 'axiom-even-odd', mode: 'drilldown' },
+        bedrocksCategory: 'integers',
+      },
+      {
+        ...validBase,
+        axiom: { kind: 'local-definition', sourceTheoremId: 'main-lv1-01', term: 't', body: 'b' },
+        bedrocksCategory: 'all',
+      },
+      Object.defineProperty({ ...validBase }, 'bedrocksCategory', {
+        enumerable: true,
+        get() {
+          throw new Error('bedrocks getter boom');
+        },
+      }),
       pollutedRoot,
       pollutedAxiom,
       throwingGetterObj,
@@ -411,6 +496,17 @@ describe('src/core/history', () => {
       },
     });
 
+    const withCatalogAll = createHistoryState({
+      theoremId: 'main-lv1-10',
+      drillStack: ['main-lv1-16'],
+      bedrocksCategory: 'all',
+    });
+    const withCatalogIntegers = createHistoryState({
+      theoremId: 'main-lv1-10',
+      drillStack: ['main-lv1-16'],
+      bedrocksCategory: 'integers',
+    });
+
     expect(areHistoryStatesEquivalent(null, null)).toBe(true);
     expect(areHistoryStatesEquivalent(base, null)).toBe(false);
     expect(areHistoryStatesEquivalent(null, base)).toBe(false);
@@ -423,6 +519,8 @@ describe('src/core/history', () => {
     expect(areHistoryStatesEquivalent(withAxiom, withAxiomBrowse)).toBe(false);
     expect(areHistoryStatesEquivalent(withAxiom, withLocal)).toBe(false);
     expect(areHistoryStatesEquivalent(withLocal, withLocalDiffBody)).toBe(false);
+    expect(areHistoryStatesEquivalent(base, withCatalogAll)).toBe(false);
+    expect(areHistoryStatesEquivalent(withCatalogAll, withCatalogIntegers)).toBe(false);
   });
 });
 

@@ -1,8 +1,11 @@
 import { isForbiddenObjectKey } from './backup';
+import { AXIOM_CATEGORIES, type AxiomCategory } from './types';
 
 export const MATHMATE_HISTORY_VERSION = 1 as const;
 
 export type MathmateHistoryAxiomMode = 'drilldown' | 'browse';
+
+export type MathmateHistoryBedrocksCategory = AxiomCategory | 'all';
 
 export type MathmateHistoryAxiomState =
   | {
@@ -22,6 +25,7 @@ export interface MathmateHistoryState {
   readonly theoremId: string | null;
   readonly drillStack: readonly string[];
   readonly axiom: MathmateHistoryAxiomState | null;
+  readonly bedrocksCategory: MathmateHistoryBedrocksCategory | null;
   readonly drawerOpen: boolean;
 }
 
@@ -29,7 +33,38 @@ export interface MathmateHistoryStateInput {
   theoremId?: string | null;
   drillStack?: readonly string[];
   axiom?: MathmateHistoryAxiomState | null;
+  bedrocksCategory?: MathmateHistoryBedrocksCategory | null;
   drawerOpen?: boolean;
+}
+
+const VALID_BEDROCKS_CATEGORIES: ReadonlySet<string> = new Set<string>([
+  'all',
+  ...AXIOM_CATEGORIES,
+]);
+
+function normalizeBedrocksCategory(
+  value: unknown,
+): MathmateHistoryBedrocksCategory | null {
+  if (typeof value === 'string' && VALID_BEDROCKS_CATEGORIES.has(value)) {
+    return value as MathmateHistoryBedrocksCategory;
+  }
+  return null;
+}
+
+function parseBedrocksCategoryStrict(
+  value: unknown,
+): { ok: true; value: MathmateHistoryBedrocksCategory | null } | { ok: false } {
+  if (value === null) {
+    return { ok: true, value: null };
+  }
+  if (typeof value === 'string' && VALID_BEDROCKS_CATEGORIES.has(value)) {
+    return { ok: true, value: value as MathmateHistoryBedrocksCategory };
+  }
+  return { ok: false };
+}
+
+function allowsBedrocksCategory(axiom: MathmateHistoryAxiomState | null): boolean {
+  return axiom === null || (axiom.kind === 'axiom' && axiom.mode === 'browse');
 }
 
 const HAS_OWN = Object.prototype.hasOwnProperty;
@@ -189,6 +224,7 @@ const EMPTY_HISTORY_STATE: MathmateHistoryState = Object.freeze({
   theoremId: null,
   drillStack: Object.freeze([] as string[]),
   axiom: null,
+  bedrocksCategory: null,
   drawerOpen: false,
 });
 
@@ -218,11 +254,17 @@ export function createHistoryState(
       }
     }
 
+    const axiom = normalizeAxiomState(input.axiom);
+    const bedrocksCategory = allowsBedrocksCategory(axiom)
+      ? normalizeBedrocksCategory(input.bedrocksCategory)
+      : null;
+
     return Object.freeze({
       __mathmateHistory: MATHMATE_HISTORY_VERSION,
       theoremId,
       drillStack: Object.freeze(cleanStack),
-      axiom: normalizeAxiomState(input.axiom),
+      axiom,
+      bedrocksCategory,
       drawerOpen: Boolean(input.drawerOpen),
     });
   } catch {
@@ -294,6 +336,23 @@ export function parseHistoryState(value: unknown): MathmateHistoryState | null {
       return null;
     }
 
+    let bedrocksCategory: MathmateHistoryBedrocksCategory | null = null;
+    if (HAS_OWN.call(value, 'bedrocksCategory')) {
+      const bedrocksProp = readOwnDataProperty(value, 'bedrocksCategory');
+      if (!bedrocksProp.ok) {
+        return null;
+      }
+      const parsedCategory = parseBedrocksCategoryStrict(bedrocksProp.value);
+      if (!parsedCategory.ok) {
+        return null;
+      }
+      bedrocksCategory = parsedCategory.value;
+    }
+
+    if (bedrocksCategory !== null && !allowsBedrocksCategory(parsedAxiom.value)) {
+      return null;
+    }
+
     const drawerProp = readOwnDataProperty(value, 'drawerOpen');
     if (!drawerProp.ok || typeof drawerProp.value !== 'boolean') {
       return null;
@@ -304,6 +363,7 @@ export function parseHistoryState(value: unknown): MathmateHistoryState | null {
       theoremId,
       drillStack: Object.freeze(drillStack),
       axiom: parsedAxiom.value,
+      bedrocksCategory,
       drawerOpen: drawerProp.value,
     });
   } catch {
@@ -352,6 +412,7 @@ export function areHistoryStatesEquivalent(
     if (
       a.__mathmateHistory !== b.__mathmateHistory ||
       a.theoremId !== b.theoremId ||
+      a.bedrocksCategory !== b.bedrocksCategory ||
       a.drawerOpen !== b.drawerOpen
     ) {
       return false;

@@ -171,12 +171,17 @@ export function createAppHistoryController(
   const scheduleFallbackTimer = (): void => {
     clearFallbackTimer();
     const myTimerGen = fallbackTimerGen;
+    // Yield one macrotask so a heavy synchronous React render (e.g., mounting 39 KaTeX cards)
+    // cannot burn the 150 ms fallback window before popstate gets a turn to run.
     fallbackTimer = setTimeout(() => {
       if (destroyed || myTimerGen !== fallbackTimerGen) return;
-      fallbackTimer = null;
-      pendingTraversal = null;
-      flushDeferredOps();
-    }, TRAVERSAL_FALLBACK_TIMEOUT_MS);
+      fallbackTimer = setTimeout(() => {
+        if (destroyed || myTimerGen !== fallbackTimerGen) return;
+        fallbackTimer = null;
+        pendingTraversal = null;
+        flushDeferredOps();
+      }, TRAVERSAL_FALLBACK_TIMEOUT_MS);
+    }, 0);
   };
 
   const executeProgrammaticPop = (

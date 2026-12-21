@@ -1222,4 +1222,323 @@ describe('Warm-Paper Textbook StudyScreen & CurriculumDrawer UI integration', ()
     expect(within(screen.getByRole('article')).getByText('THEOREM 1.16')).toBeInTheDocument();
     expect(screen.queryByRole('navigation', { name: 'Proof drill-down breadcrumb' })).not.toBeInTheDocument();
   });
+
+  it('opens full-page Bedrocks & Axioms view from drawer, filters by category via replaceState, drills into AxiomView, handles Back/Forward and in-app returns, and clears on cross-tab sync', async () => {
+    const startPathname = window.location.pathname;
+    window.history.replaceState(null, '');
+    const pushSpy = vi.spyOn(window.history, 'pushState');
+    const replaceSpy = vi.spyOn(window.history, 'replaceState');
+    const backSpy = vi.spyOn(window.history, 'back');
+
+    const waitForNextPopState = () =>
+      new Promise<void>((resolve) => {
+        window.addEventListener('popstate', () => resolve(), { once: true });
+      });
+
+    const store = createTestStore();
+    storesToCleanup.push(store);
+    await store.hydrate();
+
+    const { container } = render(<StudyScreen theorems={theorems} axioms={axioms} store={store} />);
+    const s101 = parseHistoryState(window.history.state);
+    expect(s101).toEqual(createHistoryState({ theoremId: 'main-lv1-01' }));
+
+    // 1. Open Curriculum Drawer -> Axioms (39) -> Browse All Bedrocks & Axioms (replaces drawer entry)
+    fireEvent.click(screen.getByRole('button', { name: 'Open curriculum map and review queue' }));
+    const drawerDialog = screen.getByRole('dialog');
+    fireEvent.click(within(drawerDialog).getByRole('tab', { name: /Axioms \(39\)/i }));
+    const pushesBeforeOpen = pushSpy.mock.calls.length;
+    const replacesBeforeOpen = replaceSpy.mock.calls.length;
+    fireEvent.click(within(drawerDialog).getByRole('button', { name: 'Browse All Bedrocks & Axioms' }));
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(pushSpy.mock.calls.length).toBe(pushesBeforeOpen);
+    expect(replaceSpy.mock.calls.length).toBe(replacesBeforeOpen + 1);
+    expect(parseHistoryState(window.history.state)).toEqual(
+      createHistoryState({ theoremId: 'main-lv1-01', bedrocksCategory: 'all' }),
+    );
+
+    // Renders textbook appendix header, all 6 filter pills with exact counts, all 5 categories, 39 cards, and calm return footer
+    expect(screen.getByRole('heading', { level: 1, name: 'Bedrocks & Axioms' })).toBeInTheDocument();
+    expect(screen.getByText('39 foundational axioms & definitions across 5 domains')).toBeInTheDocument();
+    const filterGroup = screen.getByRole('group', { name: 'Filter bedrocks by category' });
+    expect(within(filterGroup).getByRole('button', { name: 'All (39)' })).toHaveAttribute('aria-pressed', 'true');
+    expect(within(filterGroup).getByRole('button', { name: 'Logic (8)' })).toHaveAttribute('aria-pressed', 'false');
+    expect(within(filterGroup).getByRole('button', { name: 'Integers (8)' })).toHaveAttribute('aria-pressed', 'false');
+    expect(within(filterGroup).getByRole('button', { name: 'Sets (5)' })).toHaveAttribute('aria-pressed', 'false');
+    expect(within(filterGroup).getByRole('button', { name: 'Analysis (11)' })).toHaveAttribute('aria-pressed', 'false');
+    expect(within(filterGroup).getByRole('button', { name: 'Structures (7)' })).toHaveAttribute('aria-pressed', 'false');
+
+    expect(screen.getByRole('heading', { level: 2, name: 'Logic & Proof Rules' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: 'Integers & Arithmetic' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: 'Sets, Functions & Relations' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: 'Real Analysis & Ordered Field' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: 'Algebra, Metric & Topology' })).toBeInTheDocument();
+    expect(screen.getAllByRole('article')).toHaveLength(39);
+    expect(container.querySelectorAll('.katex').length).toBeGreaterThan(39);
+    expect(container.querySelectorAll('.katex-error')).toHaveLength(0);
+
+    // Calm footer replaces Revisit | With Hints | Solved bar
+    expect(screen.queryByRole('button', { name: 'Solved' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Revisit' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'With Hints' })).not.toBeInTheDocument();
+    const bedrocksFooter = screen.getByRole('navigation', { name: 'Bedrocks reference navigation controls' });
+    expect(within(bedrocksFooter).getByRole('button', { name: 'Return to THEOREM 1.1' })).toBeInTheDocument();
+
+    // 2. Filter by Integers (8) -> uses replaceState (no extra Back step pushed)
+    const pushesBeforeFilter = pushSpy.mock.calls.length;
+    const replacesBeforeFilter = replaceSpy.mock.calls.length;
+    fireEvent.click(within(filterGroup).getByRole('button', { name: 'Integers (8)' }));
+    expect(pushSpy.mock.calls.length).toBe(pushesBeforeFilter);
+    expect(replaceSpy.mock.calls.length).toBe(replacesBeforeFilter + 1);
+    const sIntegers = parseHistoryState(window.history.state);
+    expect(sIntegers).toEqual(
+      createHistoryState({ theoremId: 'main-lv1-01', bedrocksCategory: 'integers' }),
+    );
+    expect(within(filterGroup).getByRole('button', { name: 'Integers (8)' })).toHaveAttribute('aria-pressed', 'true');
+    expect(within(filterGroup).getByRole('button', { name: 'All (39)' })).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getAllByRole('article')).toHaveLength(8);
+    expect(screen.queryByRole('heading', { level: 2, name: 'Logic & Proof Rules' })).not.toBeInTheDocument();
+
+    // Opening and closing Drawer from BedrocksView preserves the Integers filter
+    fireEvent.click(screen.getByRole('button', { name: 'Open curriculum map and review queue' }));
+    expect(parseHistoryState(window.history.state)).toEqual(
+      createHistoryState({ theoremId: 'main-lv1-01', bedrocksCategory: 'integers', drawerOpen: true }),
+    );
+    const drawerPop = waitForNextPopState();
+    fireEvent.click(screen.getByRole('button', { name: 'Close curriculum drawer' }));
+    await act(async () => {
+      await drawerPop;
+    });
+    expect(screen.getByRole('heading', { level: 1, name: 'Bedrocks & Axioms' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Integers (8)' })).toHaveAttribute('aria-pressed', 'true');
+
+    // 3. Click Even & Odd Integers -> pushes AxiomView with bedrocksCategory='integers'
+    const pushesBeforeAxiom = pushSpy.mock.calls.length;
+    fireEvent.click(screen.getByRole('button', { name: /Used in \d+ theorems?: Even & Odd Integers/i }));
+    expect(pushSpy.mock.calls.length).toBe(pushesBeforeAxiom + 1);
+    const sEvenFromBedrocks = parseHistoryState(window.history.state);
+    expect(sEvenFromBedrocks).toEqual(
+      createHistoryState({
+        theoremId: 'main-lv1-01',
+        axiom: { kind: 'axiom', axiomId: 'axiom-even-odd', mode: 'browse' },
+        bedrocksCategory: 'integers',
+      }),
+    );
+    expect(screen.getByRole('heading', { level: 1, name: /Even & Odd Integers/i })).toBeInTheDocument();
+    expect(within(screen.getByRole('navigation', { name: 'Axiom drill-down breadcrumb' })).getByRole('button', { name: 'Back to Bedrocks & Axioms' })).toBeInTheDocument();
+    expect(within(screen.getByRole('navigation', { name: 'Axiom navigation controls' })).getByRole('button', { name: 'Back to Bedrocks & Axioms' })).toBeInTheDocument();
+
+    // 4. popstate (Back) -> returns to BedrocksView with Integers filter intact; Forward restores AxiomView with Back to Bedrocks & Axioms
+    act(() => {
+      window.dispatchEvent(new PopStateEvent('popstate', { state: sIntegers }));
+    });
+    expect(screen.getByRole('heading', { level: 1, name: 'Bedrocks & Axioms' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Integers (8)' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getAllByRole('article')).toHaveLength(8);
+
+    act(() => {
+      window.dispatchEvent(new PopStateEvent('popstate', { state: sEvenFromBedrocks }));
+    });
+    expect(screen.getByRole('heading', { level: 1, name: /Even & Odd Integers/i })).toBeInTheDocument();
+    expect(within(screen.getByRole('navigation', { name: 'Axiom navigation controls' })).getByRole('button', { name: 'Back to Bedrocks & Axioms' })).toBeInTheDocument();
+
+    // Back twice -> BedrocksView (Integers) -> active Study theorem (skipping closed drawer)
+    act(() => {
+      window.dispatchEvent(new PopStateEvent('popstate', { state: sIntegers }));
+    });
+    expect(screen.getByRole('heading', { level: 1, name: 'Bedrocks & Axioms' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Integers (8)' })).toHaveAttribute('aria-pressed', 'true');
+
+    act(() => {
+      window.dispatchEvent(new PopStateEvent('popstate', { state: s101 }));
+    });
+    expect(within(screen.getByRole('article')).getByText('THEOREM 1.1')).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Solved' })).toBeInTheDocument();
+
+    // 5. In-app Back to Bedrocks & Axioms button calls history.back() and restores filtered view
+    fireEvent.click(screen.getByRole('button', { name: 'Open curriculum map and review queue' }));
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Browse All Bedrocks & Axioms' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Integers (8)' }));
+    fireEvent.click(screen.getByRole('button', { name: /Used in \d+ theorems?: Even & Odd Integers/i }));
+    const backsBeforeInApp = backSpy.mock.calls.length;
+    const inAppAxiomPop = waitForNextPopState();
+    fireEvent.click(
+      within(screen.getByRole('navigation', { name: 'Axiom drill-down breadcrumb' })).getByRole(
+        'button',
+        { name: 'Back to Bedrocks & Axioms' },
+      ),
+    );
+    expect(screen.getByRole('heading', { level: 1, name: 'Bedrocks & Axioms' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Integers (8)' })).toHaveAttribute('aria-pressed', 'true');
+    expect(backSpy.mock.calls.length).toBe(backsBeforeInApp + 1);
+    await act(async () => {
+      await inAppAxiomPop;
+    });
+
+    // Non-navigating cross-tab progress update preserves BedrocksView
+    act(() => {
+      store.handleCrossTabMessage({
+        tabId: 'other-tab',
+        type: 'progress-updated',
+        theoremId: 'main-lv1-01',
+        record: { status: 'solved', maxHintTier: 0, updatedAt: 1700000000300 },
+        timestamp: 1700000000300,
+      });
+    });
+    expect(screen.getByRole('heading', { level: 1, name: 'Bedrocks & Axioms' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Integers (8)' })).toHaveAttribute('aria-pressed', 'true');
+
+    // Cross-tab navigation clears BedrocksView via replaceState
+    const pushesBeforeSync = pushSpy.mock.calls.length;
+    const replacesBeforeSync = replaceSpy.mock.calls.length;
+    act(() => {
+      store.handleCrossTabMessage({
+        tabId: 'other-tab',
+        type: 'settings-updated',
+        settings: { theme: 'light', currentTheoremId: 'main-lv1-05', wakeLockPreferred: false },
+        timestamp: 1700000000310,
+      });
+    });
+    expect(within(screen.getByRole('article')).getByText('THEOREM 1.5')).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { level: 1, name: 'Bedrocks & Axioms' })).not.toBeInTheDocument();
+    expect(pushSpy.mock.calls.length).toBe(pushesBeforeSync);
+    expect(replaceSpy.mock.calls.length).toBe(replacesBeforeSync + 1);
+    expect(parseHistoryState(window.history.state)).toEqual(
+      createHistoryState({ theoremId: 'main-lv1-05', bedrocksCategory: null }),
+    );
+    expect(window.location.pathname).toBe(startPathname);
+
+    // Cross-tab state-replaced (backup import) also clears BedrocksView cleanly
+    fireEvent.click(screen.getByRole('button', { name: 'Open curriculum map and review queue' }));
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Browse All Bedrocks & Axioms' }));
+    expect(screen.getByRole('heading', { level: 1, name: 'Bedrocks & Axioms' })).toBeInTheDocument();
+    act(() => {
+      store.handleCrossTabMessage({
+        tabId: 'other-tab',
+        type: 'state-replaced',
+        settings: { theme: 'light', currentTheoremId: 'main-lv1-05', wakeLockPreferred: false },
+        progress: {},
+        timestamp: 1700000000320,
+      });
+    });
+    expect(within(screen.getByRole('article')).getByText('THEOREM 1.5')).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { level: 1, name: 'Bedrocks & Axioms' })).not.toBeInTheDocument();
+  });
+
+  it('re-opening Browse All Bedrocks & Axioms from filtered BedrocksView or nested AxiomView leaves zero phantom history entries', async () => {
+    window.history.replaceState(null, '');
+    const backSpy = vi.spyOn(window.history, 'back');
+    const goSpy = vi.spyOn(window.history, 'go');
+
+    const waitForNextPopState = () =>
+      new Promise<void>((resolve) => {
+        window.addEventListener('popstate', () => resolve(), { once: true });
+      });
+
+    const store = createTestStore();
+    storesToCleanup.push(store);
+    await store.hydrate();
+
+    render(<StudyScreen theorems={theorems} axioms={axioms} store={store} />);
+
+    // Establish base entry (1.1) -> advance to 1.2 so Back from 1.2 unambiguously proves zero phantom entries
+    fireEvent.click(screen.getByRole('button', { name: 'Solved' }));
+    expect(within(screen.getByRole('article')).getByText('THEOREM 1.2')).toBeInTheDocument();
+    const s102 = createHistoryState({ theoremId: 'main-lv1-02' });
+
+    // Repro 1: Study 1.2 -> Drawer -> Axioms (39) -> Browse All -> Integers (8) -> Drawer -> Browse All -> Return to 1.2 -> Back must land on 1.1
+    fireEvent.click(screen.getByRole('button', { name: 'Open curriculum map and review queue' }));
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('tab', { name: /Axioms \(39\)/i }));
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Browse All Bedrocks & Axioms' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Integers (8)' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Open curriculum map and review queue' }));
+
+    const backsBeforeRepro1 = backSpy.mock.calls.length;
+    const repro1Pop = waitForNextPopState();
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Browse All Bedrocks & Axioms' }));
+    expect(screen.getByRole('button', { name: 'All (39)' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getAllByRole('article')).toHaveLength(39);
+    expect(backSpy.mock.calls.length).toBe(backsBeforeRepro1 + 1);
+    await act(async () => {
+      await repro1Pop;
+    });
+    expect(parseHistoryState(window.history.state)).toEqual(
+      createHistoryState({ theoremId: 'main-lv1-02', bedrocksCategory: 'all' }),
+    );
+
+    const returnPop1 = waitForNextPopState();
+    fireEvent.click(
+      within(screen.getByRole('navigation', { name: 'Bedrocks reference navigation controls' })).getByRole(
+        'button',
+        { name: 'Return to THEOREM 1.2' },
+      ),
+    );
+    await act(async () => {
+      await returnPop1;
+    });
+    expect(within(screen.getByRole('article')).getByText('THEOREM 1.2')).toBeInTheDocument();
+    expect(parseHistoryState(window.history.state)).toEqual(s102);
+
+    const backAfterRepro1 = waitForNextPopState();
+    act(() => {
+      window.history.back();
+    });
+    await act(async () => {
+      await backAfterRepro1;
+    });
+    expect(within(screen.getByRole('article')).getByText('THEOREM 1.1')).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { level: 1, name: 'Bedrocks & Axioms' })).not.toBeInTheDocument();
+
+    // Advance back to 1.2 for Repro 2
+    fireEvent.click(screen.getByRole('button', { name: 'Solved' }));
+    expect(within(screen.getByRole('article')).getByText('THEOREM 1.2')).toBeInTheDocument();
+
+    // Repro 2: Study 1.2 -> Drawer -> Browse All -> Integers (8) -> Even & Odd Integers -> Drawer -> Browse All -> Return to 1.2 -> Back must land on 1.1
+    fireEvent.click(screen.getByRole('button', { name: 'Open curriculum map and review queue' }));
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Browse All Bedrocks & Axioms' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Integers (8)' }));
+    fireEvent.click(screen.getByRole('button', { name: /Used in \d+ theorems?: Even & Odd Integers/i }));
+    fireEvent.click(screen.getByRole('button', { name: 'Open curriculum map and review queue' }));
+
+    const gosBeforeRepro2 = goSpy.mock.calls.length;
+    const repro2Pop = waitForNextPopState();
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Browse All Bedrocks & Axioms' }));
+    expect(screen.getByRole('heading', { level: 1, name: 'Bedrocks & Axioms' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'All (39)' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getAllByRole('article')).toHaveLength(39);
+    expect(goSpy.mock.calls.length).toBe(gosBeforeRepro2 + 1);
+    expect(goSpy).toHaveBeenLastCalledWith(-2);
+    await act(async () => {
+      await repro2Pop;
+    });
+    expect(parseHistoryState(window.history.state)).toEqual(
+      createHistoryState({ theoremId: 'main-lv1-02', bedrocksCategory: 'all' }),
+    );
+
+    const returnPop2 = waitForNextPopState();
+    fireEvent.click(
+      within(screen.getByRole('navigation', { name: 'Bedrocks reference navigation controls' })).getByRole(
+        'button',
+        { name: 'Return to THEOREM 1.2' },
+      ),
+    );
+    await act(async () => {
+      await returnPop2;
+    });
+    expect(within(screen.getByRole('article')).getByText('THEOREM 1.2')).toBeInTheDocument();
+    expect(parseHistoryState(window.history.state)).toEqual(s102);
+
+    const backAfterRepro2 = waitForNextPopState();
+    act(() => {
+      window.history.back();
+    });
+    await act(async () => {
+      await backAfterRepro2;
+    });
+    expect(within(screen.getByRole('article')).getByText('THEOREM 1.1')).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { level: 1, name: 'Bedrocks & Axioms' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { level: 1, name: /Even & Odd Integers/i })).not.toBeInTheDocument();
+  });
 });
