@@ -280,11 +280,13 @@ describe('packs-loader integration', () => {
     }
   });
 
-  it('provides rigorous symbolic examProof ending in \\blacksquare for all 305 Main Lv. 1-8 theorems', () => {
+  it('provides rigorous symbolic examProof ending in \\blacksquare for all 390 theorems across Main Lv. 1-8, LA, and NT', () => {
     const theorems = loadAllTheorems();
     const mainSpine = theorems.filter(
       (t) => t.track === 'main' && t.level >= 1 && t.level <= 8,
     );
+    const laTrack = theorems.filter((t) => t.track === 'linear-algebra');
+    const ntTrack = theorems.filter((t) => t.track === 'number-theory');
     expect(mainSpine).toHaveLength(305);
     expect(mainSpine.filter((t) => t.level === 1)).toHaveLength(35);
     expect(mainSpine.filter((t) => t.level === 2)).toHaveLength(35);
@@ -294,12 +296,34 @@ describe('packs-loader integration', () => {
     expect(mainSpine.filter((t) => t.level === 6)).toHaveLength(45);
     expect(mainSpine.filter((t) => t.level === 7)).toHaveLength(35);
     expect(mainSpine.filter((t) => t.level === 8)).toHaveLength(35);
+    expect(laTrack).toHaveLength(45);
+    expect(ntTrack).toHaveLength(40);
+
+    const covered = [...mainSpine, ...laTrack, ...ntTrack];
+    expect(covered).toHaveLength(390);
 
     const mainKeys = new Set(
       theorems.filter((t) => t.track === 'main').map((t) => `${t.level}.${t.order}`),
     );
+    const sideMeta: Partial<
+      Record<
+        (typeof covered)[number]['track'],
+        { code: string; orders: Set<number>; forbiddenCodes: string[] }
+      >
+    > = {
+      'linear-algebra': {
+        code: 'LA',
+        orders: new Set(laTrack.map((t) => t.order)),
+        forbiddenCodes: ['NT', 'AA', 'TOP'],
+      },
+      'number-theory': {
+        code: 'NT',
+        orders: new Set(ntTrack.map((t) => t.order)),
+        forbiddenCodes: ['LA', 'AA', 'TOP'],
+      },
+    };
 
-    for (const theorem of mainSpine) {
+    for (const theorem of covered) {
       expect(typeof theorem.examProof, `${theorem.id} missing examProof`).toBe('string');
       const exam = theorem.examProof!.trim();
       expect(exam.length, `${theorem.id} has empty examProof`).toBeGreaterThan(0);
@@ -316,21 +340,50 @@ describe('packs-loader integration', () => {
         ).not.toContain('\n\n');
       }
 
-      const citationGroups = exam.matchAll(
-        /(?:Theorems?|Thm\.\s*\}?)\s*([0-9]+\.[0-9]+(?:\s*(?:,|and)\s*[0-9]+\.[0-9]+)*)/g,
-      );
-      for (const group of citationGroups) {
-        for (const ref of group[1]!.matchAll(/([0-9]+)\.([0-9]+)/g)) {
-          const refLevel = Number(ref[1]);
-          const refOrder = Number(ref[2]);
+      if (theorem.track === 'main') {
+        const citationGroups = exam.matchAll(
+          /(?:Theorems?|Thm\.\s*\}?)\s*([0-9]+\.[0-9]+(?:\s*(?:,|and)\s*[0-9]+\.[0-9]+)*)/g,
+        );
+        for (const group of citationGroups) {
+          for (const ref of group[1]!.matchAll(/([0-9]+)\.([0-9]+)/g)) {
+            const refLevel = Number(ref[1]);
+            const refOrder = Number(ref[2]);
+            expect(
+              mainKeys.has(`${refLevel}.${refOrder}`),
+              `${theorem.id} examProof references nonexistent Theorem ${refLevel}.${refOrder}`,
+            ).toBe(true);
+            expect(
+              refLevel < theorem.level ||
+                (refLevel === theorem.level && refOrder < theorem.order),
+              `${theorem.id} examProof contains forward or self citation Theorem ${refLevel}.${refOrder}`,
+            ).toBe(true);
+          }
+        }
+      } else {
+        const meta = sideMeta[theorem.track]!;
+        expect(
+          exam,
+          `${theorem.id} examProof must not cite Main-track Theorem L.O`,
+        ).not.toMatch(/(?:Theorems?|Thm\.\s*\}?)\s*[0-9]+\.[0-9]+/);
+
+        for (const forbidden of meta.forbiddenCodes) {
+          const crossPattern = new RegExp(`\\b${forbidden}\\b\\}?\\s*(?:\\\\cdot|·)`);
           expect(
-            mainKeys.has(`${refLevel}.${refOrder}`),
-            `${theorem.id} examProof references nonexistent Theorem ${refLevel}.${refOrder}`,
+            exam,
+            `${theorem.id} examProof must not cross-cite track ${forbidden}`,
+          ).not.toMatch(crossPattern);
+        }
+
+        const sameTrackPattern = new RegExp(`\\b${meta.code}\\}?\\s*(?:\\\\cdot|·)\\s*([0-9]+)`, 'g');
+        for (const match of exam.matchAll(sameTrackPattern)) {
+          const refOrder = Number(match[1]);
+          expect(
+            meta.orders.has(refOrder),
+            `${theorem.id} examProof references nonexistent ${meta.code} · ${refOrder}`,
           ).toBe(true);
           expect(
-            refLevel < theorem.level ||
-              (refLevel === theorem.level && refOrder < theorem.order),
-            `${theorem.id} examProof contains forward or self citation Theorem ${refLevel}.${refOrder}`,
+            refOrder < theorem.order,
+            `${theorem.id} examProof contains forward or self citation ${meta.code} · ${refOrder}`,
           ).toBe(true);
         }
       }
