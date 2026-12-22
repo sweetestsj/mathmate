@@ -25,6 +25,7 @@ import {
   groupAxiomsByCategory,
   resolveDefinitionTarget,
 } from '../../src/core/axioms';
+import { searchCurriculum } from '../../src/core/search';
 import { validateAxiomsPack, validateCurriculum } from '../../src/core/validator';
 import type { AppSettings, ProgressMap } from '../../src/core/types';
 import { loadAllAxioms, loadAxiomsPack } from '../../src/data/axioms';
@@ -1065,5 +1066,79 @@ describe('packs-loader integration', () => {
     expect(l823.totalTheorems).toBe(33);
     expect(l823.totalAxioms).toBe(8);
     expect(l823.maxDepth).toBe(11);
+  });
+
+  it('searches all 475 real theorems and 60 axioms deterministically across labels, diacritics, and shared concepts', () => {
+    const theorems = loadAllTheorems();
+    const axioms = loadAllAxioms();
+    expect(theorems).toHaveLength(475);
+    expect(axioms).toHaveLength(60);
+
+    // Exact label & ID lookups
+    const labelCases: ReadonlyArray<readonly [string, string]> = [
+      ['4.10', 'main-lv4-10'],
+      ['THEOREM 4.10', 'main-lv4-10'],
+      ['thm 4.10', 'main-lv4-10'],
+      ['LA 19', 'side-la-19'],
+      ['LA · 19', 'side-la-19'],
+      ['NT 35', 'side-nt-35'],
+      ['AA 16', 'side-aa-16'],
+      ['TOP 23', 'side-top-23'],
+      ['main-lv4-10', 'main-lv4-10'],
+      ['side-la-19', 'side-la-19'],
+    ];
+    for (const [query, expectedId] of labelCases) {
+      const res = searchCurriculum(query, theorems, axioms);
+      expect(res.theorems[0]?.theorem.id, `query=${query}`).toBe(expectedId);
+      expect(res.theorems[0]?.matchReason, `query=${query}`).toBe('label');
+      expect(res.axioms, `query=${query}`).toHaveLength(0);
+    }
+
+    // Diacritic folding across real theorem packs
+    expect(searchCurriculum('Hopital', theorems, axioms).theorems.map((r) => r.theorem.id)).toEqual([
+      'main-lv4-26',
+      'main-lv4-27',
+    ]);
+    expect(searchCurriculum('Erdos', theorems, axioms).theorems.some((r) => r.theorem.id === 'main-lv2-35')).toBe(
+      true,
+    );
+    expect(searchCurriculum('Bezout', theorems, axioms).theorems.some((r) => r.theorem.id === 'side-nt-04')).toBe(
+      true,
+    );
+    expect(searchCurriculum('Holder', theorems, axioms).theorems.some((r) => r.theorem.id === 'main-lv8-20')).toBe(
+      true,
+    );
+    expect(searchCurriculum('Mobius', theorems, axioms).theorems.some((r) => r.theorem.id === 'side-nt-14')).toBe(
+      true,
+    );
+    expect(searchCurriculum('Cesaro', theorems, axioms).theorems.some((r) => r.theorem.id === 'main-lv3-18')).toBe(
+      true,
+    );
+
+    // Multi-token & shared concept queries
+    const mvt = searchCurriculum('mean value', theorems, axioms);
+    expect(mvt.theorems.some((r) => r.theorem.id === 'main-lv4-16')).toBe(true);
+    expect(mvt.theorems.some((r) => r.theorem.id === 'main-lv4-20')).toBe(true);
+
+    const sylow = searchCurriculum('sylow', theorems, axioms);
+    expect(sylow.theorems.map((r) => r.theorem.id)).toEqual(['side-aa-32', 'side-aa-33']);
+
+    const cauchy = searchCurriculum('Cauchy', theorems, axioms);
+    expect(cauchy.theorems.length).toBeGreaterThan(0);
+    expect(cauchy.axioms.some((r) => r.axiom.id === 'axiom-cauchy-sequence')).toBe(true);
+
+    const compactness = searchCurriculum('compactness', theorems, axioms);
+    expect(compactness.theorems.length).toBeGreaterThan(0);
+    expect(compactness.axioms.some((r) => r.axiom.id === 'axiom-compactness')).toBe(true);
+
+    // Deterministic repeatability across warm WeakMap cache hits
+    const secondCauchy = searchCurriculum('Cauchy', theorems, axioms);
+    expect(secondCauchy.theorems.map((r) => r.theorem.id)).toEqual(
+      cauchy.theorems.map((r) => r.theorem.id),
+    );
+    expect(secondCauchy.axioms.map((r) => r.axiom.id)).toEqual(
+      cauchy.axioms.map((r) => r.axiom.id),
+    );
+    expect(secondCauchy.totalCount).toBe(cauchy.totalCount);
   });
 });

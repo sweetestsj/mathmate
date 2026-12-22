@@ -2104,4 +2104,135 @@ describe('Warm-Paper Textbook StudyScreen & CurriculumDrawer UI integration', ()
     expect(within(bareContainer).queryByRole('button', { name: /Proof Lineage/i })).not.toBeInTheDocument();
     unmountBare();
   });
+
+  it('supports instant curriculum search inside CurriculumDrawer across theorems, axioms, Escape handling, and Browser History', async () => {
+    window.history.replaceState(null, '', window.location.pathname);
+    const store = createTestStore();
+    storesToCleanup.push(store);
+    await store.hydrate();
+    await store.setTheoremStatus('main-lv4-10', 'solved');
+
+    render(<StudyScreen theorems={theorems} axioms={axioms} store={store} />);
+    expect(within(screen.getByRole('article')).getByText('THEOREM 1.1')).toBeInTheDocument();
+    const s101 = parseHistoryState(window.history.state);
+    expect(s101).toEqual(createHistoryState({ theoremId: 'main-lv1-01' }));
+
+    // Open drawer -> verify search input & placeholder
+    fireEvent.click(screen.getByRole('button', { name: 'Open curriculum map and review queue' }));
+    let dialog = screen.getByRole('dialog');
+    let searchInput = within(dialog).getByRole('searchbox', {
+      name: 'Search theorems and axioms',
+    });
+    expect(searchInput).toHaveAttribute(
+      'placeholder',
+      'Search 475 theorems & 60 axioms (e.g. 4.10, Sylow, Cauchy)…',
+    );
+    expect(searchInput.className).toContain('min-h-[44px]');
+
+    // Type "4.10" -> tabs hide, exact THEOREM 4.10 (The Product Rule, Solved) appears -> click -> drawer closes & history replaces drawer entry
+    fireEvent.change(searchInput, { target: { value: '4.10' } });
+    expect(within(dialog).queryByRole('tablist')).not.toBeInTheDocument();
+    expect(within(dialog).getByText('Theorems (1)')).toBeInTheDocument();
+    const thm410Btn = within(dialog).getByRole('button', {
+      name: /THEOREM 4\.10.*The Product Rule.*Solved/i,
+    });
+    fireEvent.click(thm410Btn);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(within(screen.getByRole('article')).getByText('THEOREM 4.10')).toBeInTheDocument();
+    expect(parseHistoryState(window.history.state)).toEqual(
+      createHistoryState({ theoremId: 'main-lv4-10' }),
+    );
+
+    // Popstate Back skips closed drawer straight back to THEOREM 1.1
+    act(() => {
+      window.dispatchEvent(new PopStateEvent('popstate', { state: s101 }));
+    });
+    expect(within(screen.getByRole('article')).getByText('THEOREM 1.1')).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+    // Re-open drawer -> search resets cleanly -> search "Cauchy" -> both Theorems & Bedrock Axioms render
+    fireEvent.click(screen.getByRole('button', { name: 'Open curriculum map and review queue' }));
+    dialog = screen.getByRole('dialog');
+    searchInput = within(dialog).getByRole('searchbox', {
+      name: 'Search theorems and axioms',
+    });
+    expect(searchInput).toHaveValue('');
+    fireEvent.change(searchInput, { target: { value: 'Cauchy' } });
+    expect(within(dialog).getByRole('heading', { name: /Theorems \(\d+\)/ })).toBeInTheDocument();
+    expect(within(dialog).getByRole('heading', { name: /Bedrock Axioms \(\d+\)/ })).toBeInTheDocument();
+
+    const cauchyAxiomBtn = within(dialog).getByRole('button', {
+      name: /DEF.*Cauchy Sequence & Complete Metric Space/i,
+    });
+    fireEvent.click(cauchyAxiomBtn);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: /Cauchy Sequence & Complete Metric Space/i }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/WHY IT'S BEDROCK/i)).toBeInTheDocument();
+    expect(parseHistoryState(window.history.state)).toEqual(
+      createHistoryState({
+        theoremId: 'main-lv1-01',
+        axiom: { kind: 'axiom', axiomId: 'axiom-cauchy-sequence', mode: 'browse' },
+      }),
+    );
+
+    // Popstate Back skips closed drawer back to THEOREM 1.1
+    act(() => {
+      window.dispatchEvent(new PopStateEvent('popstate', { state: s101 }));
+    });
+    expect(within(screen.getByRole('article')).getByText('THEOREM 1.1')).toBeInTheDocument();
+
+    // Escape while search input is focused & non-empty clears search first; second Escape closes drawer
+    fireEvent.click(screen.getByRole('button', { name: 'Open curriculum map and review queue' }));
+    dialog = screen.getByRole('dialog');
+    searchInput = within(dialog).getByRole('searchbox', {
+      name: 'Search theorems and axioms',
+    });
+    searchInput.focus();
+    fireEvent.change(searchInput, { target: { value: 'Hopital' } });
+    expect(within(dialog).getAllByText("L'Hôpital's Rule", { exact: false })).toHaveLength(2);
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(searchInput).toHaveValue('');
+    expect(within(dialog).getByRole('tablist')).toBeInTheDocument();
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+    // Empty state + Clear search button + Clear × button + truncation caption
+    fireEvent.click(screen.getByRole('button', { name: 'Open curriculum map and review queue' }));
+    dialog = screen.getByRole('dialog');
+    searchInput = within(dialog).getByRole('searchbox', {
+      name: 'Search theorems and axioms',
+    });
+    fireEvent.change(searchInput, { target: { value: 'zzzz-no-such-theorem' } });
+    expect(
+      within(dialog).getByText(/No matching theorems or axioms for/i),
+    ).toHaveTextContent('zzzz-no-such-theorem');
+    const clearButtons = within(dialog).getAllByRole('button', { name: 'Clear search' });
+    expect(clearButtons.length).toBe(2);
+    expect(clearButtons[0]!.className).toContain('min-h-[44px]');
+    expect(clearButtons[0]!.className).toContain('min-w-[44px]');
+    expect(clearButtons[1]!.className).toContain('min-h-[44px]');
+    fireEvent.click(clearButtons[1]!);
+    expect(searchInput).toHaveValue('');
+    expect(document.activeElement).toBe(searchInput);
+    expect(within(dialog).getByRole('tablist')).toBeInTheDocument();
+
+    // Broad single-letter query shows calm truncation caption; Escape when unfocused closes drawer directly and resets query
+    fireEvent.change(searchInput, { target: { value: 'a' } });
+    expect(within(dialog).getByText(/Showing top \d+ of \d+ matches/i)).toBeInTheDocument();
+    const closeBtn = within(dialog).getByRole('button', { name: 'Close curriculum drawer' });
+    closeBtn.focus();
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+    // Reopen -> query reset to empty
+    fireEvent.click(screen.getByRole('button', { name: 'Open curriculum map and review queue' }));
+    expect(
+      within(screen.getByRole('dialog')).getByRole('searchbox', {
+        name: 'Search theorems and axioms',
+      }),
+    ).toHaveValue('');
+  });
 });
