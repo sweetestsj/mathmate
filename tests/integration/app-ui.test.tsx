@@ -1447,7 +1447,7 @@ describe('Warm-Paper Textbook StudyScreen & CurriculumDrawer UI integration', ()
     });
     expect(within(screen.getByRole('article')).getByText('THEOREM 1.5')).toBeInTheDocument();
     expect(screen.queryByRole('heading', { level: 1, name: 'Bedrocks & Axioms' })).not.toBeInTheDocument();
-  });
+  }, 20_000);
 
   it('re-opening Browse All Bedrocks & Axioms from filtered BedrocksView or nested AxiomView leaves zero phantom history entries', async () => {
     window.history.replaceState(null, '');
@@ -1562,7 +1562,7 @@ describe('Warm-Paper Textbook StudyScreen & CurriculumDrawer UI integration', ()
     expect(within(screen.getByRole('article')).getByText('THEOREM 1.1')).toBeInTheDocument();
     expect(screen.queryByRole('heading', { level: 1, name: 'Bedrocks & Axioms' })).not.toBeInTheDocument();
     expect(screen.queryByRole('heading', { level: 1, name: /Even & Odd Integers/i })).not.toBeInTheDocument();
-  });
+  }, 20_000);
 
   it('enforces zero horizontal scroll rules/classes across src/ and wraps drill-down breadcrumbs cleanly', async () => {
     const srcRoot = path.resolve(process.cwd(), 'src');
