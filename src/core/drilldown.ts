@@ -1,5 +1,6 @@
+import { resolveDefinitionTarget } from './axioms';
 import { compareTheorems, getSectionMetaForTheorem } from './curriculum';
-import type { Theorem, TheoremDefinition, TrackId } from './types';
+import type { AxiomEntry, Theorem, TheoremDefinition, TrackId } from './types';
 
 const SIDE_TRACK_CODE_TO_TRACK: Readonly<Record<string, TrackId>> = {
   LA: 'linear-algebra',
@@ -539,6 +540,257 @@ export function getUnderlyingProofCount(
   theoremIndex: ReadonlyMap<string, Theorem>,
 ): number {
   return getPrerequisiteAncestors(theorem, theoremIndex).length;
+}
+
+export interface LineageTheoremNode {
+  readonly kind: 'theorem';
+  readonly theorem: Theorem;
+  readonly depth: number;
+  readonly isBaseProof: boolean;
+}
+
+export interface LineageAxiomNode {
+  readonly kind: 'axiom';
+  readonly axiom: AxiomEntry;
+  readonly depth: number;
+}
+
+export interface PrerequisiteLineageLevel {
+  readonly depth: number;
+  readonly theorems: readonly Theorem[];
+}
+
+export interface PrerequisiteLineage {
+  readonly directCount: number;
+  readonly totalTheorems: number;
+  readonly totalAxioms: number;
+  readonly maxDepth: number;
+  readonly levels: readonly PrerequisiteLineageLevel[];
+  readonly bedrockAxioms: readonly AxiomEntry[];
+}
+
+const EMPTY_LINEAGE: PrerequisiteLineage = Object.freeze({
+  directCount: 0,
+  totalTheorems: 0,
+  totalAxioms: 0,
+  maxDepth: 0,
+  levels: Object.freeze([]),
+  bedrockAxioms: Object.freeze([]),
+});
+
+function isValidAxiomCandidate(value: unknown): value is AxiomEntry {
+  if (!value || typeof value !== 'object') return false;
+  const a = value as Partial<AxiomEntry>;
+  return (
+    typeof a.id === 'string' &&
+    a.id.length > 0 &&
+    typeof a.order === 'number' &&
+    Number.isInteger(a.order)
+  );
+}
+
+interface CachedDirectAxioms {
+  theoremLen: number;
+  theoremFirstId: string | undefined;
+  theoremLastId: string | undefined;
+  axiomLen: number;
+  axiomFirstId: string | undefined;
+  axiomLastId: string | undefined;
+  indexSize: number;
+  byTheorem: WeakMap<
+    Theorem,
+    { definitions: readonly TheoremDefinition[]; defCount: number; axioms: readonly AxiomEntry[] }
+  >;
+}
+
+const directAxiomsCache = new WeakMap<
+  readonly Theorem[],
+  WeakMap<ReadonlyMap<string, Theorem>, WeakMap<readonly AxiomEntry[], CachedDirectAxioms>>
+>();
+
+function getDirectAxiomsCache(
+  theorems: readonly Theorem[],
+  theoremIndex: ReadonlyMap<string, Theorem>,
+  axioms: readonly AxiomEntry[],
+): CachedDirectAxioms {
+  const theoremFirstId = theorems[0]?.id;
+  const theoremLastId = theorems[theorems.length - 1]?.id;
+  const axiomFirstId = axioms[0]?.id;
+  const axiomLastId = axioms[axioms.length - 1]?.id;
+  const indexSize = theoremIndex.size;
+
+  let byIndex = directAxiomsCache.get(theorems);
+  if (!byIndex) {
+    byIndex = new WeakMap();
+    directAxiomsCache.set(theorems, byIndex);
+  }
+
+  let byAxioms = byIndex.get(theoremIndex);
+  if (byAxioms) {
+    const cached = byAxioms.get(axioms);
+    if (
+      cached &&
+      cached.theoremLen === theorems.length &&
+      cached.theoremFirstId === theoremFirstId &&
+      cached.theoremLastId === theoremLastId &&
+      cached.axiomLen === axioms.length &&
+      cached.axiomFirstId === axiomFirstId &&
+      cached.axiomLastId === axiomLastId &&
+      cached.indexSize === indexSize
+    ) {
+      return cached;
+    }
+  } else {
+    byAxioms = new WeakMap();
+    byIndex.set(theoremIndex, byAxioms);
+  }
+
+  const built: CachedDirectAxioms = {
+    theoremLen: theorems.length,
+    theoremFirstId,
+    theoremLastId,
+    axiomLen: axioms.length,
+    axiomFirstId,
+    axiomLastId,
+    indexSize,
+    byTheorem: new WeakMap(),
+  };
+  byAxioms.set(axioms, built);
+  return built;
+}
+
+/**
+ * Deterministic, cycle-safe BFS builder returning the complete logical
+ * dependency lineage beneath `theorem`:
+ *   - `levels`: shortest-path BFS depth levels `1, 2, 3, ...`, deduplicated by
+ *     theorem ID (so diamond DAGs show each ancestor once at its shortest depth)
+ *     and sorted cleanly by `compareTheorems` within each depth level.
+ *   - `bedrockAxioms`: deduplicated canonical `AxiomEntry` records collected via
+ *     `resolveDefinitionTarget` across `theorem` and all transitive ancestor
+ *     theorems, sorted cleanly by `axiom.order` (with ID tie-break).
+ *
+ * Fails closed to a frozen empty lineage on invalid inputs; never throws.
+ */
+export function buildPrerequisiteLineage(
+  theorem: Theorem,
+  theoremIndex: ReadonlyMap<string, Theorem>,
+  theorems: readonly Theorem[] = [],
+  axioms: readonly AxiomEntry[] = [],
+): PrerequisiteLineage {
+  if (!isValidTheoremNode(theorem) || !hasValidMap(theoremIndex)) {
+    return EMPTY_LINEAGE;
+  }
+
+  const visited = new Set<string>([theorem.id]);
+  const allAncestors: Theorem[] = [];
+  const levels: PrerequisiteLineageLevel[] = [];
+  let frontier: Theorem[] = [theorem];
+  let depth = 1;
+
+  while (frontier.length > 0) {
+    const nextLevel: Theorem[] = [];
+    for (const node of frontier) {
+      if (!Array.isArray(node.prerequisites)) continue;
+      for (const prereqId of node.prerequisites) {
+        if (typeof prereqId !== 'string' || prereqId.length === 0 || visited.has(prereqId)) {
+          continue;
+        }
+        visited.add(prereqId);
+        const prereq = theoremIndex.get(prereqId);
+        if (!isValidTheoremNode(prereq) || prereq.id !== prereqId) continue;
+        nextLevel.push(prereq);
+      }
+    }
+    if (nextLevel.length === 0) break;
+    nextLevel.sort(compareTheorems);
+    levels.push(
+      Object.freeze({
+        depth,
+        theorems: Object.freeze(nextLevel),
+      }),
+    );
+    for (const item of nextLevel) {
+      allAncestors.push(item);
+    }
+    frontier = nextLevel;
+    depth += 1;
+  }
+
+  const bedrockAxioms: AxiomEntry[] = [];
+  if (
+    Array.isArray(theorems) &&
+    theorems.length > 0 &&
+    Array.isArray(axioms) &&
+    axioms.length > 0
+  ) {
+    const cache = getDirectAxiomsCache(theorems, theoremIndex, axioms);
+    const seenAxiomIds = new Set<string>();
+    const collectFromTheorem = (node: Theorem): void => {
+      if (!Array.isArray(node.definitions)) return;
+      const cachedNode = cache.byTheorem.get(node);
+      let directAxioms: readonly AxiomEntry[];
+      if (
+        cachedNode &&
+        cachedNode.definitions === node.definitions &&
+        cachedNode.defCount === node.definitions.length
+      ) {
+        directAxioms = cachedNode.axioms;
+      } else {
+        const list: AxiomEntry[] = [];
+        const localSeen = new Set<string>();
+        for (const def of node.definitions) {
+          const target = resolveDefinitionTarget(node, def, theorems, theoremIndex, axioms);
+          if (!target || target.kind !== 'axiom') continue;
+          if (!isValidAxiomCandidate(target.axiom) || localSeen.has(target.axiom.id)) {
+            continue;
+          }
+          localSeen.add(target.axiom.id);
+          list.push(target.axiom);
+        }
+        directAxioms = list;
+        cache.byTheorem.set(node, {
+          definitions: node.definitions,
+          defCount: node.definitions.length,
+          axioms: directAxioms,
+        });
+      }
+      for (const axiom of directAxioms) {
+        if (seenAxiomIds.has(axiom.id)) continue;
+        seenAxiomIds.add(axiom.id);
+        bedrockAxioms.push(axiom);
+      }
+    };
+
+    collectFromTheorem(theorem);
+    for (const ancestor of allAncestors) {
+      collectFromTheorem(ancestor);
+    }
+
+    bedrockAxioms.sort((a, b) => {
+      if (a.order !== b.order) return a.order - b.order;
+      if (a.id < b.id) return -1;
+      if (a.id > b.id) return 1;
+      return 0;
+    });
+  }
+
+  const directCount = levels[0]?.theorems.length ?? 0;
+  const totalTheorems = allAncestors.length;
+  const totalAxioms = bedrockAxioms.length;
+  const maxDepth = levels.length;
+
+  if (totalTheorems === 0 && totalAxioms === 0) {
+    return EMPTY_LINEAGE;
+  }
+
+  return Object.freeze({
+    directCount,
+    totalTheorems,
+    totalAxioms,
+    maxDepth,
+    levels: Object.freeze(levels),
+    bedrockAxioms: Object.freeze(bedrockAxioms),
+  });
 }
 
 function sanitizeDrillStack(stack: unknown): string[] {

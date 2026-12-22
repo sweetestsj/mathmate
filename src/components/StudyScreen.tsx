@@ -19,6 +19,7 @@ import {
   getTheoremNumberLabel,
 } from '../core/curriculum';
 import {
+  buildPrerequisiteLineage,
   clearDrillDown,
   getUnderlyingProofCount,
   jumpToDrillDownIndex,
@@ -54,6 +55,7 @@ import { BedrocksView } from './BedrocksView';
 import { CurriculumDrawer } from './CurriculumDrawer';
 import { HintLadder } from './HintLadder';
 import { MathText } from './MathText';
+import { ProofLineage } from './ProofLineage';
 
 const EMPTY_AXIOMS: readonly AxiomEntry[] = [];
 const EMPTY_DRILL_STACK: readonly string[] = [];
@@ -222,6 +224,11 @@ function TheoremWorkspace({
           underlyingCount: getUnderlyingProofCount(prereq, theoremIndex),
         })),
     [theorem, theoremIndex],
+  );
+
+  const prerequisiteLineage = useMemo(
+    () => buildPrerequisiteLineage(theorem, theoremIndex, theorems, axioms),
+    [theorem, theoremIndex, theorems, axioms],
   );
 
   const handleRevealNext = (nextTier: HintTier): void => {
@@ -534,6 +541,14 @@ function TheoremWorkspace({
                 </div>
               </div>
             ) : null}
+
+            <ProofLineage
+              lineage={prerequisiteLineage}
+              theoremIndex={theoremIndex}
+              progress={progress}
+              onDrillDown={onDrillDown}
+              onDrillDownAxiom={(axiom) => onOpenAxiom({ kind: 'axiom', axiom })}
+            />
           </div>
         ) : null}
       </section>

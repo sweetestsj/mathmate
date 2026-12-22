@@ -660,11 +660,14 @@ def run_root_audit(browser, root_url):
             state="visible"
         )
 
-        # Primitive definitions on THEOREM 1.1 now drill down cleanly into canonical Axiom/Bedrock Views
+        # Primitive definitions on THEOREM 1.1 drill down into canonical Axiom/Bedrock Views + collapsed Proof Lineage toggle
         page.get_by_role("button", name=re.compile(r"Definitions & Allowed Tools", re.I)).click()
         lv1_def_buttons = page.locator("#definitions-drawer-panel").get_by_role("button")
         lv1_def_count = lv1_def_buttons.count()
-        assert lv1_def_count == 2, f"Expected 2 clickable bedrock buttons in THEOREM 1.1 definitions, got {lv1_def_count}"
+        assert lv1_def_count == 3, f"Expected 2 clickable bedrock buttons + 1 Proof Lineage toggle in THEOREM 1.1 definitions, got {lv1_def_count}"
+        assert page.locator("#definitions-drawer-panel").get_by_role(
+            "button", name=re.compile(r"Proof Lineage", re.I)
+        ).get_attribute("aria-expanded") == "false"
 
         even_def_btn = page.locator("#definitions-drawer-panel").get_by_role(
             "button", name=re.compile(r"View bedrock definition: Even Integer", re.I)
@@ -1645,6 +1648,139 @@ def run_reading_size_audit(browser, root_url):
         context.close()
 
 
+def run_proof_lineage_audit(browser, root_url):
+    context = browser.new_context(
+        viewport={"width": 360, "height": 740},
+        device_scale_factor=2,
+        is_mobile=True,
+        has_touch=True,
+        reduced_motion="reduce",
+    )
+    page = context.new_page()
+    errors = attach_strict_listeners(page, "proof-lineage-360")
+
+    try:
+        page.goto(root_url, wait_until="load")
+        assert_katex_and_viewport(page, "THEOREM 1.1", "lineage-360-start")
+        start_url = page.url
+
+        # Jump to THEOREM 1.16 (3 theorems · 4 axioms, 2 depth levels)
+        page.get_by_role("button", name="Open curriculum map and review queue").click()
+        dialog = page.get_by_role("dialog")
+        dialog.wait_for(state="visible")
+        pf_btn = dialog.get_by_role("button", name=re.compile(r"Proof Foundations", re.I))
+        if pf_btn.get_attribute("aria-expanded") != "true":
+            pf_btn.click()
+        dialog.get_by_role("button", name=re.compile(r"THEOREM 1\.16\b")).click()
+        dialog.wait_for(state="hidden")
+        assert_katex_and_viewport(page, "THEOREM 1.16", "lineage-360-1-16")
+
+        # Expand Definitions & Allowed Tools -> verify Proof Lineage collapsed by default & >= 44px
+        page.get_by_role("button", name=re.compile(r"Definitions & Allowed Tools", re.I)).click()
+        lineage_btn = page.locator("#definitions-drawer-panel").get_by_role(
+            "button", name=re.compile(r"Proof Lineage", re.I)
+        )
+        assert lineage_btn.get_attribute("aria-expanded") == "false"
+        toggle_h = lineage_btn.evaluate("(el) => el.getBoundingClientRect().height")
+        assert toggle_h >= 44, f"Proof Lineage toggle height < 44px: {toggle_h}"
+
+        lineage_btn.click()
+        assert lineage_btn.get_attribute("aria-expanded") == "true"
+        panel = page.locator("#proof-lineage-panel")
+        panel.wait_for(state="visible")
+        panel.get_by_text("Direct Prerequisites", exact=True).wait_for(state="visible")
+        panel.get_by_text("Depth 2", exact=True).wait_for(state="visible")
+        panel.get_by_text("Bedrock Axioms", exact=True).wait_for(state="visible")
+
+        # Verify zero horizontal scroll & all buttons >= 44px at 360px standard
+        std_metrics = assert_vertical_scroll_only(page, "lineage-360-1-16-std")
+        assert std_metrics["docScrollWidth"] <= 360
+        heights_std = panel.evaluate(
+            "(el) => Array.from(el.querySelectorAll('button')).map((b) => b.getBoundingClientRect().height)"
+        )
+        assert heights_std and all(h >= 44 for h in heights_std), (
+            f"Proof Lineage node button < 44px (standard): {heights_std}"
+        )
+
+        # Switch to Large reading size -> re-verify zero horizontal scroll & >= 44px
+        page.get_by_role("button", name="Reading size: Standard. Tap to switch size.", exact=True).click()
+        page.wait_for_function("document.documentElement.dataset.fontScale === 'large'")
+        large_metrics = assert_vertical_scroll_only(page, "lineage-360-1-16-large")
+        assert large_metrics["docScrollWidth"] <= 360
+        heights_large = panel.evaluate(
+            "(el) => Array.from(el.querySelectorAll('button')).map((b) => b.getBoundingClientRect().height)"
+        )
+        assert heights_large and all(h >= 44 for h in heights_large), (
+            f"Proof Lineage node button < 44px (large): {heights_large}"
+        )
+
+        # Drill down into depth-2 theorem node THEOREM 1.1 -> verify breadcrumb -> go_back() returns cleanly
+        panel.get_by_role("button", name=re.compile(r"Practice ancestor proof: THEOREM 1\.1\b")).click()
+        assert_katex_and_viewport(page, "THEOREM 1.1", "lineage-360-drill-1-1")
+        page.get_by_role("navigation", name="Proof drill-down breadcrumb").get_by_role(
+            "button", name=re.compile(r"Return to THEOREM 1\.16\b")
+        ).wait_for(state="visible")
+        page.go_back()
+        assert page.url == start_url
+        assert_katex_and_viewport(page, "THEOREM 1.16", "lineage-360-back-from-1-1")
+
+        # Re-open Definitions -> Proof Lineage resets collapsed -> expand -> click Bedrock Axiom -> go_back()
+        page.get_by_role("button", name=re.compile(r"Definitions & Allowed Tools", re.I)).click()
+        lineage_btn2 = page.locator("#definitions-drawer-panel").get_by_role(
+            "button", name=re.compile(r"Proof Lineage", re.I)
+        )
+        assert lineage_btn2.get_attribute("aria-expanded") == "false"
+        lineage_btn2.click()
+        page.locator("#proof-lineage-panel").get_by_role(
+            "button", name=re.compile(r"View bedrock definition: Divisibility", re.I)
+        ).click()
+        page.get_by_role("heading", level=1, name=re.compile(r"Divisibility", re.I)).wait_for(state="visible")
+        assert_vertical_scroll_only(page, "lineage-360-drill-axiom")
+        page.go_back()
+        assert page.url == start_url
+        assert_katex_and_viewport(page, "THEOREM 1.16", "lineage-360-back-from-axiom")
+
+        # Stress-test deepest lineage in corpus: THEOREM 8.23 (11 depth levels, 33 theorems, 8 axioms) at 360px Large
+        page.get_by_role("button", name="Open curriculum map and review queue").click()
+        dialog = page.get_by_role("dialog")
+        dialog.wait_for(state="visible")
+        lv8_btn = dialog.get_by_role("button", name=re.compile(r"Entry-Level Grad Analysis", re.I))
+        if lv8_btn.get_attribute("aria-expanded") != "true":
+            lv8_btn.click()
+        dialog.get_by_role("button", name=re.compile(r"THEOREM 8\.23\b")).click()
+        dialog.wait_for(state="hidden")
+        assert_katex_and_viewport(page, "THEOREM 8.23", "lineage-360-8-23-large")
+        page.get_by_role("button", name=re.compile(r"Definitions & Allowed Tools", re.I)).click()
+        deep_toggle = page.locator("#definitions-drawer-panel").get_by_role(
+            "button", name=re.compile(r"Proof Lineage", re.I)
+        )
+        assert deep_toggle.get_attribute("aria-expanded") == "false"
+        deep_toggle.click()
+        page.locator("#proof-lineage-panel").get_by_text("Depth 11", exact=True).wait_for(state="visible")
+        deep_metrics = assert_vertical_scroll_only(page, "lineage-360-8-23-depth11-large")
+        assert deep_metrics["docScrollWidth"] <= 360
+        deep_heights = page.locator("#proof-lineage-panel").evaluate(
+            "(el) => Array.from(el.querySelectorAll('button')).map((b) => b.getBoundingClientRect().height)"
+        )
+        assert len(deep_heights) == 41 and all(h >= 44 for h in deep_heights), (
+            f"Expected 33 theorem + 8 axiom buttons >= 44px on THEOREM 8.23, got len={len(deep_heights)} min={min(deep_heights)}"
+        )
+
+        # Switch back to Standard and verify THEOREM 8.23 at Standard too
+        page.get_by_role("button", name="Reading size: Large. Tap to switch size.", exact=True).click()
+        page.get_by_role("button", name="Reading size: Compact. Tap to switch size.", exact=True).click()
+        page.wait_for_function("document.documentElement.dataset.fontScale === 'standard'")
+        assert_vertical_scroll_only(page, "lineage-360-8-23-depth11-std")
+
+        assert not errors, "Runtime errors during Proof Lineage audit:\n" + "\n".join(errors)
+        print(
+            "[audit l] Proof Lineage mini-tree (360x740 reduced-motion, standard & large, "
+            "1.16 depth-2 & axiom drill-down + go_back, 8.23 depth-11 clamped 41 nodes >=44px): PASS"
+        )
+    finally:
+        context.close()
+
+
 def main():
     parser = argparse.ArgumentParser(description="Real-browser Android PWA & Offline Audit")
     parser.add_argument("--root-url", required=True)
@@ -1669,6 +1805,7 @@ def main():
             run_history_audit(browser, args.root_url)
             run_vertical_scroll_audit(browser, args.root_url)
             run_reading_size_audit(browser, args.root_url)
+            run_proof_lineage_audit(browser, args.root_url)
             run_subpath_audit(browser, args.subpath_url)
         finally:
             browser.close()

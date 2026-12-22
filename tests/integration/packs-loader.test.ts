@@ -3,6 +3,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parseBackup, serializeBackup } from '../../src/core/backup';
 import {
+  compareTheorems,
   createTheoremIndex,
   getHeaderLabel,
   getNextTheorem,
@@ -11,6 +12,7 @@ import {
   getTheoremNumberLabel,
 } from '../../src/core/curriculum';
 import {
+  buildPrerequisiteLineage,
   getPrerequisiteAncestors,
   getUnderlyingProofCount,
   isStrictlyPriorTheorem,
@@ -971,5 +973,97 @@ describe('packs-loader integration', () => {
       'main-lv6-24',
       'main-lv7-15',
     ]);
+  });
+
+  it('builds valid, deduplicated, acyclic prerequisite lineage across all 475 theorems and 60 axioms', () => {
+    const theorems = loadAllTheorems();
+    const theoremIndex = createTheoremIndex(theorems);
+    const axioms = loadAllAxioms();
+    const axiomIds = new Set(axioms.map((a) => a.id));
+
+    let withLineage = 0;
+    let maxDepth = 0;
+    let maxTheorems = 0;
+    let maxAxioms = 0;
+
+    for (const theorem of theorems) {
+      const lineage = buildPrerequisiteLineage(theorem, theoremIndex, theorems, axioms);
+      const ancestors = getPrerequisiteAncestors(theorem, theoremIndex);
+
+      expect(lineage.totalTheorems).toBe(ancestors.length);
+      expect(lineage.maxDepth).toBe(lineage.levels.length);
+      expect(lineage.directCount).toBe(lineage.levels[0]?.theorems.length ?? 0);
+      expect(lineage.totalAxioms).toBe(lineage.bedrockAxioms.length);
+
+      const seenIds = new Set<string>();
+      for (let i = 0; i < lineage.levels.length; i += 1) {
+        const level = lineage.levels[i]!;
+        expect(level.depth).toBe(i + 1);
+        expect(level.theorems.length).toBeGreaterThan(0);
+
+        for (let j = 0; j < level.theorems.length; j += 1) {
+          const item = level.theorems[j]!;
+          expect(item.id, `${theorem.id} lineage included itself`).not.toBe(theorem.id);
+          expect(seenIds.has(item.id), `${theorem.id} lineage duplicated ${item.id}`).toBe(false);
+          seenIds.add(item.id);
+          if (j > 0) {
+            expect(compareTheorems(level.theorems[j - 1]!, item)).toBeLessThanOrEqual(0);
+          }
+        }
+      }
+      expect(seenIds.size).toBe(lineage.totalTheorems);
+
+      const seenAxioms = new Set<string>();
+      for (let k = 0; k < lineage.bedrockAxioms.length; k += 1) {
+        const ax = lineage.bedrockAxioms[k]!;
+        expect(axiomIds.has(ax.id)).toBe(true);
+        expect(seenAxioms.has(ax.id)).toBe(false);
+        seenAxioms.add(ax.id);
+        if (k > 0) {
+          expect(ax.order).toBeGreaterThanOrEqual(lineage.bedrockAxioms[k - 1]!.order);
+        }
+      }
+
+      if (lineage.totalTheorems > 0 || lineage.totalAxioms > 0) withLineage += 1;
+      if (lineage.maxDepth > maxDepth) maxDepth = lineage.maxDepth;
+      if (lineage.totalTheorems > maxTheorems) maxTheorems = lineage.totalTheorems;
+      if (lineage.totalAxioms > maxAxioms) maxAxioms = lineage.totalAxioms;
+    }
+
+    expect(withLineage).toBe(464);
+    expect(maxDepth).toBe(11);
+    expect(maxTheorems).toBe(65);
+    expect(maxAxioms).toBe(17);
+
+    // Spot-check base theorem (axioms only), mid-spine theorem, and deepest/largest nodes
+    const l101 = buildPrerequisiteLineage(theoremIndex.get('main-lv1-01')!, theoremIndex, theorems, axioms);
+    expect(l101.totalTheorems).toBe(0);
+    expect(l101.maxDepth).toBe(0);
+    expect(l101.bedrockAxioms.map((a) => a.id)).toEqual(['axiom-even-odd', 'axiom-integer-closure']);
+
+    const l116 = buildPrerequisiteLineage(theoremIndex.get('main-lv1-16')!, theoremIndex, theorems, axioms);
+    expect(l116.directCount).toBe(1);
+    expect(l116.totalTheorems).toBe(3);
+    expect(l116.maxDepth).toBe(2);
+    expect(l116.levels.map((lv) => lv.theorems.map((t) => t.id))).toEqual([
+      ['main-lv1-10'],
+      ['main-lv1-01', 'main-lv1-07'],
+    ]);
+    expect(l116.bedrockAxioms.map((a) => a.id)).toEqual([
+      'axiom-even-odd',
+      'axiom-integer-closure',
+      'axiom-divisibility',
+      'axiom-modular-congruence',
+    ]);
+
+    const l733 = buildPrerequisiteLineage(theoremIndex.get('main-lv7-33')!, theoremIndex, theorems, axioms);
+    expect(l733.totalTheorems).toBe(65);
+    expect(l733.totalAxioms).toBe(17);
+    expect(l733.maxDepth).toBe(6);
+
+    const l823 = buildPrerequisiteLineage(theoremIndex.get('main-lv8-23')!, theoremIndex, theorems, axioms);
+    expect(l823.totalTheorems).toBe(33);
+    expect(l823.totalAxioms).toBe(8);
+    expect(l823.maxDepth).toBe(11);
   });
 });

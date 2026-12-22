@@ -679,12 +679,16 @@ describe('Warm-Paper Textbook StudyScreen & CurriculumDrawer UI integration', ()
 
     render(<StudyScreen theorems={theorems} axioms={axioms} store={store} />);
 
-    // Primitive definitions on THEOREM 1.1 are now 100% clickable canonical axiom/bedrock cards
+    // Primitive definitions on THEOREM 1.1 are clickable canonical axiom/bedrock cards + collapsed Proof Lineage toggle
     fireEvent.click(screen.getByRole('button', { name: /definitions & allowed tools/i }));
     const lv1Panel = document.getElementById('definitions-drawer-panel')!;
     expect(within(lv1Panel).getByText('Even Integer')).toBeInTheDocument();
     expect(within(lv1Panel).getByText('Integer Closure under Addition')).toBeInTheDocument();
-    expect(within(lv1Panel).getAllByRole('button')).toHaveLength(2);
+    expect(within(lv1Panel).getByRole('button', { name: /Proof Lineage/i })).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    );
+    expect(within(lv1Panel).getAllByRole('button')).toHaveLength(3);
     expect(screen.queryByRole('navigation', { name: 'Proof drill-down breadcrumb' })).not.toBeInTheDocument();
 
     // Jump via Curriculum Map to THEOREM 1.16 (definition cites Theorem 1.10)
@@ -1965,5 +1969,139 @@ describe('Warm-Paper Textbook StudyScreen & CurriculumDrawer UI integration', ()
         Object.defineProperty(CSSStyleDeclaration.prototype, 'fontSize', origFontSizeDesc);
       }
     }
+  });
+
+  it('expands collapsible Proof Lineage mini-tree, drills into depth-2 theorems & bedrock axioms with Browser History, and resets on theorem switch', async () => {
+    window.history.replaceState(null, '', window.location.pathname);
+    const store = createTestStore();
+    storesToCleanup.push(store);
+    await store.hydrate();
+    await store.setTheoremStatus('main-lv1-01', 'solved');
+    await store.setCurrentTheorem('main-lv1-16');
+
+    const { container } = render(
+      <StudyScreen theorems={theorems} axioms={axioms} store={store} />,
+    );
+
+    expect(within(screen.getByRole('article')).getByText('THEOREM 1.16')).toBeInTheDocument();
+    const s116 = parseHistoryState(window.history.state);
+    expect(s116).toEqual(createHistoryState({ theoremId: 'main-lv1-16' }));
+
+    // Open Definitions & Allowed Tools -> Proof Lineage starts collapsed with summary pill
+    fireEvent.click(screen.getByRole('button', { name: /definitions & allowed tools/i }));
+    const lineageToggle = screen.getByRole('button', { name: /Proof Lineage/i });
+    expect(lineageToggle).toHaveAttribute('aria-expanded', 'false');
+    expect(lineageToggle).toHaveAttribute('aria-controls', 'proof-lineage-panel');
+    expect(lineageToggle).toHaveTextContent('3 theorems · 4 axioms');
+    expect(document.getElementById('proof-lineage-panel')).not.toBeInTheDocument();
+
+    // Expand Proof Lineage -> shows Direct Prerequisites, Depth 2 (with Base proof & Solved status), and Bedrock Axioms
+    fireEvent.click(lineageToggle);
+    expect(lineageToggle).toHaveAttribute('aria-expanded', 'true');
+    const lineagePanel = document.getElementById('proof-lineage-panel')!;
+    expect(within(lineagePanel).getByText('Direct Prerequisites')).toBeInTheDocument();
+    expect(within(lineagePanel).getByText('Depth 2')).toBeInTheDocument();
+    expect(within(lineagePanel).getByText('Bedrock Axioms')).toBeInTheDocument();
+
+    const ancestor110 = within(lineagePanel).getByRole('button', {
+      name: /Practice ancestor proof: THEOREM 1\.10/i,
+    });
+    const ancestor11 = within(lineagePanel).getByRole('button', {
+      name: /Practice ancestor proof: THEOREM 1\.1\b/i,
+    });
+    expect(ancestor110).toBeInTheDocument();
+    expect(ancestor11).toHaveTextContent('Base proof');
+    expect(ancestor11).toHaveTextContent('Solved');
+    expect(container.querySelectorAll('.katex-error')).toHaveLength(0);
+
+    // Click depth-2 theorem node -> drills down with breadcrumb bar + Browser History pushState
+    fireEvent.click(ancestor11);
+    expect(within(screen.getByRole('article')).getByText('THEOREM 1.1')).toBeInTheDocument();
+    expect(
+      within(screen.getByRole('navigation', { name: 'Proof drill-down breadcrumb' })).getByRole(
+        'button',
+        { name: /Return to THEOREM 1\.16/i },
+      ),
+    ).toBeInTheDocument();
+    expect(parseHistoryState(window.history.state)).toEqual(
+      createHistoryState({ theoremId: 'main-lv1-01', drillStack: ['main-lv1-16'] }),
+    );
+
+    // Popstate returns cleanly to THEOREM 1.16 with Definitions & Proof Lineage collapsed
+    act(() => {
+      window.dispatchEvent(new PopStateEvent('popstate', { state: s116 }));
+    });
+    expect(within(screen.getByRole('article')).getByText('THEOREM 1.16')).toBeInTheDocument();
+    expect(screen.queryByRole('navigation', { name: 'Proof drill-down breadcrumb' })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /definitions & allowed tools/i }));
+    const lineageToggle2 = screen.getByRole('button', { name: /Proof Lineage/i });
+    expect(lineageToggle2).toHaveAttribute('aria-expanded', 'false');
+
+    // Expand again -> click bedrock axiom node -> opens AxiomView with pushState
+    fireEvent.click(lineageToggle2);
+    const lineagePanel2 = document.getElementById('proof-lineage-panel')!;
+    const divAxiomBtn = within(lineagePanel2).getByRole('button', {
+      name: /View bedrock definition: Divisibility/i,
+    });
+    expect(divAxiomBtn).toHaveTextContent('DEF');
+    expect(
+      within(lineagePanel2).getByRole('button', {
+        name: /View bedrock axiom: Integer Closure/i,
+      }),
+    ).toHaveTextContent('AXIOM');
+    fireEvent.click(divAxiomBtn);
+    expect(screen.getByRole('heading', { name: /Divisibility/i })).toBeInTheDocument();
+    expect(screen.getByText(/WHY IT'S BEDROCK/i)).toBeInTheDocument();
+    expect(parseHistoryState(window.history.state)).toEqual(
+      createHistoryState({
+        theoremId: 'main-lv1-16',
+        axiom: { kind: 'axiom', axiomId: 'axiom-divisibility', mode: 'drilldown' },
+      }),
+    );
+
+    // Popstate returns cleanly from AxiomView to THEOREM 1.16
+    act(() => {
+      window.dispatchEvent(new PopStateEvent('popstate', { state: s116 }));
+    });
+    expect(within(screen.getByRole('article')).getByText('THEOREM 1.16')).toBeInTheDocument();
+
+    // Base theorem with axioms only (THEOREM 1.1) shows summary "2 axioms" and resets on switch
+    fireEvent.click(screen.getByRole('button', { name: 'Open curriculum map and review queue' }));
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: /THEOREM 1\.1\b.*Sum of Two Even/i }));
+    fireEvent.click(screen.getByRole('button', { name: /definitions & allowed tools/i }));
+    const baseLineageToggle = screen.getByRole('button', { name: /Proof Lineage/i });
+    expect(baseLineageToggle).toHaveAttribute('aria-expanded', 'false');
+    expect(baseLineageToggle).toHaveTextContent('2 axioms');
+    fireEvent.click(baseLineageToggle);
+    expect(document.getElementById('proof-lineage-panel')).toBeInTheDocument();
+    expect(within(document.getElementById('proof-lineage-panel')!).queryByText('Direct Prerequisites')).not.toBeInTheDocument();
+    expect(within(document.getElementById('proof-lineage-panel')!).getByText('Bedrock Axioms')).toBeInTheDocument();
+
+    // Switch theorem -> Proof Lineage resets cleanly to collapsed
+    fireEvent.click(screen.getByRole('button', { name: 'Solved' }));
+    expect(within(screen.getByRole('article')).getByText('THEOREM 1.2')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /definitions & allowed tools/i }));
+    expect(screen.getByRole('button', { name: /Proof Lineage/i })).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    );
+
+    // Synthetic theorem with zero prerequisites and zero axioms omits Proof Lineage cleanly
+    const bareStore = createTestStore();
+    storesToCleanup.push(bareStore);
+    await bareStore.hydrate();
+    const bareTheorem = {
+      ...theorems[0]!,
+      id: 'synthetic-bare',
+      prerequisites: [],
+      definitions: [{ term: 'Custom Primitive', body: 'Defined inline.' }],
+    };
+    const { container: bareContainer, unmount: unmountBare } = render(
+      <StudyScreen theorems={[bareTheorem]} axioms={axioms} store={bareStore} />,
+    );
+    fireEvent.click(within(bareContainer).getByRole('button', { name: /definitions & allowed tools/i }));
+    expect(within(bareContainer).queryByRole('button', { name: /Proof Lineage/i })).not.toBeInTheDocument();
+    unmountBare();
   });
 });
