@@ -1808,8 +1808,14 @@ def run_search_audit(browser, root_url):
         std_drawer_m = assert_vertical_scroll_only(page, "search-360-drawer-std")
         assert std_drawer_m["docScrollWidth"] <= 360
 
-        # Search "Hopital" -> diacritic folding finds L'Hôpital's Rule; Escape clears search first
+        # Search "Hopital" -> verify single outer pill focus ring (no inner outline slicing icon), diacritic folding, and Escape clears first
         search_box.click()
+        input_outline = search_box.evaluate(
+            "(el) => { const cs = getComputedStyle(el); return { style: cs.outlineStyle, width: cs.outlineWidth }; }"
+        )
+        assert input_outline["style"] == "none" or input_outline["width"] == "0px", (
+            f"Expected inner search input outline suppressed, got {input_outline}"
+        )
         search_box.fill("Hopital")
         dialog.get_by_role("heading", name="Theorems (2)").wait_for(state="visible")
         clear_icon_btn = dialog.get_by_role("button", name="Clear search")

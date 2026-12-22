@@ -304,7 +304,7 @@ export function CurriculumDrawer({
 
         {/* Search Bar */}
         <div className="border-b border-[var(--paper-border)] bg-[var(--paper-card)] px-4 py-2.5">
-          <div className="flex items-center rounded-xl border border-[var(--paper-border)] bg-[var(--paper-bg)] transition-colors focus-within:border-[var(--paper-accent)]">
+          <div className="curriculum-search-pill flex items-center rounded-xl border border-[var(--paper-border)] bg-[var(--paper-bg)] transition-colors focus-within:border-[var(--paper-accent)]">
             <svg
               width="16"
               height="16"
@@ -332,7 +332,7 @@ export function CurriculumDrawer({
               onChange={(e) => setSearchQuery(e.target.value)}
               aria-label="Search theorems and axioms"
               placeholder={`Search ${theorems.length} theorems & ${axioms.length} axioms (e.g. 4.10, Sylow, Cauchy)…`}
-              className="font-ui min-h-[44px] min-w-0 flex-1 rounded-xl bg-transparent pl-2.5 pr-2 py-2 text-sm text-[var(--paper-ink)] placeholder:text-[var(--paper-muted)] [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden"
+              className="curriculum-search-input font-ui min-h-[44px] min-w-0 flex-1 rounded-xl bg-transparent pl-2.5 pr-2 py-2 text-sm text-[var(--paper-ink)] placeholder:text-[var(--paper-muted)] [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden"
             />
             {searchQuery.length > 0 ? (
               <button

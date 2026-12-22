@@ -473,6 +473,23 @@ describe('src/core/search', () => {
       expect(limited.totalCount).toBeGreaterThan(4);
 
       expect(searchCurriculum('a', SAMPLE_THEOREMS, SAMPLE_AXIOMS, 0).totalCount).toBe(0);
+      expect(searchCurriculum('a', SAMPLE_THEOREMS, SAMPLE_AXIOMS, 0.5)).toEqual({
+        query: 'a',
+        theorems: [],
+        axioms: [],
+        totalCount: 0,
+      });
+      expect(searchCurriculum('a', SAMPLE_THEOREMS, SAMPLE_AXIOMS, 0.99)).toEqual({
+        query: 'a',
+        theorems: [],
+        axioms: [],
+        totalCount: 0,
+      });
+      const floored = searchCurriculum('a', SAMPLE_THEOREMS, SAMPLE_AXIOMS, 1.5);
+      expect(floored.theorems).toHaveLength(1);
+      expect(floored.axioms).toHaveLength(1);
+      expect(floored.totalCount).toBeGreaterThan(2);
+
       expect(searchCurriculum('a', SAMPLE_THEOREMS, SAMPLE_AXIOMS, -3).totalCount).toBe(0);
       expect(searchCurriculum('a', SAMPLE_THEOREMS, SAMPLE_AXIOMS, Number.NaN).totalCount).toBe(0);
       expect(

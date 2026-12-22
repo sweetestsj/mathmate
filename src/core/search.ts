@@ -683,10 +683,13 @@ export function searchCurriculum(
 
   let effectiveLimit = Number.POSITIVE_INFINITY;
   if (limit !== undefined) {
-    if (typeof limit !== 'number' || !Number.isFinite(limit) || limit <= 0) {
+    if (typeof limit !== 'number' || !Number.isFinite(limit)) {
       return createEmptyResults(trimmed);
     }
     effectiveLimit = Math.floor(limit);
+    if (effectiveLimit <= 0) {
+      return createEmptyResults(trimmed);
+    }
   }
 
   const parsedLabel = parseLabelQuery(trimmed);
