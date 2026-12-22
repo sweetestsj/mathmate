@@ -196,6 +196,41 @@ describe('axioms pure core and validator', () => {
       expect(matchAxiomByTerm('Even Integer', [])).toBeNull();
       expect(matchAxiomByTerm(null as unknown as string, axioms)).toBeNull();
       expect(matchAxiomByTerm('Even Integer', null as unknown as AxiomEntry[])).toBeNull();
+
+      const mathAxioms: readonly AxiomEntry[] = [
+        makeAxiom({
+          id: 'ax-eigen',
+          category: 'structures',
+          order: 1,
+          title: 'Eigenvalue & Eigenvector',
+          aliases: ['Eigenspace $E_\\lambda$'],
+        }),
+        makeAxiom({
+          id: 'ax-lcm',
+          category: 'integers',
+          order: 2,
+          title: 'Least Common Multiple ($\\operatorname{lcm}$)',
+          aliases: ['LCM'],
+        }),
+      ];
+      expect(matchAxiomByTerm('Eigenspace $E_\\lambda$', mathAxioms)?.id).toBe('ax-eigen');
+      expect(matchAxiomByTerm('Least Common Multiple', mathAxioms)?.id).toBe('ax-lcm');
+      expect(matchAxiomByTerm('LCM', mathAxioms)?.id).toBe('ax-lcm');
+      // Parenthetical stripping rejects duplicate alias matching title stem
+      expect(
+        validateAxiomsPack({
+          packId: 'dup-stem',
+          title: 'Dup Stem',
+          axioms: [
+            makeAxiom({
+              id: 'ax-lcm-dup',
+              order: 1,
+              title: 'Least Common Multiple ($\\operatorname{lcm}$)',
+              aliases: ['Least Common Multiple'],
+            }),
+          ],
+        }).ok,
+      ).toBe(false);
     });
 
     it('resolves definition targets with strict precedence: theorem > axiom > local-definition', () => {

@@ -179,9 +179,53 @@
       "tags": ["integers", "rationals", "definition"]
     },
     {
+      "id": "axiom-lcm",
+      "category": "integers",
+      "order": 17,
+      "kind": "definition",
+      "title": "Least Common Multiple ($\\operatorname{lcm}$)",
+      "aliases": ["LCM"],
+      "statement": "For nonzero integers $a, b \\in \\mathbb{Z} \\setminus \\{0\\}$, their least common multiple $\\operatorname{lcm}(a, b)$ is the smallest positive integer $L \\in \\mathbb{N}$ such that $a \\mid L$ and $b \\mid L$. More generally, for nonzero $m_1, \\dots, m_r \\in \\mathbb{Z}$, $\\operatorname{lcm}(m_1, \\dots, m_r)$ is the smallest positive integer divisible by every $m_i$.",
+      "intuition": "Dual to $\\gcd$, the least common multiple always exists by the Well-Ordering Principle because $|m_1 \\cdots m_r|$ is a positive common multiple. In proofs, $L = \\operatorname{lcm}(m_1, \\dots, m_r)$ turns a system of divisibilities '$m_i \\mid k$ for all $i$' into the single condition '$L \\mid k$'.",
+      "tags": ["integers", "lcm", "divisibility", "definition"]
+    },
+    {
+      "id": "axiom-euler-totient",
+      "category": "integers",
+      "order": 18,
+      "kind": "definition",
+      "title": "Euler's Totient Function ($\\varphi(n)$)",
+      "aliases": ["Totient Function"],
+      "statement": "For every positive integer $n \\in \\mathbb{N}$, Euler's totient function $\\varphi(n)$ counts the integers in $\\{1, 2, \\dots, n\\}$ that are coprime to $n$:\n\n$$\\varphi(n) = \\bigl|\\{k \\in \\{1, \\dots, n\\} : \\gcd(k, n) = 1\\}\\bigr|.$$\n\nIn particular, $\\varphi(1) = 1$, and $\\varphi(n) = |(\\mathbb{Z}/n\\mathbb{Z})^\\times|$ equals the order of the multiplicative group of units modulo $n$.",
+      "intuition": "This single counting function connects elementary divisibility to abstract group theory: it measures the exact size of the invertible residue classes mod $n$. Knowing $\\varphi(n)$ unlocks Euler's theorem, subgroup counts in cyclic groups, and multiplicativity arguments.",
+      "tags": ["integers", "number-theory", "totient", "definition"]
+    },
+    {
+      "id": "axiom-primitive-root-order",
+      "category": "integers",
+      "order": 19,
+      "kind": "definition",
+      "title": "Primitive Root & Multiplicative Order",
+      "aliases": ["Primitive Root", "Primitive Root Modulo $p$", "Multiplicative Order"],
+      "statement": "Let $m \\in \\mathbb{N}$ and $a \\in \\mathbb{Z}$ with $\\gcd(a, m) = 1$. The multiplicative order $\\operatorname{ord}_m(a)$ is the least positive integer $d \\ge 1$ such that $a^d \\equiv 1 \\pmod m$. An integer $g$ coprime to $m$ is a primitive root modulo $m$ if $[g]_m$ generates $(\\mathbb{Z}/m\\mathbb{Z})^\\times$—equivalently, $\\operatorname{ord}_m(g) = \\varphi(m)$ (so for prime $p$, $\\operatorname{ord}_p(g) = p - 1$).",
+      "intuition": "Multiplicative order turns modular exponentiation into divisibility: $a^k \\equiv 1 \\pmod m$ holds if and only if $\\operatorname{ord}_m(a) \\mid k$. A primitive root lets you write every unit mod $m$ as a power $g^k$, reducing multiplication to addition of exponents modulo $\\varphi(m)$.",
+      "tags": ["integers", "number-theory", "modular", "definition"]
+    },
+    {
+      "id": "axiom-quadratic-residue",
+      "category": "integers",
+      "order": 20,
+      "kind": "definition",
+      "title": "Quadratic Residue & Legendre Symbol",
+      "aliases": ["Quadratic Residue", "Quadratic Nonresidue", "Quadratic Residue & Nonresidue", "Legendre Symbol"],
+      "statement": "Let $p$ be an odd prime and $a \\in \\mathbb{Z}$. For $p \\nmid a$, $a$ is a quadratic residue modulo $p$ if $x^2 \\equiv a \\pmod p$ has a solution $x \\in \\mathbb{Z}$, and a quadratic nonresidue otherwise. The Legendre symbol is defined by\n\n$$\\left(\\frac{a}{p}\\right) = \\begin{cases} 0 & \\text{if } p \\mid a, \\\\ 1 & \\text{if } a \\text{ is a quad. residue mod } p, \\\\ -1 & \\text{if } a \\text{ is a quad. nonresidue mod } p. \\end{cases}$$",
+      "intuition": "Quadratic residues classify which numbers have square roots inside the finite field $\\mathbb{F}_p$. Encoding this dichotomy in $\\{\\pm 1\\}$ turns solvability questions into crisp algebraic identities via Euler's criterion and quadratic reciprocity.",
+      "tags": ["integers", "number-theory", "quadratic-residues", "definition"]
+    },
+    {
       "id": "axiom-set-equality-subset",
       "category": "sets",
-      "order": 17,
+      "order": 21,
       "kind": "definition",
       "title": "Set Equality & Subset",
       "aliases": ["Set Equality", "Subset", "Extensionality", "Proper Subset"],
@@ -192,7 +236,7 @@
     {
       "id": "axiom-set-operations",
       "category": "sets",
-      "order": 18,
+      "order": 22,
       "kind": "definition",
       "title": "Set Operations ($\\cup, \\cap, \\setminus, A^c$)",
       "aliases": ["Intersection and Union", "Arbitrary Intersection"],
@@ -203,7 +247,7 @@
     {
       "id": "axiom-functions-maps",
       "category": "sets",
-      "order": 19,
+      "order": 23,
       "kind": "definition",
       "title": "Injection, Surjection & Bijection",
       "aliases": ["Injective Function", "Surjective Function", "Bijection", "Injective and Surjective Functions"],
@@ -214,7 +258,7 @@
     {
       "id": "axiom-equivalence-relation",
       "category": "sets",
-      "order": 20,
+      "order": 24,
       "kind": "definition",
       "title": "Equivalence Relation & Partition",
       "aliases": ["Equivalence Relation", "Equivalence Class", "Partition"],
@@ -225,7 +269,7 @@
     {
       "id": "axiom-cardinality-countability",
       "category": "sets",
-      "order": 21,
+      "order": 25,
       "kind": "definition",
       "title": "Cardinality & Countability",
       "aliases": ["Cardinality", "Countable Set", "Countably Infinite", "Uncountable Set"],
@@ -236,7 +280,7 @@
     {
       "id": "axiom-ordered-field",
       "category": "analysis",
-      "order": 22,
+      "order": 26,
       "kind": "axiom",
       "title": "Ordered Field Axioms of $\\mathbb{R}$",
       "aliases": ["Ordered Field Axioms", "Ordered Field", "Field Axioms", "Order Addition Property", "Field Closure of Q"],
@@ -247,7 +291,7 @@
     {
       "id": "axiom-absolute-value",
       "category": "analysis",
-      "order": 23,
+      "order": 27,
       "kind": "definition",
       "title": "Absolute Value",
       "aliases": [],
@@ -258,7 +302,7 @@
     {
       "id": "axiom-completeness-lub",
       "category": "analysis",
-      "order": 24,
+      "order": 28,
       "kind": "axiom",
       "title": "Least Upper Bound Axiom (Completeness)",
       "aliases": ["Completeness Axiom", "Least Upper Bound Property", "Completeness of R"],
@@ -269,7 +313,7 @@
     {
       "id": "axiom-supremum-infimum",
       "category": "analysis",
-      "order": 25,
+      "order": 29,
       "kind": "definition",
       "title": "Supremum & Infimum",
       "aliases": ["Supremum", "Infimum", "Least Upper Bound", "Greatest Lower Bound", "Supremum and Infimum"],
@@ -280,7 +324,7 @@
     {
       "id": "axiom-archimedean-property",
       "category": "analysis",
-      "order": 26,
+      "order": 30,
       "kind": "axiom",
       "title": "Archimedean Property of $\\mathbb{R}$",
       "aliases": ["Archimedean Property"],
@@ -291,7 +335,7 @@
     {
       "id": "axiom-sequence-limit",
       "category": "analysis",
-      "order": 27,
+      "order": 31,
       "kind": "definition",
       "title": "Sequence Limit ($\\varepsilon$-$N$)",
       "aliases": ["Limit of a Sequence", "Convergent Sequence", "Divergent Sequence"],
@@ -302,7 +346,7 @@
     {
       "id": "axiom-function-limit",
       "category": "analysis",
-      "order": 28,
+      "order": 32,
       "kind": "definition",
       "title": "Function Limit ($\\varepsilon$-$\\delta$)",
       "aliases": ["Limit of a Function", "Epsilon-Delta Limit"],
@@ -313,7 +357,7 @@
     {
       "id": "axiom-continuity",
       "category": "analysis",
-      "order": 29,
+      "order": 33,
       "kind": "definition",
       "title": "Real Continuity ($\\varepsilon$-$\\delta$)",
       "aliases": ["Continuous Function", "Continuity at a Point", "Continuity at c", "Domain Continuity", "Epsilon-Delta Continuity"],
@@ -324,7 +368,7 @@
     {
       "id": "axiom-derivative",
       "category": "analysis",
-      "order": 30,
+      "order": 34,
       "kind": "definition",
       "title": "Derivative Definition",
       "aliases": ["Derivative", "Differentiability", "Differentiable Function"],
@@ -335,7 +379,7 @@
     {
       "id": "axiom-darboux-riemann-integral",
       "category": "analysis",
-      "order": 31,
+      "order": 35,
       "kind": "definition",
       "title": "Darboux & Riemann Integral Definition",
       "aliases": ["Darboux Integral", "Riemann Integral", "Darboux Integrability", "Lower and Upper Darboux Sums"],
@@ -346,7 +390,7 @@
     {
       "id": "axiom-infinite-series",
       "category": "analysis",
-      "order": 32,
+      "order": 36,
       "kind": "definition",
       "title": "Infinite Series Convergence",
       "aliases": ["Infinite Series", "Convergence of an Infinite Series", "Series Convergence"],
@@ -355,9 +399,75 @@
       "tags": ["analysis", "series", "definition"]
     },
     {
+      "id": "axiom-cauchy-sequence",
+      "category": "analysis",
+      "order": 37,
+      "kind": "definition",
+      "title": "Cauchy Sequence & Complete Metric Space",
+      "aliases": ["Cauchy Sequence", "Cauchy Condition", "Cauchy Sequence and Complete Metric Space", "Complete Metric Space"],
+      "statement": "A sequence $(x_n)_{n=1}^{\\infty}$ in a metric space $(X, d)$ is Cauchy if for every $\\varepsilon > 0$, there exists $N \\in \\mathbb{N}$ such that for all integers $m, n \\ge N$, $d(x_m, x_n) < \\varepsilon$ (in $\\mathbb{R}$, $|x_m - x_n| < \\varepsilon$). The metric space $(X, d)$ is complete if every Cauchy sequence in $X$ converges to a point in $X$.",
+      "intuition": "The Cauchy criterion detects convergence intrinsically by measuring whether tail terms cluster near one another, without needing to guess the limit $L$ in advance. Completeness rules out missing limits—distinguishing spaces like $\\mathbb{R}$ and $C([a, b])$ from $\\mathbb{Q}$.",
+      "tags": ["analysis", "metric-spaces", "cauchy", "definition"]
+    },
+    {
+      "id": "axiom-limit-point-closure",
+      "category": "analysis",
+      "order": 38,
+      "kind": "definition",
+      "title": "Limit Point & Closure",
+      "aliases": ["Limit Point", "Accumulation Point", "Derived Set", "Closure", "Closure $\\overline{A}$"],
+      "statement": "In a topological space $(X, \\mathcal{T})$, a point $x \\in X$ is a limit point (accumulation point) of $A \\subseteq X$ if $(U \\setminus \\{x\\}) \\cap A \\neq \\emptyset$ for every open set $U$ containing $x$ (in metric spaces, open balls $B(x, \\varepsilon)$; in $\\mathbb{R}$, open intervals $(x - \\varepsilon, x + \\varepsilon)$). The derived set $A'$ collects all limit points of $A$, and the closure $\\overline{A}$ is the intersection of all closed sets containing $A$—equivalently, $\\overline{A} = A \\cup A'$.",
+      "intuition": "A limit point can be approximated arbitrarily closely by points of $A$ distinct from itself, capturing the 'sticky boundary' of a set. Closing a set by adjoining all its limit points produces the smallest closed superset containing $A$.",
+      "tags": ["analysis", "topology", "closure", "definition"]
+    },
+    {
+      "id": "axiom-compactness",
+      "category": "analysis",
+      "order": 39,
+      "kind": "definition",
+      "title": "Compactness (Open Cover)",
+      "aliases": ["Compact Set", "Compact Space", "Open Cover"],
+      "statement": "In a topological space $(X, \\mathcal{T})$ (including $\\mathbb{R}$ and metric spaces), an open cover of $K \\subseteq X$ is a collection $\\{U_\\alpha\\}_{\\alpha \\in \\Lambda}$ of open sets such that $K \\subseteq \\bigcup_{\\alpha \\in \\Lambda} U_\\alpha$. The subset $K$ is compact if every open cover of $K$ admits a finite subcover $K \\subseteq U_{\\alpha_1} \\cup \\dots \\cup U_{\\alpha_m}$.",
+      "intuition": "Compactness is the topological generalization of finiteness—it lets you extract finitely many neighborhoods to take a uniform maximum or a single positive minimum $\\delta$. In metric spaces it coincides with sequential compactness, though the two notions can differ in general topological spaces.",
+      "tags": ["analysis", "topology", "compactness", "definition"]
+    },
+    {
+      "id": "axiom-uniform-continuity",
+      "category": "analysis",
+      "order": 40,
+      "kind": "definition",
+      "title": "Uniform Continuity",
+      "aliases": ["Uniformly Continuous Function", "Uniform Continuity on $K$", "Uniform Continuity on Metric Spaces", "Heine-Cantor Uniform Continuity"],
+      "statement": "A map $f : (X, d_X) \\to (Y, d_Y)$ between metric spaces is uniformly continuous on $X$ if for every $\\varepsilon > 0$, there exists $\\delta > 0$ such that for all $x, y \\in X$,\n\n$$d_X(x, y) < \\delta \\implies d_Y(f(x), f(y)) < \\varepsilon.$$\n\nFor $f : D \\to \\mathbb{R}$ on any subset $D \\subseteq \\mathbb{R}$ (such as an interval $I$ or compact $K$), this reads $|x - y| < \\delta \\implies |f(x) - f(y)| < \\varepsilon$.",
+      "intuition": "Swapping the quantifier order so $\\delta$ depends only on $\\varepsilon$—never on the basepoint $x$—upgrades pointwise control to a single global guarantee. That uniform bound is what makes integration, Cauchy-image preservation, and continuous extensions to endpoints work.",
+      "tags": ["analysis", "continuity", "metric-spaces", "definition"]
+    },
+    {
+      "id": "axiom-uniform-convergence",
+      "category": "analysis",
+      "order": 41,
+      "kind": "definition",
+      "title": "Uniform Convergence",
+      "aliases": ["Uniform Convergence of Functions", "Uniform Convergence of a Function Series"],
+      "statement": "A sequence of functions $f_n : D \\to \\mathbb{R}$ converges uniformly to $f : D \\to \\mathbb{R}$ on $D$ if for every $\\varepsilon > 0$, there exists $N \\in \\mathbb{N}$ such that $|f_n(x) - f(x)| < \\varepsilon$ for all $n \\ge N$ and all $x \\in D$ (equivalently, $\\sup_{x \\in D} |f_n(x) - f(x)| \\to 0$). A series $\\sum_{n=1}^{\\infty} f_n$ converges uniformly on $D$ if its partial sums $S_N(x) = \\sum_{n=1}^{N} f_n(x)$ converge uniformly on $D$.",
+      "intuition": "Pointwise convergence lets each $x$ choose its own cutoff $N(x)$, which can break continuity or integrals in the limit. Demanding a single $N$ across all of $D$ traps every $f_n$ inside an $\\varepsilon$-ribbon around $f$, justifying limit interchanges.",
+      "tags": ["analysis", "series", "uniform-convergence", "definition"]
+    },
+    {
+      "id": "axiom-lipschitz-continuity",
+      "category": "analysis",
+      "order": 42,
+      "kind": "definition",
+      "title": "Lipschitz Continuity",
+      "aliases": ["Lipschitz Condition", "Lipschitz Map", "$L$-Lipschitz Map"],
+      "statement": "A map $f : (X, d_X) \\to (Y, d_Y)$ between metric spaces is $L$-Lipschitz (with constant $L \\ge 0$) if\n\n$$d_Y(f(x), f(y)) \\le L\\, d_X(x, y) \\qquad \\forall x, y \\in X.$$\n\nFor $f : D \\to \\mathbb{R}$ on $D \\subseteq \\mathbb{R}$, this becomes $|f(x) - f(y)| \\le L|x - y|$ for all $x, y \\in D$.",
+      "intuition": "Lipschitz continuity gives an explicit linear bound on how much a map can stretch distances, instantly yielding uniform continuity via $\\delta = \\varepsilon / L$ (for $L > 0$). When $0 \\le L < 1$ on a space to itself, the map becomes a contraction.",
+      "tags": ["analysis", "continuity", "metric-spaces", "definition"]
+    },
+    {
       "id": "axiom-vector-space",
       "category": "structures",
-      "order": 33,
+      "order": 43,
       "kind": "axiom",
       "title": "Vector Space Axioms",
       "aliases": ["Vector Space"],
@@ -368,7 +478,7 @@
     {
       "id": "axiom-inner-product-norm",
       "category": "structures",
-      "order": 34,
+      "order": 44,
       "kind": "axiom",
       "title": "Inner Product & Norm Axioms",
       "aliases": ["Inner Product", "Inner Product Space", "Real Inner Product", "Norm", "Norm on a Real Vector Space"],
@@ -377,9 +487,64 @@
       "tags": ["structures", "inner-product", "norm"]
     },
     {
+      "id": "axiom-linear-independence-span",
+      "category": "structures",
+      "order": 45,
+      "kind": "definition",
+      "title": "Linear Independence & Span",
+      "aliases": ["Linear Independence", "Linear Dependence", "Linearly Dependent List", "Span", "Span of a Subset"],
+      "statement": "In a vector space $V$ over a field $F$, the span of a nonempty subset $S \\subseteq V$ is the set of all finite linear combinations $\\{a_1 v_1 + \\dots + a_k v_k : k \\ge 1,\\, a_i \\in F,\\, v_i \\in S\\}$ (with $\\operatorname{span}(\\emptyset) = \\{0\\}$). A list $(v_1, \\dots, v_m)$ is linearly dependent if there exist scalars $a_1, \\dots, a_m \\in F$, not all zero, with $a_1 v_1 + \\dots + a_m v_m = 0$; otherwise it is linearly independent.",
+      "intuition": "Span measures reach—what vectors you can build from $S$—while linear independence measures efficiency—ensuring no vector is redundant. Together they frame the exact tension behind bases and dimension.",
+      "tags": ["structures", "linear-algebra", "span", "definition"]
+    },
+    {
+      "id": "axiom-basis-dimension",
+      "category": "structures",
+      "order": 46,
+      "kind": "definition",
+      "title": "Basis & Dimension",
+      "aliases": ["Basis", "Dimension of a Vector Space"],
+      "statement": "A list $\\mathcal{B} = (v_1, \\dots, v_n)$ of vectors in a vector space $V$ over $F$ is a basis of $V$ if it is both linearly independent and spans $V$ (so every $v \\in V$ writes uniquely as $\\sum_{i=1}^n a_i v_i$). When $V$ has a finite basis, the common cardinality $n$ of every basis is its dimension $\\dim V$ (with $\\dim \\{0\\} = 0$).",
+      "intuition": "A basis establishes a coordinate system giving unique finite addresses to every vector in $V$. Once dimension is defined, counting vectors replaces brute-force calculation in Rank-Nullity, Steinitz Exchange, and invertibility proofs.",
+      "tags": ["structures", "linear-algebra", "basis", "definition"]
+    },
+    {
+      "id": "axiom-linear-map-kernel-image",
+      "category": "structures",
+      "order": 47,
+      "kind": "definition",
+      "title": "Linear Map, Kernel & Image",
+      "aliases": ["Linear Map", "Linear Map & Isomorphism", "Linear Isomorphism", "Kernel (Null Space) & Image (Range)", "Kernel and Image"],
+      "statement": "A map $T : V \\to W$ between vector spaces over $F$ is linear if $T(au + v) = aT(u) + T(v)$ for all $a \\in F$ and $u, v \\in V$; a bijective linear map is an isomorphism ($V \\cong W$). Its kernel (null space) is $\\ker T = \\{v \\in V : T(v) = 0_W\\}$ and its image (range) is $\\operatorname{im} T = \\{T(v) : v \\in V\\}$.",
+      "intuition": "Linear maps are the structure-preserving arrows between vector spaces—completely determined by where they send a basis. Checking $\\ker T = \\{0\\}$ tests injectivity in one stroke, while $\\operatorname{im} T = W$ captures surjectivity.",
+      "tags": ["structures", "linear-algebra", "linear-map", "definition"]
+    },
+    {
+      "id": "axiom-determinant-trace",
+      "category": "structures",
+      "order": 48,
+      "kind": "definition",
+      "title": "Determinant & Trace",
+      "aliases": ["Determinant", "Trace", "Trace & Determinant of an Operator"],
+      "statement": "For a square matrix $A = (a_{ij}) \\in M_n(F)$, its trace and determinant are\n\n$$\\operatorname{tr}(A) = \\sum_{i=1}^n a_{ii}, \\quad \\det(A) = \\sum_{\\sigma \\in S_n} \\operatorname{sgn}(\\sigma) \\prod_{i=1}^n a_{i,\\sigma(i)}.$$\n\nFor an operator $T : V \\to V$ with $1 \\le \\dim V < \\infty$, $\\operatorname{tr}(T) = \\operatorname{tr}([T]_{\\mathcal{B}})$ and $\\det(T) = \\det([T]_{\\mathcal{B}})$ for any ordered basis $\\mathcal{B}$ (with $\\det(\\operatorname{id}_{\\{0\\}}) = 1$ and $\\operatorname{tr}(0) = 0$).",
+      "intuition": "Trace and determinant distill an $n \\times n$ operator down to two basis-independent scalars—encoding the sum and product of its eigenvalues over an algebraic closure. Determinant tests invertibility ($\\det(A) \\neq 0$), while trace satisfies $\\operatorname{tr}(AB) = \\operatorname{tr}(BA)$ and is invariant under similarity.",
+      "tags": ["structures", "linear-algebra", "determinant", "definition"]
+    },
+    {
+      "id": "axiom-eigenvalue-eigenvector",
+      "category": "structures",
+      "order": 49,
+      "kind": "definition",
+      "title": "Eigenvalue & Eigenvector",
+      "aliases": ["Eigenvalue", "Eigenvector", "Eigenspace", "Eigenspace $E_\\lambda$"],
+      "statement": "For a linear operator $T : V \\to V$ over a field $F$, a scalar $\\lambda \\in F$ is an eigenvalue of $T$ if there exists a nonzero vector $v \\in V \\setminus \\{0\\}$ (an eigenvector) such that $T(v) = \\lambda v$. The associated eigenspace is $E_\\lambda(T) = \\ker(T - \\lambda I_V) = \\{v \\in V : T(v) = \\lambda v\\}$.",
+      "intuition": "Eigenvectors expose the invariant directions along which a linear operator acts purely by scaling—turning matrix powers, exponentials, and coupled equations into scalar arithmetic. Requiring $v \\neq 0$ excludes the trivial identity $T(0) = \\lambda \\cdot 0$.",
+      "tags": ["structures", "linear-algebra", "eigenvalues", "definition"]
+    },
+    {
       "id": "axiom-group-axioms",
       "category": "structures",
-      "order": 35,
+      "order": 50,
       "kind": "axiom",
       "title": "Group Axioms",
       "aliases": ["Group", "Abelian Group"],
@@ -388,9 +553,42 @@
       "tags": ["structures", "abstract-algebra", "group"]
     },
     {
+      "id": "axiom-subgroup-coset",
+      "category": "structures",
+      "order": 51,
+      "kind": "definition",
+      "title": "Subgroup & Coset",
+      "aliases": ["Subgroup", "Coset", "Left Coset", "Index $[G : H]$"],
+      "statement": "A subset $H \\subseteq G$ of a group $G$ is a subgroup ($H \\le G$) if the operation of $G$ restricts to $H$ and makes $H$ a group. For $g \\in G$, the left coset is $gH = \\{gh : h \\in H\\}$ (and right coset $Hg = \\{hg : h \\in H\\}$). The index $[G : H]$ is the cardinality of the set of distinct left cosets of $H$ in $G$.",
+      "intuition": "Cosets translate a subgroup across $G$, partitioning $G$ into equal-sized copies of $H$. Counting those copies yields Lagrange's theorem $|G| = [G : H]|H|$ for finite $G$ and drives every finite-group classification proof.",
+      "tags": ["structures", "abstract-algebra", "subgroup", "definition"]
+    },
+    {
+      "id": "axiom-normal-quotient-group",
+      "category": "structures",
+      "order": 52,
+      "kind": "definition",
+      "title": "Normal Subgroup & Quotient Group",
+      "aliases": ["Normal Subgroup", "Quotient Group", "Quotient Group $G/N$"],
+      "statement": "A subgroup $N \\le G$ is normal ($N \\trianglelefteq G$) if $gN = Ng$ for all $g \\in G$ (equivalently, $gNg^{-1} = N$ for all $g \\in G$). In that case, the set of cosets $G/N = \\{aN : a \\in G\\}$ forms a group—the quotient group—under the well-defined operation $(aN)(bN) = (ab)N$, with identity $eN = N$ and order $[G : N]$.",
+      "intuition": "Normality is the exact symmetry condition ensuring coset multiplication does not depend on which representatives you pick. Forming $G/N$ collapses $N$ to a single identity point so you can analyze a complex group through smaller pieces.",
+      "tags": ["structures", "abstract-algebra", "quotient-group", "definition"]
+    },
+    {
+      "id": "axiom-group-homomorphism",
+      "category": "structures",
+      "order": 53,
+      "kind": "definition",
+      "title": "Group Homomorphism",
+      "aliases": ["Group Isomorphism", "Homomorphism Kernel"],
+      "statement": "A map $\\varphi : G \\to H$ between groups is a group homomorphism if $\\varphi(ab) = \\varphi(a)\\varphi(b)$ for all $a, b \\in G$. Its kernel is $\\ker\\varphi = \\{g \\in G : \\varphi(g) = e_H\\}$ and its image is $\\operatorname{im}\\varphi = \\varphi(G)$. A bijective homomorphism is a group isomorphism ($G \\cong H$).",
+      "intuition": "Homomorphisms are the structure-preserving maps of group theory—automatically sending identities to identities and inverses to inverses. Their kernels are always normal subgroups, turning classification questions into the Isomorphism Theorems.",
+      "tags": ["structures", "abstract-algebra", "homomorphism", "definition"]
+    },
+    {
       "id": "axiom-ring-field-axioms",
       "category": "structures",
-      "order": 36,
+      "order": 54,
       "kind": "axiom",
       "title": "Ring & Field Axioms",
       "aliases": ["Ring", "Ring Axioms", "Ring with Unity", "Integral Domain", "Field", "Integral Domain & Field"],
@@ -399,9 +597,31 @@
       "tags": ["structures", "abstract-algebra", "ring", "field"]
     },
     {
+      "id": "axiom-ideal-quotient-ring",
+      "category": "structures",
+      "order": 55,
+      "kind": "definition",
+      "title": "Ideal & Quotient Ring",
+      "aliases": ["Ideal", "Two-Sided Ideal", "Quotient Ring"],
+      "statement": "A subset $I \\subseteq R$ of a ring $R$ is a two-sided ideal if $(I, +) \\le (R, +)$ and $I$ absorbs multiplication on both sides ($rI \\subseteq I$ and $Ir \\subseteq I$ for all $r \\in R$). The additive cosets $R/I = \\{r + I : r \\in R\\}$ then form the quotient ring under $(a + I) + (b + I) = (a + b) + I$ and $(a + I)(b + I) = ab + I$.",
+      "intuition": "Ideals play the exact role in rings that normal subgroups play in groups: absorption guarantees multiplication of cosets is independent of representatives. Modding out by an ideal constructs $\\mathbb{Z}/n\\mathbb{Z}$, polynomial quotients $F[x]/(p)$, and finite fields.",
+      "tags": ["structures", "abstract-algebra", "ideal", "definition"]
+    },
+    {
+      "id": "axiom-field-extension-degree",
+      "category": "structures",
+      "order": 56,
+      "kind": "definition",
+      "title": "Field Extension & Degree",
+      "aliases": ["Field Extension", "Degree of a Field Extension", "Degree of a Field Extension $[E : F]$"],
+      "statement": "If $F \\subseteq E$ is a subfield, we call $E/F$ a field extension. Multiplication in $E$ turns $E$ into a vector space over $F$, and its degree is the dimension $[E : F] = \\dim_F(E)$ (finite or infinite).",
+      "intuition": "Viewing a larger field as a vector space over a smaller one unlocks linear algebra for polynomial roots and Galois theory. Degrees multiply across towers ($[K : F] = [K : E][E : F]$), instantaneously proving classical impossibilities like doubling the cube.",
+      "tags": ["structures", "abstract-algebra", "fields", "definition"]
+    },
+    {
       "id": "axiom-metric-space",
       "category": "structures",
-      "order": 37,
+      "order": 57,
       "kind": "axiom",
       "title": "Metric Space Axioms",
       "aliases": ["Metric Space", "Metric Axioms"],
@@ -412,7 +632,7 @@
     {
       "id": "axiom-topological-space",
       "category": "structures",
-      "order": 38,
+      "order": 58,
       "kind": "axiom",
       "title": "Topological Space Axioms",
       "aliases": ["Topological Space", "Topology"],
@@ -421,9 +641,20 @@
       "tags": ["structures", "topology", "axiom"]
     },
     {
+      "id": "axiom-homeomorphism",
+      "category": "structures",
+      "order": 59,
+      "kind": "definition",
+      "title": "Homeomorphism",
+      "aliases": ["Homeomorphic Spaces", "Topological Isomorphism"],
+      "statement": "A bijection $f : X \\to Y$ between topological spaces is a homeomorphism ($X \\cong Y$) if both $f$ and its inverse $f^{-1}$ are continuous—equivalently, $U \\subseteq X$ is open in $X$ if and only if $f(U)$ is open in $Y$.",
+      "intuition": "Homeomorphisms are the isomorphisms of topology, identifying spaces with identical open-set structures regardless of shape or metric. Proving two spaces are not homeomorphic works by finding a topological invariant—like connectedness or compactness—that one has and the other lacks.",
+      "tags": ["structures", "topology", "homeomorphism", "definition"]
+    },
+    {
       "id": "axiom-sigma-algebra-measure",
       "category": "structures",
-      "order": 39,
+      "order": 60,
       "kind": "axiom",
       "title": "$\\sigma$-Algebra & Measure Axioms",
       "aliases": ["Sigma-Algebra", "Measure", "Measure Space", "Measure Axioms"],

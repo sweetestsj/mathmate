@@ -819,15 +819,19 @@ describe('packs-loader integration', () => {
     const validation = validateAxiomsPack(axiomsPack, 'packs/axioms.json');
     expect(validation.ok).toBe(true);
     expect(validation.errors).toEqual([]);
-    expect(validation.axiomCount).toBe(39);
+    expect(validation.axiomCount).toBe(60);
 
     const axioms = loadAllAxioms();
-    expect(axioms).toHaveLength(39);
+    expect(axioms).toHaveLength(60);
     const groups = groupAxiomsByCategory(axioms);
     expect(groups).toHaveLength(5);
-    for (const group of groups) {
-      expect(group.axioms.length).toBeGreaterThanOrEqual(5);
-    }
+    expect(groups.map((g) => [g.meta.key, g.axioms.length])).toEqual([
+      ['logic', 8],
+      ['integers', 12],
+      ['sets', 5],
+      ['analysis', 17],
+      ['structures', 18],
+    ]);
 
     const theorems = loadAllTheorems();
     const theoremIndex = createTheoremIndex(theorems);
@@ -861,8 +865,8 @@ describe('packs-loader integration', () => {
     expect(totalDefs).toBe(477);
     expect(theoremCount + axiomCount + localCount).toBe(totalDefs);
     expect(theoremCount).toBeGreaterThanOrEqual(40);
-    expect(axiomCount).toBeGreaterThanOrEqual(45);
-    expect(localCount).toBeGreaterThan(0);
+    expect(axiomCount).toBe(86);
+    expect(localCount).toBe(345);
 
     // Spot-check THEOREM 1.1 primitive definitions resolve to canonical axioms
     const lv101 = theoremIndex.get('main-lv1-01')!;
@@ -880,6 +884,55 @@ describe('packs-loader integration', () => {
     const top01Target = resolveDefinitionTarget(top01, top01.definitions[0]!, theorems, theoremIndex, axioms);
     expect(top01Target?.kind === 'axiom' && top01Target.axiom.id).toBe('axiom-topological-space');
 
+    // Spot-check newly promoted bedrock cross-links (Issue #59) across integers, analysis, and structures
+    const expectedNewLinks: ReadonlyArray<readonly [string, string]> = [
+      ['side-aa-13', 'axiom-lcm'],
+      ['side-nt-06', 'axiom-lcm'],
+      ['side-aa-10', 'axiom-euler-totient'],
+      ['side-nt-12', 'axiom-euler-totient'],
+      ['side-nt-30', 'axiom-primitive-root-order'],
+      ['side-nt-31', 'axiom-quadratic-residue'],
+      ['main-lv6-13', 'axiom-cauchy-sequence'],
+      ['main-lv7-07', 'axiom-cauchy-sequence'],
+      ['main-lv6-06', 'axiom-limit-point-closure'],
+      ['main-lv7-04', 'axiom-limit-point-closure'],
+      ['side-top-03', 'axiom-limit-point-closure'],
+      ['side-top-06', 'axiom-limit-point-closure'],
+      ['main-lv6-17', 'axiom-compactness'],
+      ['main-lv4-19', 'axiom-uniform-continuity'],
+      ['main-lv4-33', 'axiom-uniform-continuity'],
+      ['main-lv6-24', 'axiom-uniform-continuity'],
+      ['main-lv7-15', 'axiom-uniform-continuity'],
+      ['main-lv6-29', 'axiom-uniform-convergence'],
+      ['main-lv3-38', 'axiom-lipschitz-continuity'],
+      ['main-lv7-06', 'axiom-lipschitz-continuity'],
+      ['side-la-07', 'axiom-linear-independence-span'],
+      ['side-la-08', 'axiom-linear-independence-span'],
+      ['side-la-10', 'axiom-basis-dimension'],
+      ['side-la-15', 'axiom-linear-map-kernel-image'],
+      ['side-la-17', 'axiom-linear-map-kernel-image'],
+      ['side-la-26', 'axiom-determinant-trace'],
+      ['side-la-29', 'axiom-eigenvalue-eigenvector'],
+      ['side-la-30', 'axiom-eigenvalue-eigenvector'],
+      ['side-aa-03', 'axiom-subgroup-coset'],
+      ['side-aa-15', 'axiom-subgroup-coset'],
+      ['side-aa-21', 'axiom-normal-quotient-group'],
+      ['side-aa-22', 'axiom-normal-quotient-group'],
+      ['side-aa-09', 'axiom-group-homomorphism'],
+      ['side-aa-17', 'axiom-group-homomorphism'],
+      ['side-aa-36', 'axiom-ideal-quotient-ring'],
+      ['side-aa-41', 'axiom-field-extension-degree'],
+      ['side-top-16', 'axiom-homeomorphism'],
+    ];
+    for (const [thmId, expectedAxiomId] of expectedNewLinks) {
+      const thm = theoremIndex.get(thmId)!;
+      const target = resolveDefinitionTarget(thm, thm.definitions[0]!, theorems, theoremIndex, axioms);
+      expect(
+        target?.kind === 'axiom' ? target.axiom.id : target?.kind,
+        `Expected ${thmId} ("${thm.definitions[0]!.term}") to resolve to ${expectedAxiomId}`,
+      ).toBe(expectedAxiomId);
+    }
+
     // Regression: specialized / distinct definitions must stay local-definition (never misleadingly match a broader axiom)
     const mustBeLocal = [
       'side-top-11', // Continuity (Open-Set Definition) != real epsilon-delta continuity
@@ -893,6 +946,10 @@ describe('packs-loader integration', () => {
       'main-lv4-30', // Common Refinement and Darboux Integrals
       'side-top-09', // Subspace Topology
       'side-la-09', // Finite-Dimensional Vector Space
+      'main-lv6-16', // Sequential Compactness != general topological compactness
+      'main-lv6-28', // Uniformly Cauchy Sequence != uniform convergence definition
+      'side-nt-27', // Order in (Z/mZ)^x (avoid vague normalized alias "order in")
+      'main-lv6-07', // Closure and Interior (also covers interior)
     ];
     for (const id of mustBeLocal) {
       const thm = theoremIndex.get(id)!;
@@ -902,10 +959,17 @@ describe('packs-loader integration', () => {
       );
     }
 
-    // Reverse index includes THEOREM 1.1 under Even & Odd Integers
+    // Reverse index includes THEOREM 1.1 under Even & Odd Integers and 4 theorems under Uniform Continuity
     const evenAxiom = axioms.find((a) => a.id === 'axiom-even-odd')!;
     expect(getTheoremsUsingAxiom(evenAxiom, theorems, theoremIndex, axioms).some((t) => t.id === 'main-lv1-01')).toBe(
       true,
     );
+    const ucAxiom = axioms.find((a) => a.id === 'axiom-uniform-continuity')!;
+    expect(getTheoremsUsingAxiom(ucAxiom, theorems, theoremIndex, axioms).map((t) => t.id)).toEqual([
+      'main-lv4-19',
+      'main-lv4-33',
+      'main-lv6-24',
+      'main-lv7-15',
+    ]);
   });
 });
