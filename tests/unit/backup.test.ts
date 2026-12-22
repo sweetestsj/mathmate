@@ -3,9 +3,19 @@ import {
   BACKUP_SCHEMA_VERSION,
   parseBackup,
   sanitizeFontScale,
+  sanitizeThemeMode,
   serializeBackup,
 } from '../../src/core/backup';
-import type { AppSettings, ProgressMap } from '../../src/core/types';
+import {
+  getOppositeFamilyTheme,
+  getThemeMeta,
+  isDarkTheme,
+  isThemeMode,
+  THEME_CATALOG,
+  THEME_MODES,
+  type AppSettings,
+  type ProgressMap,
+} from '../../src/core/types';
 
 describe('backup serializer and fail-closed parser', () => {
   it('roundtrips v1 backup deterministically with sorted progress keys', () => {
@@ -185,5 +195,85 @@ describe('backup serializer and fail-closed parser', () => {
       wakeLockPreferred: true,
       fontScale: 'standard',
     });
+  });
+
+  it('supports all 6 curated themes across catalog helpers, sanitizeThemeMode, and backup roundtrips', () => {
+    expect(THEME_MODES).toEqual(['light', 'sepia', 'chalk', 'dark', 'blackboard', 'midnight']);
+    expect(THEME_CATALOG.map((m) => m.id)).toEqual(THEME_MODES);
+
+    for (const theme of THEME_MODES) {
+      expect(isThemeMode(theme)).toBe(true);
+      expect(sanitizeThemeMode(theme)).toBe(theme);
+      expect(getThemeMeta(theme).id).toBe(theme);
+
+      const roundtrip = parseBackup(
+        serializeBackup({
+          settings: {
+            theme,
+            currentTheoremId: 'main-lv1-01',
+            wakeLockPreferred: false,
+            fontScale: 'standard',
+          },
+          progress: {},
+          exportedAt: 42,
+        }),
+      );
+      expect(roundtrip.ok).toBe(true);
+      if (!roundtrip.ok) continue;
+      expect(roundtrip.payload.settings.theme).toBe(theme);
+    }
+
+    // Family helpers
+    expect(isDarkTheme('light')).toBe(false);
+    expect(isDarkTheme('sepia')).toBe(false);
+    expect(isDarkTheme('chalk')).toBe(false);
+    expect(isDarkTheme('dark')).toBe(true);
+    expect(isDarkTheme('blackboard')).toBe(true);
+    expect(isDarkTheme('midnight')).toBe(true);
+    expect(isDarkTheme('invalid' as never)).toBe(false);
+
+    expect(getOppositeFamilyTheme('light')).toBe('dark');
+    expect(getOppositeFamilyTheme('sepia')).toBe('dark');
+    expect(getOppositeFamilyTheme('chalk')).toBe('dark');
+    expect(getOppositeFamilyTheme('dark')).toBe('light');
+    expect(getOppositeFamilyTheme('blackboard')).toBe('light');
+    expect(getOppositeFamilyTheme('midnight')).toBe('light');
+    expect(getOppositeFamilyTheme('invalid' as never)).toBe('dark');
+
+    // Invalid, unknown, and prototype-polluting inputs fail closed
+    expect(isThemeMode('neon')).toBe(false);
+    expect(isThemeMode('__proto__')).toBe(false);
+    expect(isThemeMode('constructor')).toBe(false);
+    expect(isThemeMode('toString')).toBe(false);
+    expect(isThemeMode(null)).toBe(false);
+    expect(getThemeMeta('bogus' as never).id).toBe('light');
+
+    expect(sanitizeThemeMode('neon')).toBe('light');
+    expect(sanitizeThemeMode('__proto__')).toBe('light');
+    expect(sanitizeThemeMode('constructor')).toBe('light');
+    expect(sanitizeThemeMode('toString')).toBe('light');
+    expect(sanitizeThemeMode(null)).toBe('light');
+    expect(sanitizeThemeMode(123)).toBe('light');
+    expect(sanitizeThemeMode('DARK')).toBe('light');
+    expect(sanitizeThemeMode(undefined, true)).toBe('dark');
+    expect(sanitizeThemeMode(undefined, false)).toBe('light');
+    expect(sanitizeThemeMode('invalid', 'sepia')).toBe('sepia');
+    expect(sanitizeThemeMode('invalid', 'bogus')).toBe('light');
+
+    // Non-boolean darkMode string inside settings cannot override theme fallback
+    const malformedDarkMode = parseBackup({
+      version: 1,
+      settings: { theme: 'neon', darkMode: 'blackboard' },
+      progress: {},
+    });
+    expect(malformedDarkMode.ok).toBe(true);
+    if (!malformedDarkMode.ok) return;
+    expect(malformedDarkMode.payload.settings.theme).toBe('light');
+
+    // Legacy v1 'light'/'dark' backups stay 100% backwards compatible
+    const legacyLight = parseBackup({ version: 1, settings: { theme: 'light' }, progress: {} });
+    const legacyDark = parseBackup({ version: 1, settings: { theme: 'dark' }, progress: {} });
+    expect(legacyLight.ok && legacyLight.payload.settings.theme).toBe('light');
+    expect(legacyDark.ok && legacyDark.payload.settings.theme).toBe('dark');
   });
 });

@@ -39,13 +39,16 @@ import {
   normalizeHintTier,
   toggleHintCollapsed,
 } from '../core/hints';
-import type {
-  AxiomEntry,
-  FontScale,
-  HintTier,
-  ProgressMap,
-  Theorem,
-  TheoremStatus,
+import {
+  getOppositeFamilyTheme,
+  getThemeMeta,
+  isDarkTheme,
+  type AxiomEntry,
+  type FontScale,
+  type HintTier,
+  type ProgressMap,
+  type Theorem,
+  type TheoremStatus,
 } from '../core/types';
 import { useAppHistory } from '../hooks/useAppHistory';
 import { useWakeLock } from '../hooks/useWakeLock';
@@ -679,7 +682,8 @@ export function StudyScreen({
     return key ? getSectionTheorems(theorems, key).length : 0;
   }, [activeTheorem, theorems]);
 
-  const isDark = state.settings.theme === 'dark';
+  const isDark = isDarkTheme(state.settings.theme);
+  const currentThemeMeta = getThemeMeta(state.settings.theme);
 
   const scrollToTopCleanly = (): void => {
     try {
@@ -1317,8 +1321,9 @@ export function StudyScreen({
               aria-label={
                 isDark ? 'Switch to light paper theme' : 'Switch to dark charcoal theme'
               }
+              title={`Theme: ${currentThemeMeta.label} (${isDark ? 'switch to light paper' : 'switch to dark charcoal'})`}
               aria-pressed={isDark}
-              onClick={() => void store.setTheme(isDark ? 'light' : 'dark')}
+              onClick={() => void store.setTheme(getOppositeFamilyTheme(state.settings.theme))}
               className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-[var(--paper-muted)] transition-colors hover:bg-[var(--paper-card)] hover:text-[var(--paper-ink)]"
             >
               {isDark ? (
@@ -1348,7 +1353,7 @@ export function StudyScreen({
               {reviewCount > 0 ? (
                 <span
                   aria-hidden="true"
-                  className="font-ui absolute right-1.5 top-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[var(--paper-accent)] px-1 text-[10px] font-semibold leading-none text-[#FBF8F1]"
+                  className="font-ui absolute right-1.5 top-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[var(--paper-accent)] px-1 text-[10px] font-semibold leading-none text-[var(--paper-accent-ink)]"
                 >
                   {reviewCount > 99 ? '99+' : reviewCount}
                 </span>
@@ -1602,7 +1607,7 @@ export function StudyScreen({
             <button
               type="button"
               onClick={() => void handleOutcome('solved')}
-              className="flex-1 min-h-[48px] rounded-xl bg-[var(--paper-accent)] px-3 py-2.5 text-sm font-semibold text-[#FBF8F1] transition-colors hover:bg-[var(--paper-accent-hover)] active:scale-[0.99]"
+              className="flex-1 min-h-[48px] rounded-xl bg-[var(--paper-accent)] px-3 py-2.5 text-sm font-semibold text-[var(--paper-accent-ink)] transition-colors hover:bg-[var(--paper-accent-hover)] active:scale-[0.99]"
             >
               Solved
             </button>
@@ -1619,6 +1624,8 @@ export function StudyScreen({
         activeAxiomId={
           activeAxiomView?.target.kind === 'axiom' ? activeAxiomView.target.axiom.id : null
         }
+        theme={state.settings.theme}
+        onSelectTheme={(nextTheme) => void store.setTheme(nextTheme)}
         fontScale={state.settings.fontScale}
         onSelectFontScale={(scale) => void store.setFontScale(scale)}
         onClose={handleCloseDrawer}

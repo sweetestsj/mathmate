@@ -2235,4 +2235,108 @@ describe('Warm-Paper Textbook StudyScreen & CurriculumDrawer UI integration', ()
       }),
     ).toHaveValue('');
   });
+
+  it('selects all 6 curated themes in CurriculumDrawer, updates meta theme-color & .dark class, and toggles families from header', async () => {
+    const meta = document.createElement('meta');
+    meta.setAttribute('name', 'theme-color');
+    meta.setAttribute('content', '#FBF8F1');
+    document.head.appendChild(meta);
+
+    try {
+      const store = createTestStore();
+      storesToCleanup.push(store);
+      await store.hydrate();
+
+      render(<StudyScreen theorems={theorems} store={store} />);
+
+      // Open Curriculum Drawer and verify Theme group appears above Reading Size with 6 >=44px swatches
+      fireEvent.click(screen.getByRole('button', { name: 'Open curriculum map and review queue' }));
+      const dialog = screen.getByRole('dialog');
+      const themeGroup = within(dialog).getByRole('group', { name: 'Theme' });
+      const fontGroup = within(dialog).getByRole('group', { name: 'Reading size' });
+      expect(
+        Boolean(themeGroup.compareDocumentPosition(fontGroup) & Node.DOCUMENT_POSITION_FOLLOWING),
+      ).toBe(true);
+
+      const expectedThemes = [
+        { id: 'light', label: 'Paper theme', dark: false, metaColor: '#FBF8F1' },
+        { id: 'sepia', label: 'Sepia theme', dark: false, metaColor: '#F2E8D5' },
+        { id: 'chalk', label: 'Crisp theme', dark: false, metaColor: '#FAFBFD' },
+        { id: 'dark', label: 'Charcoal theme', dark: true, metaColor: '#191714' },
+        { id: 'blackboard', label: 'Chalkboard theme', dark: true, metaColor: '#14211C' },
+        { id: 'midnight', label: 'Midnight theme', dark: true, metaColor: '#11151E' },
+      ] as const;
+
+      const themeButtons = within(themeGroup).getAllByRole('button');
+      expect(themeButtons).toHaveLength(6);
+      for (const btn of themeButtons) {
+        expect(btn.className).toContain('min-h-[44px]');
+      }
+      expect(within(themeGroup).getByRole('button', { name: 'Paper theme' })).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      );
+
+      for (const entry of expectedThemes) {
+        const swatch = within(themeGroup).getByRole('button', { name: entry.label });
+        fireEvent.click(swatch);
+        expect(store.getSnapshot().settings.theme).toBe(entry.id);
+        expect(document.documentElement.dataset.theme).toBe(entry.id);
+        expect(document.documentElement.classList.contains('dark')).toBe(entry.dark);
+        expect(meta.getAttribute('content')).toBe(entry.metaColor);
+        expect(swatch).toHaveAttribute('aria-pressed', 'true');
+      }
+
+      // Close drawer and verify header toggle switches any dark-family theme -> light and any light-family theme -> dark
+      fireEvent.keyDown(window, { key: 'Escape' });
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+      // Currently 'midnight' (dark family) -> header toggle switches to 'light'
+      const toLightBtn = screen.getByRole('button', { name: 'Switch to light paper theme' });
+      expect(toLightBtn).toHaveAttribute('aria-pressed', 'true');
+      fireEvent.click(toLightBtn);
+      expect(document.documentElement.dataset.theme).toBe('light');
+      expect(document.documentElement.classList.contains('dark')).toBe(false);
+      expect(meta.getAttribute('content')).toBe('#FBF8F1');
+
+      // Select 'sepia' (light family) -> header toggle switches to 'dark'
+      await act(async () => {
+        await store.setTheme('sepia');
+      });
+      const toDarkBtn = screen.getByRole('button', { name: 'Switch to dark charcoal theme' });
+      expect(toDarkBtn).toHaveAttribute('aria-pressed', 'false');
+      fireEvent.click(toDarkBtn);
+      expect(document.documentElement.dataset.theme).toBe('dark');
+      expect(document.documentElement.classList.contains('dark')).toBe(true);
+      expect(meta.getAttribute('content')).toBe('#191714');
+
+      // Select 'blackboard' (dark family) -> header toggle switches to 'light'
+      await act(async () => {
+        await store.setTheme('blackboard');
+      });
+      fireEvent.click(screen.getByRole('button', { name: 'Switch to light paper theme' }));
+      expect(document.documentElement.dataset.theme).toBe('light');
+      expect(document.documentElement.classList.contains('dark')).toBe(false);
+      expect(meta.getAttribute('content')).toBe('#FBF8F1');
+
+      // Static CSS palette & specificity check so .dark never overrides blackboard/midnight
+      const cssText = fs.readFileSync(path.resolve(process.cwd(), 'src/index.css'), 'utf8');
+      expect(cssText).toContain(':root.dark:not([data-theme])');
+      for (const selector of [
+        ':root[data-theme="sepia"]',
+        ':root[data-theme="chalk"]',
+        ':root[data-theme="dark"]',
+        ':root[data-theme="blackboard"]',
+        ':root[data-theme="midnight"]',
+      ]) {
+        expect(cssText).toContain(selector);
+      }
+      expect(cssText).toContain('--paper-accent-ink: #fbf8f1;');
+      expect(cssText).toContain('--paper-accent-ink: #191714;');
+      expect(cssText).toContain('--paper-accent-ink: #14211c;');
+      expect(cssText).toContain('--paper-accent-ink: #11151e;');
+    } finally {
+      meta.remove();
+    }
+  });
 });

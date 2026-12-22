@@ -18,11 +18,14 @@ import { searchCurriculum } from '../core/search';
 import {
   ALL_AXIOM_CATEGORIES,
   FONT_SCALES,
+  getThemeMeta,
+  THEME_CATALOG,
   type AxiomCategory,
   type AxiomEntry,
   type FontScale,
   type ProgressMap,
   type SectionKey,
+  type ThemeMode,
   type Theorem,
 } from '../core/types';
 import type { ImportBackupResult } from '../state/store';
@@ -35,6 +38,8 @@ export interface CurriculumDrawerProps {
   progress: Readonly<ProgressMap>;
   activeTheoremId: string | null;
   activeAxiomId?: string | null;
+  theme?: ThemeMode;
+  onSelectTheme?: (theme: ThemeMode) => void;
   fontScale?: FontScale;
   onSelectFontScale?: (scale: FontScale) => void;
   onClose: () => void;
@@ -75,6 +80,8 @@ export function CurriculumDrawer({
   progress,
   activeTheoremId,
   activeAxiomId = null,
+  theme = 'light',
+  onSelectTheme,
   fontScale = 'standard',
   onSelectFontScale,
   onClose,
@@ -834,11 +841,59 @@ export function CurriculumDrawer({
           )}
         </div>
 
-        {/* Reading Size & Backup Footer */}
-        <div className="border-t border-[var(--paper-border)] bg-[var(--paper-card)] px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        {/* Theme, Reading Size & Backup Footer */}
+        <div className="border-t border-[var(--paper-border)] bg-[var(--paper-card)] px-4 py-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+          {onSelectTheme ? (
+            <div className="mb-2.5 border-b border-[var(--paper-border)] pb-2.5">
+              <div className="mb-1.5 flex items-center justify-between gap-2">
+                <span className="textbook-label text-[var(--paper-muted)]">
+                  Theme
+                </span>
+                <span className="font-ui text-xs text-[var(--paper-muted)]">
+                  {getThemeMeta(theme).label}
+                </span>
+              </div>
+              <div
+                role="group"
+                aria-label="Theme"
+                className="font-ui grid grid-cols-3 gap-1.5"
+              >
+                {THEME_CATALOG.map((meta) => {
+                  const active = theme === meta.id;
+                  return (
+                    <button
+                      key={meta.id}
+                      type="button"
+                      aria-label={`${meta.label} theme`}
+                      aria-pressed={active}
+                      onClick={() => onSelectTheme(meta.id)}
+                      className={`flex min-h-[44px] min-w-0 items-center justify-center gap-1 rounded-lg border px-1.5 py-2 text-[0.72rem] font-medium transition-colors ${
+                        active
+                          ? 'border-[var(--paper-accent)] bg-[var(--paper-accent-soft)] text-[var(--paper-accent)]'
+                          : 'border-[var(--paper-border)] bg-[var(--paper-bg)] text-[var(--paper-ink)] hover:border-[var(--paper-accent)] hover:text-[var(--paper-accent)]'
+                      }`}
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="relative h-3.5 w-3.5 shrink-0 overflow-hidden rounded-full border border-[var(--paper-ink)]/25"
+                        style={{ backgroundColor: meta.bg }}
+                      >
+                        <span
+                          className="absolute inset-y-0 right-0 w-1/2"
+                          style={{ backgroundColor: meta.accent }}
+                        />
+                      </span>
+                      <span className="truncate">{meta.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ) : null}
+
           {onSelectFontScale ? (
-            <div className="mb-3 border-b border-[var(--paper-border)] pb-3">
-              <div className="mb-2 flex items-center justify-between gap-2">
+            <div className="mb-2.5 border-b border-[var(--paper-border)] pb-2.5">
+              <div className="mb-1.5 flex items-center justify-between gap-2">
                 <span className="textbook-label text-[var(--paper-muted)]">
                   Reading Size
                 </span>

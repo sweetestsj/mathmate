@@ -401,6 +401,75 @@ describe('IndexedDB storage and cross-tab sync integration', () => {
     expect(loaded.progress['main-lv1-01']?.status).toBe('solved');
     visit2.destroy();
   });
+
+  it('persists and cross-tab syncs curated themes (sepia, blackboard, midnight) through fake-indexeddb', async () => {
+    const idb = new IDBFactory();
+    const MockBC = createBroadcastChannelPairClass();
+    const storageA = createSharedStorage().storage;
+    const storageB = createSharedStorage().storage;
+
+    const tabA = createMathmateStore({
+      db: createMathmateDb({ indexedDB: idb }),
+      storage: storageA,
+      document: null,
+      createSync: (onMessage) =>
+        createSyncTransport({
+          tabId: 'tab-theme-a',
+          BroadcastChannelCtor: MockBC,
+          storage: storageA,
+          windowTarget: null,
+          onMessage,
+        }),
+      now: () => 3000,
+    });
+
+    const tabB = createMathmateStore({
+      db: createMathmateDb({ indexedDB: idb }),
+      storage: storageB,
+      document: null,
+      createSync: (onMessage) =>
+        createSyncTransport({
+          tabId: 'tab-theme-b',
+          BroadcastChannelCtor: MockBC,
+          storage: storageB,
+          windowTarget: null,
+          onMessage,
+        }),
+      now: () => 3000,
+    });
+
+    await tabA.hydrate();
+    await tabB.hydrate();
+
+    for (const nextTheme of ['sepia', 'blackboard', 'midnight'] as const) {
+      await tabA.setTheme(nextTheme);
+      await Promise.resolve();
+      await Promise.resolve();
+      expect(tabB.getSnapshot().settings.theme).toBe(nextTheme);
+      expect(storageB.getItem(THEME_STORAGE_KEY)).toBe(nextTheme);
+    }
+
+    tabA.destroy();
+    tabB.destroy();
+
+    // Fresh reopen with empty localStorage proves IndexedDB persisted 'midnight'
+    const reopen = createMathmateStore({
+      db: createMathmateDb({ indexedDB: idb }),
+      storage: createSharedStorage().storage,
+      document: null,
+      createSync: (onMessage) =>
+        createSyncTransport({
+          tabId: 'tab-theme-reopen',
+          BroadcastChannelCtor: MockBC,
+          storage: null,
+          windowTarget: null,
+          onMessage,
+        }),
+    });
+    const loaded = await reopen.hydrate();
+    expect(loaded.settings.theme).toBe('midnight');
+    reopen.destroy();
+  });
 });
 
 const DEFAULT_APP_SETTINGS = {

@@ -271,6 +271,48 @@ describe('real-runtime IndexedDB atomicity, migration, and index.html anti-flash
       hasDarkClass: false,
       metaColor: '#FBF8F1',
     });
+
+    // 6. All curated themes apply exact data-theme, .dark class (dark family only), and meta theme-color
+    expect(runHeadScript({ storedTheme: 'blackboard', prefersDark: false })).toEqual({
+      datasetTheme: 'blackboard',
+      datasetFontScale: 'standard',
+      hasDarkClass: true,
+      metaColor: '#14211C',
+    });
+    expect(runHeadScript({ storedTheme: 'midnight', prefersDark: false })).toEqual({
+      datasetTheme: 'midnight',
+      datasetFontScale: 'standard',
+      hasDarkClass: true,
+      metaColor: '#11151E',
+    });
+    expect(runHeadScript({ storedTheme: 'sepia', prefersDark: true })).toEqual({
+      datasetTheme: 'sepia',
+      datasetFontScale: 'standard',
+      hasDarkClass: false,
+      metaColor: '#F2E8D5',
+    });
+    expect(runHeadScript({ storedTheme: 'chalk', prefersDark: true })).toEqual({
+      datasetTheme: 'chalk',
+      datasetFontScale: 'standard',
+      hasDarkClass: false,
+      metaColor: '#FAFBFD',
+    });
+
+    // 7. Unknown and prototype-polluting theme keys fail closed to OS preference
+    for (const badTheme of ['neon', '__proto__', 'constructor', 'toString']) {
+      expect(runHeadScript({ storedTheme: badTheme, prefersDark: true })).toEqual({
+        datasetTheme: 'dark',
+        datasetFontScale: 'standard',
+        hasDarkClass: true,
+        metaColor: '#191714',
+      });
+      expect(runHeadScript({ storedTheme: badTheme, prefersDark: false })).toEqual({
+        datasetTheme: 'light',
+        datasetFontScale: 'standard',
+        hasDarkClass: false,
+        metaColor: '#FBF8F1',
+      });
+    }
   });
 
   it('aborts upgrade transaction and preserves existing data when onUpgrade throws', async () => {

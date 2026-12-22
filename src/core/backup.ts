@@ -1,6 +1,7 @@
 import {
   DEFAULT_APP_SETTINGS,
   FONT_SCALES,
+  isThemeMode,
   THEOREM_STATUSES,
   type AppSettings,
   type BackupPayload,
@@ -56,12 +57,18 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
   return proto === Object.prototype || proto === null;
 }
 
-export function sanitizeThemeMode(value: unknown, legacyDarkMode?: unknown): ThemeMode {
-  if (value === 'dark' || value === 'light') {
+export function sanitizeThemeMode(
+  value: unknown,
+  fallbackOrLegacyDarkMode: unknown = DEFAULT_APP_SETTINGS.theme,
+): ThemeMode {
+  if (isThemeMode(value)) {
     return value;
   }
-  if (typeof legacyDarkMode === 'boolean') {
-    return legacyDarkMode ? 'dark' : 'light';
+  if (typeof fallbackOrLegacyDarkMode === 'boolean') {
+    return fallbackOrLegacyDarkMode ? 'dark' : 'light';
+  }
+  if (isThemeMode(fallbackOrLegacyDarkMode)) {
+    return fallbackOrLegacyDarkMode;
   }
   return DEFAULT_APP_SETTINGS.theme;
 }
@@ -91,7 +98,10 @@ export function sanitizeAppSettings(
   const fallback = options.fallbackTopLevel ?? {};
   const source = isPlainObject(rawSettings) ? rawSettings : fallback;
 
-  const theme = sanitizeThemeMode(source.theme, source.darkMode);
+  const theme = sanitizeThemeMode(
+    source.theme,
+    typeof source.darkMode === 'boolean' ? source.darkMode : undefined,
+  );
 
   let currentTheoremId: string | null = null;
   if (typeof source.currentTheoremId === 'string') {
