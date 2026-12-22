@@ -1,5 +1,9 @@
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react';
-import { getTheoremsUsingAxiom, groupAxiomsByCategory } from '../core/axioms';
+import {
+  getAxiomCategoryMeta,
+  getTheoremsUsingAxiom,
+  groupAxiomsByCategory,
+} from '../core/axioms';
 import {
   createTheoremIndex,
   getReviewQueue,
@@ -10,6 +14,7 @@ import {
   getTheoremById,
   getTheoremNumberLabel,
 } from '../core/curriculum';
+import { searchCurriculum } from '../core/search';
 import {
   ALL_AXIOM_CATEGORIES,
   FONT_SCALES,
@@ -49,6 +54,7 @@ const FONT_SCALE_META: Record<FontScale, { label: string; glyph: string; shortCo
 type DrawerTab = 'map' | 'axioms' | 'review';
 
 const EMPTY_AXIOMS: readonly AxiomEntry[] = [];
+const DRAWER_SEARCH_LIMIT = 50;
 
 interface BackupFeedback {
   kind: 'success' | 'error';
@@ -86,8 +92,21 @@ export function CurriculumDrawer({
   const [expandedAxiomCategories, setExpandedAxiomCategories] = useState<
     ReadonlySet<AxiomCategory>
   >(() => new Set(ALL_AXIOM_CATEGORIES.map((c) => c.key)));
+  const [searchQuery, setSearchQuery] = useState('');
   const [feedback, setFeedback] = useState<BackupFeedback | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
+  const searchQueryRef = useRef('');
+  searchQueryRef.current = searchQuery;
+
+  const isSearching = searchQuery.trim().length > 0;
+  const searchResults = useMemo(
+    () =>
+      isSearching
+        ? searchCurriculum(searchQuery, theorems, axioms, DRAWER_SEARCH_LIMIT)
+        : null,
+    [isSearching, searchQuery, theorems, axioms],
+  );
 
   const theoremIndex = useMemo(() => createTheoremIndex(theorems), [theorems]);
   const sections = useMemo(
@@ -110,9 +129,12 @@ export function CurriculumDrawer({
     return counts;
   }, [axioms, theorems, theoremIndex]);
 
-  // Sync default expanded section to active theorem whenever drawer opens
+  // Sync default expanded section to active theorem whenever drawer opens, and reset search on close
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      setSearchQuery('');
+      return;
+    }
     const current = getTheoremById(theorems, activeTheoremId);
     const key = current ? getSectionKey(current) : null;
     if (key) {
@@ -130,6 +152,13 @@ export function CurriculumDrawer({
     const onKeyDown = (event: KeyboardEvent): void => {
       if (event.key === 'Escape') {
         event.preventDefault();
+        if (
+          document.activeElement === searchInputRef.current &&
+          searchQueryRef.current.length > 0
+        ) {
+          setSearchQuery('');
+          return;
+        }
         onClose();
       }
     };
@@ -145,17 +174,25 @@ export function CurriculumDrawer({
     return null;
   }
 
+  const handleClearSearch = (): void => {
+    setSearchQuery('');
+    searchInputRef.current?.focus();
+  };
+
   const handleJump = (theoremId: string): void => {
+    setSearchQuery('');
     onSelectTheorem(theoremId);
     onClose();
   };
 
   const handleJumpAxiom = (axiomId: string): void => {
+    setSearchQuery('');
     onSelectAxiom?.(axiomId);
     onClose();
   };
 
   const handleOpenAllBedrocks = (): void => {
+    setSearchQuery('');
     onOpenAllBedrocks?.();
     onClose();
   };
@@ -265,56 +302,245 @@ export function CurriculumDrawer({
           </button>
         </div>
 
-        {/* Tabs */}
-        <div
-          role="tablist"
-          aria-label="Drawer sections"
-          className="font-ui grid grid-cols-3 border-b border-[var(--paper-border)] bg-[var(--paper-card)] px-2 pt-2 gap-1"
-        >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'map'}
-            onClick={() => setActiveTab('map')}
-            className={`min-h-[44px] whitespace-nowrap rounded-t-lg border-b-2 px-1.5 py-2 text-[0.8rem] sm:text-sm font-medium transition-colors ${
-              activeTab === 'map'
-                ? 'border-[var(--paper-accent)] text-[var(--paper-accent)] bg-[var(--paper-bg)]'
-                : 'border-transparent text-[var(--paper-muted)] hover:text-[var(--paper-ink)]'
-            }`}
-          >
-            Curriculum
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'axioms'}
-            onClick={() => setActiveTab('axioms')}
-            className={`min-h-[44px] whitespace-nowrap rounded-t-lg border-b-2 px-1.5 py-2 text-[0.8rem] sm:text-sm font-medium transition-colors ${
-              activeTab === 'axioms'
-                ? 'border-[var(--paper-accent)] text-[var(--paper-accent)] bg-[var(--paper-bg)]'
-                : 'border-transparent text-[var(--paper-muted)] hover:text-[var(--paper-ink)]'
-            }`}
-          >
-            Axioms ({axioms.length})
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'review'}
-            onClick={() => setActiveTab('review')}
-            className={`min-h-[44px] whitespace-nowrap rounded-t-lg border-b-2 px-1.5 py-2 text-[0.8rem] sm:text-sm font-medium transition-colors ${
-              activeTab === 'review'
-                ? 'border-[var(--paper-accent)] text-[var(--paper-accent)] bg-[var(--paper-bg)]'
-                : 'border-transparent text-[var(--paper-muted)] hover:text-[var(--paper-ink)]'
-            }`}
-          >
-            Review ({reviewQueue.length})
-          </button>
+        {/* Search Bar */}
+        <div className="border-b border-[var(--paper-border)] bg-[var(--paper-card)] px-4 py-2.5">
+          <div className="flex items-center rounded-xl border border-[var(--paper-border)] bg-[var(--paper-bg)] transition-colors focus-within:border-[var(--paper-accent)]">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+              className="pointer-events-none ml-3 shrink-0 text-[var(--paper-muted)]"
+            >
+              <circle cx="11" cy="11" r="8" />
+              <path d="m21 21-4.3-4.3" />
+            </svg>
+            <input
+              ref={searchInputRef}
+              type="search"
+              inputMode="search"
+              autoComplete="off"
+              autoCorrect="off"
+              autoCapitalize="off"
+              spellCheck={false}
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              aria-label="Search theorems and axioms"
+              placeholder={`Search ${theorems.length} theorems & ${axioms.length} axioms (e.g. 4.10, Sylow, Cauchy)…`}
+              className="font-ui min-h-[44px] min-w-0 flex-1 rounded-xl bg-transparent pl-2.5 pr-2 py-2 text-sm text-[var(--paper-ink)] placeholder:text-[var(--paper-muted)] [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden"
+            />
+            {searchQuery.length > 0 ? (
+              <button
+                type="button"
+                onClick={handleClearSearch}
+                aria-label="Clear search"
+                className="font-ui flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-r-xl text-[var(--paper-muted)] transition-colors hover:text-[var(--paper-ink)]"
+              >
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M18 6 6 18" />
+                  <path d="m6 6 12 12" />
+                </svg>
+              </button>
+            ) : (
+              <div className="w-2 shrink-0" aria-hidden="true" />
+            )}
+          </div>
         </div>
+
+        {/* Tabs */}
+        {!isSearching ? (
+          <div
+            role="tablist"
+            aria-label="Drawer sections"
+            className="font-ui grid grid-cols-3 border-b border-[var(--paper-border)] bg-[var(--paper-card)] px-2 pt-2 gap-1"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'map'}
+              onClick={() => setActiveTab('map')}
+              className={`min-h-[44px] whitespace-nowrap rounded-t-lg border-b-2 px-1.5 py-2 text-[0.8rem] sm:text-sm font-medium transition-colors ${
+                activeTab === 'map'
+                  ? 'border-[var(--paper-accent)] text-[var(--paper-accent)] bg-[var(--paper-bg)]'
+                  : 'border-transparent text-[var(--paper-muted)] hover:text-[var(--paper-ink)]'
+              }`}
+            >
+              Curriculum
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'axioms'}
+              onClick={() => setActiveTab('axioms')}
+              className={`min-h-[44px] whitespace-nowrap rounded-t-lg border-b-2 px-1.5 py-2 text-[0.8rem] sm:text-sm font-medium transition-colors ${
+                activeTab === 'axioms'
+                  ? 'border-[var(--paper-accent)] text-[var(--paper-accent)] bg-[var(--paper-bg)]'
+                  : 'border-transparent text-[var(--paper-muted)] hover:text-[var(--paper-ink)]'
+              }`}
+            >
+              Axioms ({axioms.length})
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'review'}
+              onClick={() => setActiveTab('review')}
+              className={`min-h-[44px] whitespace-nowrap rounded-t-lg border-b-2 px-1.5 py-2 text-[0.8rem] sm:text-sm font-medium transition-colors ${
+                activeTab === 'review'
+                  ? 'border-[var(--paper-accent)] text-[var(--paper-accent)] bg-[var(--paper-bg)]'
+                  : 'border-transparent text-[var(--paper-muted)] hover:text-[var(--paper-ink)]'
+              }`}
+            >
+              Review ({reviewQueue.length})
+            </button>
+          </div>
+        ) : null}
 
         {/* Scrollable Content */}
         <div className="flex-1 overflow-x-hidden overflow-y-auto px-4 py-4">
-          {activeTab === 'map' ? (
+          {isSearching && searchResults ? (
+            <div className="space-y-4">
+              {searchResults.totalCount === 0 ? (
+                <div
+                  role="status"
+                  className="rounded-xl border border-[var(--paper-border)] bg-[var(--paper-card)] p-5 text-center"
+                >
+                  <p className="text-base break-words text-[var(--paper-ink)]">
+                    No matching theorems or axioms for &ldquo;{searchResults.query}&rdquo;.
+                  </p>
+                  <p className="font-ui mt-1.5 text-xs text-[var(--paper-muted)]">
+                    Try a theorem number like 4.10 or LA 19, a name like Sylow or Hopital, or a topic like compactness.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={handleClearSearch}
+                    className="font-ui mt-4 inline-flex min-h-[44px] items-center justify-center rounded-lg border border-[var(--paper-border)] bg-[var(--paper-bg)] px-4 py-2 text-sm font-medium text-[var(--paper-ink)] transition-colors hover:border-[var(--paper-accent)] hover:text-[var(--paper-accent)]"
+                  >
+                    Clear search
+                  </button>
+                </div>
+              ) : (
+                <>
+                  {searchResults.theorems.length > 0 ? (
+                    <section aria-labelledby="drawer-search-theorems-heading">
+                      <h3
+                        id="drawer-search-theorems-heading"
+                        className="textbook-label mb-2 px-0.5 text-[var(--paper-muted)]"
+                      >
+                        Theorems ({searchResults.theorems.length})
+                      </h3>
+                      <ul className="divide-y divide-[var(--paper-border)] overflow-hidden rounded-xl border border-[var(--paper-border)] bg-[var(--paper-card)]">
+                        {searchResults.theorems.map(({ theorem: t }) => {
+                          const rec = progress[t.id];
+                          const status = rec?.status ?? 'unseen';
+                          const meta = getSectionMetaForTheorem(t);
+                          const isCurrent = t.id === activeTheoremId;
+                          return (
+                            <li key={t.id}>
+                              <button
+                                type="button"
+                                onClick={() => handleJump(t.id)}
+                                className={`flex w-full min-h-[52px] items-center justify-between gap-2.5 px-3.5 py-2.5 text-left transition-colors hover:bg-[var(--paper-elevated)] ${
+                                  isCurrent ? 'bg-[var(--paper-accent-soft)]' : ''
+                                }`}
+                              >
+                                <div className="min-w-0 flex-1">
+                                  <div className="textbook-label flex flex-wrap items-center gap-x-1.5 text-[10px] text-[var(--paper-muted)]">
+                                    <span className="text-[var(--paper-accent)]">
+                                      {getTheoremNumberLabel(t)}
+                                    </span>
+                                    {meta ? (
+                                      <>
+                                        <span aria-hidden="true">·</span>
+                                        <span>{meta.shortLabel}</span>
+                                      </>
+                                    ) : null}
+                                  </div>
+                                  <div className="mt-0.5 break-words text-sm leading-snug text-[var(--paper-ink)]">
+                                    <MathText text={t.title} />
+                                  </div>
+                                </div>
+                                <StatusDot status={status} />
+                              </button>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </section>
+                  ) : null}
+
+                  {searchResults.axioms.length > 0 ? (
+                    <section aria-labelledby="drawer-search-axioms-heading">
+                      <h3
+                        id="drawer-search-axioms-heading"
+                        className="textbook-label mb-2 px-0.5 text-[var(--paper-muted)]"
+                      >
+                        Bedrock Axioms ({searchResults.axioms.length})
+                      </h3>
+                      <ul className="divide-y divide-[var(--paper-border)] overflow-hidden rounded-xl border border-[var(--paper-border)] bg-[var(--paper-card)]">
+                        {searchResults.axioms.map(({ axiom }) => {
+                          const catMeta = getAxiomCategoryMeta(axiom.category);
+                          const isCurrent = axiom.id === activeAxiomId;
+                          return (
+                            <li key={axiom.id}>
+                              <button
+                                type="button"
+                                onClick={() => handleJumpAxiom(axiom.id)}
+                                className={`flex w-full min-h-[48px] items-center justify-between gap-2.5 px-3.5 py-2.5 text-left transition-colors hover:bg-[var(--paper-elevated)] ${
+                                  isCurrent ? 'bg-[var(--paper-accent-soft)]' : ''
+                                }`}
+                              >
+                                <div className="flex min-w-0 flex-1 items-start gap-2">
+                                  <span
+                                    className={`font-ui mt-0.5 shrink-0 rounded-full px-1.5 py-0.5 text-[9px] font-semibold tracking-wider ${
+                                      axiom.kind === 'axiom'
+                                        ? 'bg-[var(--paper-accent-soft)] text-[var(--paper-accent)]'
+                                        : 'border border-[var(--paper-border)] bg-[var(--paper-bg)] text-[var(--paper-muted)]'
+                                    }`}
+                                  >
+                                    {axiom.kind === 'axiom' ? 'AXIOM' : 'DEF'}
+                                  </span>
+                                  <span className="min-w-0 flex-1 break-words text-sm leading-snug text-[var(--paper-ink)]">
+                                    <MathText text={axiom.title} />
+                                  </span>
+                                </div>
+                                <span className="font-ui shrink-0 whitespace-nowrap text-[11px] text-[var(--paper-muted)]">
+                                  {catMeta?.shortLabel ?? axiom.category}
+                                </span>
+                              </button>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </section>
+                  ) : null}
+
+                  {searchResults.totalCount >
+                  searchResults.theorems.length + searchResults.axioms.length ? (
+                    <p className="font-ui px-0.5 text-center text-xs text-[var(--paper-muted)]">
+                      Showing top {searchResults.theorems.length + searchResults.axioms.length} of{' '}
+                      {searchResults.totalCount} matches. Type more to narrow results.
+                    </p>
+                  ) : null}
+                </>
+              )}
+            </div>
+          ) : activeTab === 'map' ? (
             <div className="space-y-2.5">
               {sections.map((section) => {
                 const isExpanded = expandedSection === section.meta.key;

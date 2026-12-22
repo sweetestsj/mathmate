@@ -1781,6 +1781,131 @@ def run_proof_lineage_audit(browser, root_url):
         context.close()
 
 
+def run_search_audit(browser, root_url):
+    context = browser.new_context(
+        viewport={"width": 360, "height": 740},
+        device_scale_factor=2,
+        is_mobile=True,
+        has_touch=True,
+        reduced_motion="reduce",
+    )
+    page = context.new_page()
+    errors = attach_strict_listeners(page, "search-360")
+
+    try:
+        page.goto(root_url, wait_until="load")
+        assert_katex_and_viewport(page, "THEOREM 1.1", "search-360-start")
+        start_url = page.url
+
+        # Open drawer -> verify search input >= 44px and zero horizontal scroll at 360px Standard
+        page.get_by_role("button", name="Open curriculum map and review queue").click()
+        dialog = page.get_by_role("dialog")
+        dialog.wait_for(state="visible")
+        search_box = dialog.get_by_role("searchbox", name="Search theorems and axioms")
+        search_box.wait_for(state="visible")
+        search_h = search_box.evaluate("(el) => el.getBoundingClientRect().height")
+        assert search_h >= 44, f"Search input height < 44px: {search_h}"
+        std_drawer_m = assert_vertical_scroll_only(page, "search-360-drawer-std")
+        assert std_drawer_m["docScrollWidth"] <= 360
+
+        # Search "Hopital" -> diacritic folding finds L'Hôpital's Rule; Escape clears search first
+        search_box.click()
+        search_box.fill("Hopital")
+        dialog.get_by_role("heading", name="Theorems (2)").wait_for(state="visible")
+        clear_icon_btn = dialog.get_by_role("button", name="Clear search")
+        clear_rect = clear_icon_btn.evaluate(
+            "(el) => { const r = el.getBoundingClientRect(); return { w: r.width, h: r.height }; }"
+        )
+        assert clear_rect["w"] >= 44 and clear_rect["h"] >= 44, (
+            f"Clear search × button < 44x44: {clear_rect}"
+        )
+        assert dialog.locator(".katex-error").count() == 0
+        assert assert_vertical_scroll_only(page, "search-360-hopital-std")["docScrollWidth"] <= 360
+
+        page.keyboard.press("Escape")
+        dialog.wait_for(state="visible")
+        assert search_box.input_value() == "", "Expected Escape to clear non-empty search first"
+        dialog.get_by_role("tablist").wait_for(state="visible")
+
+        # Re-search "Hopital" -> jump to L'Hôpital's Rule (0/0 Form) -> go_back() skips closed drawer
+        search_box.fill("Hopital")
+        dialog.get_by_role("button", name=re.compile(r"THEOREM 4\.26\b")).click()
+        dialog.wait_for(state="hidden")
+        assert_katex_and_viewport(page, "THEOREM 4.26", "search-360-lhopital-open")
+        page.go_back()
+        assert page.url == start_url
+        assert_katex_and_viewport(page, "THEOREM 1.1", "search-360-back-from-hopital")
+
+        # Search "Cauchy" -> both Theorems & Bedrock Axioms render -> open Cauchy Sequence axiom -> go_back()
+        page.get_by_role("button", name="Open curriculum map and review queue").click()
+        dialog = page.get_by_role("dialog")
+        dialog.wait_for(state="visible")
+        search_box = dialog.get_by_role("searchbox", name="Search theorems and axioms")
+        assert search_box.input_value() == "", "Expected search query reset on drawer reopen"
+        search_box.fill("Cauchy")
+        dialog.get_by_role("heading", name=re.compile(r"Theorems \(\d+\)")).wait_for(state="visible")
+        dialog.get_by_role("heading", name=re.compile(r"Bedrock Axioms \(\d+\)")).wait_for(state="visible")
+        assert dialog.locator(".katex-error").count() == 0
+        assert assert_vertical_scroll_only(page, "search-360-cauchy-std")["docScrollWidth"] <= 360
+        cauchy_heights = dialog.evaluate(
+            "(el) => Array.from(el.querySelectorAll('section button')).map((b) => b.getBoundingClientRect().height)"
+        )
+        assert cauchy_heights and all(h >= 44 for h in cauchy_heights), (
+            f"Search result button < 44px (standard): min={min(cauchy_heights)}"
+        )
+
+        dialog.get_by_role("button", name=re.compile(r"Cauchy Sequence & Complete Metric Space", re.I)).click()
+        dialog.wait_for(state="hidden")
+        page.get_by_role("heading", level=1, name=re.compile(r"Cauchy Sequence & Complete Metric Space", re.I)).wait_for(
+            state="visible"
+        )
+        assert_vertical_scroll_only(page, "search-360-cauchy-axiom")
+        page.go_back()
+        assert page.url == start_url
+        assert_katex_and_viewport(page, "THEOREM 1.1", "search-360-back-from-cauchy-axiom")
+
+        # Switch to Large reading size -> verify empty state + Clear search + Cauchy results at 360px Large
+        page.get_by_role("button", name="Reading size: Standard. Tap to switch size.", exact=True).click()
+        page.wait_for_function("document.documentElement.dataset.fontScale === 'large'")
+        page.get_by_role("button", name="Open curriculum map and review queue").click()
+        dialog = page.get_by_role("dialog")
+        dialog.wait_for(state="visible")
+        search_box = dialog.get_by_role("searchbox", name="Search theorems and axioms")
+        search_box.fill("zzzznotfound")
+        dialog.get_by_text(re.compile(r"No matching theorems or axioms for", re.I)).wait_for(state="visible")
+        clear_empty_btn = dialog.get_by_role("button", name="Clear search").last
+        clear_empty_h = clear_empty_btn.evaluate("(el) => el.getBoundingClientRect().height")
+        assert clear_empty_h >= 44, f"Empty-state Clear search height < 44px: {clear_empty_h}"
+        assert assert_vertical_scroll_only(page, "search-360-empty-large")["docScrollWidth"] <= 360
+        clear_empty_btn.click()
+        assert search_box.input_value() == ""
+
+        search_box.fill("Cauchy")
+        dialog.get_by_role("heading", name=re.compile(r"Bedrock Axioms \(\d+\)")).wait_for(state="visible")
+        assert dialog.locator(".katex-error").count() == 0
+        assert assert_vertical_scroll_only(page, "search-360-cauchy-large")["docScrollWidth"] <= 360
+        large_heights = dialog.evaluate(
+            "(el) => Array.from(el.querySelectorAll('section button')).map((b) => b.getBoundingClientRect().height)"
+        )
+        assert large_heights and all(h >= 44 for h in large_heights), (
+            f"Search result button < 44px (large): min={min(large_heights)}"
+        )
+
+        # Escape when empty closes drawer cleanly
+        search_box.fill("")
+        search_box.focus()
+        page.keyboard.press("Escape")
+        dialog.wait_for(state="hidden")
+
+        assert not errors, "Runtime errors during Curriculum Search audit:\n" + "\n".join(errors)
+        print(
+            "[audit m] Curriculum Search (360x740 reduced-motion, standard & large, "
+            "Hopital jump + go_back, Cauchy axiom + go_back, Escape clear, empty state, >=44px): PASS"
+        )
+    finally:
+        context.close()
+
+
 def main():
     parser = argparse.ArgumentParser(description="Real-browser Android PWA & Offline Audit")
     parser.add_argument("--root-url", required=True)
@@ -1806,6 +1931,7 @@ def main():
             run_vertical_scroll_audit(browser, args.root_url)
             run_reading_size_audit(browser, args.root_url)
             run_proof_lineage_audit(browser, args.root_url)
+            run_search_audit(browser, args.root_url)
             run_subpath_audit(browser, args.subpath_url)
         finally:
             browser.close()
