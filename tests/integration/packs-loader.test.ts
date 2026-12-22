@@ -671,30 +671,49 @@ describe('packs-loader integration', () => {
     expect(lv103.examProof).toContain('&\\implies p \\text{ even} \\quad (\\text{Thm. } 1.2)');
     expect(lv103.examProof).toContain('\\\\[8pt]\n&\\therefore \\sqrt{2} \\notin \\mathbb{Q}.');
 
-    // Regression lock-in (Issue #55 Adversarial QA #4): zero standalone orphan citation lines
-    // on all 13 re-attached theorems + main-lv6-08 + main-lv1-03
-    const orphanFreeIds = [
-      'main-lv1-03',
-      'main-lv3-34',
-      'main-lv4-22',
-      'main-lv4-23',
-      'main-lv5-13',
-      'main-lv5-31',
-      'main-lv5-35',
-      'main-lv6-08',
-      'main-lv7-04',
-      'main-lv7-15',
-      'main-lv8-31',
-      'side-la-13',
-      'side-la-34',
-      'side-la-39',
-      'side-top-29',
-      'side-top-34',
-    ];
+    // Regression lock-in (Issue #55 QA #4 & Issue #58 + QA): zero standalone orphan citation lines
+    // across ALL 475/475 examProof entries across all 12 packs (no subset allowlist, no
+    // derivation-operator blind spot, and forbidding unparenthesized standalone "by ... Thm." lines).
     const orphanLinePattern =
       /^&\s*(?:\\quad\s*|\\qquad\s*)?(?:\((?:\\text\{[^}]*\}|[^)])*(?:Thm\.|LA\s*\\cdot|NT\s*\\cdot|AA\s*\\cdot|TOP\s*\\cdot|Lemma|both monic|by\s+\(1\)|by\s+TOP)[^)]*\)|\\text\{\(both monic\)\})\s*[.,;:]?\s*(?:(?:\\quad|\\;)\s*(?:\\bot|\\blacksquare|\\checkmark))?\s*$/;
-    for (const id of orphanFreeIds) {
-      const thm = theorems.find((t) => t.id === id)!;
+    const orphanCitationKeyword =
+      /(?:Thm\.|Theorem|Lemma|Lem\.|Cor\.|Prop\.|(?:LA|NT|AA|TOP)\s*\}?\s*(?:\\cdot|·)|both monic|\bby\s+(?:\(|TOP|LA|NT|AA|Thm|def\.|IH|two-sided|induction|symmetry|min\.)|\breindex\b|\bArchimedean\b|\bIH\b|\bdef\.)/i;
+    const unparenByCitationPattern =
+      /^&\s*(?:\\quad\s*|\\qquad\s*|\\;\s*|\\,\s*)*\\text\{\s*by\b(?:\s*\(\d+\)\s*(?:,|and|\\&)?\s*|\s+)*(?:(?:Thm\.|Theorem|Lemma|Lem\.|Cor\.|Prop\.)\s*\}?\s*|(?:LA|NT|AA|TOP)\s*\}?\s*(?:\\cdot|·)\s*)[0-9.,()\s]*(?:(?:and|\\&)\s*[0-9.,()\s]+)*\.?\s*\}?\s*(?:(?:\\quad|\\qquad|\\;|\\,)\s*(?:\\bot|\\blacksquare|\\checkmark))?\s*$/i;
+
+    const isStandaloneBalancedParen = (raw: string): boolean => {
+      const normalized = raw
+        .replace(/^&\s*(?:\\quad\s*|\\qquad\s*|\\;\s*|\\,\s*)*/, '')
+        .replace(/[.,;:]?\s*(?:(?:\\quad|\\qquad|\\;|\\,)\s*(?:\\bot|\\blacksquare|\\checkmark))*\s*$/, '')
+        .replace(/\\text\{\s*\(/g, '(\\text{')
+        .replace(/\)\s*\}/g, '})')
+        .replace(/\\text\{\}/g, '')
+        .trim();
+      if (!normalized.startsWith('(') || !normalized.endsWith(')')) return false;
+      let depth = 0;
+      for (let i = 0; i < normalized.length; i++) {
+        const ch = normalized[i]!;
+        if (ch === '\\') {
+          i++;
+          continue;
+        }
+        if (ch === '(') depth++;
+        else if (ch === ')') {
+          depth--;
+          if (depth === 0 && i !== normalized.length - 1) return false;
+        }
+      }
+      return depth === 0 && orphanCitationKeyword.test(normalized);
+    };
+
+    // Detector self-tests (Issue #58 QA): guard against future regex blind spots
+    expect(isStandaloneBalancedParen('&\\quad (\\gcd(a\', m\') = 1,\\; \\text{NT} \\cdot 5).')).toBe(true);
+    expect(isStandaloneBalancedParen('&\\quad (\\text{closed in } K_{\\beta_0} \\overset{\\text{TOP}\\cdot 23,24}{\\implies} \\text{compact}).')).toBe(true);
+    expect(isStandaloneBalancedParen('&\\text{(Set } \\partial_t f(t_0, x) := 0 \\text{ on } N;\\text{ meas., Thm. } 8.7.)')).toBe(true);
+    expect('&\\quad \\text{by (1) and Thm. } 4.34. \\quad \\blacksquare').toMatch(unparenByCitationPattern);
+    expect('&\\quad \\text{By NT} \\cdot 7(2),\\text{ all solutions have}').not.toMatch(unparenByCitationPattern);
+
+    for (const thm of theorems) {
       const lines = thm
         .examProof!.replace(/^\$\$\\begin\{aligned\}\n/, '')
         .replace(/\n\\end\{aligned\}\$\$$/, '')
@@ -703,10 +722,26 @@ describe('packs-loader integration', () => {
         const body = raw.trim().replace(/\\\\(?:\[[^\]]*\])?\s*$/, '').trim();
         expect(
           body,
-          `${id} line ${idx + 1} still has standalone orphan citation "${body}"`,
+          `${thm.id} line ${idx + 1} still has standalone orphan citation "${body}"`,
         ).not.toMatch(orphanLinePattern);
+        expect(
+          isStandaloneBalancedParen(body),
+          `${thm.id} line ${idx + 1} still has standalone parenthesized citation "${body}"`,
+        ).toBe(false);
+        expect(
+          body,
+          `${thm.id} line ${idx + 1} still has unparenthesized standalone citation "${body}"`,
+        ).not.toMatch(unparenByCitationPattern);
       }
     }
+
+    // Regression lock-in (Issue #58): borderline wide display statements wrapped in \begin{aligned}
+    expect(theorems.find((t) => t.id === 'main-lv7-12')!.statement).toContain(
+      '$$\\begin{aligned}\nd(x_n, x^*) &\\le \\frac{c^n}{1 - c} d(x_1, x_0) \\quad (n \\ge 0), \\\\[4pt]\nd(x_n, x^*) &\\le \\frac{c}{1 - c} d(x_n, x_{n-1}) \\quad (n \\ge 1).\n\\end{aligned}$$',
+    );
+    expect(theorems.find((t) => t.id === 'main-lv8-18')!.statement).toContain(
+      '$$\\begin{aligned}\n\\int_{X \\times Y} f\\, d(\\mu \\times \\nu) &= \\int_X \\left(\\int_Y f(x, y)\\, d\\nu(y)\\right) d\\mu(x) \\\\[4pt]\n&= \\int_Y \\left(\\int_X f(x, y)\\, d\\mu(x)\\right) d\\nu(y).\n\\end{aligned}$$',
+    );
 
     // Spot-check QA #1/#2/#3 exact fixes
     expect(theorems.find((t) => t.id === 'main-lv6-06')!.examProof).toContain(
