@@ -707,7 +707,7 @@ def run_root_audit(browser, root_url):
             f"Drawer tab tap target < 44px: {tablist_metrics}"
         )
 
-        dialog.get_by_role("tab", name=re.compile(r"Axioms \(39\)")).click()
+        dialog.get_by_role("tab", name=re.compile(r"Axioms \(60\)")).click()
         dialog.get_by_role("button", name=re.compile(r"Least Upper Bound Axiom \(Completeness\)", re.I)).click()
         dialog.wait_for(state="hidden")
         assert_katex_and_viewport(page, "Least Upper Bound Axiom (Completeness)", "axiom-drawer-browse")
@@ -882,7 +882,7 @@ def run_history_audit(browser, root_url):
         # Browse axiom from Drawer -> page.go_back() skips closed drawer and returns to THEOREM 1.1
         page.get_by_role("button", name="Open curriculum map and review queue").click()
         dialog = page.get_by_role("dialog")
-        dialog.get_by_role("tab", name=re.compile(r"Axioms \(39\)")).click()
+        dialog.get_by_role("tab", name=re.compile(r"Axioms \(60\)")).click()
         dialog.get_by_role("button", name=re.compile(r"Least Upper Bound Axiom \(Completeness\)", re.I)).click()
         dialog.wait_for(state="hidden")
         page.get_by_role("heading", name=re.compile(r"Least Upper Bound Axiom \(Completeness\)", re.I)).wait_for(
@@ -965,7 +965,7 @@ def run_history_audit(browser, root_url):
         # 7. Bedrocks & Axioms full-page reference view: drawer entry, 390px/360px overflow, filter pill, AxiomView, double go_back()
         page.get_by_role("button", name="Open curriculum map and review queue").click()
         dialog = page.get_by_role("dialog")
-        dialog.get_by_role("tab", name=re.compile(r"Axioms \(39\)")).click()
+        dialog.get_by_role("tab", name=re.compile(r"Axioms \(60\)")).click()
         dialog.get_by_role("button", name="Browse All Bedrocks & Axioms", exact=True).click()
         dialog.wait_for(state="hidden")
         page.get_by_role("heading", level=1, name="Bedrocks & Axioms").wait_for(state="visible")
@@ -990,8 +990,8 @@ def run_history_audit(browser, root_url):
                 };
             }"""
         )
-        assert bedrocks_metrics["articles"] == 39, f"Expected 39 bedrock cards, got {bedrocks_metrics}"
-        assert bedrocks_metrics["katexCount"] > 39, f"Expected inline KaTeX across bedrock cards: {bedrocks_metrics}"
+        assert bedrocks_metrics["articles"] == 60, f"Expected 60 bedrock cards, got {bedrocks_metrics}"
+        assert bedrocks_metrics["katexCount"] > 60, f"Expected inline KaTeX across bedrock cards: {bedrocks_metrics}"
         assert bedrocks_metrics["katexErrorCount"] == 0, f"KaTeX errors in BedrocksView: {bedrocks_metrics}"
         assert len(bedrocks_metrics["pillHeights"]) == 6 and all(h >= 44 for h in bedrocks_metrics["pillHeights"]), (
             f"Expected 6 filter pills >= 44px height: {bedrocks_metrics}"
@@ -1003,11 +1003,11 @@ def run_history_audit(browser, root_url):
         assert_vertical_scroll_only(page, "bedrocks-360")
         page.set_viewport_size({"width": 390, "height": 844})
 
-        # Filter by Integers (8) (replaceState) -> open Even & Odd Integers (pushState)
-        integers_pill = page.get_by_role("button", name="Integers (8)", exact=True)
+        # Filter by Integers (12) (replaceState) -> open Even & Odd Integers (pushState)
+        integers_pill = page.get_by_role("button", name="Integers (12)", exact=True)
         integers_pill.click()
         assert integers_pill.get_attribute("aria-pressed") == "true"
-        assert page.locator("article").count() == 8
+        assert page.locator("article").count() == 12
         page.wait_for_function(
             "window.history.state && window.history.state.bedrocksCategory === 'integers' && window.history.state.axiom === null"
         )
@@ -1026,8 +1026,8 @@ def run_history_audit(browser, root_url):
         page.go_back()
         assert page.url == start_url
         page.get_by_role("heading", level=1, name="Bedrocks & Axioms").wait_for(state="visible")
-        assert page.get_by_role("button", name="Integers (8)", exact=True).get_attribute("aria-pressed") == "true"
-        assert page.locator("article").count() == 8
+        assert page.get_by_role("button", name="Integers (12)", exact=True).get_attribute("aria-pressed") == "true"
+        assert page.locator("article").count() == 12
         assert page.evaluate("document.documentElement.scrollWidth") <= 390
 
         page.go_back()
@@ -1040,7 +1040,7 @@ def run_history_audit(browser, root_url):
         dialog = page.get_by_role("dialog")
         dialog.get_by_role("button", name="Browse All Bedrocks & Axioms", exact=True).click()
         dialog.wait_for(state="hidden")
-        page.get_by_role("button", name="Integers (8)", exact=True).click()
+        page.get_by_role("button", name="Integers (12)", exact=True).click()
         page.get_by_role("button", name=re.compile(r"Even & Odd Integers", re.I)).click()
         page.get_by_role("heading", level=1, name=re.compile(r"Even & Odd Integers", re.I)).wait_for(
             state="visible"
@@ -1049,7 +1049,7 @@ def run_history_audit(browser, root_url):
             "button", name="Back to Bedrocks & Axioms", exact=True
         ).click()
         page.get_by_role("heading", level=1, name="Bedrocks & Axioms").wait_for(state="visible")
-        assert page.get_by_role("button", name="Integers (8)", exact=True).get_attribute("aria-pressed") == "true"
+        assert page.get_by_role("button", name="Integers (12)", exact=True).get_attribute("aria-pressed") == "true"
         page.wait_for_function(
             "window.history.state && window.history.state.bedrocksCategory === 'integers' && window.history.state.axiom === null"
         )
@@ -1061,17 +1061,17 @@ def run_history_audit(browser, root_url):
         page.get_by_role("button", name="Solved", exact=True).click()
         assert_katex_and_viewport(page, "THEOREM 1.2", "bedrocks-repro-base-1-2")
 
-        # Repro 1: Study 1.2 -> Drawer -> Browse All -> Integers (8) -> Drawer -> Browse All -> Return to 1.2 -> Back must land on 1.1
+        # Repro 1: Study 1.2 -> Drawer -> Browse All -> Integers (12) -> Drawer -> Browse All -> Return to 1.2 -> Back must land on 1.1
         page.get_by_role("button", name="Open curriculum map and review queue").click()
         dialog = page.get_by_role("dialog")
         dialog.get_by_role("button", name="Browse All Bedrocks & Axioms", exact=True).click()
         dialog.wait_for(state="hidden")
-        page.get_by_role("button", name="Integers (8)", exact=True).click()
+        page.get_by_role("button", name="Integers (12)", exact=True).click()
         page.get_by_role("button", name="Open curriculum map and review queue").click()
         dialog = page.get_by_role("dialog")
         dialog.get_by_role("button", name="Browse All Bedrocks & Axioms", exact=True).click()
         dialog.wait_for(state="hidden")
-        assert page.get_by_role("button", name="All (39)", exact=True).get_attribute("aria-pressed") == "true"
+        assert page.get_by_role("button", name="All (60)", exact=True).get_attribute("aria-pressed") == "true"
         page.wait_for_function(
             "window.history.state && window.history.state.bedrocksCategory === 'all' && window.history.state.axiom === null"
         )
@@ -1086,14 +1086,14 @@ def run_history_audit(browser, root_url):
         assert page.url == start_url
         assert_katex_and_viewport(page, "THEOREM 1.1", "bedrocks-repro1-back-to-1-1")
 
-        # Repro 2: Study 1.2 -> Drawer -> Browse All -> Integers (8) -> Even & Odd Integers -> Drawer -> Browse All -> Return to 1.2 -> Back must land on 1.1
+        # Repro 2: Study 1.2 -> Drawer -> Browse All -> Integers (12) -> Even & Odd Integers -> Drawer -> Browse All -> Return to 1.2 -> Back must land on 1.1
         page.get_by_role("button", name="Solved", exact=True).click()
         assert_katex_and_viewport(page, "THEOREM 1.2", "bedrocks-repro2-base-1-2")
         page.get_by_role("button", name="Open curriculum map and review queue").click()
         dialog = page.get_by_role("dialog")
         dialog.get_by_role("button", name="Browse All Bedrocks & Axioms", exact=True).click()
         dialog.wait_for(state="hidden")
-        page.get_by_role("button", name="Integers (8)", exact=True).click()
+        page.get_by_role("button", name="Integers (12)", exact=True).click()
         page.get_by_role("button", name=re.compile(r"Even & Odd Integers", re.I)).click()
         page.get_by_role("heading", level=1, name=re.compile(r"Even & Odd Integers", re.I)).wait_for(
             state="visible"
@@ -1103,7 +1103,7 @@ def run_history_audit(browser, root_url):
         dialog.get_by_role("button", name="Browse All Bedrocks & Axioms", exact=True).click()
         dialog.wait_for(state="hidden")
         page.get_by_role("heading", level=1, name="Bedrocks & Axioms").wait_for(state="visible")
-        assert page.get_by_role("button", name="All (39)", exact=True).get_attribute("aria-pressed") == "true"
+        assert page.get_by_role("button", name="All (60)", exact=True).get_attribute("aria-pressed") == "true"
         page.wait_for_function(
             "window.history.state && window.history.state.bedrocksCategory === 'all' && window.history.state.axiom === null"
         )
@@ -1286,19 +1286,21 @@ def run_vertical_scroll_audit(browser, root_url):
             )
             assert axiom_wrap == "wrap", f"[{vp_tag}] Expected flex-wrap: wrap on AxiomView breadcrumb, got {axiom_wrap}"
 
-            # 4. CurriculumDrawer tabs + BedrocksView (all 39 cards)
+            # 4. CurriculumDrawer tabs + BedrocksView (all 60 cards)
             page.get_by_role("button", name="Open curriculum map and review queue").click()
             dialog = page.get_by_role("dialog")
             dialog.wait_for(state="visible")
             assert_vertical_scroll_only(page, f"vscroll-{vp_tag}-drawer-map")
-            dialog.get_by_role("tab", name=re.compile(r"Axioms \(39\)")).click()
+            dialog.get_by_role("tab", name=re.compile(r"Axioms \(60\)")).click()
             assert_vertical_scroll_only(page, f"vscroll-{vp_tag}-drawer-axioms")
             dialog.get_by_role("tab", name=re.compile(r"Review")).click()
             assert_vertical_scroll_only(page, f"vscroll-{vp_tag}-drawer-review")
-            dialog.get_by_role("tab", name=re.compile(r"Axioms \(39\)")).click()
+            dialog.get_by_role("tab", name=re.compile(r"Axioms \(60\)")).click()
             dialog.get_by_role("button", name="Browse All Bedrocks & Axioms", exact=True).click()
             dialog.wait_for(state="hidden")
             page.get_by_role("heading", level=1, name="Bedrocks & Axioms").wait_for(state="visible")
+            assert page.locator("article").count() == 60
+            assert page.locator(".katex-error").count() == 0
             assert_vertical_scroll_only(page, f"vscroll-{vp_tag}-bedrocks-all")
 
             assert not errors, f"Runtime errors during vertical-scroll audit ({vp_tag}):\n" + "\n".join(errors)
@@ -1405,9 +1407,38 @@ def run_vertical_scroll_audit(browser, root_url):
             f"[vscroll-rm-2.6-390-restored] Proof scale did not restore after 390->360->390: {rm_26_restored} != {baseline_26_proof[390]}"
         )
 
+        # Also verify all 60 BedrocksView cards at 360x740 under reduced motion in both standard and large reading sizes
+        rm_page.set_viewport_size({"width": 360, "height": 740})
+        rm_page.get_by_role("button", name="Open curriculum map and review queue").click()
+        dialog = rm_page.get_by_role("dialog")
+        dialog.wait_for(state="visible")
+        dialog.get_by_role("tab", name=re.compile(r"Axioms \(60\)")).click()
+        dialog.get_by_role("button", name="Browse All Bedrocks & Axioms", exact=True).click()
+        dialog.wait_for(state="hidden")
+        rm_page.get_by_role("heading", level=1, name="Bedrocks & Axioms").wait_for(state="visible")
+        assert rm_page.locator("article").count() == 60
+        assert rm_page.locator(".katex-error").count() == 0
+        assert_vertical_scroll_only(rm_page, "vscroll-rm-360-bedrocks-std")
+
+        rm_page.get_by_role("button", name="Reading size: Standard. Tap to switch size.", exact=True).click()
+        rm_page.wait_for_function("document.documentElement.dataset.fontScale === 'large'")
+        assert rm_page.locator("article").count() == 60
+        assert rm_page.locator(".katex-error").count() == 0
+        assert_vertical_scroll_only(rm_page, "vscroll-rm-360-bedrocks-large")
+        bedrocks_rm_scales = rm_page.evaluate(
+            """() => Array.from(document.querySelectorAll('article .katex-display > .katex'))
+                .map((el) => ({
+                    scale: Number(el.dataset.fitScale || '1'),
+                    text: (el.textContent || '').trim().slice(0, 40),
+                }))"""
+        )
+        min_scale = min((x["scale"] for x in bedrocks_rm_scales), default=1.0)
+        assert min_scale >= 0.45, f"[vscroll-rm-360-bedrocks-large] Unexpectedly small fitScale: {bedrocks_rm_scales}"
+
         assert not rm_errors, "Runtime errors during reduced-motion vertical-scroll audit:\n" + "\n".join(rm_errors)
         print(
-            f"[audit j] Reduced-motion (prefers-reduced-motion: reduce) exact scale parity & 390->360->390 resize (2.26={rm_226_390}, 2.6={rm_26_390}): PASS"
+            f"[audit j] Reduced-motion (prefers-reduced-motion: reduce) exact scale parity & 390->360->390 resize "
+            f"(2.26={rm_226_390}, 2.6={rm_26_390}, bedrocks60LargeMinScale={min_scale:.3f}): PASS"
         )
     finally:
         rm_context.close()

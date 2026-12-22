@@ -141,7 +141,7 @@ describe('real-runtime KaTeX and pack validator CLI', () => {
     const validation = validateAxiomsPack(axiomsPack, 'packs/axioms.json');
     expect(validation.ok).toBe(true);
     expect(validation.errors).toEqual([]);
-    expect(validation.axiomCount).toBe(39);
+    expect(validation.axiomCount).toBe(60);
 
     for (const entry of axiomsPack.axioms) {
       const fields = [entry.title, ...entry.aliases, entry.statement, entry.intuition];

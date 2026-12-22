@@ -171,7 +171,7 @@ export function createAppHistoryController(
   const scheduleFallbackTimer = (): void => {
     clearFallbackTimer();
     const myTimerGen = fallbackTimerGen;
-    // Yield one macrotask so a heavy synchronous React render (e.g., mounting 39 KaTeX cards)
+    // Yield one macrotask so a heavy synchronous React render (e.g., mounting 60 KaTeX cards)
     // cannot burn the 150 ms fallback window before popstate gets a turn to run.
     fallbackTimer = setTimeout(() => {
       if (destroyed || myTimerGen !== fallbackTimerGen) return;
