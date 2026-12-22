@@ -4,12 +4,15 @@ import {
   sanitizeProgressEntry,
   sanitizeProgressMap,
 } from '../core/backup';
-import type {
-  AppSettings,
-  FontScale,
-  ProgressMap,
-  ProgressRecord,
-  ThemeMode,
+import {
+  getThemeMeta,
+  isDarkTheme,
+  isThemeMode,
+  type AppSettings,
+  type FontScale,
+  type ProgressMap,
+  type ProgressRecord,
+  type ThemeMode,
 } from '../core/types';
 
 export const SYNC_CHANNEL_NAME = 'mathmate-sync';
@@ -198,7 +201,7 @@ export function readMirroredTheme(storageOverride?: StorageLike | null): ThemeMo
   if (!storage) return null;
   try {
     const raw = storage.getItem(THEME_STORAGE_KEY);
-    return raw === 'light' || raw === 'dark' ? raw : null;
+    return isThemeMode(raw) ? raw : null;
   } catch {
     return null;
   }
@@ -208,7 +211,7 @@ export function writeMirroredTheme(
   theme: ThemeMode,
   storageOverride?: StorageLike | null,
 ): void {
-  if (theme !== 'light' && theme !== 'dark') return;
+  if (!isThemeMode(theme)) return;
   const storage = resolveStorage(storageOverride);
   if (!storage) return;
   try {
@@ -221,7 +224,7 @@ export function writeMirroredTheme(
 }
 
 export function applyThemeToDocument(theme: ThemeMode, docOverride?: Document | null): void {
-  if (theme !== 'light' && theme !== 'dark') return;
+  if (!isThemeMode(theme)) return;
   let doc: Document | null = null;
   if (docOverride !== undefined) {
     doc = docOverride;
@@ -238,12 +241,12 @@ export function applyThemeToDocument(theme: ThemeMode, docOverride?: Document | 
   if (root.dataset.theme !== theme) {
     root.dataset.theme = theme;
   }
-  const wantsDark = theme === 'dark';
+  const wantsDark = isDarkTheme(theme);
   if (root.classList.contains('dark') !== wantsDark) {
     root.classList.toggle('dark', wantsDark);
   }
 
-  const expectedMetaColor = wantsDark ? '#191714' : '#FBF8F1';
+  const expectedMetaColor = getThemeMeta(theme).bg;
   const meta = doc.querySelector('meta[name="theme-color"]');
   if (meta && meta.getAttribute('content') !== expectedMetaColor) {
     meta.setAttribute('content', expectedMetaColor);

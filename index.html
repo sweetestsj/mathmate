@@ -13,10 +13,24 @@
     <title>Mathmate — Proof Companion</title>
     <script>
       (function () {
+        var themeColors = {
+          light: '#FBF8F1',
+          sepia: '#F2E8D5',
+          chalk: '#FAFBFD',
+          dark: '#191714',
+          blackboard: '#14211C',
+          midnight: '#11151E',
+        };
+        var darkThemes = {
+          dark: true,
+          blackboard: true,
+          midnight: true,
+        };
+        var hasOwn = Object.prototype.hasOwnProperty;
         var theme = null;
         try {
           var stored = window.localStorage.getItem('mathmate:theme');
-          if (stored === 'light' || stored === 'dark') {
+          if (stored && hasOwn.call(themeColors, stored)) {
             theme = stored;
           }
         } catch (_err) {}
@@ -33,14 +47,14 @@
         }
         var root = document.documentElement;
         root.dataset.theme = theme;
-        if (theme === 'dark') {
+        if (hasOwn.call(darkThemes, theme)) {
           root.classList.add('dark');
         } else {
           root.classList.remove('dark');
         }
         var meta = document.querySelector('meta[name="theme-color"]');
         if (meta) {
-          meta.setAttribute('content', theme === 'dark' ? '#191714' : '#FBF8F1');
+          meta.setAttribute('content', themeColors[theme]);
         }
         var fontScale = 'standard';
         try {

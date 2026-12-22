@@ -9,6 +9,7 @@ import {
 import { computeMaxHintTier } from '../core/hints';
 import {
   DEFAULT_APP_SETTINGS,
+  isThemeMode,
   THEOREM_STATUSES,
   type AppSettings,
   type FontScale,
@@ -139,7 +140,7 @@ function resolveDocumentThemeHint(docOverride?: Document | null): ThemeMode | nu
           ? document
           : null;
     const attr = doc?.documentElement?.dataset?.theme;
-    return attr === 'dark' || attr === 'light' ? attr : null;
+    return isThemeMode(attr) ? attr : null;
   } catch {
     return null;
   }
@@ -585,7 +586,7 @@ export function createMathmateStore(options: MathmateStoreOptions = {}): Mathmat
 
   const setTheme = async (theme: ThemeMode): Promise<void> => {
     if (destroyed) return;
-    if (theme !== 'light' && theme !== 'dark') return;
+    if (!isThemeMode(theme)) return;
 
     writeMirroredTheme(theme, storageOverride);
     applyThemeToDocument(theme, docOverride);

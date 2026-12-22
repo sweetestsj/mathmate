@@ -711,4 +711,117 @@ describe('mathmateStore concurrency and state machine', () => {
       dom.window.close();
     }
   });
+
+  it('handles curated themes with gen++ race safety, meta theme-color updates, invalid rejection, and pre-paint preservation', async () => {
+    const putDeferred1 = createDeferred<boolean>();
+    const putDeferred2 = createDeferred<boolean>();
+    const db = createMockDb({
+      loadAll: vi.fn(async (): Promise<LoadedDatabaseState> => ({
+        available: true,
+        hasPersistedSettings: false,
+        settings: { ...DEFAULT_APP_SETTINGS, theme: 'light' },
+        progress: {
+          'main-lv1-01': { status: 'solved', maxHintTier: 0, updatedAt: 100 },
+        },
+      })),
+      putSettings: vi
+        .fn()
+        .mockImplementationOnce(() => putDeferred1.promise)
+        .mockImplementationOnce(() => putDeferred2.promise),
+    });
+    const storage = createMemoryStorage();
+    storage.setItem('mathmate:theme', 'blackboard');
+    const dom = new JSDOM(
+      '<!doctype html><html data-theme="blackboard" class="dark"><head><meta name="theme-color" content="#14211C"></head><body></body></html>',
+    );
+    const { transport, published } = createMockSync('tab-a');
+
+    try {
+      const store = createMathmateStore({
+        db,
+        sync: transport,
+        storage,
+        document: dom.window.document,
+        now: () => 950,
+      });
+
+      // Pre-hydration snapshot mirrors 'blackboard'
+      expect(store.getSnapshot().settings.theme).toBe('blackboard');
+
+      // Hydrate without persisted DB settings preserves pre-paint 'blackboard'
+      const hydrated = await store.hydrate();
+      expect(hydrated.settings.theme).toBe('blackboard');
+      expect(storage.getItem('mathmate:theme')).toBe('blackboard');
+      expect(dom.window.document.documentElement.dataset.theme).toBe('blackboard');
+      expect(dom.window.document.documentElement.classList.contains('dark')).toBe(true);
+      expect(
+        dom.window.document.querySelector('meta[name="theme-color"]')?.getAttribute('content'),
+      ).toBe('#14211C');
+
+      const listener = vi.fn();
+      store.subscribe(listener);
+      const genAfterHydrate = store.getGeneration();
+
+      // True no-op and invalid inputs emit 0 notifications, 0 broadcasts, and keep gen stable
+      await store.setTheme('blackboard');
+      await store.setTheme('neon' as never);
+      await store.setTheme('__proto__' as never);
+      expect(listener).not.toHaveBeenCalled();
+      expect(published).toHaveLength(0);
+      expect(store.getGeneration()).toBe(genAfterHydrate);
+      expect(db.putSettings).not.toHaveBeenCalled();
+
+      // Rapid switches: 'sepia' fails late after 'midnight' succeeds
+      const p1 = store.setTheme('sepia');
+      expect(store.getSnapshot().settings.theme).toBe('sepia');
+      expect(dom.window.document.documentElement.dataset.theme).toBe('sepia');
+      expect(dom.window.document.documentElement.classList.contains('dark')).toBe(false);
+      expect(
+        dom.window.document.querySelector('meta[name="theme-color"]')?.getAttribute('content'),
+      ).toBe('#F2E8D5');
+      expect(storage.getItem('mathmate:theme')).toBe('sepia');
+
+      const p2 = store.setTheme('midnight');
+      expect(store.getSnapshot().settings.theme).toBe('midnight');
+      expect(dom.window.document.documentElement.dataset.theme).toBe('midnight');
+      expect(dom.window.document.documentElement.classList.contains('dark')).toBe(true);
+      expect(
+        dom.window.document.querySelector('meta[name="theme-color"]')?.getAttribute('content'),
+      ).toBe('#11151E');
+      expect(storage.getItem('mathmate:theme')).toBe('midnight');
+      expect(store.getGeneration()).toBe(genAfterHydrate + 2);
+      expect(store.getExternalNavGeneration?.()).toBe(0);
+
+      putDeferred2.resolve(true);
+      await p2;
+      putDeferred1.resolve(false); // stale failure must not flip storageAvailable
+      await p1;
+      expect(store.getSnapshot().storageAvailable).toBe(true);
+
+      // Cross-tab settings-updated updates theme, .dark, meta theme-color, and mirror without bumping externalNavGen
+      store.handleCrossTabMessage({
+        tabId: 'tab-b',
+        type: 'settings-updated',
+        timestamp: 951,
+        settings: {
+          theme: 'chalk',
+          currentTheoremId: null,
+          wakeLockPreferred: false,
+          fontScale: 'standard',
+        },
+      });
+      expect(store.getSnapshot().settings.theme).toBe('chalk');
+      expect(dom.window.document.documentElement.dataset.theme).toBe('chalk');
+      expect(dom.window.document.documentElement.classList.contains('dark')).toBe(false);
+      expect(
+        dom.window.document.querySelector('meta[name="theme-color"]')?.getAttribute('content'),
+      ).toBe('#FAFBFD');
+      expect(storage.getItem('mathmate:theme')).toBe('chalk');
+      expect(store.getExternalNavGeneration?.()).toBe(0);
+
+      store.destroy();
+    } finally {
+      dom.window.close();
+    }
+  });
 });

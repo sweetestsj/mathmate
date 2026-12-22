@@ -1912,6 +1912,194 @@ def run_search_audit(browser, root_url):
         context.close()
 
 
+def run_themes_audit(browser, root_url):
+    context = browser.new_context(
+        viewport={"width": 360, "height": 740},
+        device_scale_factor=2,
+        is_mobile=True,
+        has_touch=True,
+        reduced_motion="reduce",
+    )
+    context.add_init_script(
+        """(() => {
+            window.__curatedThemeHistory = [];
+            const record = (phase) => {
+                const root = document.documentElement;
+                if (!root) return;
+                const meta = document.querySelector('meta[name="theme-color"]');
+                window.__curatedThemeHistory.push({
+                    phase,
+                    theme: root.dataset.theme || null,
+                    hasDarkClass: root.classList.contains('dark'),
+                    metaColor: meta ? meta.getAttribute('content') : null,
+                });
+            };
+            document.addEventListener('DOMContentLoaded', () => record('dom-content-loaded'));
+            if (document.documentElement) {
+                record('init-script');
+                const obs = new MutationObserver(() => record('mutation'));
+                obs.observe(document.documentElement, {
+                    attributes: true,
+                    attributeFilter: ['data-theme', 'class'],
+                });
+            }
+        })();"""
+    )
+
+    page = context.new_page()
+    errors = attach_strict_listeners(page, "themes-360")
+
+    try:
+        page.goto(root_url, wait_until="load")
+        assert_katex_and_viewport(page, "THEOREM 1.1", "themes-360-initial")
+        assert page.evaluate("getComputedStyle(document.body).backgroundColor") == "rgb(251, 248, 241)"
+
+        # Open Curriculum Drawer -> verify 6 theme swatches >= 44px, zero horizontal scroll, labels fit
+        page.get_by_role("button", name="Open curriculum map and review queue").click()
+        dialog = page.get_by_role("dialog")
+        dialog.wait_for(state="visible")
+        theme_group = dialog.get_by_role("group", name="Theme")
+        theme_group.wait_for(state="visible")
+
+        swatch_metrics = theme_group.evaluate(
+            """(el) => Array.from(el.querySelectorAll('button')).map((b) => {
+                const r = b.getBoundingClientRect();
+                const label = b.querySelector('span:last-child');
+                return {
+                    name: b.getAttribute('aria-label') || '',
+                    pressed: b.getAttribute('aria-pressed'),
+                    w: r.width,
+                    h: r.height,
+                    labelClipped: label ? label.scrollWidth > label.clientWidth + 1 : false,
+                };
+            })"""
+        )
+        assert len(swatch_metrics) == 6, f"Expected 6 theme swatches, got {swatch_metrics}"
+        for m in swatch_metrics:
+            assert m["h"] >= 44, f"Theme swatch height < 44px at 360px: {m}"
+            assert not m["labelClipped"], f"Theme swatch label clipped at 360px: {m}"
+        assert assert_vertical_scroll_only(page, "themes-360-drawer-light")["docScrollWidth"] <= 360
+
+        # Ensure scrollable middle panel remains usable at 360x740
+        scroll_h = dialog.locator("aside > div.flex-1").evaluate(
+            "(el) => el.getBoundingClientRect().height"
+        )
+        assert scroll_h >= 160, f"Expected usable drawer scroll region >= 160px at 360x740, got {scroll_h}"
+
+        # Switch to Chalkboard ('blackboard') -> verify dark class, bg, meta, Solved contrast, and zero-flash reload
+        theme_group.get_by_role("button", name="Chalkboard theme", exact=True).click()
+        page.wait_for_function("document.documentElement.dataset.theme === 'blackboard'")
+        assert page.evaluate("document.documentElement.classList.contains('dark')") is True
+        assert page.evaluate("getComputedStyle(document.body).backgroundColor") == "rgb(20, 33, 28)"
+        assert page.locator('meta[name="theme-color"]').get_attribute("content") == "#14211C"
+        assert (
+            theme_group.get_by_role("button", name="Chalkboard theme", exact=True).get_attribute(
+                "aria-pressed"
+            )
+            == "true"
+        )
+        assert assert_vertical_scroll_only(page, "themes-360-blackboard-drawer")["docScrollWidth"] <= 360
+
+        page.keyboard.press("Escape")
+        dialog.wait_for(state="hidden")
+        solved_colors = page.get_by_role("button", name="Solved", exact=True).evaluate(
+            "(el) => { const cs = getComputedStyle(el); return { color: cs.color, bg: cs.backgroundColor }; }"
+        )
+        assert solved_colors == {
+            "color": "rgb(20, 33, 28)",
+            "bg": "rgb(212, 180, 106)",
+        }, f"Unexpected Solved button contrast on Chalkboard: {solved_colors}"
+
+        wait_for_indexeddb(
+            page,
+            lambda s: bool(s.get("settings") and s["settings"].get("theme") == "blackboard"),
+            "theme='blackboard'",
+        )
+        assert page.evaluate("window.localStorage.getItem('mathmate:theme')") == "blackboard"
+
+        page.reload(wait_until="load")
+        assert_katex_and_viewport(page, "THEOREM 1.1", "themes-360-blackboard-reload")
+        bb_history = page.evaluate("window.__curatedThemeHistory")
+        post_head_bb = [e for e in bb_history if e["phase"] in ("mutation", "dom-content-loaded")]
+        assert post_head_bb and all(
+            e["theme"] == "blackboard" and e["hasDarkClass"] is True and e["metaColor"] == "#14211C"
+            for e in post_head_bb
+        ), f"Chalkboard flash detected during reload: {bb_history}"
+        assert page.evaluate("getComputedStyle(document.body).backgroundColor") == "rgb(20, 33, 28)"
+
+        # Header toggle switches dark-family ('blackboard') -> light ('light')
+        page.get_by_role("button", name="Switch to light paper theme", exact=True).click()
+        page.wait_for_function("document.documentElement.dataset.theme === 'light'")
+        assert page.evaluate("document.documentElement.classList.contains('dark')") is False
+        assert page.locator('meta[name="theme-color"]').get_attribute("content") == "#FBF8F1"
+
+        # Switch to Sepia ('sepia') -> verify light family, bg, meta, and zero-flash reload
+        page.get_by_role("button", name="Open curriculum map and review queue").click()
+        dialog = page.get_by_role("dialog")
+        dialog.wait_for(state="visible")
+        theme_group = dialog.get_by_role("group", name="Theme")
+        theme_group.get_by_role("button", name="Sepia theme", exact=True).click()
+        page.wait_for_function("document.documentElement.dataset.theme === 'sepia'")
+        assert page.evaluate("document.documentElement.classList.contains('dark')") is False
+        assert page.evaluate("getComputedStyle(document.body).backgroundColor") == "rgb(242, 232, 213)"
+        assert page.locator('meta[name="theme-color"]').get_attribute("content") == "#F2E8D5"
+
+        wait_for_indexeddb(
+            page,
+            lambda s: bool(s.get("settings") and s["settings"].get("theme") == "sepia"),
+            "theme='sepia'",
+        )
+        page.reload(wait_until="load")
+        assert_katex_and_viewport(page, "THEOREM 1.1", "themes-360-sepia-reload")
+        sepia_history = page.evaluate("window.__curatedThemeHistory")
+        post_head_sepia = [e for e in sepia_history if e["phase"] in ("mutation", "dom-content-loaded")]
+        assert post_head_sepia and all(
+            e["theme"] == "sepia" and e["hasDarkClass"] is False and e["metaColor"] == "#F2E8D5"
+            for e in post_head_sepia
+        ), f"Sepia flash detected during reload: {sepia_history}"
+        assert page.evaluate("getComputedStyle(document.body).backgroundColor") == "rgb(242, 232, 213)"
+
+        # Header toggle switches light-family ('sepia') -> dark ('dark')
+        page.get_by_role("button", name="Switch to dark charcoal theme", exact=True).click()
+        page.wait_for_function("document.documentElement.dataset.theme === 'dark'")
+        assert page.evaluate("document.documentElement.classList.contains('dark')") is True
+        assert page.locator('meta[name="theme-color"]').get_attribute("content") == "#191714"
+
+        # Spot-check Crisp ('chalk') and Midnight ('midnight') CSS palettes + accent-ink contrast
+        page.get_by_role("button", name="Open curriculum map and review queue").click()
+        dialog = page.get_by_role("dialog")
+        dialog.wait_for(state="visible")
+        theme_group = dialog.get_by_role("group", name="Theme")
+        theme_group.get_by_role("button", name="Crisp theme", exact=True).click()
+        page.wait_for_function("document.documentElement.dataset.theme === 'chalk'")
+        assert page.evaluate("document.documentElement.classList.contains('dark')") is False
+        assert page.evaluate("getComputedStyle(document.body).backgroundColor") == "rgb(250, 251, 253)"
+        assert page.locator('meta[name="theme-color"]').get_attribute("content") == "#FAFBFD"
+
+        theme_group.get_by_role("button", name="Midnight theme", exact=True).click()
+        page.wait_for_function("document.documentElement.dataset.theme === 'midnight'")
+        assert page.evaluate("document.documentElement.classList.contains('dark')") is True
+        assert page.evaluate("getComputedStyle(document.body).backgroundColor") == "rgb(17, 21, 30)"
+        assert page.locator('meta[name="theme-color"]').get_attribute("content") == "#11151E"
+        page.keyboard.press("Escape")
+        dialog.wait_for(state="hidden")
+        midnight_solved = page.get_by_role("button", name="Solved", exact=True).evaluate(
+            "(el) => { const cs = getComputedStyle(el); return { color: cs.color, bg: cs.backgroundColor }; }"
+        )
+        assert midnight_solved == {
+            "color": "rgb(17, 21, 30)",
+            "bg": "rgb(126, 162, 214)",
+        }, f"Unexpected Solved button contrast on Midnight: {midnight_solved}"
+
+        assert not errors, "Runtime errors during Curated Themes audit:\n" + "\n".join(errors)
+        print(
+            f"[audit n] Curated Themes (360x740 reduced-motion: 6 swatches >=44px, scroll={scroll_h:.0f}px, "
+            "Chalkboard & Sepia zero-flash reload, Crisp & Midnight palettes, WCAG accent-ink, family toggle): PASS"
+        )
+    finally:
+        context.close()
+
+
 def main():
     parser = argparse.ArgumentParser(description="Real-browser Android PWA & Offline Audit")
     parser.add_argument("--root-url", required=True)
@@ -1938,6 +2126,7 @@ def main():
             run_reading_size_audit(browser, args.root_url)
             run_proof_lineage_audit(browser, args.root_url)
             run_search_audit(browser, args.root_url)
+            run_themes_audit(browser, args.root_url)
             run_subpath_audit(browser, args.subpath_url)
         finally:
             browser.close()

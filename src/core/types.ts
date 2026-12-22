@@ -309,7 +309,105 @@ export interface SectionSummary {
   attempted: number;
 }
 
-export type ThemeMode = 'light' | 'dark';
+export type ThemeMode = 'light' | 'sepia' | 'chalk' | 'dark' | 'blackboard' | 'midnight';
+
+export const THEME_MODES: readonly ThemeMode[] = [
+  'light',
+  'sepia',
+  'chalk',
+  'dark',
+  'blackboard',
+  'midnight',
+] as const;
+
+export interface ThemeMeta {
+  readonly id: ThemeMode;
+  readonly label: string;
+  readonly family: 'light' | 'dark';
+  readonly bg: string;
+  readonly card: string;
+  readonly ink: string;
+  readonly accent: string;
+}
+
+export const THEME_CATALOG: readonly ThemeMeta[] = [
+  {
+    id: 'light',
+    label: 'Paper',
+    family: 'light',
+    bg: '#FBF8F1',
+    card: '#F4EFE4',
+    ink: '#241E17',
+    accent: '#8C3B2B',
+  },
+  {
+    id: 'sepia',
+    label: 'Sepia',
+    family: 'light',
+    bg: '#F2E8D5',
+    card: '#EAE0CB',
+    ink: '#2B2118',
+    accent: '#7A3224',
+  },
+  {
+    id: 'chalk',
+    label: 'Crisp',
+    family: 'light',
+    bg: '#FAFBFD',
+    card: '#F2F4F8',
+    ink: '#1A202C',
+    accent: '#2B4C7E',
+  },
+  {
+    id: 'dark',
+    label: 'Charcoal',
+    family: 'dark',
+    bg: '#191714',
+    card: '#221F1B',
+    ink: '#ECE5D8',
+    accent: '#D9826C',
+  },
+  {
+    id: 'blackboard',
+    label: 'Chalkboard',
+    family: 'dark',
+    bg: '#14211C',
+    card: '#1B2B25',
+    ink: '#E9EFEA',
+    accent: '#D4B46A',
+  },
+  {
+    id: 'midnight',
+    label: 'Midnight',
+    family: 'dark',
+    bg: '#11151E',
+    card: '#181E2B',
+    ink: '#E4E8F1',
+    accent: '#7EA2D6',
+  },
+] as const;
+
+const THEME_META_BY_ID: ReadonlyMap<ThemeMode, ThemeMeta> = new Map(
+  THEME_CATALOG.map((meta) => [meta.id, meta]),
+);
+
+const DEFAULT_THEME_META: ThemeMeta = THEME_CATALOG[0]!;
+
+export function isThemeMode(value: unknown): value is ThemeMode {
+  return typeof value === 'string' && THEME_META_BY_ID.has(value as ThemeMode);
+}
+
+export function getThemeMeta(theme: ThemeMode): ThemeMeta {
+  return THEME_META_BY_ID.get(theme) ?? DEFAULT_THEME_META;
+}
+
+export function isDarkTheme(theme: ThemeMode): boolean {
+  return getThemeMeta(theme).family === 'dark';
+}
+
+export function getOppositeFamilyTheme(current: ThemeMode): ThemeMode {
+  return isDarkTheme(current) ? 'light' : 'dark';
+}
 
 export type FontScale = 'compact' | 'standard' | 'large';
 
