@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createTheoremIndex } from '../../src/core/curriculum';
 import {
+  buildPrerequisiteLineage,
   clearDrillDown,
   getPrerequisiteAncestors,
   getUnderlyingProofCount,
@@ -11,7 +12,7 @@ import {
   pushDrillDown,
   resolveDefinitionTheorem,
 } from '../../src/core/drilldown';
-import type { Theorem, TheoremDefinition, TrackId } from '../../src/core/types';
+import type { AxiomEntry, Theorem, TheoremDefinition, TrackId } from '../../src/core/types';
 
 function makeTheorem(overrides: Partial<Theorem> & Pick<Theorem, 'id' | 'track' | 'level' | 'order' | 'title'>): Theorem {
   return {
@@ -461,6 +462,260 @@ describe('drilldown core engine', () => {
       expect(getUnderlyingProofCount(a, cycleIndex)).toBe(2);
       expect(getPrerequisiteAncestors(null as unknown as Theorem, cycleIndex)).toEqual([]);
       expect(getPrerequisiteAncestors(a, null as unknown as ReadonlyMap<string, Theorem>)).toEqual([]);
+    });
+  });
+
+  describe('buildPrerequisiteLineage', () => {
+    const sampleAxioms: AxiomEntry[] = [
+      {
+        id: 'axiom-alpha',
+        category: 'logic',
+        order: 2,
+        kind: 'axiom',
+        title: 'Alpha Rule',
+        aliases: [],
+        statement: 'Alpha.',
+        intuition: 'Base alpha.',
+        tags: ['logic'],
+      },
+      {
+        id: 'axiom-beta',
+        category: 'integers',
+        order: 1,
+        kind: 'definition',
+        title: 'Beta Definition',
+        aliases: ['Beta'],
+        statement: 'Beta.',
+        intuition: 'Base beta.',
+        tags: ['integers'],
+      },
+      {
+        id: 'axiom-gamma',
+        category: 'sets',
+        order: 3,
+        kind: 'axiom',
+        title: 'Gamma Axiom',
+        aliases: [],
+        statement: 'Gamma.',
+        intuition: 'Base gamma.',
+        tags: ['sets'],
+      },
+      {
+        id: 'axiom-tie',
+        category: 'sets',
+        order: 2,
+        kind: 'axiom',
+        title: 'Tie Rule',
+        aliases: [],
+        statement: 'Tie.',
+        intuition: 'Tie.',
+        tags: ['sets'],
+      },
+    ];
+
+    it('builds exact BFS depth levels for linear chains and sorts bedrock axioms by order', () => {
+      const t1 = makeTheorem({
+        id: 'main-lv1-01',
+        track: 'main',
+        level: 1,
+        order: 1,
+        title: 'Base Lemma',
+        definitions: [{ term: 'Gamma Axiom', body: 'Gamma.' }],
+      });
+      const t2 = makeTheorem({
+        id: 'main-lv1-02',
+        track: 'main',
+        level: 1,
+        order: 2,
+        title: 'Step Two',
+        prerequisites: ['main-lv1-01'],
+        definitions: [{ term: 'Alpha Rule', body: 'Alpha.' }],
+      });
+      const t3 = makeTheorem({
+        id: 'main-lv1-03',
+        track: 'main',
+        level: 1,
+        order: 3,
+        title: 'Step Three',
+        prerequisites: ['main-lv1-02'],
+        definitions: [
+          { term: 'Beta', body: 'Beta alias.' },
+          { term: 'Alpha Rule', body: 'Duplicate alpha should deduplicate.' },
+          { term: 'Tie Rule', body: 'Same order as alpha, breaks ties by id.' },
+        ],
+      });
+      const list = [t1, t2, t3];
+      const idx = createTheoremIndex(list);
+
+      const lineage = buildPrerequisiteLineage(t3, idx, list, sampleAxioms);
+      expect(lineage.directCount).toBe(1);
+      expect(lineage.totalTheorems).toBe(2);
+      expect(lineage.maxDepth).toBe(2);
+      expect(lineage.totalAxioms).toBe(4);
+      expect(lineage.levels.map((lv) => ({ depth: lv.depth, ids: lv.theorems.map((t) => t.id) }))).toEqual([
+        { depth: 1, ids: ['main-lv1-02'] },
+        { depth: 2, ids: ['main-lv1-01'] },
+      ]);
+      expect(lineage.bedrockAxioms.map((a) => a.id)).toEqual([
+        'axiom-beta',
+        'axiom-alpha',
+        'axiom-tie',
+        'axiom-gamma',
+      ]);
+      expect(Object.isFrozen(lineage)).toBe(true);
+      expect(Object.isFrozen(lineage.levels)).toBe(true);
+      expect(Object.isFrozen(lineage.levels[0]!)).toBe(true);
+      expect(Object.isFrozen(lineage.levels[0]!.theorems)).toBe(true);
+      expect(Object.isFrozen(lineage.bedrockAxioms)).toBe(true);
+    });
+
+    it('deduplicates diamond DAG ancestors at shortest-path depth and sorts within levels', () => {
+      const a = makeTheorem({ id: 'main-lv1-01', track: 'main', level: 1, order: 1, title: 'A' });
+      const b = makeTheorem({ id: 'main-lv1-02', track: 'main', level: 1, order: 2, title: 'B', prerequisites: ['main-lv1-01'] });
+      const c = makeTheorem({ id: 'main-lv1-03', track: 'main', level: 1, order: 3, title: 'C', prerequisites: ['main-lv1-01'] });
+      const d = makeTheorem({
+        id: 'main-lv1-04',
+        track: 'main',
+        level: 1,
+        order: 4,
+        title: 'D',
+        prerequisites: ['main-lv1-03', 'main-lv1-02', 'main-lv1-02'],
+      });
+      const e = makeTheorem({
+        id: 'main-lv1-05',
+        track: 'main',
+        level: 1,
+        order: 5,
+        title: 'E',
+        prerequisites: ['main-lv1-02', 'main-lv1-01'],
+      });
+      const list = [a, b, c, d, e];
+      const idx = createTheoremIndex(list);
+
+      const dLineage = buildPrerequisiteLineage(d, idx, list, sampleAxioms);
+      expect(dLineage.directCount).toBe(2);
+      expect(dLineage.totalTheorems).toBe(3);
+      expect(dLineage.maxDepth).toBe(2);
+      expect(dLineage.levels.map((lv) => ({ depth: lv.depth, ids: lv.theorems.map((t) => t.id) }))).toEqual([
+        { depth: 1, ids: ['main-lv1-02', 'main-lv1-03'] },
+        { depth: 2, ids: ['main-lv1-01'] },
+      ]);
+
+      // Shortcut diamond: main-lv1-01 is directly referenced by E AND indirectly via B -> stays at depth 1 only
+      const eLineage = buildPrerequisiteLineage(e, idx, list, sampleAxioms);
+      expect(eLineage.directCount).toBe(2);
+      expect(eLineage.totalTheorems).toBe(2);
+      expect(eLineage.maxDepth).toBe(1);
+      expect(eLineage.levels.map((lv) => ({ depth: lv.depth, ids: lv.theorems.map((t) => t.id) }))).toEqual([
+        { depth: 1, ids: ['main-lv1-01', 'main-lv1-02'] },
+      ]);
+    });
+
+    it('terminates safely on self-cycles, mutual cycles, 3-cycles, and missing IDs', () => {
+      const a = makeTheorem({ id: 'a', track: 'main', level: 1, order: 1, title: 'A', prerequisites: ['a', 'c', 'missing'] });
+      const b = makeTheorem({ id: 'b', track: 'main', level: 1, order: 2, title: 'B', prerequisites: ['a'] });
+      const c = makeTheorem({ id: 'c', track: 'main', level: 1, order: 3, title: 'C', prerequisites: ['b'] });
+      const list = [a, b, c];
+      const cycleIdx = new Map<string, Theorem>([
+        ['a', a],
+        ['b', b],
+        ['c', c],
+      ]);
+
+      const lineageA = buildPrerequisiteLineage(a, cycleIdx, list, sampleAxioms);
+      expect(lineageA.directCount).toBe(1);
+      expect(lineageA.totalTheorems).toBe(2);
+      expect(lineageA.maxDepth).toBe(2);
+      expect(lineageA.levels.map((lv) => ({ depth: lv.depth, ids: lv.theorems.map((t) => t.id) }))).toEqual([
+        { depth: 1, ids: ['c'] },
+        { depth: 2, ids: ['b'] },
+      ]);
+    });
+
+    it('supports base theorems with axioms only, empty lineage, and cache invalidation on mutation', () => {
+      const baseWithAxioms = makeTheorem({
+        id: 'main-lv1-01',
+        track: 'main',
+        level: 1,
+        order: 1,
+        title: 'Base With Axioms',
+        definitions: [
+          { term: 'Alpha Rule', body: 'Alpha.' },
+          { term: 'Beta', body: 'Beta.' },
+        ],
+      });
+      const bare = makeTheorem({
+        id: 'main-lv1-02',
+        track: 'main',
+        level: 1,
+        order: 2,
+        title: 'Bare Theorem',
+        definitions: [{ term: 'Local Term', body: 'Local only.' }],
+      });
+      const list = [baseWithAxioms, bare];
+      const idx = createTheoremIndex(list);
+
+      const baseLineage = buildPrerequisiteLineage(baseWithAxioms, idx, list, sampleAxioms);
+      expect(baseLineage.directCount).toBe(0);
+      expect(baseLineage.totalTheorems).toBe(0);
+      expect(baseLineage.maxDepth).toBe(0);
+      expect(baseLineage.levels).toEqual([]);
+      expect(baseLineage.totalAxioms).toBe(2);
+      expect(baseLineage.bedrockAxioms.map((a) => a.id)).toEqual(['axiom-beta', 'axiom-alpha']);
+
+      const bareLineage = buildPrerequisiteLineage(bare, idx, list, sampleAxioms);
+      expect(bareLineage).toEqual({
+        directCount: 0,
+        totalTheorems: 0,
+        totalAxioms: 0,
+        maxDepth: 0,
+        levels: [],
+        bedrockAxioms: [],
+      });
+
+      // Mutating definitions array length invalidates cached direct axioms
+      bare.definitions.push({ term: 'Gamma Axiom', body: 'Added.' });
+      const updatedLineage = buildPrerequisiteLineage(bare, idx, list, sampleAxioms);
+      expect(updatedLineage.bedrockAxioms.map((a) => a.id)).toEqual(['axiom-gamma']);
+    });
+
+    it('fails closed without throwing on null, undefined, or invalid inputs', () => {
+      const { theorems, index } = makeFixture();
+      const t = index.get('main-lv1-01')!;
+      const empty = {
+        directCount: 0,
+        totalTheorems: 0,
+        totalAxioms: 0,
+        maxDepth: 0,
+        levels: [],
+        bedrockAxioms: [],
+      };
+
+      expect(buildPrerequisiteLineage(null as unknown as Theorem, index, theorems, sampleAxioms)).toEqual(empty);
+      expect(buildPrerequisiteLineage(undefined as unknown as Theorem, index, theorems, sampleAxioms)).toEqual(empty);
+      expect(
+        buildPrerequisiteLineage(t, null as unknown as ReadonlyMap<string, Theorem>, theorems, sampleAxioms),
+      ).toEqual(empty);
+      expect(
+        buildPrerequisiteLineage(
+          { id: 'bad', track: 'invalid' as TrackId, level: 1, order: 1, title: 'Bad' } as Theorem,
+          index,
+          theorems,
+          sampleAxioms,
+        ),
+      ).toEqual(empty);
+
+      // Invalid theorems / axioms arrays degrade bedrockAxioms cleanly while preserving valid theorem levels
+      const t2 = index.get('main-lv1-02')!;
+      const degraded = buildPrerequisiteLineage(
+        t2,
+        index,
+        null as unknown as Theorem[],
+        null as unknown as AxiomEntry[],
+      );
+      expect(degraded.totalTheorems).toBe(1);
+      expect(degraded.bedrockAxioms).toEqual([]);
+      expect(degraded.totalAxioms).toBe(0);
     });
   });
 
