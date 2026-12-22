@@ -671,14 +671,15 @@ describe('packs-loader integration', () => {
     expect(lv103.examProof).toContain('&\\implies p \\text{ even} \\quad (\\text{Thm. } 1.2)');
     expect(lv103.examProof).toContain('\\\\[8pt]\n&\\therefore \\sqrt{2} \\notin \\mathbb{Q}.');
 
-    // Regression lock-in (Issue #55 QA #4 & Issue #58): zero standalone orphan citation lines
-    // across ALL 475/475 examProof entries across all 12 packs (no subset allowlist).
+    // Regression lock-in (Issue #55 QA #4 & Issue #58 + QA): zero standalone orphan citation lines
+    // across ALL 475/475 examProof entries across all 12 packs (no subset allowlist, no
+    // derivation-operator blind spot, and forbidding unparenthesized standalone "by ... Thm." lines).
     const orphanLinePattern =
       /^&\s*(?:\\quad\s*|\\qquad\s*)?(?:\((?:\\text\{[^}]*\}|[^)])*(?:Thm\.|LA\s*\\cdot|NT\s*\\cdot|AA\s*\\cdot|TOP\s*\\cdot|Lemma|both monic|by\s+\(1\)|by\s+TOP)[^)]*\)|\\text\{\(both monic\)\})\s*[.,;:]?\s*(?:(?:\\quad|\\;)\s*(?:\\bot|\\blacksquare|\\checkmark))?\s*$/;
     const orphanCitationKeyword =
       /(?:Thm\.|Theorem|Lemma|Lem\.|Cor\.|Prop\.|(?:LA|NT|AA|TOP)\s*\}?\s*(?:\\cdot|·)|both monic|\bby\s+(?:\(|TOP|LA|NT|AA|Thm|def\.|IH|two-sided|induction|symmetry|min\.)|\breindex\b|\bArchimedean\b|\bIH\b|\bdef\.)/i;
-    const derivationOperator =
-      /(?:\\implies|\\Rightarrow|\\iff|\\Leftrightarrow|\\longleftrightarrow|:=|=|\\in\b|\\to\b)/;
+    const unparenByCitationPattern =
+      /^&\s*(?:\\quad\s*|\\qquad\s*|\\;\s*|\\,\s*)*\\text\{\s*by\b(?:\s*\(\d+\)\s*(?:,|and|\\&)?\s*|\s+)*(?:(?:Thm\.|Theorem|Lemma|Lem\.|Cor\.|Prop\.)\s*\}?\s*|(?:LA|NT|AA|TOP)\s*\}?\s*(?:\\cdot|·)\s*)[0-9.,()\s]*(?:(?:and|\\&)\s*[0-9.,()\s]+)*\.?\s*\}?\s*(?:(?:\\quad|\\qquad|\\;|\\,)\s*(?:\\bot|\\blacksquare|\\checkmark))?\s*$/i;
 
     const isStandaloneBalancedParen = (raw: string): boolean => {
       const normalized = raw
@@ -702,8 +703,15 @@ describe('packs-loader integration', () => {
           if (depth === 0 && i !== normalized.length - 1) return false;
         }
       }
-      return depth === 0 && !derivationOperator.test(normalized) && orphanCitationKeyword.test(normalized);
+      return depth === 0 && orphanCitationKeyword.test(normalized);
     };
+
+    // Detector self-tests (Issue #58 QA): guard against future regex blind spots
+    expect(isStandaloneBalancedParen('&\\quad (\\gcd(a\', m\') = 1,\\; \\text{NT} \\cdot 5).')).toBe(true);
+    expect(isStandaloneBalancedParen('&\\quad (\\text{closed in } K_{\\beta_0} \\overset{\\text{TOP}\\cdot 23,24}{\\implies} \\text{compact}).')).toBe(true);
+    expect(isStandaloneBalancedParen('&\\text{(Set } \\partial_t f(t_0, x) := 0 \\text{ on } N;\\text{ meas., Thm. } 8.7.)')).toBe(true);
+    expect('&\\quad \\text{by (1) and Thm. } 4.34. \\quad \\blacksquare').toMatch(unparenByCitationPattern);
+    expect('&\\quad \\text{By NT} \\cdot 7(2),\\text{ all solutions have}').not.toMatch(unparenByCitationPattern);
 
     for (const thm of theorems) {
       const lines = thm
@@ -720,6 +728,10 @@ describe('packs-loader integration', () => {
           isStandaloneBalancedParen(body),
           `${thm.id} line ${idx + 1} still has standalone parenthesized citation "${body}"`,
         ).toBe(false);
+        expect(
+          body,
+          `${thm.id} line ${idx + 1} still has unparenthesized standalone citation "${body}"`,
+        ).not.toMatch(unparenByCitationPattern);
       }
     }
 
